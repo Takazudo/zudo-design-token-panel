@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "candidate_id": "GP18",
+  "source_filename": "image(9).png",
+  "asset_file": "gp18-original.png",
+  "content_type": "image/png",
+  "width": 1254,
+  "height": 1254,
+  "size_bytes": 1012759,
+  "sha256": "64993669c9ce1af7d6ec7acf5eb5388058e7498fdecdc7f78e624f9468827a9d",
+  "source": "User-supplied selected logo artwork",
+  "source_bytes_unchanged": true
+}

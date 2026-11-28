@@ -1,3 +1,10 @@
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="doc/public/img/brand/zdtp-lockup-white.svg">
+    <img src="doc/public/img/brand/zdtp-lockup.svg" alt="Zudo Token Panel" width="401" height="64">
+  </picture>
+</p>
+
 # zudo-design-token-panel
 
 A live design-token panel for ZFB, with a companion bin server.
