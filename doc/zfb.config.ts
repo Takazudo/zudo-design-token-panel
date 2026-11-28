@@ -8,8 +8,12 @@ export default defineConfig(
       "A live design-token tweak panel and companion Node bin server for CSS custom properties.",
     siteUrl: "https://zdtp.zudolab.dev",
     logo: "/img/logo.svg",
+    headerBrand: {
+      icon: "/img/brand/zdtp-symbol.svg",
+    },
     githubUrl: "https://github.com/Takazudo/zudo-design-token-panel",
     favicon: {
+      svg: "/favicon.svg",
       ico: "/favicon.ico",
       png32: "/favicon-32x32.png",
       png16: "/favicon-16x16.png",
@@ -26,7 +30,7 @@ export default defineConfig(
       keywords: "design token, developer tool, dev tool",
       ogImage: "/img/social-card.png",
       ogSiteName: true,
-      twitterCard: "summary",
+      twitterCard: "summary_large_image",
       twitterCreator: "@Takazudo",
     },
     llmsTxt: true,

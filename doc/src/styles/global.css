@@ -7,6 +7,39 @@
 @import "@takazudo/zudo-doc/page-loading.css";
 @import "@takazudo/zudo-doc/features.css";
 
+/* Brand: Zudo Token Panel name text (doc/brand/README.md). Self-hosted Jost
+ * SemiBold (OFL: public/fonts/OFL.txt). The URL is relative to the emitted
+ * assets/styles*.css, so it resolves to <base>fonts/jost-600.woff2. */
+@font-face {
+  font-family: "ZDTP Brand Jost";
+  src: url("../fonts/jost-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Gated on the headerBrand opt-in so the header name changes only with the mark. */
+:root:has([data-header-logo][data-header-brand]) {
+  --zdc-header-logo-font: "ZDTP Brand Jost", var(--font-sans);
+  --zdc-header-logo-weight: 600;
+}
+
+/* (0,3,1) beats a theme pack's tracked/uppercase/italic logo rules (0,2,1). */
+html [data-header-logo][data-header-brand],
+html[data-theme-pack] [data-header-logo][data-header-brand] {
+  letter-spacing: normal;
+  text-transform: none;
+  font-style: normal;
+}
+
+html [data-zd-home-hero] [data-zd-site-name] {
+  font-family: "ZDTP Brand Jost", var(--font-sans);
+  font-weight: 600;
+  font-style: normal;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
 /* Override package token values here, preserving their public variable names. */
 :root {
   /* e.g. --color-accent: oklch(0.6 0.2 250); */
