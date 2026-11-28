@@ -49,7 +49,7 @@ All paths are under `doc/public/`.
 | `img/logo.svg` | Same bytes as the master; home hero mask via `logo` |
 | `img/brand/zdtp-symbol-black.svg` | Fixed `#000000` |
 | `img/brand/zdtp-symbol-white.svg` | Fixed `#ffffff` |
-| `img/brand/zdtp-lockup.svg` | Black mark + outlined "Zudo Token Panel", transparent; README light mode (401 × 64) |
+| `img/brand/zdtp-lockup.svg` | Black mark + outlined "Zudo Token Panel", transparent; README light mode (392 × 64) |
 | `img/brand/zdtp-lockup-white.svg` | White version; README dark mode |
 | `favicon.svg` | Square canvas (padded, not stretched); `#111111`, or `#ffffff` under `prefers-color-scheme: dark` |
 | `favicon.ico` | Black mark on white backing, frames 16/32/48 |
@@ -57,7 +57,7 @@ All paths are under `doc/public/`.
 | `img/social-card.png` | 1200 × 630, opaque black, white mark and wordmark |
 | `fonts/jost-600.woff2`, `fonts/OFL.txt` | Brand font and its license |
 
-Lettering is outlined only in the lockups and social card. Live site text (header
+Lettering is outlined (with the font's kerning applied) only in the lockups and social card. Live site text (header
 name, home title) stays text, styled in `src/styles/global.css`.
 
 ## Regenerating
@@ -66,13 +66,13 @@ Normal docs builds use the committed files and need none of these tools. Use a
 throwaway virtualenv so nothing touches the workspace lockfile:
 
 ```sh
-python3 -m venv /tmp/zdtp-brand && /tmp/zdtp-brand/bin/pip install pillow numpy potracer fonttools brotli resvg-py
+python3 -m venv /tmp/zdtp-brand && /tmp/zdtp-brand/bin/pip install pillow numpy potracer fonttools brotli uharfbuzz resvg-py
 /tmp/zdtp-brand/bin/python doc/brand/source/trace-gp18.py --check   # master SVG + fidelity numbers
 /tmp/zdtp-brand/bin/python doc/brand/source/build-brand-assets.py   # everything else
 ```
 
 Both scripts are deterministic for a given set of tool versions (tested with
-potracer 0.0.4, Pillow 13.0, fontTools 4.69, resvg-py 0.5).
+potracer 0.0.4, Pillow 13.0, fontTools 4.69, uharfbuzz 0.57, resvg-py 0.5).
 
 ## Font provenance and license
 

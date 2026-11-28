@@ -6,7 +6,7 @@ Input:  doc/public/img/brand/zdtp-symbol.svg (written by trace-gp18.py)
 Output: logo.svg, symbol black/white, lockups, favicon.svg/.ico/.png,
         source/social-card.svg and img/social-card.png.
 
-Needs: fontTools + brotli (WOFF2), Pillow, resvg-py. None of these are build
+Needs: fontTools + brotli (WOFF2), uharfbuzz (kerning), Pillow, resvg-py. None of these are build
 dependencies of the docs site; normal builds use the committed files.
 """
 
@@ -15,6 +15,8 @@ import pathlib
 import re
 
 import resvg_py
+import uharfbuzz as hb
+from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
@@ -48,18 +50,33 @@ def mark(fill: str, transform: str = "") -> str:
 
 
 def wordmark(size: float, x: float, baseline: float) -> tuple[str, float]:
-    """Outline NAME in Jost 600; returns (path data, advance width)."""
+    """Outline NAME in Jost 600, shaped (kerned) like live text.
+
+    Returns (path data, right edge of the last glyph's ink).
+    """
     font = TTFont(FONT)
     glyphs = font.getGlyphSet()
-    cmap = font.getBestCmap()
+    order = font.getGlyphOrder()
     scale = size / font["head"].unitsPerEm
+    # HarfBuzz reads the TrueType tables, so feed it the decompressed font.
+    sfnt = io.BytesIO()
+    font.flavor = None
+    font.save(sfnt)
+    hb_font = hb.Font(hb.Face(sfnt.getvalue()))
+    buf = hb.Buffer()
+    buf.add_str(NAME)
+    buf.guess_segment_properties()
+    hb.shape(hb_font, buf, {"kern": True, "liga": True})
     pen = SVGPathPen(glyphs, ntos=lambda v: f"{round(v, 1):g}")
+    bounds = BoundsPen(glyphs)
     cursor = 0.0
-    for ch in NAME:
-        name = cmap[ord(ch)]
-        glyphs[name].draw(TransformPen(pen, (scale, 0, 0, -scale, x + cursor, baseline)))
-        cursor += glyphs[name].width * scale
-    return pen.getCommands(), cursor
+    for info, pos in zip(buf.glyph_infos, buf.glyph_positions):
+        name = order[info.codepoint]
+        transform = (scale, 0, 0, -scale, x + (cursor + pos.x_offset) * scale, baseline)
+        glyphs[name].draw(TransformPen(pen, transform))
+        glyphs[name].draw(TransformPen(bounds, transform))
+        cursor += pos.x_advance
+    return pen.getCommands(), bounds.bounds[2]
 
 
 def lockup(mark_fill: str, text_fill: str) -> tuple[str, float, float]:
@@ -68,8 +85,8 @@ def lockup(mark_fill: str, text_fill: str) -> tuple[str, float, float]:
     size = VB_H * CAP_RATIO / cap
     text_x = VB_W + VB_H * GAP_RATIO
     baseline = VB_H / 2 + VB_H * CAP_RATIO / 2  # caps centred on the symbol
-    text_d, advance = wordmark(size, text_x, baseline)
-    width = round(text_x + advance)
+    text_d, ink_right = wordmark(size, text_x, baseline)
+    width = round(ink_right)
     body = mark(mark_fill) + f'<path fill="{text_fill}" d="{text_d}"/>'
     return body, width, VB_H
 
