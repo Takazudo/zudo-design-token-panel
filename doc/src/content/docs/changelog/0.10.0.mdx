@@ -1,0 +1,15 @@
+---
+title: "0.10.0"
+description: Release notes for 0.10.0.
+sidebar_position: 126
+---
+
+Released: 2026-11-29
+
+### Breaking Changes
+
+- The optional `@takazudo/zfb` peer is `^8.0.0` only, and `engines.node` is `>=24.0.0`. **Migration**: install `@takazudo/zfb@^8.0.0` and use Node.js 24 or newer. zfb 5, 6, and 7 are no longer accepted. (9ddf255)
+
+### Other Changes
+
+- chore(deps): adopt zfb 8 in the package and demos. The Wind prose page reads collections through the content view. `doc/` stays on zfb 7.2.0 until zudo-doc accepts zfb 8. ([#1152](https://github.com/Takazudo/zudo-design-token-panel/pull/1152)) (00f7c64)
