@@ -1,0 +1,15 @@
+---
+title: "0.10.0"
+description: "0.10.0 のリリースノート。"
+sidebar_position: 126
+---
+
+Released: 2026-11-29
+
+### 破壊的変更
+
+- 任意 peer の `@takazudo/zfb` は `^8.0.0` のみになり、`engines.node` は `>=24.0.0` です。**移行方法**: Node.js 24 以上で `@takazudo/zfb@^8.0.0` をインストールしてください。zfb 5、6、7 は受け付けません。(9ddf255)
+
+### その他の変更
+
+- chore(deps): パッケージとデモを zfb 8 に合わせる。Wind の prose ページは content view からコレクションを読む。`doc/` は zudo-doc が zfb 8 を受け入れるまで zfb 7.2.0 のまま。 ([#1152](https://github.com/Takazudo/zudo-design-token-panel/pull/1152)) (00f7c64)
