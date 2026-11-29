@@ -51,15 +51,14 @@ export default defineConfig(
     dynamicPageTransition: true,
     docHistory: true,
     versions: [],
-    claudeResources: {
-      claudeDir: ".claude",
-    },
-    defaultLocaleOnlyPrefixes: [
-      "/docs/claude-md/",
-      "/docs/claude-skills/",
-      "/docs/claude-agents/",
-      "/docs/claude-commands/",
+    docSources: [
+      {
+        id: "claude",
+        preset: "claude-code",
+        root: ".claude",
+      },
     ],
+    defaultLocaleOnlyPrefixes: ["/docs/claude/"],
     footer: {
       links: [],
       copyright: "Copyright © 2026 Takeshi Takatsudo. Built with zudo-doc.",
