@@ -8,6 +8,12 @@ The format is based on Keep a Changelog, and release notes are generated from th
 
 No unreleased changes yet.
 
+## [0.9.11] - 2026-11-29
+
+### Other Changes
+
+- chore(deps): adopt zfb 8 in the package and demos. The optional `@takazudo/zfb` peer now includes `^8.0.0`. `doc/` stays on zfb 7.2.0 until zudo-doc accepts zfb 8. ([#1152](https://github.com/Takazudo/zudo-design-token-panel/pull/1152)) (00f7c64)
+
 ## [0.9.10] - 2026-11-24
 
 ### Other Changes
