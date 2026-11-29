@@ -145,8 +145,11 @@ jobs:
 
   zdtp-node22:
     name: Published package on Node 22 (build and unit tests)
-    # The workspace needs Node 24 (zudo-doc 7+ engines + engineStrict), but the
-    # published @takazudo/zdtp still declares engines >=22, so prove that here.
+    # The workspace needs Node 24 (root engines + zfb 8, which declares >=24).
+    # The published @takazudo/zdtp package keeps engines >=22: its peer range
+    # still includes zfb 5–7, and a host that installs zfb 8 is already on
+    # Node 24 because that package's own engines reject Node 22. Prove the
+    # published package still builds and unit-tests on Node 22.
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
