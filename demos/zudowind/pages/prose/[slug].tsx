@@ -1,4 +1,10 @@
-import { defaultComponents, getCollection, getEntry } from '@takazudo/zfb/content';
+import {
+  defaultComponents,
+  type EntryMeta,
+  type PathsContext,
+  type PreparedEntry,
+  type StaticPropsContext,
+} from '@takazudo/zfb/content';
 import { AppShell } from '../../components/app-shell';
 
 interface ProseFrontmatter {
@@ -6,21 +12,25 @@ interface ProseFrontmatter {
   lang?: string;
 }
 
-export function paths() {
-  return getCollection<ProseFrontmatter>('prose').map((entry) => ({
-    params: { slug: entry.slug },
-    props: { entrySlug: entry.slug },
+export async function paths({ content }: PathsContext) {
+  const entries = await content.list<'prose', ProseFrontmatter>('prose');
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
   }));
 }
 
-export default function ProsePage({ entrySlug }: { entrySlug: string }) {
-  const entry = getEntry<ProseFrontmatter>('prose', entrySlug);
-  if (!entry) throw new Error(`Missing prose entry: ${entrySlug}`);
-  const Content = entry.Content;
-  const path = `/prose/${entrySlug}/`;
+export async function getStaticProps({ content, props }: StaticPropsContext) {
+  const { entry } = props as { entry: EntryMeta<ProseFrontmatter> };
+  return { props: { prepared: await content.prepare<ProseFrontmatter>(entry.ref) } };
+}
+
+export default function ProsePage({ prepared }: { prepared: PreparedEntry<ProseFrontmatter> }) {
+  const Content = prepared.Content;
+  const path = `/prose/${prepared.meta.id}/`;
 
   return (
-    <AppShell title={`${entry.data.title} — zdtp wind`} activePath={path} lang={entry.data.lang}>
+    <AppShell title={`${prepared.meta.data.title} — zdtp wind`} activePath={path} lang={prepared.meta.data.lang}>
       <article class="zfb-prose">
         <Content components={{ ...defaultComponents }} />
       </article>
