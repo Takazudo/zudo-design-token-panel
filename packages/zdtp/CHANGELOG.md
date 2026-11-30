@@ -8,6 +8,13 @@ The format is based on Keep a Changelog, and release notes are generated from th
 
 No unreleased changes yet.
 
+## [0.10.1] - 2026-11-30
+
+### Other Changes
+
+- chore(deps): adopt zfb 8.1.0 in the package, demos and docs host. The optional `@takazudo/zfb` peer stays `^8.0.0`. (2045a5a)
+- chore(doc): move the docs host to zudo-doc 15 and zfb 8 (5011774)
+
 ## [0.10.0] - 2026-11-29
 
 ### Breaking Changes
