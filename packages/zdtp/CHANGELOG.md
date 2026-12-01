@@ -8,6 +8,17 @@ The format is based on Keep a Changelog, and release notes are generated from th
 
 No unreleased changes yet.
 
+## [0.10.2] - 2026-12-01
+
+### Fixed
+
+- fix(test): verify the emitted Wind spacing reference and its computed value after a token override ([#1142](https://github.com/Takazudo/zudo-design-token-panel/issues/1142), 822aa37)
+
+### Other Changes
+
+- chore(deps): adopt ZFB 8.1.2 in the package, demos, and docs host. The optional `@takazudo/zfb` peer stays `^8.0.0`. (fc230c0)
+- chore(doc): move the docs host to zudo-doc and history-server 15.0.1 and published zdtp 0.10.1 ([#1157](https://github.com/Takazudo/zudo-design-token-panel/pull/1157), 1417433)
+
 ## [0.10.1] - 2026-11-30
 
 ### Other Changes
