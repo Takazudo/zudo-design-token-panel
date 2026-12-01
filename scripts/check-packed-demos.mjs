@@ -151,8 +151,28 @@ async function exercise(id, dist) {
     const after = await card.evaluate((element) => getComputedStyle(element).paddingTop);
     if (after !== '40px') throw new Error(`${id} override padding ${after}`);
     if (id === 'zudowind') {
-      const windSpace = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--zw-spacing-card'));
-      if (!windSpace.includes('var(--demo-space-card)')) throw new Error(`Wind spacing token is ${windSpace}`);
+      const { declarations, computed } = await page.evaluate(() => {
+        const token = '--zw-spacing-card';
+        const declarations = [];
+        const rules = Array.from(document.styleSheets).flatMap((sheet) => Array.from(sheet.cssRules));
+        for (const rule of rules) {
+          if ('cssRules' in rule) rules.push(...rule.cssRules);
+          if (rule instanceof CSSStyleRule && document.documentElement.matches(rule.selectorText)) {
+            const value = rule.style.getPropertyValue(token).trim();
+            if (value) declarations.push(value);
+          }
+        }
+        return {
+          declarations,
+          computed: getComputedStyle(document.documentElement).getPropertyValue(token).trim(),
+        };
+      });
+      // Chromium substitutes var() in computed custom properties.
+      if (!declarations.some((value) => /^var\(\s*--demo-space-card\s*\)$/.test(value))) {
+        throw new Error(`Wind spacing declarations: ${JSON.stringify(declarations)}`);
+      }
+      if (computed !== '40px') throw new Error(`Wind spacing token computed to ${computed}`);
+      console.log(`Wind spacing: ${declarations.join(', ')} resolves to ${computed}`);
     } else {
       const classes = await page.evaluate(() => ({
         card: document.querySelector('[data-token-card] h1')?.className,
