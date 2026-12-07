@@ -29,12 +29,12 @@
     "@takazudo/zfb-runtime": "8.2.0",
     "@takazudo/zfb-adapter-cloudflare": "8.2.0",
     "@takazudo/zfb-md-wasm": "8.2.0",
-    "@takazudo/zudo-doc": "15.0.3",
+    "@takazudo/zudo-doc": "16.0.0",
     "zod": "^4.3.6",
     "diff": "^8.0.3",
-    "@takazudo/zdtp": "0.10.3",
+    "@takazudo/zdtp": "0.10.4",
     "minisearch": "^7.2.0",
-    "@takazudo/zudo-doc-history-server": "15.0.3"
+    "@takazudo/zudo-doc-history-server": "16.0.0"
   },
   "devDependencies": {
     "typescript": "^5.9.0",
