@@ -132,16 +132,32 @@ SPA navigation and panel persistence. Run
 zudo-doc 5 legacy host and its fixture were removed in #1140; backward
 compatibility with that host is no longer checked.
 
-The scheduled `.github/workflows/consumer-drift.yml` workflow installs the
-latest zudo-doc for the consumer-manifest contract check, on the Node range
-that release declares in `engines.node`, so an upstream engine bump does not
-masquerade as manifest drift. Its packed-demo matrix runs on
-the same weekly schedule (and on dispatch). Each leg installs this commit's
-packed panel into an isolated copy of `demos/zudowind` or `demos/cssmodules`,
-outside workspace resolution, and fails unless the installed version and
-`dist/` hash match the tarball. It then builds that demo and checks the styling
-chain in a browser. It is not a required check on ordinary panel PRs.
-Failures open or update one deduplicated issue per job.
+The scheduled `.github/workflows/consumer-drift.yml` workflow resolves the
+latest published `@takazudo/zudo-doc` once and installs that exact version in a
+temporary consumer outside the pnpm workspace. It installs the matching
+`@takazudo/zudo-doc-history-server` when that version is published; otherwise
+it resolves the latest history-server once and records that exact version.
+Registry and network errors fail setup. The consumer runs on a Node version
+compatible with those packages, using the upstream range policy: an unbounded
+range such as `>=24` is pinned to its lowest admitted major, and a bounded
+range such as `>=24 <25` is passed through. The job logs the declared ranges
+and the actual runtime. `scripts/vendor-consumer-manifest.mjs` loads the public
+`design-token-panel-config` export from that consumer and generates the light
+and dark configs. With no arguments it still vendors from the local `doc/`
+install. The probe checks that the generated source version matches the
+resolved release and that this run wrote the file the contract consumes, so a
+stale committed fixture cannot pass. The workspace then installs with its
+exact Node pin, the pinned pnpm, and a frozen lockfile, and runs the
+single-file Chromium contract (`consumer-manifest.browser.test.tsx`) for every
+tab, one heading per tier, and no browser or console errors. The packed-demo
+matrix runs on the same weekly schedule and on manual dispatch. Each leg
+installs this commit's packed panel into an isolated copy of `demos/zudowind`
+or `demos/cssmodules`, outside workspace resolution, and fails unless the
+installed version and `dist/` hash match the tarball. It then builds that demo
+and checks the styling chain in a browser. The workflow is not a required
+check on ordinary panel PRs. Failures open or update one deduplicated issue
+per job. A manifest failure reports the stage (setup, extraction, or browser
+assertion), the package and runtime versions, the commit, and the run URL.
 
 The `doc/` workspace pins an exact published `@takazudo/zdtp` version
 (currently 0.10.0). When it moves, update the getting-started pages from the
