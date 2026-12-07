@@ -3,11 +3,11 @@ import { defineConfig, mergeConfig } from 'vitest/config';
 import { playwright } from '@vitest/browser-playwright';
 import viteConfig from './vite.config';
 
-// Node 26 exposes an experimental global `localStorage` that stays undefined
+// Node 26.13.1 exposes an experimental global `localStorage` that stays undefined
 // unless `--localstorage-file` is set. That getter is what jsdom would install
 // over, so `window.localStorage` is undefined and unit tests crash. Turn the
 // experimental API off before workers spawn; jsdom then provides Storage.
-// The workspace engines range is Node 26, where this flag exists.
+// The workspace pins Node 26.13.1, where this flag exists.
 const nodeWebStorageFlag = '--no-experimental-webstorage';
 if (!process.env.NODE_OPTIONS?.includes(nodeWebStorageFlag)) {
   process.env.NODE_OPTIONS = [process.env.NODE_OPTIONS, nodeWebStorageFlag].filter(Boolean).join(' ');

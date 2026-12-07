@@ -55,7 +55,7 @@ node scripts/release/release.mjs preflight --route pr       # branch + PR (Codex
 node scripts/release/release.mjs status                     # state of the version currently in package.json
 ```
 
-`preflight` checks the checkout kind, clean state, Node 26 and the pinned pnpm,
+`preflight` checks the checkout kind, clean state, Node 26.13.1 and the pinned pnpm,
 installed dependencies, reachability of `github.com` and `registry.npmjs.org`,
 and `gh` authentication plus the reported repository permissions. A successful
 clone or `gh auth status` does **not** prove write rights. The tag push, PR
@@ -634,7 +634,7 @@ Use a Codex Cloud environment for `Takazudo/zudo-design-token-panel` with:
   pnpm install --frozen-lockfile
   ```
 
-  Node 26 is required (`engines: >=26 <27`). Choose it in the environment's
+  Node 26.13.1 is required (`engines: 26.13.1`). Choose it in the environment's
   runtime settings if it is not the default.
 - **Internet access during the task:** the release flow needs
   `registry.npmjs.org` (reads and `npm diff`), `github.com` and

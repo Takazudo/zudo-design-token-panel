@@ -198,7 +198,7 @@ importers:
         version: 2.1.6
       wrangler:
         specifier: ^4.149.0
-        version: 4.149.0
+        version: 4.149.0(@types/node@26.6.11)
 
   demos/cssmodules:
     dependencies:
@@ -213,8 +213,8 @@ importers:
         version: 8.1.4(@takazudo/zfb@8.1.4)
     devDependencies:
       '@types/node':
-        specifier: ^22.0.0
-        version: 22.19.17
+        specifier: ^26.6.11
+        version: 26.6.11
       concurrently:
         specifier: ^9.2.5
         version: 9.2.5
@@ -235,8 +235,8 @@ importers:
         version: 8.1.4(@takazudo/zfb@8.1.4)
     devDependencies:
       '@types/node':
-        specifier: ^22.0.0
-        version: 22.19.17
+        specifier: ^26.6.11
+        version: 26.6.11
       concurrently:
         specifier: ^9.2.5
         version: 9.2.5
@@ -257,13 +257,13 @@ importers:
         version: 8.1.4
       '@takazudo/zfb-md-wasm':
         specifier: 8.1.4
-        version: 8.1.4
+        version: 8.1.4(supports-color@10.2.2)
       '@takazudo/zfb-runtime':
         specifier: 8.1.4
         version: 8.1.4(@takazudo/zfb@8.1.4)
       '@takazudo/zudo-doc':
         specifier: 15.0.3
-        version: 15.0.3(@takazudo/zdtp@0.10.3(@takazudo/zfb@8.1.4))(@takazudo/zfb-md-wasm@8.1.4)(@takazudo/zfb-runtime@8.1.4(@takazudo/zfb@8.1.4))(@takazudo/zfb@8.1.4)(@takazudo/zudo-doc-history-server@15.0.3)(@types/node@22.19.17)(diff@8.0.4)(zod@4.6.7)
+        version: 15.0.3(@takazudo/zdtp@0.10.3(@takazudo/zfb@8.1.4))(@takazudo/zfb-md-wasm@8.1.4(supports-color@10.2.2))(@takazudo/zfb-runtime@8.1.4(@takazudo/zfb@8.1.4))(@takazudo/zfb@8.1.4)(@takazudo/zudo-doc-history-server@15.0.3)(@types/node@26.6.11)(diff@8.0.4)(zod@4.6.7)
       '@takazudo/zudo-doc-history-server':
         specifier: 15.0.3
         version: 15.0.3
@@ -278,14 +278,14 @@ importers:
         version: 4.6.7
     devDependencies:
       '@types/node':
-        specifier: ^22.0.0
-        version: 22.19.17
+        specifier: ^26.6.11
+        version: 26.6.11
       html-validate:
         specifier: ^10.0.0
         version: 10.17.0(vitest@4.1.11)
       linkinator:
         specifier: ^6.0.0
-        version: 6.3.0
+        version: 6.3.0(supports-color@10.2.2)
       npm-run-all2:
         specifier: ^7.0.2
         version: 7.0.2
@@ -318,14 +318,14 @@ importers:
         specifier: ^4.0.1
         version: 4.0.1
       '@types/node':
-        specifier: ^22.0.0
-        version: 22.19.17
+        specifier: ^26.6.11
+        version: 26.6.11
       '@vitest/browser-playwright':
         specifier: 4.1.11
-        version: 4.1.11(playwright@1.60.0)(vite@7.3.7(@types/node@22.19.17)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.11)
+        version: 4.1.11(playwright@1.60.0)(vite@7.3.7(@types/node@26.6.11)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.11)
       jsdom:
         specifier: ^25.0.0
-        version: 25.0.1
+        version: 25.0.1(supports-color@10.2.2)
       oxlint:
         specifier: ^1.0.0
         version: 1.72.0
@@ -337,10 +337,10 @@ importers:
         version: 5.9.3
       vite:
         specifier: ^7.3.7
-        version: 7.3.7(@types/node@22.19.17)(tsx@4.23.15)(yaml@2.9.1)
+        version: 7.3.7(@types/node@26.6.11)(tsx@4.23.15)(yaml@2.9.1)
       vitest:
         specifier: ^4.1.11
-        version: 4.1.11(@types/node@22.19.17)(@vitest/browser-playwright@4.1.11)(jsdom@25.0.1)(vite@7.3.7(@types/node@22.19.17)(tsx@4.23.15)(yaml@2.9.1))
+        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(jsdom@25.0.1(supports-color@10.2.2))(vite@7.3.7(@types/node@26.6.11)(tsx@4.23.15)(yaml@2.9.1))
 
 packages:
 
@@ -1534,8 +1534,8 @@ packages:
   '@types/ms@2.1.0':
     resolution: {integrity: sha512-GsCCIZDE/p3i96vtEqx+7dBUGXrc7zeSK3wwPHIaRThS+9OhWIXRqzs4d6k1SVU8g91DrNRWxWUGhp5KXQb2VA==}
 
-  '@types/node@22.19.17':
-    resolution: {integrity: sha512-wGdMcf+vPYM6jikpS/qhg6WiqSV/OhG+jeeHT/KlVqxYfD40iYJf9/AE1uQxVWFvU7MipKRkRv8NSHiCGgPr8Q==}
+  '@types/node@26.6.11':
+    resolution: {integrity: sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ==}
 
   '@types/unist@2.0.11':
     resolution: {integrity: sha512-CmBKiL6NNo/OqgmMn95Fk9Whlp2mtvIv+KNpQKN2F4SjvrEesubTRWGYSg+BnWZOnlCaSTU1sMpsBOzgbYhnsA==}
@@ -2669,8 +2669,8 @@ packages:
     engines: {node: '>=14.17'}
     hasBin: true
 
-  undici-types@6.21.0:
-    resolution: {integrity: sha512-iwDZqg0QAGrg9Rav5H4n0M64c3mkR59cJ6wQp+7C4nI0gsmExaedaYLNO44eT4AtBBwjbTiGPMlt2Md0T9H9JQ==}
+  undici-types@8.9.0:
+    resolution: {integrity: sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==}
 
   undici@7.29.1:
     resolution: {integrity: sha512-RYONW2MeafgYlkVOKYKkA/Ag7BmXqgIWCa8t1m0JcxrQg9pI9lEqRhAOruOBCbAohOa/gkCF+iPi9hrgvTzu6Q==}
@@ -3270,123 +3270,123 @@ snapshots:
 
   '@inquirer/ansi@2.1.1': {}
 
-  '@inquirer/checkbox@5.3.1(@types/node@22.19.17)':
+  '@inquirer/checkbox@5.3.1(@types/node@26.6.11)':
     dependencies:
       '@inquirer/ansi': 2.1.1
-      '@inquirer/core': 12.1.1(@types/node@22.19.17)
+      '@inquirer/core': 12.1.1(@types/node@26.6.11)
       '@inquirer/figures': 2.1.1
-      '@inquirer/type': 4.3.1(@types/node@22.19.17)
+      '@inquirer/type': 4.3.1(@types/node@26.6.11)
     optionalDependencies:
-      '@types/node': 22.19.17
+      '@types/node': 26.6.11
 
-  '@inquirer/confirm@6.4.1(@types/node@22.19.17)':
+  '@inquirer/confirm@6.4.1(@types/node@26.6.11)':
     dependencies:
-      '@inquirer/core': 12.1.1(@types/node@22.19.17)
-      '@inquirer/type': 4.3.1(@types/node@22.19.17)
+      '@inquirer/core': 12.1.1(@types/node@26.6.11)
+      '@inquirer/type': 4.3.1(@types/node@26.6.11)
     optionalDependencies:
-      '@types/node': 22.19.17
+      '@types/node': 26.6.11
 
-  '@inquirer/core@12.1.1(@types/node@22.19.17)':
+  '@inquirer/core@12.1.1(@types/node@26.6.11)':
     dependencies:
       '@inquirer/ansi': 2.1.1
       '@inquirer/figures': 2.1.1
-      '@inquirer/type': 4.3.1(@types/node@22.19.17)
+      '@inquirer/type': 4.3.1(@types/node@26.6.11)
       cli-width: 4.1.0
       fast-string-width: 3.0.2
       fast-wrap-ansi: 0.2.2
       mute-stream: 3.0.0
       signal-exit: 4.1.0
     optionalDependencies:
-      '@types/node': 22.19.17
+      '@types/node': 26.6.11
 
-  '@inquirer/editor@5.5.0(@types/node@22.19.17)':
+  '@inquirer/editor@5.5.0(@types/node@26.6.11)':
     dependencies:
-      '@inquirer/core': 12.1.1(@types/node@22.19.17)
-      '@inquirer/external-editor': 3.1.1(@types/node@22.19.17)
-      '@inquirer/type': 4.3.1(@types/node@22.19.17)
+      '@inquirer/core': 12.1.1(@types/node@26.6.11)
+      '@inquirer/external-editor': 3.1.1(@types/node@26.6.11)
+      '@inquirer/type': 4.3.1(@types/node@26.6.11)
     optionalDependencies:
-      '@types/node': 22.19.17
+      '@types/node': 26.6.11
 
-  '@inquirer/expand@5.2.1(@types/node@22.19.17)':
+  '@inquirer/expand@5.2.1(@types/node@26.6.11)':
     dependencies:
-      '@inquirer/core': 12.1.1(@types/node@22.19.17)
-      '@inquirer/type': 4.3.1(@types/node@22.19.17)
+      '@inquirer/core': 12.1.1(@types/node@26.6.11)
+      '@inquirer/type': 4.3.1(@types/node@26.6.11)
     optionalDependencies:
-      '@types/node': 22.19.17
+      '@types/node': 26.6.11
 
-  '@inquirer/external-editor@3.1.1(@types/node@22.19.17)':
+  '@inquirer/external-editor@3.1.1(@types/node@26.6.11)':
     dependencies:
       chardet: 2.2.0
       iconv-lite: 0.7.3
     optionalDependencies:
-      '@types/node': 22.19.17
+      '@types/node': 26.6.11
 
   '@inquirer/figures@2.1.1': {}
 
-  '@inquirer/input@5.2.1(@types/node@22.19.17)':
+  '@inquirer/input@5.2.1(@types/node@26.6.11)':
     dependencies:
-      '@inquirer/core': 12.1.1(@types/node@22.19.17)
-      '@inquirer/type': 4.3.1(@types/node@22.19.17)
+      '@inquirer/core': 12.1.1(@types/node@26.6.11)
+      '@inquirer/type': 4.3.1(@types/node@26.6.11)
     optionalDependencies:
-      '@types/node': 22.19.17
+      '@types/node': 26.6.11
 
-  '@inquirer/number@4.3.1(@types/node@22.19.17)':
+  '@inquirer/number@4.3.1(@types/node@26.6.11)':
     dependencies:
-      '@inquirer/core': 12.1.1(@types/node@22.19.17)
-      '@inquirer/type': 4.3.1(@types/node@22.19.17)
+      '@inquirer/core': 12.1.1(@types/node@26.6.11)
+      '@inquirer/type': 4.3.1(@types/node@26.6.11)
     optionalDependencies:
-      '@types/node': 22.19.17
+      '@types/node': 26.6.11
 
-  '@inquirer/password@5.3.1(@types/node@22.19.17)':
-    dependencies:
-      '@inquirer/ansi': 2.1.1
-      '@inquirer/core': 12.1.1(@types/node@22.19.17)
-      '@inquirer/type': 4.3.1(@types/node@22.19.17)
-    optionalDependencies:
-      '@types/node': 22.19.17
-
-  '@inquirer/prompts@8.8.1(@types/node@22.19.17)':
-    dependencies:
-      '@inquirer/checkbox': 5.3.1(@types/node@22.19.17)
-      '@inquirer/confirm': 6.4.1(@types/node@22.19.17)
-      '@inquirer/editor': 5.5.0(@types/node@22.19.17)
-      '@inquirer/expand': 5.2.1(@types/node@22.19.17)
-      '@inquirer/input': 5.2.1(@types/node@22.19.17)
-      '@inquirer/number': 4.3.1(@types/node@22.19.17)
-      '@inquirer/password': 5.3.1(@types/node@22.19.17)
-      '@inquirer/rawlist': 5.4.1(@types/node@22.19.17)
-      '@inquirer/search': 4.4.1(@types/node@22.19.17)
-      '@inquirer/select': 5.3.1(@types/node@22.19.17)
-    optionalDependencies:
-      '@types/node': 22.19.17
-
-  '@inquirer/rawlist@5.4.1(@types/node@22.19.17)':
-    dependencies:
-      '@inquirer/core': 12.1.1(@types/node@22.19.17)
-      '@inquirer/type': 4.3.1(@types/node@22.19.17)
-    optionalDependencies:
-      '@types/node': 22.19.17
-
-  '@inquirer/search@4.4.1(@types/node@22.19.17)':
-    dependencies:
-      '@inquirer/core': 12.1.1(@types/node@22.19.17)
-      '@inquirer/figures': 2.1.1
-      '@inquirer/type': 4.3.1(@types/node@22.19.17)
-    optionalDependencies:
-      '@types/node': 22.19.17
-
-  '@inquirer/select@5.3.1(@types/node@22.19.17)':
+  '@inquirer/password@5.3.1(@types/node@26.6.11)':
     dependencies:
       '@inquirer/ansi': 2.1.1
-      '@inquirer/core': 12.1.1(@types/node@22.19.17)
-      '@inquirer/figures': 2.1.1
-      '@inquirer/type': 4.3.1(@types/node@22.19.17)
+      '@inquirer/core': 12.1.1(@types/node@26.6.11)
+      '@inquirer/type': 4.3.1(@types/node@26.6.11)
     optionalDependencies:
-      '@types/node': 22.19.17
+      '@types/node': 26.6.11
 
-  '@inquirer/type@4.3.1(@types/node@22.19.17)':
+  '@inquirer/prompts@8.8.1(@types/node@26.6.11)':
+    dependencies:
+      '@inquirer/checkbox': 5.3.1(@types/node@26.6.11)
+      '@inquirer/confirm': 6.4.1(@types/node@26.6.11)
+      '@inquirer/editor': 5.5.0(@types/node@26.6.11)
+      '@inquirer/expand': 5.2.1(@types/node@26.6.11)
+      '@inquirer/input': 5.2.1(@types/node@26.6.11)
+      '@inquirer/number': 4.3.1(@types/node@26.6.11)
+      '@inquirer/password': 5.3.1(@types/node@26.6.11)
+      '@inquirer/rawlist': 5.4.1(@types/node@26.6.11)
+      '@inquirer/search': 4.4.1(@types/node@26.6.11)
+      '@inquirer/select': 5.3.1(@types/node@26.6.11)
     optionalDependencies:
-      '@types/node': 22.19.17
+      '@types/node': 26.6.11
+
+  '@inquirer/rawlist@5.4.1(@types/node@26.6.11)':
+    dependencies:
+      '@inquirer/core': 12.1.1(@types/node@26.6.11)
+      '@inquirer/type': 4.3.1(@types/node@26.6.11)
+    optionalDependencies:
+      '@types/node': 26.6.11
+
+  '@inquirer/search@4.4.1(@types/node@26.6.11)':
+    dependencies:
+      '@inquirer/core': 12.1.1(@types/node@26.6.11)
+      '@inquirer/figures': 2.1.1
+      '@inquirer/type': 4.3.1(@types/node@26.6.11)
+    optionalDependencies:
+      '@types/node': 26.6.11
+
+  '@inquirer/select@5.3.1(@types/node@26.6.11)':
+    dependencies:
+      '@inquirer/ansi': 2.1.1
+      '@inquirer/core': 12.1.1(@types/node@26.6.11)
+      '@inquirer/figures': 2.1.1
+      '@inquirer/type': 4.3.1(@types/node@26.6.11)
+    optionalDependencies:
+      '@types/node': 26.6.11
+
+  '@inquirer/type@4.3.1(@types/node@26.6.11)':
+    optionalDependencies:
+      '@types/node': 26.6.11
 
   '@isaacs/cliui@8.0.2':
     dependencies:
@@ -3621,11 +3621,11 @@ snapshots:
   '@takazudo/zfb-linux-x64-gnu@8.1.4':
     optional: true
 
-  '@takazudo/zfb-md-wasm@8.1.4':
+  '@takazudo/zfb-md-wasm@8.1.4(supports-color@10.2.2)':
     dependencies:
       '@types/mdast': 4.0.4
-      mdast-util-directive: 3.1.0
-      mdast-util-mdx: 3.0.0
+      mdast-util-directive: 3.1.0(supports-color@10.2.2)
+      mdast-util-mdx: 3.0.0(supports-color@10.2.2)
     transitivePeerDependencies:
       - supports-color
 
@@ -3651,9 +3651,9 @@ snapshots:
 
   '@takazudo/zudo-doc-history-server@15.0.3': {}
 
-  '@takazudo/zudo-doc@15.0.3(@takazudo/zdtp@0.10.3(@takazudo/zfb@8.1.4))(@takazudo/zfb-md-wasm@8.1.4)(@takazudo/zfb-runtime@8.1.4(@takazudo/zfb@8.1.4))(@takazudo/zfb@8.1.4)(@takazudo/zudo-doc-history-server@15.0.3)(@types/node@22.19.17)(diff@8.0.4)(zod@4.6.7)':
+  '@takazudo/zudo-doc@15.0.3(@takazudo/zdtp@0.10.3(@takazudo/zfb@8.1.4))(@takazudo/zfb-md-wasm@8.1.4(supports-color@10.2.2))(@takazudo/zfb-runtime@8.1.4(@takazudo/zfb@8.1.4))(@takazudo/zfb@8.1.4)(@takazudo/zudo-doc-history-server@15.0.3)(@types/node@26.6.11)(diff@8.0.4)(zod@4.6.7)':
     dependencies:
-      '@inquirer/prompts': 8.8.1(@types/node@22.19.17)
+      '@inquirer/prompts': 8.8.1(@types/node@26.6.11)
       '@takazudo/zfb': 8.1.4
       '@takazudo/zfb-runtime': 8.1.4(@takazudo/zfb@8.1.4)
       esbuild: 0.28.2
@@ -3668,7 +3668,7 @@ snapshots:
       zod: 4.6.7
     optionalDependencies:
       '@takazudo/zdtp': 0.10.3(@takazudo/zfb@8.1.4)
-      '@takazudo/zfb-md-wasm': 8.1.4
+      '@takazudo/zfb-md-wasm': 8.1.4(supports-color@10.2.2)
       '@takazudo/zudo-doc-history-server': 15.0.3
       diff: 8.0.4
     transitivePeerDependencies:
@@ -3703,37 +3703,37 @@ snapshots:
 
   '@types/ms@2.1.0': {}
 
-  '@types/node@22.19.17':
+  '@types/node@26.6.11':
     dependencies:
-      undici-types: 6.21.0
+      undici-types: 8.9.0
 
   '@types/unist@2.0.11': {}
 
   '@types/unist@3.0.3': {}
 
-  '@vitest/browser-playwright@4.1.11(playwright@1.60.0)(vite@7.3.7(@types/node@22.19.17)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.11)':
+  '@vitest/browser-playwright@4.1.11(playwright@1.60.0)(vite@7.3.7(@types/node@26.6.11)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.11)':
     dependencies:
-      '@vitest/browser': 4.1.11(vite@7.3.7(@types/node@22.19.17)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.11)
-      '@vitest/mocker': 4.1.11(vite@7.3.7(@types/node@22.19.17)(tsx@4.23.15)(yaml@2.9.1))
+      '@vitest/browser': 4.1.11(vite@7.3.7(@types/node@26.6.11)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.11)
+      '@vitest/mocker': 4.1.11(vite@7.3.7(@types/node@26.6.11)(tsx@4.23.15)(yaml@2.9.1))
       playwright: 1.60.0
       tinyrainbow: 3.1.0
-      vitest: 4.1.11(@types/node@22.19.17)(@vitest/browser-playwright@4.1.11)(jsdom@25.0.1)(vite@7.3.7(@types/node@22.19.17)(tsx@4.23.15)(yaml@2.9.1))
+      vitest: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(jsdom@25.0.1(supports-color@10.2.2))(vite@7.3.7(@types/node@26.6.11)(tsx@4.23.15)(yaml@2.9.1))
     transitivePeerDependencies:
       - bufferutil
       - msw
       - utf-8-validate
       - vite
 
-  '@vitest/browser@4.1.11(vite@7.3.7(@types/node@22.19.17)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.11)':
+  '@vitest/browser@4.1.11(vite@7.3.7(@types/node@26.6.11)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.11)':
     dependencies:
       '@blazediff/core': 1.9.1
-      '@vitest/mocker': 4.1.11(vite@7.3.7(@types/node@22.19.17)(tsx@4.23.15)(yaml@2.9.1))
+      '@vitest/mocker': 4.1.11(vite@7.3.7(@types/node@26.6.11)(tsx@4.23.15)(yaml@2.9.1))
       '@vitest/utils': 4.1.11
       magic-string: 0.30.21
       pngjs: 7.0.0
       sirv: 3.0.2
       tinyrainbow: 3.1.0
-      vitest: 4.1.11(@types/node@22.19.17)(@vitest/browser-playwright@4.1.11)(jsdom@25.0.1)(vite@7.3.7(@types/node@22.19.17)(tsx@4.23.15)(yaml@2.9.1))
+      vitest: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(jsdom@25.0.1(supports-color@10.2.2))(vite@7.3.7(@types/node@26.6.11)(tsx@4.23.15)(yaml@2.9.1))
       ws: 8.21.0
     transitivePeerDependencies:
       - bufferutil
@@ -3750,13 +3750,13 @@ snapshots:
       chai: 6.2.2
       tinyrainbow: 3.1.0
 
-  '@vitest/mocker@4.1.11(vite@7.3.7(@types/node@22.19.17)(tsx@4.23.15)(yaml@2.9.1))':
+  '@vitest/mocker@4.1.11(vite@7.3.7(@types/node@26.6.11)(tsx@4.23.15)(yaml@2.9.1))':
     dependencies:
       '@vitest/spy': 4.1.11
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
-      vite: 7.3.7(@types/node@22.19.17)(tsx@4.23.15)(yaml@2.9.1)
+      vite: 7.3.7(@types/node@26.6.11)(tsx@4.23.15)(yaml@2.9.1)
 
   '@vitest/pretty-format@4.1.11':
     dependencies:
@@ -3927,9 +3927,11 @@ snapshots:
       whatwg-mimetype: 4.0.0
       whatwg-url: 14.2.0
 
-  debug@4.4.3:
+  debug@4.4.3(supports-color@10.2.2):
     dependencies:
       ms: 2.1.3
+    optionalDependencies:
+      supports-color: 10.2.2
 
   decimal.js@10.6.0: {}
 
@@ -4127,10 +4129,10 @@ snapshots:
 
   function-bind@1.1.2: {}
 
-  gaxios@6.7.1:
+  gaxios@6.7.1(supports-color@10.2.2):
     dependencies:
       extend: 3.0.2
-      https-proxy-agent: 7.0.6
+      https-proxy-agent: 7.0.6(supports-color@10.2.2)
       is-stream: 2.0.1
       node-fetch: 2.7.0
       uuid: 14.0.0
@@ -4208,7 +4210,7 @@ snapshots:
       prompts: 2.4.2
       semver: 7.8.3
     optionalDependencies:
-      vitest: 4.1.11(@types/node@22.19.17)(@vitest/browser-playwright@4.1.11)(jsdom@25.0.1)(vite@7.3.7(@types/node@22.19.17)(tsx@4.23.15)(yaml@2.9.1))
+      vitest: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(jsdom@25.0.1(supports-color@10.2.2))(vite@7.3.7(@types/node@26.6.11)(tsx@4.23.15)(yaml@2.9.1))
 
   htmlparser2@10.1.0:
     dependencies:
@@ -4217,17 +4219,17 @@ snapshots:
       domutils: 3.2.2
       entities: 7.0.1
 
-  http-proxy-agent@7.0.2:
+  http-proxy-agent@7.0.2(supports-color@10.2.2):
     dependencies:
       agent-base: 7.1.4
-      debug: 4.4.3
+      debug: 4.4.3(supports-color@10.2.2)
     transitivePeerDependencies:
       - supports-color
 
-  https-proxy-agent@7.0.6:
+  https-proxy-agent@7.0.6(supports-color@10.2.2):
     dependencies:
       agent-base: 7.1.4
-      debug: 4.4.3
+      debug: 4.4.3(supports-color@10.2.2)
     transitivePeerDependencies:
       - supports-color
 
@@ -4266,15 +4268,15 @@ snapshots:
     optionalDependencies:
       '@pkgjs/parseargs': 0.11.0
 
-  jsdom@25.0.1:
+  jsdom@25.0.1(supports-color@10.2.2):
     dependencies:
       cssstyle: 4.6.0
       data-urls: 5.0.0
       decimal.js: 10.6.0
       form-data: 4.0.6
       html-encoding-sniffer: 4.0.0
-      http-proxy-agent: 7.0.2
-      https-proxy-agent: 7.0.6
+      http-proxy-agent: 7.0.2(supports-color@10.2.2)
+      https-proxy-agent: 7.0.6(supports-color@10.2.2)
       is-potential-custom-element-name: 1.0.1
       nwsapi: 2.2.23
       parse5: 7.3.0
@@ -4351,11 +4353,11 @@ snapshots:
       lefthook-windows-arm64: 2.1.6
       lefthook-windows-x64: 2.1.6
 
-  linkinator@6.3.0:
+  linkinator@6.3.0(supports-color@10.2.2):
     dependencies:
       chalk: 5.6.2
       escape-html: 1.0.3
-      gaxios: 6.7.1
+      gaxios: 6.7.1(supports-color@10.2.2)
       glob: 10.5.0
       htmlparser2: 10.1.0
       marked: 13.0.3
@@ -4394,13 +4396,13 @@ snapshots:
 
   math-intrinsics@1.1.0: {}
 
-  mdast-util-directive@3.1.0:
+  mdast-util-directive@3.1.0(supports-color@10.2.2):
     dependencies:
       '@types/mdast': 4.0.4
       '@types/unist': 3.0.3
       ccount: 2.0.1
       devlop: 1.1.0
-      mdast-util-from-markdown: 2.0.3
+      mdast-util-from-markdown: 2.0.3(supports-color@10.2.2)
       mdast-util-to-markdown: 2.1.2
       parse-entities: 4.0.2
       stringify-entities: 4.0.4
@@ -4408,14 +4410,14 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  mdast-util-from-markdown@2.0.3:
+  mdast-util-from-markdown@2.0.3(supports-color@10.2.2):
     dependencies:
       '@types/mdast': 4.0.4
       '@types/unist': 3.0.3
       decode-named-character-reference: 1.3.0
       devlop: 1.1.0
       mdast-util-to-string: 4.0.0
-      micromark: 4.0.2
+      micromark: 4.0.2(supports-color@10.2.2)
       micromark-util-decode-numeric-character-reference: 2.0.2
       micromark-util-decode-string: 2.0.1
       micromark-util-normalize-identifier: 2.0.1
@@ -4425,18 +4427,18 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  mdast-util-mdx-expression@2.0.1:
+  mdast-util-mdx-expression@2.0.1(supports-color@10.2.2):
     dependencies:
       '@types/estree-jsx': 1.0.5
       '@types/hast': 3.0.4
       '@types/mdast': 4.0.4
       devlop: 1.1.0
-      mdast-util-from-markdown: 2.0.3
+      mdast-util-from-markdown: 2.0.3(supports-color@10.2.2)
       mdast-util-to-markdown: 2.1.2
     transitivePeerDependencies:
       - supports-color
 
-  mdast-util-mdx-jsx@3.2.0:
+  mdast-util-mdx-jsx@3.2.0(supports-color@10.2.2):
     dependencies:
       '@types/estree-jsx': 1.0.5
       '@types/hast': 3.0.4
@@ -4444,7 +4446,7 @@ snapshots:
       '@types/unist': 3.0.3
       ccount: 2.0.1
       devlop: 1.1.0
-      mdast-util-from-markdown: 2.0.3
+      mdast-util-from-markdown: 2.0.3(supports-color@10.2.2)
       mdast-util-to-markdown: 2.1.2
       parse-entities: 4.0.2
       stringify-entities: 4.0.4
@@ -4453,23 +4455,23 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  mdast-util-mdx@3.0.0:
+  mdast-util-mdx@3.0.0(supports-color@10.2.2):
     dependencies:
-      mdast-util-from-markdown: 2.0.3
-      mdast-util-mdx-expression: 2.0.1
-      mdast-util-mdx-jsx: 3.2.0
-      mdast-util-mdxjs-esm: 2.0.1
+      mdast-util-from-markdown: 2.0.3(supports-color@10.2.2)
+      mdast-util-mdx-expression: 2.0.1(supports-color@10.2.2)
+      mdast-util-mdx-jsx: 3.2.0(supports-color@10.2.2)
+      mdast-util-mdxjs-esm: 2.0.1(supports-color@10.2.2)
       mdast-util-to-markdown: 2.1.2
     transitivePeerDependencies:
       - supports-color
 
-  mdast-util-mdxjs-esm@2.0.1:
+  mdast-util-mdxjs-esm@2.0.1(supports-color@10.2.2):
     dependencies:
       '@types/estree-jsx': 1.0.5
       '@types/hast': 3.0.4
       '@types/mdast': 4.0.4
       devlop: 1.1.0
-      mdast-util-from-markdown: 2.0.3
+      mdast-util-from-markdown: 2.0.3(supports-color@10.2.2)
       mdast-util-to-markdown: 2.1.2
     transitivePeerDependencies:
       - supports-color
@@ -4610,10 +4612,10 @@ snapshots:
 
   micromark-util-types@2.0.2: {}
 
-  micromark@4.0.2:
+  micromark@4.0.2(supports-color@10.2.2):
     dependencies:
       '@types/debug': 4.1.13
-      debug: 4.4.3
+      debug: 4.4.3(supports-color@10.2.2)
       decode-named-character-reference: 1.3.0
       devlop: 1.1.0
       micromark-core-commonmark: 2.0.3
@@ -4640,10 +4642,10 @@ snapshots:
 
   mime@4.1.0: {}
 
-  miniflare@5.20261006.1-alpha:
+  miniflare@5.20261006.1-alpha(@types/node@26.6.11):
     dependencies:
       '@cspotcode/source-map-support': 0.8.1
-      sharp: 0.35.5
+      sharp: 0.35.5(@types/node@26.6.11)
       undici: 7.29.1
       workerd: 1.20261006.1
       ws: 8.21.0
@@ -4878,7 +4880,7 @@ snapshots:
 
   server-destroy@1.0.1: {}
 
-  sharp@0.35.5:
+  sharp@0.35.5(@types/node@26.6.11):
     dependencies:
       '@img/colour': 1.1.0
       detect-libc: 2.1.2
@@ -4909,6 +4911,7 @@ snapshots:
       '@img/sharp-win32-arm64': 0.35.5
       '@img/sharp-win32-ia32': 0.35.5
       '@img/sharp-win32-x64': 0.35.5
+      '@types/node': 26.6.11
 
   shebang-command@2.0.0:
     dependencies:
@@ -5039,7 +5042,7 @@ snapshots:
 
   typescript@5.9.3: {}
 
-  undici-types@6.21.0: {}
+  undici-types@8.9.0: {}
 
   undici@7.29.1: {}
 
@@ -5079,7 +5082,7 @@ snapshots:
       '@types/unist': 3.0.3
       unist-util-stringify-position: 4.0.0
 
-  vite@7.3.7(@types/node@22.19.17)(tsx@4.23.15)(yaml@2.9.1):
+  vite@7.3.7(@types/node@26.6.11)(tsx@4.23.15)(yaml@2.9.1):
     dependencies:
       esbuild: 0.28.1
       fdir: 6.5.0(picomatch@4.0.4)
@@ -5088,15 +5091,15 @@ snapshots:
       rollup: 4.60.2
       tinyglobby: 0.2.16
     optionalDependencies:
-      '@types/node': 22.19.17
+      '@types/node': 26.6.11
       fsevents: 2.3.3
       tsx: 4.23.15
       yaml: 2.9.1
 
-  vitest@4.1.11(@types/node@22.19.17)(@vitest/browser-playwright@4.1.11)(jsdom@25.0.1)(vite@7.3.7(@types/node@22.19.17)(tsx@4.23.15)(yaml@2.9.1)):
+  vitest@4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(jsdom@25.0.1(supports-color@10.2.2))(vite@7.3.7(@types/node@26.6.11)(tsx@4.23.15)(yaml@2.9.1)):
     dependencies:
       '@vitest/expect': 4.1.11
-      '@vitest/mocker': 4.1.11(vite@7.3.7(@types/node@22.19.17)(tsx@4.23.15)(yaml@2.9.1))
+      '@vitest/mocker': 4.1.11(vite@7.3.7(@types/node@26.6.11)(tsx@4.23.15)(yaml@2.9.1))
       '@vitest/pretty-format': 4.1.11
       '@vitest/runner': 4.1.11
       '@vitest/snapshot': 4.1.11
@@ -5113,12 +5116,12 @@ snapshots:
       tinyexec: 1.1.1
       tinyglobby: 0.2.16
       tinyrainbow: 3.1.0
-      vite: 7.3.7(@types/node@22.19.17)(tsx@4.23.15)(yaml@2.9.1)
+      vite: 7.3.7(@types/node@26.6.11)(tsx@4.23.15)(yaml@2.9.1)
       why-is-node-running: 2.3.0
     optionalDependencies:
-      '@types/node': 22.19.17
-      '@vitest/browser-playwright': 4.1.11(playwright@1.60.0)(vite@7.3.7(@types/node@22.19.17)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.11)
-      jsdom: 25.0.1
+      '@types/node': 26.6.11
+      '@vitest/browser-playwright': 4.1.11(playwright@1.60.0)(vite@7.3.7(@types/node@26.6.11)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.11)
+      jsdom: 25.0.1(supports-color@10.2.2)
     transitivePeerDependencies:
       - msw
 
@@ -5167,13 +5170,13 @@ snapshots:
       '@cloudflare/workerd-linux-arm64': 1.20261006.1
       '@cloudflare/workerd-windows-64': 1.20261006.1
 
-  wrangler@4.149.0:
+  wrangler@4.149.0(@types/node@26.6.11):
     dependencies:
       '@cloudflare/kv-asset-handler': 0.5.0
       '@cloudflare/unenv-preset': 2.16.2(unenv@2.0.0-rc.24)(workerd@1.20261006.1)
       blake3-wasm: 2.1.5
       esbuild: 0.28.2
-      miniflare: 5.20261006.1-alpha
+      miniflare: 5.20261006.1-alpha(@types/node@26.6.11)
       path-to-regexp: 6.3.0
       unenv: 2.0.0-rc.24
       workerd: 1.20261006.1
