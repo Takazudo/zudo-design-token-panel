@@ -113,7 +113,7 @@ install lock, and generated build output are removed when the dev command
 exits. The committed `doc/package.json` and root lockfile are never modified.
 
 The override belongs in the temporary `pnpm-workspace.yaml` rather than a
-package-level `pnpm` field because pnpm 11 no longer reads that package.json
+package-level `pnpm` field because pnpm 12 does not read that package.json
 configuration. The script also verifies that the scratch site resolved the
 packed panel version and the current ZFB/zudo-doc family. The native host
 does not render with Preact or require a shared host/panel Preact installation.

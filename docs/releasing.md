@@ -55,7 +55,7 @@ node scripts/release/release.mjs preflight --route pr       # branch + PR (Codex
 node scripts/release/release.mjs status                     # state of the version currently in package.json
 ```
 
-`preflight` checks the checkout kind, clean state, Node 24 and the pinned pnpm,
+`preflight` checks the checkout kind, clean state, Node 26 and the pinned pnpm,
 installed dependencies, reachability of `github.com` and `registry.npmjs.org`,
 and `gh` authentication plus the reported repository permissions. A successful
 clone or `gh auth status` does **not** prove write rights. The tag push, PR
@@ -604,7 +604,7 @@ working.
 `npm dist-tag` starts there. It refuses to change dist-tags while any
 `release.yml` run is unfinished. It deliberately does not share the release
 publish concurrency group, because joining that group could cancel a queued
-release publish. `release.yml` publishes with pnpm 11.3.0, which
+release publish. `release.yml` publishes with pnpm 12.26.0, which
 performs the OIDC exchange itself.
 
 ### Troubleshooting OIDC
@@ -630,11 +630,11 @@ Use a Codex Cloud environment for `Takazudo/zudo-design-token-panel` with:
 
   ```bash
   corepack enable
-  corepack prepare pnpm@11.3.0 --activate
+  corepack prepare pnpm@12.26.0 --activate
   pnpm install --frozen-lockfile
   ```
 
-  Node 24 is required (`engines: >=24 <25`). Choose it in the environment's
+  Node 26 is required (`engines: >=26 <27`). Choose it in the environment's
   runtime settings if it is not the default.
 - **Internet access during the task:** the release flow needs
   `registry.npmjs.org` (reads and `npm diff`), `github.com` and

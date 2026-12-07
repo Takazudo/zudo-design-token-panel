@@ -208,7 +208,7 @@ export function assertNoLongLivedNpmToken(env) {
 }
 
 /**
- * Inspect pnpm publish output. pnpm 11 tries OIDC first and logs
+ * Inspect pnpm publish output. pnpm 12 tries OIDC first and logs
  * "Skipped OIDC" when the exchange fails, then falls back to whatever token
  * the .npmrc names. Treat that warning as a failed authentication, even if a
  * fallback somehow succeeded.
