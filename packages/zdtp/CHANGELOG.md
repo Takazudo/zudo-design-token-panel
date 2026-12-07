@@ -8,6 +8,15 @@ The format is based on Keep a Changelog, and release notes are generated from th
 
 No unreleased changes yet.
 
+## [0.10.4] - 2026-12-07
+
+### Other Changes
+
+- chore(doc): adopt zudo-doc 15.0.3 and zdtp 0.10.3. ([#1166](https://github.com/Takazudo/zudo-design-token-panel/pull/1166), 1b2a678)
+- chore: move the workspace toolchain to Node 26.13.1 and pnpm 12.26.0. The published package still accepts Node >=24. (da7c2f4)
+- ci: split the zudo-doc manifest probe across Node toolchains. ([#1169](https://github.com/Takazudo/zudo-design-token-panel/pull/1169), b0f1a8b)
+- chore(deps): adopt ZFB 8.2.0 in the package, demos, and docs host. The optional `@takazudo/zfb` peer stays `^8.0.0`. (c909ecd)
+
 ## [0.10.3] - 2026-12-02
 
 ### Other Changes
