@@ -127,7 +127,7 @@ jobs:
 
   release-tooling:
     name: Release helper tests
-    # scripts/release/ and the prune script are dependency-free; no install needed.
+    # scripts/release/, the prune script, and the manifest-toolchain script are dependency-free; no install needed.
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -141,7 +141,7 @@ jobs:
           package-manager-cache: false
 
       - name: Release helper and dist-tag prune tests
-        run: node --test 'scripts/release/*.test.mjs' scripts/prune-stale-next-dist-tag.test.mjs
+        run: node --test 'scripts/release/*.test.mjs' scripts/prune-stale-next-dist-tag.test.mjs scripts/consumer-manifest-toolchain.test.mjs
 
   consumer-smoke:
     name: Consumer smoke (current doc host)

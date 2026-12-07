@@ -25,102 +25,214 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
 
-      # The job tracks the latest zudo-doc, so it must run on the Node range
-      # that release declares (zudo-doc 7.0.0 moved to ">=24 <25"); otherwise an
-      # upstream engine bump fails the install and masquerades as manifest drift.
-      - name: Resolve the latest zudo-doc version and Node engine
-        id: zudo-doc
+      # The workspace Node pin and the published zudo-doc range are independent.
+      # Resolve both here, then install the published packages outside the
+      # pnpm workspace on a Node those packages accept. The Chromium contract
+      # later reinstalls the workspace on its own pin.
+      - name: Check the pinned pnpm and workspace Node
+        id: pnpm-pin
         shell: bash
         run: |
           set -euo pipefail
-          version="$(npm view @takazudo/zudo-doc@latest version)"
-          range="$(npm view "@takazudo/zudo-doc@${version}" engines.node)"
-          echo "zudo-doc ${version} engines.node: ${range:-<none>}"
-          history_range="$(npm view "@takazudo/zudo-doc-history-server@${version}" engines.node 2>/dev/null || echo '<unpublished>')"
-          echo "history-server ${version} engines.node: ${history_range:-<none>}"
-          echo "zudo-doc ${version} peerDependencies:"
-          npm view "@takazudo/zudo-doc@${version}" peerDependencies
+          pins="$(node scripts/consumer-manifest-toolchain.mjs workspace-pin)"
+          printf '%s\n' "$pins" >> "$GITHUB_OUTPUT"
+          package_manager="$(printf '%s\n' "$pins" | sed -n 's/^package-manager=//p')"
+          actual="$(pnpm -v)"
+          node scripts/consumer-manifest-toolchain.mjs assert-pnpm \
+            "--version=${actual}" \
+            "--package-manager=${package_manager}"
 
-          unbounded_re='^(>=?)[[:space:]]*v?([0-9]+)'
-          if [ -z "$range" ] || [ "$range" = "undefined" ]; then
-            range=22
-          elif [[ "$range" != *"<"* && "$range" != *"||"* && "$range" =~ $unbounded_re ]]; then
-            # Unbounded (">=24"): pin the lowest admitted major instead of the newest Node.
-            major="${BASH_REMATCH[2]}"
-            if [ "${BASH_REMATCH[1]}" = ">" ]; then major=$((major + 1)); fi
-            range="$major"
-          fi
-          echo "Resolved Node range: ${range}"
-          echo "version=${version}" >> "$GITHUB_OUTPUT"
-          echo "node-range=${range}" >> "$GITHUB_OUTPUT"
+      - name: Resolve the published zudo-doc toolchain
+        id: resolve
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/consumer-manifest-toolchain.mjs resolve >> "$GITHUB_OUTPUT"
 
-      - name: Setup Node.js
+      - name: Setup the consumer Node.js
+        id: consumer-node
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
-          node-version: ${{ steps.zudo-doc.outputs.node-range }}
+          node-version: "${{ steps.resolve.outputs.node-range }}"
 
-      - name: Record the installed Node version
-        id: node
+      - name: Record the consumer Node runtime
+        id: consumer-runtime
+        shell: bash
+        env:
+          NODE_RANGE: "${{ steps.resolve.outputs.node-range }}"
+          ZUDO_DOC_VERSION: "${{ steps.resolve.outputs.zudo-doc-version }}"
+          ZUDO_DOC_RANGE: "${{ steps.resolve.outputs.zudo-doc-range }}"
+          HISTORY_VERSION: "${{ steps.resolve.outputs.history-version }}"
+          HISTORY_SOURCE: "${{ steps.resolve.outputs.history-source }}"
+          HISTORY_RANGE: "${{ steps.resolve.outputs.history-range }}"
         run: |
-          node -v
+          set -euo pipefail
           echo "version=$(node -v)" >> "$GITHUB_OUTPUT"
+          echo "zudo-doc ${ZUDO_DOC_VERSION} engines.node: ${ZUDO_DOC_RANGE}"
+          echo "history-server ${HISTORY_VERSION} (${HISTORY_SOURCE}) engines.node: ${HISTORY_RANGE}"
+          echo "Resolved consumer Node range: ${NODE_RANGE}"
+          echo "Consumer Node runtime: $(node -v)"
+          node scripts/consumer-manifest-toolchain.mjs assert-runtime \
+            "--version=$(node -v)" \
+            "--spec=${NODE_RANGE}" \
+            "--range=${ZUDO_DOC_RANGE}" \
+            "--range=${HISTORY_RANGE}"
+          {
+            echo "### zudo-doc manifest probe"
+            echo "- zudo-doc: \`${ZUDO_DOC_VERSION}\` engines \`${ZUDO_DOC_RANGE}\`"
+            echo "- history-server: \`${HISTORY_VERSION}\` (${HISTORY_SOURCE}) engines \`${HISTORY_RANGE}\`"
+            echo "- consumer Node: range \`${NODE_RANGE}\`, runtime \`$(node -v)\`"
+          } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Install dependencies
+      - name: Install the resolved packages outside the workspace
+        id: consumer-install
+        shell: bash
+        env:
+          ZUDO_DOC_VERSION: "${{ steps.resolve.outputs.zudo-doc-version }}"
+          HISTORY_VERSION: "${{ steps.resolve.outputs.history-version }}"
+          HISTORY_SOURCE: "${{ steps.resolve.outputs.history-source }}"
+        run: |
+          set -euo pipefail
+          consumer="$RUNNER_TEMP/zudo-doc-manifest-consumer"
+          rm -rf "$consumer"
+          mkdir -p "$consumer"
+          repo="$(pwd -P)"
+          consumer_real="$(cd "$consumer" && pwd -P)"
+          case "$consumer_real" in
+            "$repo"|"$repo"/*)
+              echo "setup: temporary consumer ${consumer_real} is inside the workspace ${repo}" >&2
+              exit 1
+              ;;
+          esac
+          node scripts/consumer-manifest-toolchain.mjs write-consumer \
+            "--dir=${consumer}" \
+            "--zudo-doc=${ZUDO_DOC_VERSION}" \
+            "--history=${HISTORY_VERSION}"
+          (
+            cd "$consumer"
+            npm install --engine-strict --ignore-scripts --no-audit --no-fund
+          )
+          node scripts/consumer-manifest-toolchain.mjs assert-installed \
+            "--dir=${consumer}" \
+            "--zudo-doc=${ZUDO_DOC_VERSION}" \
+            "--history=${HISTORY_VERSION}"
+          echo "dir=${consumer}" >> "$GITHUB_OUTPUT"
+          echo "Installed @takazudo/zudo-doc@${ZUDO_DOC_VERSION} and @takazudo/zudo-doc-history-server@${HISTORY_VERSION} (${HISTORY_SOURCE}) outside the workspace"
+
+      - name: Generate the light and dark manifests
+        id: extract
+        shell: bash
+        env:
+          CONSUMER_DIR: "${{ steps.consumer-install.outputs.dir }}"
+          ZUDO_DOC_VERSION: "${{ steps.resolve.outputs.zudo-doc-version }}"
+        run: |
+          set -euo pipefail
+          manifest="demos/zudowind/config/zudo-doc-manifest.generated.ts"
+          rm -f "$manifest"
+          node scripts/vendor-consumer-manifest.mjs \
+            "--source=${CONSUMER_DIR}" \
+            "--expect-version=${ZUDO_DOC_VERSION}" \
+            "--stamp=${GITHUB_RUN_ID}"
+
+      - name: Verify this run produced the consumed manifest
+        id: verify-manifest
+        shell: bash
+        env:
+          ZUDO_DOC_VERSION: "${{ steps.resolve.outputs.zudo-doc-version }}"
+        run: |
+          set -euo pipefail
+          node scripts/consumer-manifest-toolchain.mjs verify-manifest \
+            --file=demos/zudowind/config/zudo-doc-manifest.generated.ts \
+            "--expect-version=${ZUDO_DOC_VERSION}" \
+            "--stamp=${GITHUB_RUN_ID}"
+
+      - name: Setup the workspace Node.js
+        id: workspace-node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: "${{ steps.pnpm-pin.outputs.workspace-node }}"
+
+      - name: Record the workspace Node runtime
+        id: workspace-runtime
+        shell: bash
+        env:
+          WORKSPACE_PIN: "${{ steps.pnpm-pin.outputs.workspace-node }}"
+        run: |
+          set -euo pipefail
+          echo "version=$(node -v)" >> "$GITHUB_OUTPUT"
+          echo "Workspace Node pin: ${WORKSPACE_PIN}"
+          echo "Workspace Node runtime: $(node -v)"
+          node scripts/consumer-manifest-toolchain.mjs assert-exact \
+            "--version=$(node -v)" \
+            "--pin=${WORKSPACE_PIN}"
+          echo "- workspace Node: pin \`${WORKSPACE_PIN}\`, runtime \`$(node -v)\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- pnpm: \`$(pnpm -v)\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Install workspace dependencies
+        id: workspace-install
         run: pnpm install --frozen-lockfile
 
       - name: Install Chromium for the manifest contract
+        id: chromium
         run: pnpm --filter @takazudo/zdtp exec playwright install --with-deps chromium
-
-      - name: Install the resolved zudo-doc family in the disposable checkout
-        shell: bash
-        env:
-          ZUDO_DOC_VERSION: ${{ steps.zudo-doc.outputs.version }}
-        run: |
-          set -euo pipefail
-          # zudo-doc and its history server release in lockstep and zudo-doc peers
-          # the same major, so install both at the one resolved version.
-          if [ -n "$(npm view "@takazudo/zudo-doc-history-server@${ZUDO_DOC_VERSION}" version 2>/dev/null)" ]; then
-            pnpm --filter doc update "@takazudo/zudo-doc@${ZUDO_DOC_VERSION}" "@takazudo/zudo-doc-history-server@${ZUDO_DOC_VERSION}"
-          else
-            echo "history-server@${ZUDO_DOC_VERSION} missing; using --latest for it"
-            pnpm --filter doc update "@takazudo/zudo-doc@${ZUDO_DOC_VERSION}"
-            pnpm --filter doc update @takazudo/zudo-doc-history-server --latest
-          fi
-
-      - name: Re-vendor the latest zudo-doc manifest
-        run: node scripts/vendor-consumer-manifest.mjs
 
       # `exec vitest` with a path filter runs only this file; `test:browser -- <file>`
       # forwarded the `--` and ran the whole browser project.
       - name: Run the consumer-manifest contract test
-        run: pnpm --filter @takazudo/zdtp exec vitest run --project browser src/__tests__/consumer-manifest.browser.test.tsx
+        id: browser
+        run: |
+          set -euo pipefail
+          echo "Browser contract Node runtime: $(node -v)"
+          pnpm --filter @takazudo/zdtp exec vitest run --project browser src/__tests__/consumer-manifest.browser.test.tsx
+
+      - name: Record the failing stage
+        id: failure-stage
+        if: failure()
+        env:
+          OUTCOME_PNPM_PIN: ${{ steps.pnpm-pin.outcome }}
+          OUTCOME_RESOLVE: ${{ steps.resolve.outcome }}
+          OUTCOME_CONSUMER_NODE: ${{ steps.consumer-node.outcome }}
+          OUTCOME_CONSUMER_RUNTIME: ${{ steps.consumer-runtime.outcome }}
+          OUTCOME_CONSUMER_INSTALL: ${{ steps.consumer-install.outcome }}
+          OUTCOME_EXTRACT: ${{ steps.extract.outcome }}
+          OUTCOME_VERIFY_MANIFEST: ${{ steps.verify-manifest.outcome }}
+          OUTCOME_WORKSPACE_NODE: ${{ steps.workspace-node.outcome }}
+          OUTCOME_WORKSPACE_RUNTIME: ${{ steps.workspace-runtime.outcome }}
+          OUTCOME_WORKSPACE_INSTALL: ${{ steps.workspace-install.outcome }}
+          OUTCOME_CHROMIUM: ${{ steps.chromium.outcome }}
+          OUTCOME_BROWSER: ${{ steps.browser.outcome }}
+        run: node scripts/consumer-manifest-toolchain.mjs classify >> "$GITHUB_OUTPUT"
+
+      - name: Render the manifest drift report
+        id: render-report
+        if: failure()
+        env:
+          DRIFT_MARKER: '<!-- consumer-drift:zudo-doc-manifest -->'
+          PROBE_STAGE: "${{ steps.failure-stage.outputs.stage }}"
+          PROBE_RUN_URL: "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          PROBE_COMMIT: "${{ github.sha }}"
+          ZUDO_DOC_VERSION: "${{ steps.resolve.outputs.zudo-doc-version }}"
+          ZUDO_DOC_RANGE: "${{ steps.resolve.outputs.zudo-doc-range }}"
+          HISTORY_VERSION: "${{ steps.resolve.outputs.history-version }}"
+          HISTORY_SOURCE: "${{ steps.resolve.outputs.history-source }}"
+          HISTORY_RANGE: "${{ steps.resolve.outputs.history-range }}"
+          NODE_RANGE: "${{ steps.resolve.outputs.node-range }}"
+          CONSUMER_NODE: "${{ steps.consumer-runtime.outputs.version }}"
+          WORKSPACE_PIN: "${{ steps.pnpm-pin.outputs.workspace-node }}"
+          WORKSPACE_NODE: "${{ steps.workspace-runtime.outputs.version }}"
+        run: node scripts/consumer-manifest-toolchain.mjs render-issue > "$RUNNER_TEMP/manifest-drift-body.md"
 
       - name: Open or update the manifest drift issue
-        if: ${{ failure() }}
+        if: failure()
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
         env:
           DRIFT_MARKER: '<!-- consumer-drift:zudo-doc-manifest -->'
-          ZUDO_DOC_VERSION: ${{ steps.zudo-doc.outputs.version }}
-          NODE_RANGE: ${{ steps.zudo-doc.outputs.node-range }}
-          NODE_VERSION: ${{ steps.node.outputs.version }}
         with:
           script: |
+            const fs = require('fs');
             const marker = process.env.DRIFT_MARKER;
-            const runUrl = `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`;
             const title = 'Consumer drift: latest zudo-doc manifest contract failed';
-            const body = `${marker}
-            ## Latest zudo-doc manifest drift
-
-            The weekly consumer-manifest contract check failed after installing the latest \`@takazudo/zudo-doc\`.
-
-            - Run: ${runUrl}
-            - Commit: \`${context.sha}\`
-            - zudo-doc: \`${process.env.ZUDO_DOC_VERSION || 'unresolved'}\`
-            - Node range: \`${process.env.NODE_RANGE || 'unresolved'}\`, installed: \`${process.env.NODE_VERSION || 'not installed'}\`
-
-            Check the failing step before treating this as manifest drift: an install or engine failure stops the job before the contract test runs.
-
-            This issue is deduplicated by the marker above and will be updated by the next failed run.`;
+            const body = fs.readFileSync(`${process.env.RUNNER_TEMP}/manifest-drift-body.md`, 'utf8');
 
             const search = await github.rest.search.issuesAndPullRequests({
               q: `repo:${context.repo.owner}/${context.repo.repo} is:issue is:open "${marker}"`,
@@ -211,7 +323,7 @@ jobs:
         run: node scripts/check-packed-demos.mjs --skip-build "--tarball=$LOCAL_PANEL_TARBALL" "--demo=$DEMO"
 
       - name: Open or update the cross-example drift issue
-        if: ${{ failure() }}
+        if: failure()
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
         env:
           DRIFT_MARKER: '<!-- consumer-drift:cross-example -->'
