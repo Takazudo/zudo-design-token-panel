@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Release helper CLI for @takazudo/zdtp. Procedure: docs/releasing.md.
-// Dependency-free (Node 24 + git, and `gh` for GitHub writes).
+// Dependency-free (Node 26.13.1 + git, and `gh` for GitHub writes).
 //
 // Exit codes: 0 ok · 1 refused/failed · 2 usage · 3 inconclusive or pending (re-check later)
 import { execFileSync } from 'node:child_process';

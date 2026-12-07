@@ -54,7 +54,7 @@ for source_entry in "$DOC_SOURCE_DIR"/*; do
 done
 shopt -u dotglob nullglob
 
-# pnpm 11 ignores a package.json `pnpm` field. Keep the override disposable by
+# pnpm 12 ignores a package.json `pnpm` field. Keep the override disposable by
 # copying the repository workspace settings into the scratch workspace and
 # inserting the local packed panel there instead.
 ROOT_WORKSPACE_FILE="$ROOT_DIR/pnpm-workspace.yaml" \

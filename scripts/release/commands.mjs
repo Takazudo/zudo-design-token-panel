@@ -463,7 +463,7 @@ export async function preflight(io, { route = 'direct' } = {}) {
   add('working tree', dirty ? 'WARN' : 'PASS', dirty ? `uncommitted changes on ${branch}; do not switch branches over them — resume or stash deliberately` : `clean on ${branch}`);
 
   const node = io.tryExec('node', ['--version']).out;
-  add('node', /^v24\./.test(node) ? 'PASS' : 'FAIL', `${node || 'missing'} (repo requires >=24 <25)`);
+  add('node', node === 'v26.13.1' ? 'PASS' : 'FAIL', `${node || 'missing'} (repo requires 26.13.1)`);
   const pinned = JSON.parse(io.readFile('package.json')).packageManager?.split('@')[1];
   const pnpm = io.tryExec('pnpm', ['--version']).out;
   add('pnpm', pnpm === pinned ? 'PASS' : 'FAIL', `${pnpm || 'missing'} (packageManager pins ${pinned}; use corepack)`);
