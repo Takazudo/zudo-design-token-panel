@@ -1,8 +1,8 @@
 name: Deploy CSS Modules demo (production)
 
 # Builds the CSS Modules demo demo and deploys it to Cloudflare Workers static assets.
-# Custom domain https://zdtp-demo-cssmodules.zudolab.dev/ comes from demos/cssmodules/wrangler.toml.
-# wrangler deploy runs only when CF_WORKERS_DEPLOY == 'true' and this SHA is
+# Custom domain https://zdtp-demo-cssmodules.zudolab.dev/ comes from demos/cssmodules/cloudflare.config.ts.
+# cf deploy runs only when CF_WORKERS_DEPLOY == 'true' and this SHA is
 # still origin/main, so an older run cannot replace a newer deployment.
 
 on:
@@ -43,8 +43,10 @@ jobs:
       - name: Build CSS Modules demo
         run: pnpm --filter demo-cssmodules build:deploy
 
-      - name: Validate wrangler config (dry-run, no credentials needed)
-        run: pnpm --dir demos/cssmodules exec wrangler deploy --dry-run
+      - name: Validate static deployment without credentials
+        run: |
+          pnpm --dir tools/cf-demos install --frozen-lockfile
+          node scripts/cf-demo.mjs cssmodules verify
 
       - name: Refuse an older commit after a newer main exists
         id: freshness
@@ -72,14 +74,15 @@ jobs:
           set -o pipefail
           n=0
           until [ "$n" -ge 3 ]; do
-            pnpm --dir demos/cssmodules exec wrangler deploy 2>&1 | tee deploy.log && break
+            node scripts/cf-demo.mjs cssmodules deploy 2>&1 | tee deploy.log && break
             n=$((n + 1))
-            echo "wrangler deploy failed (attempt $n/3); retrying in 30s..."
+            echo "cf deploy failed (attempt $n/3); retrying in 30s..."
             sleep 30
           done
           [ "$n" -lt 3 ]
+          bash scripts/check-cf-demo-http.sh https://zdtp-demo-cssmodules.zudolab.dev
 
       - name: Go-live gate notice
         if: vars.CF_WORKERS_DEPLOY != 'true'
         run: |
-          echo "::notice::Skipping CSS Modules demo production deploy — repository variable CF_WORKERS_DEPLOY is not 'true'. Build + wrangler dry-run ran; the site was NOT published."
+          echo "::notice::Skipping CSS Modules demo production deploy — repository variable CF_WORKERS_DEPLOY is not 'true'. Build + cf dry-run ran; the site was NOT published."
