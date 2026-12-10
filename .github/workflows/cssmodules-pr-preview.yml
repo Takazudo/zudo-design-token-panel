@@ -1,9 +1,8 @@
 name: CSS Modules demo PR preview
 
 # Builds the CSS Modules demo demo and uploads a per-PR preview via
-# `wrangler versions upload --preview-alias=pr-<N>`. A Worker that does not
-# exist yet is bootstrapped by scripts/upload-demo-preview.sh. The upload is
-# not reported as a preview when the alias URL is missing.
+# cf versions create uses the existing Worker and preserves pr-<N> aliases.
+# A missing Worker is a failure, never a reason to create a production route.
 
 on:
   pull_request:
@@ -46,8 +45,10 @@ jobs:
       - name: Build CSS Modules demo
         run: pnpm --filter demo-cssmodules build:deploy
 
-      - name: Validate wrangler config (dry-run, no credentials needed)
-        run: pnpm --dir demos/cssmodules exec wrangler deploy --dry-run
+      - name: Validate static deployment without credentials
+        run: |
+          pnpm --dir tools/cf-demos install --frozen-lockfile
+          node scripts/cf-demo.mjs cssmodules verify
 
       - name: Deploy CSS Modules demo PR preview
         id: deploy
@@ -68,14 +69,15 @@ jobs:
           fi
           SLUG="pr-${PR_NUMBER}"
           DEPLOY_LOG=$(mktemp)
-          bash scripts/upload-demo-preview.sh demos/cssmodules zdtp-demo-cssmodules "$SLUG" \
+          node scripts/cf-demo.mjs cssmodules preview "$SLUG" \
             "CSS Modules demo PR #${PR_NUMBER} preview @ ${GITHUB_SHA:0:7}" \
             2>&1 | tee "$DEPLOY_LOG"
           DEPLOY_URL=$(grep -oE "https://${SLUG}-[a-z0-9.-]+\.workers\.dev" "$DEPLOY_LOG" | head -1)
           if [ -z "$DEPLOY_URL" ]; then
-            echo "::error::Failed to parse alias preview URL for slug '$SLUG' from wrangler output"
+            echo "::error::Failed to parse alias preview URL for slug '$SLUG' from cf output"
             exit 1
           fi
+          bash scripts/check-cf-demo-http.sh "$DEPLOY_URL"
           echo "deploy_url=$DEPLOY_URL" >> "$GITHUB_OUTPUT"
           echo "Preview URL: $DEPLOY_URL"
 

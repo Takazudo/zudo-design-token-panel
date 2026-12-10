@@ -44,3 +44,6 @@ __inbox/
 
 # /x-wt-teams local worktrees
 worktrees/
+
+/demos/cssmodules/.cloudflare/
+/demos/zudowind/.cloudflare/
