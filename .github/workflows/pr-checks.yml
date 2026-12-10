@@ -1,8 +1,8 @@
 name: PR preview deploy
 
 # Builds the doc site and deploys a per-PR preview to Cloudflare Workers via
-# `wrangler versions upload --preview-alias=pr-<N>` (a stable *.workers.dev
-# alias URL). Build + wrangler dry-run always run (no credentials needed) so the
+# `cf workers versions create --prebuilt --preview-alias=pr-<N>` (a stable
+# *.workers.dev alias). Build + cf dry-run always run (no credentials needed) so the
 # check is meaningful even before go-live; the actual upload + PR comment are
 # gated on the repository variable CF_WORKERS_DEPLOY == 'true'.
 
@@ -52,8 +52,23 @@ jobs:
       - name: Check doc internal links
         run: pnpm --filter doc check:links
 
-      - name: Validate wrangler config (dry-run, no credentials needed)
-        run: pnpm --dir doc exec wrangler deploy --dry-run
+      - name: Build and validate prebuilt cf PR preview without credentials
+        env:
+          PR_NUMBER: ${{ github.event.number }}
+        shell: bash
+        run: |
+          pnpm --dir tools/cf-doc-pr-preview install --frozen-lockfile
+          node --test tools/cf-doc-pr-preview/contract.test.mjs
+          PREVIEW_DIR="$RUNNER_TEMP/zdtp-doc-pr-preview"
+          mkdir "$PREVIEW_DIR"
+          node tools/cf-doc-pr-preview/prepare.mjs "$PREVIEW_DIR"
+          ln -s "$PWD/tools/cf-doc-pr-preview/node_modules" "$PREVIEW_DIR/node_modules"
+          (cd "$PREVIEW_DIR" && ./node_modules/.bin/cf build)
+          node tools/cf-doc-pr-preview/verify.mjs artifact "$PREVIEW_DIR"
+          (
+            cd "$PREVIEW_DIR"
+            ./node_modules/.bin/cf workers versions create --prebuilt --dry-run --preview-alias "pr-${PR_NUMBER}"
+          )
 
       - name: Deploy PR preview (preview alias)
         id: deploy
@@ -63,23 +78,20 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          NO_COLOR: "1"
           PR_NUMBER: ${{ github.event.number }}
+        shell: bash
         run: |
-          set -o pipefail
-          SLUG="pr-${PR_NUMBER}"
           DEPLOY_LOG=$(mktemp)
-          # versions upload assigns a stable preview alias on *.workers.dev.
-          # Parse the alias URL (subdomain starts with the slug), not the
-          # per-version hash URL, so the comment targets the predictable host.
-          pnpm --dir doc exec wrangler versions upload \
-            --preview-alias="$SLUG" \
-            --message="PR #${PR_NUMBER} preview @ ${GITHUB_SHA:0:7}" \
-            2>&1 | tee "$DEPLOY_LOG"
-          DEPLOY_URL=$(grep -oE "https://${SLUG}-[a-z0-9.-]+\.workers\.dev" "$DEPLOY_LOG" | head -1)
-          if [ -z "$DEPLOY_URL" ]; then
-            echo "::error::Failed to parse alias preview URL for slug '$SLUG' from wrangler output"
-            exit 1
-          fi
+          trap 'rm -f "$DEPLOY_LOG"' EXIT
+          (
+            cd "$RUNNER_TEMP/zdtp-doc-pr-preview"
+            ./node_modules/.bin/cf workers versions create --prebuilt \
+              --preview-alias="pr-${PR_NUMBER}" \
+              --message="PR #${PR_NUMBER} preview @ ${GITHUB_SHA:0:7}"
+          ) 2>&1 | tee "$DEPLOY_LOG"
+          DEPLOY_URL=$(node tools/cf-doc-pr-preview/verify.mjs alias "$DEPLOY_LOG" "$PR_NUMBER")
+          node tools/cf-doc-pr-preview/smoke.mjs "$DEPLOY_URL" "$PR_NUMBER"
           echo "deploy_url=$DEPLOY_URL" >> "$GITHUB_OUTPUT"
           echo "Preview URL: $DEPLOY_URL"
 

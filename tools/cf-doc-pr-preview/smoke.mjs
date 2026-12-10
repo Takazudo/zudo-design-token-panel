@@ -1,0 +1,38 @@
+import { setTimeout } from "node:timers/promises";
+import { readAlias } from "./contract.mjs";
+
+const [url, number] = process.argv.slice(2);
+readAlias(`Version Preview Alias URL: ${url}`, number);
+
+const checks = new Map([
+  ["/", 200],
+  ["/docs/getting-started/", 200],
+  ["/cf-doc-pr-preview-missing/", 404],
+  ["/_worker.js", 404],
+  ["/_zfb_inner.mjs", 404],
+]);
+
+let last = "";
+for (let attempt = 0; attempt < 8; attempt += 1) {
+  const results = await Promise.all([...checks].map(async ([path, expected]) => {
+    const status = await fetch(`${url}${path}`, { redirect: "manual", signal: AbortSignal.timeout(5000) })
+      .then(async (response) => {
+        await response.body?.cancel();
+        return response.status;
+      })
+      .catch(() => 0);
+    return { path, expected, status };
+  }));
+  last = results.map(({ path, status }) => `${path}=${status}`).join(", ");
+  if (results.some(({ path, status }) =>
+    (path === "/_worker.js" || path === "/_zfb_inner.mjs") && status >= 200 && status < 300
+  )) {
+    throw new Error(`Private Worker module is publicly reachable: ${last}`);
+  }
+  if (results.every(({ expected, status }) => expected === status)) {
+    console.log(`PR preview HTTP smoke passed: ${last}`);
+    process.exit(0);
+  }
+  if (attempt < 7) await setTimeout(5000);
+}
+throw new Error(`PR preview HTTP smoke did not match expected statuses: ${last}`);
