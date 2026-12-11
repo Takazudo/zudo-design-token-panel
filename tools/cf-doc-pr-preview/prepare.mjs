@@ -1,14 +1,15 @@
 import assert from "node:assert/strict";
 import { cpSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { assertPrivateExclusions, inventory, previewConfiguration, privateFiles } from "./contract.mjs";
+import { assertPrivateExclusions, inventory, deploymentConfiguration, privateFiles } from "./contract.mjs";
 
 const root = resolve(import.meta.dirname, "../..");
 const scratch = realpathSync(process.argv[2]);
-assert.deepEqual(readdirSync(scratch), [], "Use a fresh empty PR preview directory");
+assert.deepEqual(readdirSync(scratch), [], "Use a fresh empty docs packaging directory");
 
 const source = join(root, "doc/dist");
-const config = previewConfiguration(readFileSync(join(root, "doc/wrangler.toml"), "utf8"));
+const mode = process.argv[3] ?? "preview";
+const config = deploymentConfiguration(readFileSync(join(root, "doc/wrangler.toml"), "utf8"), mode);
 assertPrivateExclusions(readFileSync(join(source, ".assetsignore"), "utf8"));
 inventory(source); // Reject non-regular files and symlinks before any copy.
 

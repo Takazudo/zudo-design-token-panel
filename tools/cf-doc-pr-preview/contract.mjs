@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "smol-toml";
 
+export const productionHost = "zdtp.zudolab.dev";
 export const workerName = "zudo-design-token-panel";
 export const privateFiles = new Set([".assetsignore", "_worker.js", "_zfb_inner.mjs"]);
 
@@ -20,7 +21,8 @@ const workerBase = {
   },
 };
 
-export function previewConfiguration(toml) {
+export function deploymentConfiguration(toml, mode) {
+  assert(["preview", "production"].includes(mode), "Expected preview or production mode");
   const source = parse(toml);
   assert.deepEqual(
     { ...source, assets: { ...source.assets }, routes: source.routes?.map((route) => ({ ...route })) },
@@ -37,18 +39,26 @@ export function previewConfiguration(toml) {
         not_found_handling: "404-page",
         run_worker_first: false,
       },
-      routes: [{ pattern: "zdtp.zudolab.dev", custom_domain: true }],
+      routes: [{ pattern: productionHost, custom_domain: true }],
     },
-    "Production config drifted; re-evaluate the PR preview contract",
+    "Production config drifted; re-evaluate the docs deployment contract",
   );
-  return { ...workerBase, entrypoint: "./worker/_worker.js" };
+  return { ...expectedSettings(mode), entrypoint: "./worker/_worker.js" };
+}
+
+export function previewConfiguration(toml) {
+  return deploymentConfiguration(toml, "preview");
+}
+
+function expectedSettings(mode) {
+  return { ...workerBase, ...(mode === "production" ? { domains: [productionHost] } : {}) };
 }
 
 export function assertPrivateExclusions(assetsIgnore) {
   assert.deepEqual(
     assetsIgnore.trim().split(/\r?\n/).sort(),
     ["/_worker.js", "/_zfb_inner.mjs"],
-    "ZFB adapter asset exclusions drifted; re-evaluate the PR preview contract",
+    "ZFB adapter asset exclusions drifted; re-evaluate the docs deployment contract",
   );
 }
 
@@ -64,7 +74,14 @@ export function inventory(directory, exclude = new Set(), prefix = "") {
   );
 }
 
-export function assertArtifact(source, output) {
+export function assertProductionBuildContext(output) {
+  const { buildContext } = JSON.parse(readFileSync(join(output, "config.json"), "utf8"));
+  assert.deepEqual(buildContext, { isPreview: false, mode: "production" },
+    "Expected an explicitly built, non-preview production artifact");
+}
+
+export function assertArtifact(source, output, mode = "preview") {
+  assert(["preview", "production"].includes(mode), "Expected preview or production mode");
   const sourceAssets = inventory(source, privateFiles);
   for (const required of ["index.html", "404.html", "_redirects"]) {
     assert(Object.hasOwn(sourceAssets, required), `Missing required asset: ${required}`);
@@ -72,10 +89,10 @@ export function assertArtifact(source, output) {
   const preparedAssets = inventory(join(output, "assets"));
   const mismatches = [...new Set([...Object.keys(sourceAssets), ...Object.keys(preparedAssets)])]
     .filter((path) => sourceAssets[path] !== preparedAssets[path]);
-  assert.equal(mismatches.length, 0, `PR preview asset mismatches: ${mismatches.slice(0, 10).join(", ")}`);
+  assert.equal(mismatches.length, 0, `Docs deployment asset mismatches: ${mismatches.slice(0, 10).join(", ")}`);
 
   const { manifest, ...settings } = JSON.parse(readFileSync(join(output, "worker.config.json"), "utf8"));
-  assert.deepEqual(settings, { ...workerBase, env: { ASSETS: { type: "assets" } } });
+  assert.deepEqual(settings, { ...expectedSettings(mode), env: { ASSETS: { type: "assets" } } });
   assert.deepEqual(manifest, {
     type: "complete",
     mainModule: "_worker.js",

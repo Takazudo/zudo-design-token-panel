@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
 
-import { assertArtifact, assertPrivateExclusions, previewConfiguration, readAlias } from "./contract.mjs";
+import { assertArtifact, assertPrivateExclusions, assertProductionBuildContext, deploymentConfiguration, previewConfiguration, readAlias } from "./contract.mjs";
 
 const root = resolve(import.meta.dirname, "../..");
 const toml = readFileSync(join(root, "doc/wrangler.toml"), "utf8");
@@ -18,6 +18,13 @@ test("PR configuration preserves the adapter but not production routes", () => {
   assert.deepEqual(config.compatibilityFlags, ["nodejs_compat"]);
   assert(!Object.hasOwn(config, "routes"));
   assert(!Object.hasOwn(config, "domains"));
+});
+
+test("production configuration retains exactly the current custom domain", () => {
+  const prod = deploymentConfiguration(toml, "production");
+  assert.deepEqual(prod, { ...previewConfiguration(toml), domains: ["zdtp.zudolab.dev"] });
+  assert.throws(() => deploymentConfiguration(toml.replace("zdtp.zudolab.dev", "other.example"), "production"));
+  assert.throws(() => deploymentConfiguration(toml, "prod"));
 });
 
 test("rejects drift in the source bindings and preview/exclusion contract", () => {
@@ -74,7 +81,18 @@ test("verifies the full public asset inventory and rejects exposed modules", (t)
   }
   writeFileSync(workerConfig, JSON.stringify({ ...worker, domains: ["zdtp.zudolab.dev"] }));
   assert.throws(() => assertArtifact(source, output));
+  assert.equal(assertArtifact(source, output, "production"), 3);
+  const metadata = join(output, "config.json");
+  for (const buildContext of [undefined, { isPreview: false }, { isPreview: true, mode: "production" }]) {
+    writeFileSync(metadata, JSON.stringify({ buildContext }));
+    assert.throws(() => assertProductionBuildContext(output), /non-preview production artifact/);
+  }
+  writeFileSync(metadata, JSON.stringify({ buildContext: { isPreview: false, mode: "production" } }));
+  assert.doesNotThrow(() => assertProductionBuildContext(output));
+  writeFileSync(workerConfig, JSON.stringify({ ...worker, domains: ["other.example"] }));
+  assert.throws(() => assertArtifact(source, output, "production"));
   writeFileSync(workerConfig, JSON.stringify(worker));
+  assert.throws(() => assertArtifact(source, output, "production"));
   writeFileSync(join(output, "assets/_redirects"), "changed");
   assert.throws(() => assertArtifact(source, output), /asset mismatches/);
 });

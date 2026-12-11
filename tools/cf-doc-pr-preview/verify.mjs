@@ -1,14 +1,17 @@
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { assertArtifact, readAlias } from "./contract.mjs";
+import { assertArtifact, assertProductionBuildContext, readAlias } from "./contract.mjs";
 
-const [mode, path, prNumber] = process.argv.slice(2);
-if (mode === "artifact") {
+const [command, path, parameter] = process.argv.slice(2);
+if (command === "artifact") {
   const root = resolve(import.meta.dirname, "../..");
-  const n = assertArtifact(join(root, "doc/dist"), join(path, ".cloudflare/output/v1/workers/default"));
-  console.log(`Verified PR preview Worker settings and ${n} byte-identical public assets`);
-} else if (mode === "alias") {
-  console.log(readAlias(readFileSync(path, "utf8"), prNumber));
+  const mode = parameter ?? "preview";
+  const output = join(path, ".cloudflare/output/v1");
+  if (mode === "production") assertProductionBuildContext(output);
+  const n = assertArtifact(join(root, "doc/dist"), join(output, "workers/default"), mode);
+  console.log(`Verified ${mode} Worker settings and ${n} byte-identical public assets`);
+} else if (command === "alias") {
+  console.log(readAlias(readFileSync(path, "utf8"), parameter));
 } else {
-  throw new Error("Expected artifact <scratch-dir> or alias <log-file> <PR-number>");
+  throw new Error("Expected artifact <scratch-dir> [preview|production] or alias <log-file> <PR-number>");
 }

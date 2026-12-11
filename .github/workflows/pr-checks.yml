@@ -70,6 +70,11 @@ jobs:
             ./node_modules/.bin/cf workers versions create --prebuilt --dry-run --preview-alias "pr-${PR_NUMBER}"
           )
 
+      - name: Validate production artifact without credentials
+        run: |
+          OUTPUT=$(mktemp -d "$RUNNER_TEMP/zdtp-doc-production.XXXXXX")
+          bash tools/cf-doc-pr-preview/validate-production.sh "$OUTPUT"
+
       - name: Deploy PR preview (preview alias)
         id: deploy
         if: >-
