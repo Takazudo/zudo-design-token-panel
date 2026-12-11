@@ -104,11 +104,21 @@ export function assertArtifact(source, output, mode = "preview") {
 
 export function readAlias(report, number) {
   assert(/^[1-9][0-9]*$/.test(number), "Invalid PR number");
-  const alias = `https://pr-${number}-${workerName}.takazudo.workers.dev`;
+  return readVersionAlias(report, `pr-${number}`);
+}
+
+export function readNamedAlias(report, slug) {
+  assert(/^(?:preview|expreview(?:-[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)?)$/.test(slug) && slug.length <= 39,
+    "Invalid named preview slug");
+  return readVersionAlias(report, slug);
+}
+
+function readVersionAlias(report, slug) {
+  const alias = `https://${slug}-${workerName}.takazudo.workers.dev`;
   const expected = `Version Preview Alias URL: ${alias}`;
   assert(
     report.split(/\r?\n/).some((line) => line === expected || line === `│  ${expected}`),
-    "Cloudflare CLI did not report the exact expected PR preview alias",
+    "Cloudflare CLI did not report the exact expected preview alias",
   );
   return alias;
 }

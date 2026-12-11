@@ -1,8 +1,8 @@
 name: Named preview deploy
 
 # Builds the doc site and deploys a named preview to Cloudflare Workers via
-# `wrangler versions upload --preview-alias=<branch-slug>` (a stable
-# *.workers.dev alias URL). Build + wrangler dry-run always run (no credentials
+# `cf workers versions create --prebuilt --preview-alias=<branch-slug>` (a stable
+# *.workers.dev alias URL). Build + cf dry-run always run (no credentials
 # needed); the actual upload, commit status, and PR comment are gated on the
 # repository variable CF_WORKERS_DEPLOY == 'true'.
 
@@ -46,15 +46,12 @@ jobs:
       - name: Build doc site (emits doc/dist/_worker.js via the CF adapter)
         run: pnpm build
 
-      - name: Validate wrangler config (dry-run, no credentials needed)
-        run: pnpm --dir doc exec wrangler deploy --dry-run
-
       - name: Determine branch slug
         id: branch
         env:
           GITHUB_REF_NAME_VAL: ${{ github.ref_name }}
         run: |
-          # wrangler preview aliases must be lowercase [a-z0-9-] (no slashes,
+          # Cloudflare preview aliases must be lowercase [a-z0-9-] (no slashes,
           # underscores, dots, or uppercase). Lowercase, replace every invalid
           # char with a hyphen, collapse repeats, trim. e.g. expreview/Feat_X
           # -> expreview-feat-x
@@ -72,6 +69,26 @@ jobs:
           echo "slug=$SLUG" >> "$GITHUB_OUTPUT"
           echo "Branch slug: $SLUG"
 
+      - name: Validate prebuilt named preview without credentials
+        env:
+          SLUG: ${{ steps.branch.outputs.slug }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          pnpm --dir tools/cf-doc-pr-preview install --frozen-lockfile
+          node --test tools/cf-doc-pr-preview/contract.test.mjs
+          PREVIEW_DIR="$RUNNER_TEMP/zdtp-doc-named-preview"
+          mkdir "$PREVIEW_DIR"
+          node tools/cf-doc-pr-preview/prepare.mjs "$PREVIEW_DIR"
+          ln -s "$PWD/tools/cf-doc-pr-preview/node_modules" "$PREVIEW_DIR/node_modules"
+          (cd "$PREVIEW_DIR" && ./node_modules/.bin/cf build)
+          node tools/cf-doc-pr-preview/verify.mjs artifact "$PREVIEW_DIR"
+          (
+            cd "$PREVIEW_DIR"
+            ./node_modules/.bin/cf workers versions create --prebuilt --dry-run \
+              --preview-alias="$SLUG" --message="Named preview ${REF_NAME} @ ${GITHUB_SHA:0:7}"
+          )
+
       - name: Deploy named preview (preview alias)
         id: deploy
         if: vars.CF_WORKERS_DEPLOY == 'true'
@@ -79,19 +96,19 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           REF_NAME: ${{ github.ref_name }}
+          NO_COLOR: "1"
+          SLUG: ${{ steps.branch.outputs.slug }}
         run: |
-          set -o pipefail
-          SLUG="${{ steps.branch.outputs.slug }}"
+          set -euo pipefail
           DEPLOY_LOG=$(mktemp)
-          pnpm --dir doc exec wrangler versions upload \
-            --preview-alias="$SLUG" \
-            --message="Named preview ${REF_NAME} @ ${GITHUB_SHA:0:7}" \
-            2>&1 | tee "$DEPLOY_LOG"
-          DEPLOY_URL=$(grep -oE "https://${SLUG}-[a-z0-9.-]+\.workers\.dev" "$DEPLOY_LOG" | head -1)
-          if [ -z "$DEPLOY_URL" ]; then
-            echo "::error::Failed to parse alias preview URL for slug '$SLUG' from wrangler output"
-            exit 1
-          fi
+          trap 'rm -f "$DEPLOY_LOG"' EXIT
+          (
+            cd "$RUNNER_TEMP/zdtp-doc-named-preview"
+            ./node_modules/.bin/cf workers versions create --prebuilt \
+              --preview-alias="$SLUG" --message="Named preview ${REF_NAME} @ ${GITHUB_SHA:0:7}"
+          ) 2>&1 | tee "$DEPLOY_LOG"
+          DEPLOY_URL=$(node tools/cf-doc-pr-preview/verify.mjs named-alias "$DEPLOY_LOG" "$SLUG")
+          node tools/cf-doc-pr-preview/smoke.mjs "$DEPLOY_URL" "$SLUG" named
           echo "deploy_url=$DEPLOY_URL" >> "$GITHUB_OUTPUT"
           echo "Preview URL: $DEPLOY_URL"
 

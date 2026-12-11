@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
 
-import { assertArtifact, assertPrivateExclusions, assertProductionBuildContext, deploymentConfiguration, previewConfiguration, readAlias } from "./contract.mjs";
+import { assertArtifact, assertPrivateExclusions, assertProductionBuildContext, deploymentConfiguration, previewConfiguration, readAlias, readNamedAlias } from "./contract.mjs";
 
 const root = resolve(import.meta.dirname, "../..");
 const toml = readFileSync(join(root, "doc/wrangler.toml"), "utf8");
@@ -45,6 +45,19 @@ test("requires the exact cf alias report, not a version hash or other Worker", (
     `Version Preview Alias URL: ${alias.replace("takazudo", "other-account")}`,
   ]) assert.throws(() => readAlias(report, "123"));
   assert.throws(() => readAlias(`Version Preview Alias URL: ${alias}`, "0"));
+});
+
+test("named aliases preserve preview and expreview branch slugs only", () => {
+  for (const slug of ["preview", "expreview", "expreview-feat-x", `expreview-${"a".repeat(29)}`]) {
+    const url = `https://${slug}-zudo-design-token-panel.takazudo.workers.dev`;
+    assert.equal(readNamedAlias(`│  Version Preview Alias URL: ${url}\n`, slug), url);
+    assert.throws(() => readNamedAlias(`Version Preview URL: ${url}`, slug));
+    assert.throws(() => readNamedAlias(`Version Preview Alias URL: ${url}.example.net`, slug));
+    assert.throws(() => readNamedAlias(`Version Preview Alias URL: ${url.replace("token-panel", "other-worker")}`, slug));
+  }
+  for (const slug of ["", "pr-123", "Expreview-X", "expreview/a", "expreview-a-", `expreview-${"a".repeat(30)}`]) {
+    assert.throws(() => readNamedAlias("", slug), /Invalid named preview slug/);
+  }
 });
 
 test("verifies the full public asset inventory and rejects exposed modules", (t) => {

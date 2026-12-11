@@ -1,10 +1,12 @@
 import { setTimeout } from "node:timers/promises";
-import { productionHost, readAlias } from "./contract.mjs";
+import { productionHost, readAlias, readNamedAlias } from "./contract.mjs";
 
-const [url, number] = process.argv.slice(2);
-const purpose = number === "production" ? "Production" : "PR preview";
+const [url, number, kind] = process.argv.slice(2);
+const purpose = kind === "named" ? "Named preview" : number === "production" ? "Production" : "PR preview";
 if (purpose === "Production") {
   if (url !== `https://${productionHost}`) throw new Error("Unexpected production docs URL");
+} else if (purpose === "Named preview") {
+  readNamedAlias(`Version Preview Alias URL: ${url}`, number);
 } else {
   readAlias(`Version Preview Alias URL: ${url}`, number);
 }

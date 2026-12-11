@@ -1,8 +1,7 @@
 # Docs Cloudflare packaging
 
-The PR preview and production deploy workflows use this isolated toolchain.
-Named branch previews still invoke Wrangler. The two demo deploy lanes
-have their own toolchain.
+The PR preview, named branch preview, and production deploy workflows use
+this isolated toolchain. The two demo deploy lanes have their own toolchain.
 
 The ZFB build emits a Worker entry and an inner module. Copy both outside
 the public assets directory before `cf build`. The cf CLI delegates bundling
@@ -20,7 +19,9 @@ a closed Worker config and module manifest, and the private Worker files
 absent from the public asset tree. If ZFB's adapter output or the production
 config changes, re-evaluate this contract instead of bypassing the check.
 Live smoke gates check the established PR alias, including 404s for both
-private modules.
+private modules. Named previews keep their existing branch slug and status and PR
+comment behavior; the version upload and public checks are gated by
+`CF_WORKERS_DEPLOY`, and the named alias is verified before reporting success.
 
 Run locally after the normal frozen install:
 
