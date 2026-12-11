@@ -1,16 +1,19 @@
-# Docs PR preview uploader
+# Docs Cloudflare packaging
 
-Only `.github/workflows/pr-checks.yml` uses this isolated toolchain. Production
-and named branch previews still use `doc/wrangler.toml` and the repository's
-Wrangler pin. The two demo deploy lanes have their own toolchain.
+The PR preview and production deploy workflows use this isolated toolchain.
+Named branch previews still invoke Wrangler. The two demo deploy lanes
+have their own toolchain.
 
 The ZFB build emits a Worker entry and an inner module. Copy both outside
 the public assets directory before `cf build`. The cf CLI delegates bundling
 to the isolated Wrangler pin, keeping `nodejs_compat`, the `ASSETS` binding,
-and assets-first/404 handling. The prepared Worker has no custom-domain
-routes; `cf workers versions create --prebuilt` uploads a version to the
+and assets-first/404 handling. The prepared preview Worker has no custom-domain routes; `cf workers versions create --prebuilt` uploads a version to the
 existing Worker without routing production traffic to it. The workflow keeps
-its current `CF_WORKERS_DEPLOY` and `no-preview` gates.
+its current `CF_WORKERS_DEPLOY` and `no-preview` gates. Production uses
+explicit production mode and requires exactly the existing `zdtp.zudolab.dev`
+custom domain. PR CI checks the production artifact without credentials.
+Main publishes only the verified prebuilt artifact from that same run,
+under the existing production and skip-message gates.
 
 The artifact verifier requires an identical public file inventory and hashes,
 a closed Worker config and module manifest, and the private Worker files
@@ -33,6 +36,12 @@ node tools/cf-doc-pr-preview/verify.mjs artifact "$PREVIEW_DIR"
 (cd "$PREVIEW_DIR" && ./node_modules/.bin/cf workers versions create --prebuilt --dry-run --preview-alias pr-123)
 ```
 
-Delete your temporary preview directory after verification. For rollback,
-revert the PR-preview workflow and tools change; the previous Wrangler
-configuration and production path remain in place.
+Validate the production package without credentials with:
+
+```sh
+PRODUCTION_DIR="$(mktemp -d)"
+bash tools/cf-doc-pr-preview/validate-production.sh "$PRODUCTION_DIR"
+```
+
+Delete your temporary directories after verification. For rollback, revert the
+production workflow change; the Wrangler configuration remains in place.

@@ -1,13 +1,8 @@
 name: Deploy doc site (production)
 
-# Builds the zfb/zudo-doc site and deploys it to Cloudflare Workers (static
-# assets) on every push to main. The site is served at the custom domain
-# configured by `[[routes]] custom_domain = true` in doc/wrangler.toml.
-#
-# Go-live gate: the actual `wrangler deploy` runs only when the repository
-# variable CF_WORKERS_DEPLOY == 'true'. Until then the job builds + validates
-# the wrangler config (dry-run) so main stays green, but does NOT publish — set
-# the variable AND a Workers-scoped CLOUDFLARE_API_TOKEN to go live.
+# Validate the exact prebuilt Cloudflare Worker before publishing to the
+# existing zdtp.zudolab.dev domain. Named branch previews retain Wrangler.
+# The existing CF_WORKERS_DEPLOY and [skip site deploy] gates still apply.
 
 on:
   push:
@@ -53,8 +48,15 @@ jobs:
       - name: Check doc internal links
         run: pnpm --filter doc check:links
 
-      - name: Validate wrangler config (dry-run, no credentials needed)
-        run: pnpm --dir doc exec wrangler deploy --dry-run
+      - name: Validate production artifact (no credentials needed)
+        id: artifact
+        run: |
+          set -euo pipefail
+          pnpm --dir tools/cf-doc-pr-preview install --frozen-lockfile
+          node --test tools/cf-doc-pr-preview/contract.test.mjs
+          OUTPUT=$(mktemp -d "$RUNNER_TEMP/zdtp-doc-production.XXXXXX")
+          bash tools/cf-doc-pr-preview/validate-production.sh "$OUTPUT"
+          echo "directory=$OUTPUT" >> "$GITHUB_OUTPUT"
 
       - name: Deploy to Cloudflare Workers (production)
         # Release-only commits can retain builds without deploying the sites.
@@ -62,20 +64,28 @@ jobs:
           vars.CF_WORKERS_DEPLOY == 'true' &&
           !contains(github.event.head_commit.message, '[skip site deploy]')
         env:
+          ARTIFACT_DIR: ${{ steps.artifact.outputs.directory }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          set -o pipefail
+          set -euo pipefail
+          cd "$ARTIFACT_DIR"
           n=0
           until [ "$n" -ge 3 ]; do
-            pnpm --dir doc exec wrangler deploy 2>&1 | tee deploy.log && break
+            ./node_modules/.bin/cf deploy --prebuilt --mode production --no-provision 2>&1 | tee deploy.log && break
             n=$((n + 1))
-            echo "wrangler deploy failed (attempt $n/3); retrying in 30s..."
+            echo "cf deploy failed (attempt $n/3); retrying in 30s..."
             sleep 30
           done
           [ "$n" -lt 3 ]
 
+      - name: Smoke production docs
+        if: >-
+          vars.CF_WORKERS_DEPLOY == 'true' &&
+          !contains(github.event.head_commit.message, '[skip site deploy]')
+        run: node tools/cf-doc-pr-preview/smoke.mjs https://zdtp.zudolab.dev production
+
       - name: Go-live gate notice
         if: vars.CF_WORKERS_DEPLOY != 'true'
         run: |
-          echo "::notice::Skipping production deploy — repository variable CF_WORKERS_DEPLOY is not 'true'. Build + wrangler dry-run ran (config validated); the site was NOT published. Set CF_WORKERS_DEPLOY=true and a Workers-scoped CLOUDFLARE_API_TOKEN to go live."
+          echo "::notice::Skipping production deploy — repository variable CF_WORKERS_DEPLOY is not 'true'. Build + cf dry-run ran (artifact validated); the site was NOT published. Set CF_WORKERS_DEPLOY=true and a Workers-scoped CLOUDFLARE_API_TOKEN to go live."
