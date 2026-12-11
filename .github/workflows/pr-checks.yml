@@ -68,6 +68,8 @@ jobs:
           (
             cd "$PREVIEW_DIR"
             ./node_modules/.bin/cf workers versions create --prebuilt --dry-run --preview-alias "pr-${PR_NUMBER}"
+            ./node_modules/.bin/cf workers versions create --prebuilt --dry-run \
+              --preview-alias expreview-cf-named-proof --message "Named preview expreview/cf-named-proof @ ${GITHUB_SHA:0:7}"
           )
 
       - name: Validate production artifact without credentials
