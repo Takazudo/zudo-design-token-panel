@@ -25,7 +25,7 @@
  *   selectors such as `:root, html { ... }` are NOT treated as a `:root` block.
  * - Per-cssVar regex: `(--name:)\s*([\s\S]+?);` with the name regex-escaped.
  *   The non-greedy value capture stops at the first `;`, which preserves any
- *   trailing `/​* ... *​/` inline comment on the same logical line.
+ *   trailing `/* ... *\/` inline comment on the same logical line.
  * - A whitespace-trimmed comparison between the old value and the override
  *   decides whether the cssVar lands in `changed` or `unchanged`.
  * - Idempotent: applying the same overrides twice in a row reports every key
@@ -336,7 +336,7 @@ export interface SingleReplaceResult {
 }
 
 /**
- * Replace every CSS block comment (`/​* ... *​/`) with same-length whitespace
+ * Replace every CSS block comment (`/* ... *\/`) with same-length whitespace
  * so the per-declaration regex below cannot match a fake declaration that
  * lives INSIDE a comment. Same-length is critical: the masked string is used
  * only as a search space, but the resulting `match.index` is then sliced
@@ -345,7 +345,7 @@ export interface SingleReplaceResult {
  *
  * Pre-fix behaviour: a `:root` containing
  *
- *   /* --zd-foo: red; *​/
+ *   /* --zd-foo: red; *\/
  *   --zd-foo: blue;
  *
  * would have its commented-out value rewritten by the regex (it matches the
@@ -418,7 +418,7 @@ export function replaceOne(
   const end = start + fullMaskedMatch.length;
 
   // Slice the value from the ORIGINAL content. The masked string only
-  // changes characters inside `/​* ... *​/` to spaces, and a live declaration
+  // changes characters inside `/* ... */` to spaces, and a live declaration
   // (the only thing the regex can now match) sits outside any comment, so
   // the value substring is identical in masked and original — but we still
   // read from `content` so any future mask change can't introduce drift.
