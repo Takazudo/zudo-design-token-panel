@@ -366,18 +366,21 @@ try {
   await page.goto(`${origin}/docs/getting-started/`, { waitUntil: 'domcontentloaded' });
   await settled(page);
   await page.getByRole('button', { name: /^Appearance:/ }).click();
-  await page.getByRole('menuitemradio', { name: 'Dark', exact: true }).click();
+  // zudo-doc 17 renders Appearance as a modal <dialog> with a "Color scheme"
+  // radiogroup; choosing a radio keeps the dialog open.
+  const appearance = page.getByRole('dialog', { name: 'Appearance', exact: true });
+  await appearance.getByRole('radio', { name: 'Dark', exact: true }).click();
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
   await page.keyboard.press('Escape');
-  // Selecting a theme closes zudo-doc's Appearance menu with close(true), which
-  // restores focus to the menu trigger in a later requestAnimationFrame. If the
-  // resizer is focused before that frame runs, the restoration steals focus
-  // back and the separator never receives the key presses below. Wait for the
-  // menu to finish closing and for that restoration to land first. The header
+  // Closing the Appearance dialog restores focus to its trigger. If the
+  // resizer is focused before that lands, the restoration steals focus back
+  // and the separator never receives the key presses below. Wait for the
+  // dialog to finish closing and for that restoration to land first. The header
   // renders more than one theme menu (only one is visible), so match any trigger.
   await page.waitForFunction(() => {
     const triggers = [...document.querySelectorAll('[data-zd-theme-menu] > button')];
     return triggers.includes(document.activeElement) &&
+      !document.querySelector('dialog[open]') &&
       triggers.every((trigger) => trigger.getAttribute('aria-expanded') !== 'true');
   });
   // zfb 6 keeps #desktop-sidebar position:fixed below the lg breakpoint while
@@ -532,7 +535,7 @@ try {
             focused: trigger === document.activeElement,
             visible: trigger.getClientRects().length > 0,
           })),
-          menuOpen: Boolean(document.querySelector('[role="menu"]:popover-open')),
+          menuOpen: Boolean(document.querySelector('[role="menu"]:popover-open, dialog[open]')),
         },
         sidebarResizer: (() => {
           const sidebar = document.getElementById('desktop-sidebar');
