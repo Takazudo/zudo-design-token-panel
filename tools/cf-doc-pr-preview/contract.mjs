@@ -6,7 +6,9 @@ import { parse } from "smol-toml";
 
 export const productionHost = "zdtp.zudolab.dev";
 export const workerName = "zudo-design-token-panel";
-export const privateFiles = new Set([".assetsignore", "_worker.js", "_zfb_inner.mjs"]);
+// zfb 9's Cloudflare adapter also writes .zfb-cloudflare-modules.json (its module manifest);
+// it is build metadata, never a public asset.
+export const privateFiles = new Set([".assetsignore", ".zfb-cloudflare-modules.json", "_worker.js", "_zfb_inner.mjs"]);
 
 const workerBase = {
   name: workerName,
@@ -57,7 +59,7 @@ function expectedSettings(mode) {
 export function assertPrivateExclusions(assetsIgnore) {
   assert.deepEqual(
     assetsIgnore.trim().split(/\r?\n/).sort(),
-    ["/_worker.js", "/_zfb_inner.mjs"],
+    ["/.zfb-cloudflare-modules.json", "/_worker.js", "/_zfb_inner.mjs"],
     "ZFB adapter asset exclusions drifted; re-evaluate the docs deployment contract",
   );
 }

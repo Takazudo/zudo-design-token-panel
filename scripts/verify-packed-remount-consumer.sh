@@ -92,7 +92,7 @@ trap cleanup EXIT
 DOC_SOURCE_DIR="$DOC_SOURCE_DIR" SCRATCH_DOC_DIR="$SCRATCH_DOC" node --input-type=module <<'NODE'
 import { cp } from 'node:fs/promises';
 import { basename } from 'node:path';
-const excluded = new Set(['.git', '.zfb', '.zfb-build', '.wrangler', 'dist', 'node_modules', 'pnpm-lock.yaml', '.env']);
+const excluded = new Set(['.git', '.zfb', '.zfb-build', '.wrangler', '.cloudflare', 'dist', 'node_modules', 'pnpm-lock.yaml', '.env']);
 await cp(process.env.DOC_SOURCE_DIR, process.env.SCRATCH_DOC_DIR, {
   recursive: true,
   filter: (path) => !excluded.has(basename(path)),
