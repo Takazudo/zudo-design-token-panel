@@ -33,7 +33,7 @@
   "homepage": "https://github.com/Takazudo/zudo-design-token-panel",
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.5",
-    "lefthook": "^2.1.6",
-    "wrangler": "^4.149.0"
+    "lefthook": "^2.3.2",
+    "wrangler": "^4.173.1"
   }
 }

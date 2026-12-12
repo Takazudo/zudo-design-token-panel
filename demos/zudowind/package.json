@@ -24,11 +24,11 @@
   },
   "dependencies": {
     "@takazudo/zdtp": "workspace:*",
-    "@takazudo/zfb": "8.3.0",
-    "@takazudo/zfb-runtime": "8.3.0"
+    "@takazudo/zfb": "9.0.1",
+    "@takazudo/zfb-runtime": "9.0.1"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "concurrently": "^9.2.5",
     "typescript": "^5.9.0"
   }
