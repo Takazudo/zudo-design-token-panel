@@ -1,0 +1,18 @@
+---
+title: "0.11.0"
+description: Release notes for 0.11.0.
+sidebar_position: 132
+---
+
+Released: 2026-12-12
+
+### Breaking Changes
+
+- chore(deps): adopt ZFB 9.0.1 in the package and demos. The optional `@takazudo/zfb` peer is narrowed from `^8.0.0` to `^9.0.1`. (9fd4cb6)
+  **Migration**: upgrade the host to `@takazudo/zfb` 9.0.1 or later (and its zfb family pins) before installing this release; hosts that stay on ZFB 8 should keep `@takazudo/zdtp` 0.10.x.
+
+### Other Changes
+
+- chore(deps): bump `@tailwindcss/browser` to 4.3.5, `tailwind-merge` to 3.7.3, and in-range tooling. (ccbac45)
+- chore(doc): adopt zudo-doc 16.0.1 and zdtp 0.10.5 in the docs host. ([#1173](https://github.com/Takazudo/zudo-design-token-panel/pull/1173), 69bad09)
+- ci: deploy the static demos and the documentation site with the Cloudflare `cf` CLI. ([#1175](https://github.com/Takazudo/zudo-design-token-panel/pull/1175), [#1176](https://github.com/Takazudo/zudo-design-token-panel/pull/1176), [#1177](https://github.com/Takazudo/zudo-design-token-panel/pull/1177), e404682)
