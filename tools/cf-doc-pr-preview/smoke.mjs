@@ -17,6 +17,7 @@ const checks = new Map([
   ["/cf-doc-deployment-missing/", 404],
   ["/_worker.js", 404],
   ["/_zfb_inner.mjs", 404],
+  ["/.zfb-cloudflare-modules.json", 404],
 ]);
 
 let last = "";
@@ -32,7 +33,7 @@ for (let attempt = 0; attempt < 8; attempt += 1) {
   }));
   last = results.map(({ path, status }) => `${path}=${status}`).join(", ");
   if (results.some(({ path, status }) =>
-    (path === "/_worker.js" || path === "/_zfb_inner.mjs") && status >= 200 && status < 300
+    ["/_worker.js", "/_zfb_inner.mjs", "/.zfb-cloudflare-modules.json"].includes(path) && status >= 200 && status < 300
   )) {
     throw new Error(`Private Worker module is publicly reachable: ${last}`);
   }

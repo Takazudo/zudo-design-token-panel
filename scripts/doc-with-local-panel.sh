@@ -46,7 +46,7 @@ shopt -s dotglob nullglob
 for source_entry in "$DOC_SOURCE_DIR"/*; do
   source_name="${source_entry##*/}"
   case "$source_name" in
-    .git|.zfb|.zfb-build|.wrangler|dist|node_modules)
+    .git|.zfb|.zfb-build|.wrangler|.cloudflare|dist|node_modules)
       continue
       ;;
   esac

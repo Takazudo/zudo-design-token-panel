@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "run-p dev:zfb dev:history",
     "build": "zfb build",
-    "preview": "zfb preview",
+    "preview": "zfb-adapter-cloudflare package --mode preview && zfb preview",
     "check": "zfb check",
     "typecheck": "zfb check",
     "check:html": "html-validate \"dist/**/*.html\"",
@@ -25,16 +25,16 @@
     "setup:doc-skill:both": "bash scripts/setup-doc-skill.sh --target both"
   },
   "dependencies": {
-    "@takazudo/zfb": "8.3.0",
-    "@takazudo/zfb-runtime": "8.3.0",
-    "@takazudo/zfb-adapter-cloudflare": "8.3.0",
-    "@takazudo/zfb-md-wasm": "8.3.0",
-    "@takazudo/zudo-doc": "16.0.1",
+    "@takazudo/zfb": "9.0.1",
+    "@takazudo/zfb-runtime": "9.0.1",
+    "@takazudo/zfb-adapter-cloudflare": "9.0.1",
+    "@takazudo/zfb-md-wasm": "9.0.1",
+    "@takazudo/zudo-doc": "17.0.0",
     "zod": "^4.3.6",
     "diff": "^8.0.3",
-    "@takazudo/zdtp": "0.10.5",
+    "@takazudo/zdtp": "0.11.0",
     "minisearch": "^7.2.0",
-    "@takazudo/zudo-doc-history-server": "16.0.1"
+    "@takazudo/zudo-doc-history-server": "17.0.0"
   },
   "devDependencies": {
     "typescript": "^5.9.0",
@@ -42,6 +42,7 @@
     "pagefind": "^1.4.0",
     "npm-run-all2": "^7.0.2",
     "html-validate": "^10.0.0",
-    "linkinator": "^6.0.0"
+    "linkinator": "^6.0.0",
+    "cf": "1.1.0"
   }
 }

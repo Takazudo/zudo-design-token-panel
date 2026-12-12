@@ -31,7 +31,9 @@ test("rejects drift in the source bindings and preview/exclusion contract", () =
   assert.throws(() => previewConfiguration(toml.replace('binding = "ASSETS"', 'binding = "NEW"')));
   assert.throws(() => previewConfiguration(toml.replace("preview_urls = true", "preview_urls = false")));
   assert.throws(() => assertPrivateExclusions("/_worker.js\n"));
-  assert.doesNotThrow(() => assertPrivateExclusions("/_worker.js\n/_zfb_inner.mjs\n"));
+  assert.throws(() => assertPrivateExclusions("/_worker.js\n/_zfb_inner.mjs\n"));
+  assert.doesNotThrow(() =>
+    assertPrivateExclusions("/_worker.js\n/_zfb_inner.mjs\n/.zfb-cloudflare-modules.json\n"));
 });
 
 test("requires the exact cf alias report, not a version hash or other Worker", () => {
@@ -74,6 +76,7 @@ test("verifies the full public asset inventory and rejects exposed modules", (t)
   }
   writeFileSync(join(source, "_worker.js"), "internal");
   writeFileSync(join(source, "_zfb_inner.mjs"), "internal");
+  writeFileSync(join(source, ".zfb-cloudflare-modules.json"), "internal");
   writeFileSync(join(output, "bundle/_worker.js"), "fixture bundle");
 
   const { entrypoint, ...settings } = previewConfiguration(toml);
@@ -86,7 +89,7 @@ test("verifies the full public asset inventory and rejects exposed modules", (t)
   writeFileSync(workerConfig, JSON.stringify(worker));
 
   assert.equal(assertArtifact(source, output), 3);
-  for (const module of ["_worker.js", "_zfb_inner.mjs", ".assetsignore"]) {
+  for (const module of ["_worker.js", "_zfb_inner.mjs", ".assetsignore", ".zfb-cloudflare-modules.json"]) {
     const candidate = join(output, "assets", module);
     writeFileSync(candidate, "must not be public");
     assert.throws(() => assertArtifact(source, output), /asset mismatches/);
