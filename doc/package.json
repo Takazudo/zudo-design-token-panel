@@ -25,10 +25,10 @@
     "setup:doc-skill:both": "bash scripts/setup-doc-skill.sh --target both"
   },
   "dependencies": {
-    "@takazudo/zfb": "9.0.1",
-    "@takazudo/zfb-runtime": "9.0.1",
-    "@takazudo/zfb-adapter-cloudflare": "9.0.1",
-    "@takazudo/zfb-md-wasm": "9.0.1",
+    "@takazudo/zfb": "9.0.3",
+    "@takazudo/zfb-runtime": "9.0.3",
+    "@takazudo/zfb-adapter-cloudflare": "9.0.3",
+    "@takazudo/zfb-md-wasm": "9.0.3",
     "@takazudo/zudo-doc": "17.0.0",
     "zod": "^4.3.6",
     "diff": "^8.0.3",
