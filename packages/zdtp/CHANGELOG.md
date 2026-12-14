@@ -8,6 +8,15 @@ The format is based on Keep a Changelog, and release notes are generated from th
 
 No unreleased changes yet.
 
+## [0.11.1] - 2026-12-14
+
+### Other Changes
+
+- chore(doc): adopt zfb 9.0.1, zudo-doc 17.0.0 and zdtp 0.11.0. ([#1180](https://github.com/Takazudo/zudo-design-token-panel/pull/1180), ddefd73)
+- test(consumer): drive zudo-doc 17's Appearance dialog in the current-host probe. ([#1180](https://github.com/Takazudo/zudo-design-token-panel/pull/1180), ad25ced)
+- docs: record the ZFB 9.0.1 / zudo-doc 17.0.0 doc host. ([#1180](https://github.com/Takazudo/zudo-design-token-panel/pull/1180), dfbc253)
+- chore(deps): pin the zfb family to 9.0.3. The optional `@takazudo/zfb` peer stays `^9.0.1`. ([#1181](https://github.com/Takazudo/zudo-design-token-panel/pull/1181), 1a093dc)
+
 ## [0.11.0] - 2026-12-12
 
 ### Breaking Changes
