@@ -128,7 +128,7 @@
     "vite": "^7.3.7",
     "vitest": "^4.1.11",
     "oxlint": "^1.97.0",
-    "@takazudo/zfb": "9.0.3"
+    "@takazudo/zfb": "9.1.0"
   },
   "peerDependencies": {
     "@takazudo/zfb": "^9.0.1"

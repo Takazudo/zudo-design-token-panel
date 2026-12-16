@@ -76,8 +76,8 @@ served at the root of its Cloudflare Workers (static assets) deployment.
 
 Requirements:
 
-- Node.js 26.13.1 (the workspace pins `26.13.1`; the published `@takazudo/zdtp` package requires `>=24`)
-- pnpm 12 (the repo pins `packageManager` to `pnpm@12.26.0` in `package.json`)
+- Node.js 26.15.0 (the workspace pins `26.15.0`; the published `@takazudo/zdtp` package requires `>=24`)
+- pnpm 12 (the repo pins `packageManager` to `pnpm@12.29.0` in `package.json`)
 
 Install dependencies at the repo root:
 
