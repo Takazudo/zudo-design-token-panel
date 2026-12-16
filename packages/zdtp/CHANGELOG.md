@@ -8,6 +8,13 @@ The format is based on Keep a Changelog, and release notes are generated from th
 
 No unreleased changes yet.
 
+## [0.11.2] - 2026-12-16
+
+### Other Changes
+
+- chore(doc): pin zudo-doc 17.0.1 and published zdtp 0.11.1. ([#1183](https://github.com/Takazudo/zudo-design-token-panel/pull/1183), bcd974e)
+- chore(deps): pin the zfb family to 9.1.0 and Node 26.15.0 / pnpm 12.29.0. The optional `@takazudo/zfb` peer stays `^9.0.1`. The published package still accepts Node `>=24`. ([#1184](https://github.com/Takazudo/zudo-design-token-panel/pull/1184), 723eba4)
+
 ## [0.11.1] - 2026-12-14
 
 ### Other Changes
