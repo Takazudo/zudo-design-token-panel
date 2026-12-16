@@ -47,14 +47,14 @@ test('a consumer runtime must satisfy the selected range, including a disjoint b
   assert.doesNotThrow(() => assertConsumerRuntime('v24.23.0', '24', ['>=24', '>=24']));
   assert.doesNotThrow(() => assertConsumerRuntime('v24.23.0', '>=24 <25', ['>=24 <25']));
   assert.throws(
-    () => assertConsumerRuntime('v26.13.1', '>=24 <25', ['>=24 <25']),
-    (error) => error instanceof ProbeStageError && error.stage === 'setup' && /26\.13\.1/.test(error.message),
+    () => assertConsumerRuntime('v26.15.0', '>=24 <25', ['>=24 <25']),
+    (error) => error instanceof ProbeStageError && error.stage === 'setup' && /26\.15\.0/.test(error.message),
   );
   assert.throws(
-    () => assertExactRuntime('v24.23.0', '26.13.1'),
+    () => assertExactRuntime('v24.23.0', '26.15.0'),
     (error) => error.stage === 'setup',
   );
-  assert.doesNotThrow(() => assertExactRuntime('v26.13.1', '26.13.1'));
+  assert.doesNotThrow(() => assertExactRuntime('v26.15.0', '26.15.0'));
 });
 
 test('failed steps are diagnosed as setup, extraction, or browser assertion', () => {
@@ -97,8 +97,8 @@ test('the drift report names the stage, packages, runtimes, commit, and run', ()
     historyRange: '>=24',
     nodeRange: '24',
     consumerNode: 'v24.23.0',
-    workspacePin: '26.13.1',
-    workspaceNode: 'v26.13.1',
+    workspacePin: '26.15.0',
+    workspaceNode: 'v26.15.0',
   });
   assert.match(body, /<!-- consumer-drift:zudo-doc-manifest -->/);
   assert.match(body, /Failing stage: `browser assertion`/);
@@ -107,7 +107,7 @@ test('the drift report names the stage, packages, runtimes, commit, and run', ()
   assert.match(body, /@takazudo\/zudo-doc: `15\.0\.3` engines\.node `>=24`/);
   assert.match(body, /history-server: `15\.0\.3` \(matching\)/);
   assert.match(body, /Consumer Node: range `24`, runtime `v24\.23\.0`/);
-  assert.match(body, /Workspace Node: pin `26\.13\.1`, runtime `v26\.13\.1`/);
+  assert.match(body, /Workspace Node: pin `26\.15\.0`, runtime `v26\.15\.0`/);
   assert.match(buildDriftIssueBody({ stage: 'setup' }), /Failing stage: `setup`/);
   assert.match(buildDriftIssueBody({ stage: 'extraction' }), /Failing stage: `extraction`/);
 });
@@ -216,8 +216,8 @@ test('render-issue prints the report and does not contact GitHub', () => {
       HISTORY_RANGE: '>=24 <25',
       NODE_RANGE: '>=24 <25',
       CONSUMER_NODE: 'v24.23.0',
-      WORKSPACE_PIN: '26.13.1',
-      WORKSPACE_NODE: 'v26.13.1',
+      WORKSPACE_PIN: '26.15.0',
+      WORKSPACE_NODE: 'v26.15.0',
     },
   });
   assert.equal(result.status, 0, result.stderr);
@@ -318,9 +318,9 @@ test('no-argument parsing rejects flags the local vendor path does not understan
 });
 
 test('the pnpm pin check rejects a different pnpm', () => {
-  assert.doesNotThrow(() => assertPnpmPin('12.26.0', 'pnpm@12.26.0'));
+  assert.doesNotThrow(() => assertPnpmPin('12.29.0', 'pnpm@12.29.0'));
   assert.throws(
-    () => assertPnpmPin('9.0.0', 'pnpm@12.26.0'),
+    () => assertPnpmPin('9.0.0', 'pnpm@12.29.0'),
     (error) => error instanceof ProbeStageError && error.stage === 'setup',
   );
 });

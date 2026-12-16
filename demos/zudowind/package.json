@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": "26.13.1" },
+  "engines": { "node": "26.15.0" },
   "scripts": {
     "generate:build-info": "node ../../scripts/generate-example-build-info.mjs --out config/build-info.generated.ts",
     "generate:build-info:deploy": "node ../../scripts/generate-example-build-info.mjs --out config/build-info.generated.ts --deploy",
@@ -24,8 +24,8 @@
   },
   "dependencies": {
     "@takazudo/zdtp": "workspace:*",
-    "@takazudo/zfb": "9.0.3",
-    "@takazudo/zfb-runtime": "9.0.3"
+    "@takazudo/zfb": "9.1.0",
+    "@takazudo/zfb-runtime": "9.1.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
