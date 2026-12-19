@@ -73,11 +73,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup Node.js
-        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
-        with:
-          node-version: 26.15.0
-          package-manager-cache: false
+      - name: Setup mise (Node.js from mise.toml)
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
 
       - name: Gate version, commit, CI, tag and registry
         run: node scripts/release/release.mjs coordinate-gate --version "$VERSION" --sha "$SHA"
@@ -101,11 +98,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup Node.js
-        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
-        with:
-          node-version: 26.15.0
-          package-manager-cache: false
+      - name: Setup mise (Node.js from mise.toml)
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
 
       - name: Create or confirm the tag
         run: node scripts/release/release.mjs coordinate-tag --version "$VERSION" --sha "$SHA"
@@ -128,11 +122,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup Node.js
-        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
-        with:
-          node-version: 26.15.0
-          package-manager-cache: false
+      - name: Setup mise (Node.js from mise.toml)
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
 
       - name: Start (or reuse) the Release run
         run: node scripts/release/release.mjs coordinate-dispatch --version "$VERSION" --sha "$SHA"

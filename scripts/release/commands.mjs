@@ -466,7 +466,7 @@ export async function preflight(io, { route = 'direct' } = {}) {
   add('node', node === 'v26.15.0' ? 'PASS' : 'FAIL', `${node || 'missing'} (repo requires 26.15.0)`);
   const pinned = JSON.parse(io.readFile('package.json')).packageManager?.split('@')[1];
   const pnpm = io.tryExec('pnpm', ['--version']).out;
-  add('pnpm', pnpm === pinned ? 'PASS' : 'FAIL', `${pnpm || 'missing'} (packageManager pins ${pinned}; use corepack)`);
+  add('pnpm', pnpm === pinned ? 'PASS' : 'FAIL', `${pnpm || 'missing'} (packageManager pins ${pinned}; use mise install)`);
   add('dependencies', io.exists('node_modules/.modules.yaml') ? 'PASS' : 'FAIL', 'pnpm install --frozen-lockfile');
 
   const ls = io.tryExec('git', ['ls-remote', '--exit-code', 'origin', `refs/heads/${MAIN_BRANCH}`]);

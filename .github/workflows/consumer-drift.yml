@@ -22,8 +22,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
+      - name: Setup mise (Node.js and pnpm from mise.toml)
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
 
       # The workspace Node pin and the published zudo-doc range are independent.
       # Resolve both here, then install the published packages outside the
@@ -146,11 +146,9 @@ jobs:
             "--expect-version=${ZUDO_DOC_VERSION}" \
             "--stamp=${GITHUB_RUN_ID}"
 
-      - name: Setup the workspace Node.js
+      - name: Setup the workspace toolchain from mise.toml
         id: workspace-node
-        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
-        with:
-          node-version: "${{ steps.pnpm-pin.outputs.workspace-node }}"
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
 
       - name: Record the workspace Node runtime
         id: workspace-runtime
@@ -275,13 +273,8 @@ jobs:
       - name: Checkout panel repository
         uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
-
-      - name: Setup Node.js
-        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
-        with:
-          node-version: 26.15.0
+      - name: Setup mise (Node.js and pnpm from mise.toml)
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
 
       - name: Install panel repository dependencies
         run: pnpm install --frozen-lockfile
