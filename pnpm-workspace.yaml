@@ -41,13 +41,22 @@ allowBuilds:
 # Re-derived with `pnpm why` on 2026-11-13 (#1129); each remaining range still admits
 # a vulnerable version, and dropping uuid re-adds an advisory to `pnpm audit`.
 #   uuid    <11.1.1  — via doc>linkinator>gaxios (uuid ^9.0.1)
-#   ws      <8.21.0  — via jsdom (^8.18.0), vite (^8.18.3) and @vitest/browser (^8.19.0);
-#                      wrangler>miniflare pins 8.21.0 exactly
+#   ws      <8.23.0  — via jsdom, vite, and @vitest/browser; GHSA-37g9-w4hg-h9qr
+#                      patches at 8.23.0 (the previous 8.21.0 floor is no longer enough)
 #   esbuild <0.28.1  — via vite (^0.27.0 || ^0.28.0) and tsx (~0.28.0): both ranges still
 #                      admit vulnerable 0.27.x / 0.28.0, so the override is the floor
+#   cross-spawn <7.1.1 — via doc>npm-run-all2 and doc>linkinator>glob; patched 7.1.1.
+#                      Keep the replacement on the 7.x line: npm-run-all2 requires ^7.0.6,
+#                      and cross-spawn 8 makes `run-p` throw "crossSpawn is not a function".
+#   fast-uri <3.1.9    — via doc>html-validate>ajv; stay on 3.x (ajv 8 accepts ^3)
+#   semver >=7.0.0 <7.8.6 — via html-validate, @arethetypeswrong/cli, and miniflare>sharp
 # The former yaml <2.8.3 override (for a doc>@astrojs/check chain that is gone) was
 # removed: its only hard dependent, @takazudo/zudo-doc, requires yaml ^2.9.1.
+# glob / minimatch advisories need major jumps (glob 14, minimatch 11) and stay deferred.
 overrides:
   "uuid@<11.1.1": ">=11.1.1"
-  "ws@<8.21.0": ">=8.21.0"
+  "ws@<8.23.0": ">=8.23.0 <9"
   "esbuild@<0.28.1": ">=0.28.1"
+  "cross-spawn@<7.1.1": ">=7.1.1 <8"
+  "fast-uri@<3.1.9": ">=3.1.9 <4"
+  "semver@>=7.0.0 <7.8.6": ">=7.8.6 <8"

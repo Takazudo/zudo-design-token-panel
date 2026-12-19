@@ -51,16 +51,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
 
-      - name: Setup Node.js
-        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
-        with:
-          node-version: 26.15.0
-          registry-url: "https://registry.npmjs.org"
-          # This job only needs node + npm (the script uses `npm dist-tag`); it
-          # does NOT set pnpm up. setup-node defaults package-manager-cache to
-          # true, which auto-detects pnpm from the repo and fails with
-          # "Unable to locate executable file: pnpm". Disable it.
-          package-manager-cache: false
+      # This job only needs node + npm (the script uses `npm dist-tag`).
+      - name: Setup mise (Node.js from mise.toml)
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
 
       - name: Install npm 11.21.0 (OIDC dist-tag support)
         run: |

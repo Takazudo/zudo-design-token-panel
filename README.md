@@ -76,12 +76,14 @@ served at the root of its Cloudflare Workers (static assets) deployment.
 
 Requirements:
 
-- Node.js 26.15.0 (the workspace pins `26.15.0`; the published `@takazudo/zdtp` package requires `>=24`)
-- pnpm 12 (the repo pins `packageManager` to `pnpm@12.29.0` in `package.json`)
+- [mise](https://mise.jdx.dev/) (installs the pins in `mise.toml`)
+- Node.js 26.15.0 (from `mise.toml`; the published `@takazudo/zdtp` package requires `>=24`)
+- pnpm 12.29.0 (from `mise.toml`; `package.json` `packageManager` stays `pnpm@12.29.0` for Corepack)
 
-Install dependencies at the repo root:
+Install the pinned tools, then dependencies at the repo root:
 
 ```sh
+mise install
 pnpm install
 ```
 

@@ -634,8 +634,9 @@ Use a Codex Cloud environment for `Takazudo/zudo-design-token-panel` with:
   pnpm install --frozen-lockfile
   ```
 
-  Node 26.15.0 is required (`engines: 26.15.0`). Choose it in the environment's
-  runtime settings if it is not the default.
+  Node 26.15.0 is required (`mise.toml` and `engines: 26.15.0`). Choose it in
+  the environment's runtime settings if it is not the default, or run
+  `mise install` so the checkout supplies that pin.
 - **Internet access during the task:** the release flow needs
   `registry.npmjs.org` (reads and `npm diff`), `github.com` and
   `api.github.com` (git, the gates, and run monitoring), plus the package-manager
