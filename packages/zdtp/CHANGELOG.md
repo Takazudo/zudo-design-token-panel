@@ -8,6 +8,12 @@ The format is based on Keep a Changelog, and release notes are generated from th
 
 No unreleased changes yet.
 
+## [0.11.3] - 2026-12-19
+
+### Other Changes
+
+- chore(deps): bump the zfb family to 10.0.0, adopt mise for Node 26.15.0 / pnpm 12.29.0, and apply audit fixes. The optional `@takazudo/zfb` peer widens from `^9.0.1` to `^9.0.1 || ^10.0.0`. ([#1186](https://github.com/Takazudo/zudo-design-token-panel/pull/1186), f16f808)
+
 ## [0.11.2] - 2026-12-16
 
 ### Other Changes
