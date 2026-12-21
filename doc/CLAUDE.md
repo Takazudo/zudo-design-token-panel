@@ -1,6 +1,6 @@
 # Zudo Design Token Panel
 
-Documentation site built with [zudo-doc](https://github.com/zudolab/zudo-doc) — a ZFB 10.0.1 documentation host with MDX, Wind CSS, and native zudo-react islands (zudo-doc 19.1.0, Node 26.15.0; default Graphite theme). This project is intentionally minimal: one config file (`zfb.config.ts`) plus markdown content — layout, chrome, and islands all ship from `@takazudo/zudo-doc` in `node_modules`.
+Documentation site built with [zudo-doc](https://github.com/zudolab/zudo-doc) — a ZFB 10.0.1 documentation host with MDX, Wind CSS, and native zudo-react islands (zudo-doc 19.1.1, Node 26.15.0; default Graphite theme). This project is intentionally minimal: one config file (`zfb.config.ts`) plus markdown content — layout, chrome, and islands all ship from `@takazudo/zudo-doc` in `node_modules`.
 
 ## Tech Stack
 

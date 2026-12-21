@@ -201,7 +201,7 @@ importers:
         version: 2.3.2
       wrangler:
         specifier: ^4.173.1
-        version: 4.173.1(@types/node@26.6.12)(@vitest/browser-playwright@4.1.12)(jsdom@25.0.1(supports-color@10.2.2))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.12)
+        version: 4.173.1(@types/node@26.6.12)(@vitest/browser-playwright@4.1.12)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))(vitest@4.1.12)
 
   demos/cssmodules:
     dependencies:
@@ -257,7 +257,7 @@ importers:
         version: 10.0.1
       '@takazudo/zfb-adapter-cloudflare':
         specifier: 10.0.1
-        version: 10.0.1(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.15)(workerd@1.20261208.1)(yaml@2.9.1)
+        version: 10.0.1(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(workerd@1.20261208.1)(yaml@2.9.1)
       '@takazudo/zfb-md-wasm':
         specifier: 10.0.1
         version: 10.0.1(supports-color@10.2.2)
@@ -265,11 +265,11 @@ importers:
         specifier: 10.0.1
         version: 10.0.1(@takazudo/zfb@10.0.1)
       '@takazudo/zudo-doc':
-        specifier: 19.1.0
-        version: 19.1.0(@takazudo/zdtp@0.11.3(@takazudo/zfb@10.0.1))(@takazudo/zfb-md-wasm@10.0.1(supports-color@10.2.2))(@takazudo/zfb-runtime@10.0.1(@takazudo/zfb@10.0.1))(@takazudo/zfb@10.0.1)(@takazudo/zudo-doc-history-server@19.1.0)(@types/node@26.6.12)(diff@8.0.4)(zod@4.6.7)
+        specifier: 19.1.1
+        version: 19.1.1(@takazudo/zdtp@0.11.3(@takazudo/zfb@10.0.1))(@takazudo/zfb-md-wasm@10.0.1(supports-color@10.2.2))(@takazudo/zfb-runtime@10.0.1(@takazudo/zfb@10.0.1))(@takazudo/zfb@10.0.1)(@takazudo/zudo-doc-history-server@19.1.1)(@types/node@26.6.12)(diff@8.0.4)(zod@4.6.7)
       '@takazudo/zudo-doc-history-server':
-        specifier: 19.1.0
-        version: 19.1.0
+        specifier: 19.1.1
+        version: 19.1.1
       diff:
         specifier: ^8.0.3
         version: 8.0.4
@@ -288,7 +288,7 @@ importers:
         version: 1.1.0(@types/node@26.6.12)
       html-validate:
         specifier: ^10.17.1
-        version: 10.17.1(@vitest/browser-playwright@4.1.12)(jsdom@25.0.1(supports-color@10.2.2))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.12)
+        version: 10.17.1(@vitest/browser-playwright@4.1.12)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))(vitest@4.1.12)
       linkinator:
         specifier: ^6.0.0
         version: 6.3.0(supports-color@10.2.2)
@@ -328,7 +328,7 @@ importers:
         version: 26.6.12
       '@vitest/browser-playwright':
         specifier: 4.1.12
-        version: 4.1.12(playwright@1.60.0)(vite@7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.12)
+        version: 4.1.12(playwright@1.60.0)(vite@7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.16)(yaml@2.9.1))(vitest@4.1.12)
       jsdom:
         specifier: ^25.0.0
         version: 25.0.1(supports-color@10.2.2)
@@ -343,10 +343,10 @@ importers:
         version: 5.9.3
       vite:
         specifier: ^7.3.8
-        version: 7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1)
+        version: 7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.16)(yaml@2.9.1)
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@types/node@26.6.12)(@vitest/browser-playwright@4.1.12)(jsdom@25.0.1(supports-color@10.2.2))(vite@7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1))
+        version: 4.1.12(@types/node@26.6.12)(@vitest/browser-playwright@4.1.12)(jsdom@25.0.1(supports-color@10.2.2))(vite@7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.16)(yaml@2.9.1))
 
 packages:
 
@@ -1474,13 +1474,13 @@ packages:
     engines: {node: '>=24.0.0', pnpm: '>=10.0.0'}
     hasBin: true
 
-  '@takazudo/zudo-doc-history-server@19.1.0':
-    resolution: {integrity: sha512-c5gxA6LetPDF/b3XVrilWFZ0TIGgvGAl7rJe4lvV9n3p/JPn3waetLfHCoJwZp0vNALmjW/ccPLs+hclorv27w==}
+  '@takazudo/zudo-doc-history-server@19.1.1':
+    resolution: {integrity: sha512-sMjDu4QmUw0Ucg29GG/CZg7w3m86A/ajx944MWM63QWxb47jLln2809JT5ALGHMSycsQoJllFzS15pTUjyTGew==}
     engines: {node: '>=26.15.0'}
     hasBin: true
 
-  '@takazudo/zudo-doc@19.1.0':
-    resolution: {integrity: sha512-mgZe08YIN2EmaP2PI4QYa4xR+e5eJ+atkHIZ8R47/aqcCo91EWKpf9N1mbvPpwMVnD5h2EAUT/YVI8NCHYTWRQ==}
+  '@takazudo/zudo-doc@19.1.1':
+    resolution: {integrity: sha512-Q++xcDSCkdpa0sc+Dxyit0oq6VO1mhpEwkY+tyN9x+hUZ/C2FXrQvbHxhM4L8KqW8kcLH83wfM7wDIamUl/BCA==}
     engines: {node: '>=26.15.0'}
     hasBin: true
     peerDependencies:
@@ -2809,8 +2809,8 @@ packages:
   tslib@2.8.1:
     resolution: {integrity: sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w==}
 
-  tsx@4.23.15:
-    resolution: {integrity: sha512-Yiex1Ovn8z2xPpOWckIiysV1SSyRMY9BkLF++q0yKiDxCqRhosKfMg3janKkiLBwZ5c/YryloKwGZcrEmtwxKw==}
+  tsx@4.23.16:
+    resolution: {integrity: sha512-AdAQF29QXfohymtFo7DAJVTfkiWrfPNVxlfs0vrS9Sly/FZfPBJRG308k51LNHY6lxPCdjIlxKwCGVY2kyqmKA==}
     engines: {node: '>=18.0.0'}
     hasBin: true
 
@@ -3191,7 +3191,7 @@ snapshots:
     optionalDependencies:
       workerd: 1.20261208.1
 
-  '@cloudflare/vite-plugin@2.0.3(@types/node@26.6.12)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))(workerd@1.20261208.1)':
+  '@cloudflare/vite-plugin@2.0.3(@types/node@26.6.12)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))(workerd@1.20261208.1)':
     dependencies:
       '@cloudflare/build-output-utils': 1.0.2
       '@cloudflare/config': 1.1.1
@@ -3199,7 +3199,7 @@ snapshots:
       '@cloudflare/unenv-preset': 2.16.2(unenv@2.0.0-rc.24)(workerd@1.20261208.1)
       miniflare: 5.20261208.1(@types/node@26.6.12)
       unenv: 2.0.0-rc.24
-      vite: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)
+      vite: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1)
       ws: 8.23.1
     transitivePeerDependencies:
       - '@types/node'
@@ -3225,17 +3225,16 @@ snapshots:
 
   '@cloudflare/workers-types@5.20261208.1': {}
 
-  '@cloudflare/workers-utils@0.64.0(@vitest/browser-playwright@4.1.12)(jsdom@25.0.1(supports-color@10.2.2))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.12)':
+  '@cloudflare/workers-utils@0.64.0(@vitest/browser-playwright@4.1.12)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))(vitest@4.1.12)':
     dependencies:
       '@cspotcode/source-map-support': 0.8.1
       chalk: 5.3.0
       dotenv: 16.3.1
       undici: 8.13.1
     optionalDependencies:
-      vitest: 4.1.12(@types/node@26.6.12)(@vitest/browser-playwright@4.1.12)(jsdom@25.0.1(supports-color@10.2.2))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
+      vitest: 4.1.12(@types/node@26.6.12)(@vitest/browser-playwright@4.1.12)(jsdom@25.0.1(supports-color@10.2.2))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))
     transitivePeerDependencies:
       - '@vitest/browser-playwright'
-      - jsdom
       - vite
 
   '@colors/colors@1.5.0':
@@ -3849,13 +3848,13 @@ snapshots:
     optionalDependencies:
       '@takazudo/zfb': 10.0.1
 
-  '@takazudo/zfb-adapter-cloudflare@10.0.1(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.15)(workerd@1.20261208.1)(yaml@2.9.1)':
+  '@takazudo/zfb-adapter-cloudflare@10.0.1(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(workerd@1.20261208.1)(yaml@2.9.1)':
     dependencies:
       '@cloudflare/build-output-utils': 1.0.2
       '@cloudflare/config': 1.1.1
-      '@cloudflare/vite-plugin': 2.0.3(@types/node@26.6.12)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))(workerd@1.20261208.1)
+      '@cloudflare/vite-plugin': 2.0.3(@types/node@26.6.12)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))(workerd@1.20261208.1)
       ignore: 7.0.5
-      vite: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)
+      vite: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@types/node'
       - '@vitejs/devtools'
@@ -3914,9 +3913,9 @@ snapshots:
       '@takazudo/zfb-linux-x64-gnu': 10.0.1
       '@takazudo/zfb-win32-x64-msvc': 10.0.1
 
-  '@takazudo/zudo-doc-history-server@19.1.0': {}
+  '@takazudo/zudo-doc-history-server@19.1.1': {}
 
-  '@takazudo/zudo-doc@19.1.0(@takazudo/zdtp@0.11.3(@takazudo/zfb@10.0.1))(@takazudo/zfb-md-wasm@10.0.1(supports-color@10.2.2))(@takazudo/zfb-runtime@10.0.1(@takazudo/zfb@10.0.1))(@takazudo/zfb@10.0.1)(@takazudo/zudo-doc-history-server@19.1.0)(@types/node@26.6.12)(diff@8.0.4)(zod@4.6.7)':
+  '@takazudo/zudo-doc@19.1.1(@takazudo/zdtp@0.11.3(@takazudo/zfb@10.0.1))(@takazudo/zfb-md-wasm@10.0.1(supports-color@10.2.2))(@takazudo/zfb-runtime@10.0.1(@takazudo/zfb@10.0.1))(@takazudo/zfb@10.0.1)(@takazudo/zudo-doc-history-server@19.1.1)(@types/node@26.6.12)(diff@8.0.4)(zod@4.6.7)':
     dependencies:
       '@babel/parser': 7.29.19
       '@inquirer/prompts': 8.8.1(@types/node@26.6.12)
@@ -3930,13 +3929,13 @@ snapshots:
       picocolors: 1.1.1
       pluralize: 8.0.0
       smol-toml: 1.9.1
-      tsx: 4.23.15
+      tsx: 4.23.16
       yaml: 2.9.1
       zod: 4.6.7
     optionalDependencies:
       '@takazudo/zdtp': 0.11.3(@takazudo/zfb@10.0.1)
       '@takazudo/zfb-md-wasm': 10.0.1(supports-color@10.2.2)
-      '@takazudo/zudo-doc-history-server': 19.1.0
+      '@takazudo/zudo-doc-history-server': 19.1.1
       diff: 8.0.4
     transitivePeerDependencies:
       - '@types/node'
@@ -4003,104 +4002,69 @@ snapshots:
     dependencies:
       '@types/yargs-parser': 21.0.3
 
-  '@vitest/browser-playwright@4.1.12(jsdom@25.0.1(supports-color@10.2.2))(playwright@1.60.0)(vite@7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.12)':
+  '@vitest/browser-playwright@4.1.12(playwright@1.60.0)(vite@7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.16)(yaml@2.9.1))(vitest@4.1.12)':
     dependencies:
-      '@vitest/browser': 4.1.12(@vitest/browser-playwright@4.1.12)(jsdom@25.0.1(supports-color@10.2.2))(vite@7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.12)
-      '@vitest/mocker': 4.1.12(vite@7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1))
+      '@vitest/browser': 4.1.12(@vitest/browser-playwright@4.1.12)(vite@7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.16)(yaml@2.9.1))(vitest@4.1.12)
+      '@vitest/mocker': 4.1.12(vite@7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.16)(yaml@2.9.1))
       playwright: 1.60.0
       tinyrainbow: 3.1.0
-      vitest: 4.1.12(@types/node@26.6.12)(@vitest/browser-playwright@4.1.12)(jsdom@25.0.1(supports-color@10.2.2))(vite@7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1))
+      vitest: 4.1.12(@types/node@26.6.12)(@vitest/browser-playwright@4.1.12)(jsdom@25.0.1(supports-color@10.2.2))(vite@7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.16)(yaml@2.9.1))
     transitivePeerDependencies:
       - bufferutil
-      - jsdom
       - msw
       - utf-8-validate
       - vite
 
-  '@vitest/browser-playwright@4.1.12(jsdom@25.0.1(supports-color@10.2.2))(playwright@1.60.0)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.12)':
+  '@vitest/browser-playwright@4.1.12(playwright@1.60.0)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))(vitest@4.1.12)':
     dependencies:
-      '@vitest/browser': 4.1.12(@vitest/browser-playwright@4.1.12)(jsdom@25.0.1(supports-color@10.2.2))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.12)
-      '@vitest/mocker': 4.1.12(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
+      '@vitest/browser': 4.1.12(@vitest/browser-playwright@4.1.12)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))(vitest@4.1.12)
+      '@vitest/mocker': 4.1.12(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))
       playwright: 1.60.0
       tinyrainbow: 3.1.0
-      vitest: 4.1.12(@types/node@26.6.12)(@vitest/browser-playwright@4.1.12)(jsdom@25.0.1(supports-color@10.2.2))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
+      vitest: 4.1.12(@types/node@26.6.12)(@vitest/browser-playwright@4.1.12)(jsdom@25.0.1(supports-color@10.2.2))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))
     transitivePeerDependencies:
       - bufferutil
-      - jsdom
       - msw
       - utf-8-validate
       - vite
     optional: true
 
-  '@vitest/browser-playwright@4.1.12(playwright@1.60.0)(vite@7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.12)':
-    dependencies:
-      '@vitest/browser': 4.1.12(@vitest/browser-playwright@4.1.12)(vite@7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.12)
-      '@vitest/mocker': 4.1.12(vite@7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1))
-      playwright: 1.60.0
-      tinyrainbow: 3.1.0
-      vitest: 4.1.12(@types/node@26.6.12)(@vitest/browser-playwright@4.1.12)(jsdom@25.0.1(supports-color@10.2.2))(vite@7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1))
-    transitivePeerDependencies:
-      - bufferutil
-      - msw
-      - utf-8-validate
-      - vite
-
-  '@vitest/browser@4.1.12(@vitest/browser-playwright@4.1.12)(jsdom@25.0.1(supports-color@10.2.2))(vite@7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.12)':
+  '@vitest/browser@4.1.12(@vitest/browser-playwright@4.1.12)(vite@7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.16)(yaml@2.9.1))(vitest@4.1.12)':
     dependencies:
       '@blazediff/core': 1.9.1
-      '@vitest/mocker': 4.1.12(vite@7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1))
+      '@vitest/mocker': 4.1.12(vite@7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.16)(yaml@2.9.1))
       '@vitest/utils': 4.1.12
       magic-string: 0.30.21
       pngjs: 7.0.0
       sirv: 3.0.2
       tinyrainbow: 3.1.0
-      vitest: 4.1.12(@types/node@26.6.12)(@vitest/browser-playwright@4.1.12)(jsdom@25.0.1(supports-color@10.2.2))(vite@7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1))
+      vitest: 4.1.12(@types/node@26.6.12)(@vitest/browser-playwright@4.1.12)(jsdom@25.0.1(supports-color@10.2.2))(vite@7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.16)(yaml@2.9.1))
       ws: 8.23.1
     transitivePeerDependencies:
       - '@vitest/browser-playwright'
       - bufferutil
-      - jsdom
       - msw
       - utf-8-validate
       - vite
 
-  '@vitest/browser@4.1.12(@vitest/browser-playwright@4.1.12)(jsdom@25.0.1(supports-color@10.2.2))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.12)':
+  '@vitest/browser@4.1.12(@vitest/browser-playwright@4.1.12)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))(vitest@4.1.12)':
     dependencies:
       '@blazediff/core': 1.9.1
-      '@vitest/mocker': 4.1.12(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
+      '@vitest/mocker': 4.1.12(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))
       '@vitest/utils': 4.1.12
       magic-string: 0.30.21
       pngjs: 7.0.0
       sirv: 3.0.2
       tinyrainbow: 3.1.0
-      vitest: 4.1.12(@types/node@26.6.12)(@vitest/browser-playwright@4.1.12)(jsdom@25.0.1(supports-color@10.2.2))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
+      vitest: 4.1.12(@types/node@26.6.12)(@vitest/browser-playwright@4.1.12)(jsdom@25.0.1(supports-color@10.2.2))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))
       ws: 8.23.1
     transitivePeerDependencies:
       - '@vitest/browser-playwright'
       - bufferutil
-      - jsdom
       - msw
       - utf-8-validate
       - vite
     optional: true
-
-  '@vitest/browser@4.1.12(@vitest/browser-playwright@4.1.12)(vite@7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.12)':
-    dependencies:
-      '@blazediff/core': 1.9.1
-      '@vitest/mocker': 4.1.12(vite@7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1))
-      '@vitest/utils': 4.1.12
-      magic-string: 0.30.21
-      pngjs: 7.0.0
-      sirv: 3.0.2
-      tinyrainbow: 3.1.0
-      vitest: 4.1.12(@types/node@26.6.12)(@vitest/browser-playwright@4.1.12)(jsdom@25.0.1(supports-color@10.2.2))(vite@7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1))
-      ws: 8.23.1
-    transitivePeerDependencies:
-      - '@vitest/browser-playwright'
-      - bufferutil
-      - msw
-      - utf-8-validate
-      - vite
 
   '@vitest/expect@4.1.12':
     dependencies:
@@ -4111,21 +4075,21 @@ snapshots:
       chai: 6.2.2
       tinyrainbow: 3.1.0
 
-  '@vitest/mocker@4.1.12(vite@7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1))':
+  '@vitest/mocker@4.1.12(vite@7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.16)(yaml@2.9.1))':
     dependencies:
       '@vitest/spy': 4.1.12
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
-      vite: 7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1)
+      vite: 7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.16)(yaml@2.9.1)
 
-  '@vitest/mocker@4.1.12(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))':
+  '@vitest/mocker@4.1.12(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))':
     dependencies:
       '@vitest/spy': 4.1.12
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
-      vite: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)
+      vite: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1)
     optional: true
 
   '@vitest/pretty-format@4.1.12':
@@ -4585,7 +4549,7 @@ snapshots:
     dependencies:
       whatwg-encoding: 3.1.1
 
-  html-validate@10.17.1(@vitest/browser-playwright@4.1.12)(jsdom@25.0.1(supports-color@10.2.2))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.12):
+  html-validate@10.17.1(@vitest/browser-playwright@4.1.12)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))(vitest@4.1.12):
     dependencies:
       '@html-validate/stylish': 5.2.0
       '@sidvind/better-ajv-errors': 5.0.0(ajv@8.20.0)
@@ -4596,10 +4560,9 @@ snapshots:
       prompts: 2.4.2
       semver: 7.8.6
     optionalDependencies:
-      vitest: 4.1.12(@types/node@26.6.12)(@vitest/browser-playwright@4.1.12)(jsdom@25.0.1(supports-color@10.2.2))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
+      vitest: 4.1.12(@types/node@26.6.12)(@vitest/browser-playwright@4.1.12)(jsdom@25.0.1(supports-color@10.2.2))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))
     transitivePeerDependencies:
       - '@vitest/browser-playwright'
-      - jsdom
       - vite
 
   htmlparser2@10.1.0:
@@ -5511,7 +5474,7 @@ snapshots:
 
   tslib@2.8.1: {}
 
-  tsx@4.23.15:
+  tsx@4.23.16:
     dependencies:
       esbuild: 0.28.2
     optionalDependencies:
@@ -5563,7 +5526,7 @@ snapshots:
       '@types/unist': 3.0.3
       unist-util-stringify-position: 4.0.0
 
-  vite@7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1):
+  vite@7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.16)(yaml@2.9.1):
     dependencies:
       esbuild: 0.28.2
       fdir: 6.5.0(picomatch@4.0.7)
@@ -5575,10 +5538,10 @@ snapshots:
       '@types/node': 26.6.12
       fsevents: 2.3.3
       lightningcss: 1.33.0
-      tsx: 4.23.15
+      tsx: 4.23.16
       yaml: 2.9.1
 
-  vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1):
+  vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -5590,13 +5553,13 @@ snapshots:
       esbuild: 0.28.2
       fsevents: 2.3.3
       napi-windows-process-start-time: 0.1.0
-      tsx: 4.23.15
+      tsx: 4.23.16
       yaml: 2.9.1
 
-  vitest@4.1.12(@types/node@26.6.12)(@vitest/browser-playwright@4.1.12)(jsdom@25.0.1(supports-color@10.2.2))(vite@7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1)):
+  vitest@4.1.12(@types/node@26.6.12)(@vitest/browser-playwright@4.1.12)(jsdom@25.0.1(supports-color@10.2.2))(vite@7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.16)(yaml@2.9.1)):
     dependencies:
       '@vitest/expect': 4.1.12
-      '@vitest/mocker': 4.1.12(vite@7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1))
+      '@vitest/mocker': 4.1.12(vite@7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.16)(yaml@2.9.1))
       '@vitest/pretty-format': 4.1.12
       '@vitest/runner': 4.1.12
       '@vitest/snapshot': 4.1.12
@@ -5613,19 +5576,19 @@ snapshots:
       tinyexec: 1.1.1
       tinyglobby: 0.2.17
       tinyrainbow: 3.1.0
-      vite: 7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1)
+      vite: 7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.16)(yaml@2.9.1)
       why-is-node-running: 2.3.0
     optionalDependencies:
       '@types/node': 26.6.12
-      '@vitest/browser-playwright': 4.1.12(jsdom@25.0.1(supports-color@10.2.2))(playwright@1.60.0)(vite@7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.12)
+      '@vitest/browser-playwright': 4.1.12(playwright@1.60.0)(vite@7.3.8(@types/node@26.6.12)(lightningcss@1.33.0)(tsx@4.23.16)(yaml@2.9.1))(vitest@4.1.12)
       jsdom: 25.0.1(supports-color@10.2.2)
     transitivePeerDependencies:
       - msw
 
-  vitest@4.1.12(@types/node@26.6.12)(@vitest/browser-playwright@4.1.12)(jsdom@25.0.1(supports-color@10.2.2))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)):
+  vitest@4.1.12(@types/node@26.6.12)(@vitest/browser-playwright@4.1.12)(jsdom@25.0.1(supports-color@10.2.2))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1)):
     dependencies:
       '@vitest/expect': 4.1.12
-      '@vitest/mocker': 4.1.12(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
+      '@vitest/mocker': 4.1.12(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))
       '@vitest/pretty-format': 4.1.12
       '@vitest/runner': 4.1.12
       '@vitest/snapshot': 4.1.12
@@ -5642,11 +5605,11 @@ snapshots:
       tinyexec: 1.1.1
       tinyglobby: 0.2.17
       tinyrainbow: 3.1.0
-      vite: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)
+      vite: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1)
       why-is-node-running: 2.3.0
     optionalDependencies:
       '@types/node': 26.6.12
-      '@vitest/browser-playwright': 4.1.12(jsdom@25.0.1(supports-color@10.2.2))(playwright@1.60.0)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.12)
+      '@vitest/browser-playwright': 4.1.12(playwright@1.60.0)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))(vitest@4.1.12)
       jsdom: 25.0.1(supports-color@10.2.2)
     transitivePeerDependencies:
       - msw
@@ -5699,12 +5662,12 @@ snapshots:
       '@cloudflare/workerd-linux-arm64': 1.20261208.1
       '@cloudflare/workerd-windows-64': 1.20261208.1
 
-  wrangler@4.173.1(@types/node@26.6.12)(@vitest/browser-playwright@4.1.12)(jsdom@25.0.1(supports-color@10.2.2))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.12):
+  wrangler@4.173.1(@types/node@26.6.12)(@vitest/browser-playwright@4.1.12)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))(vitest@4.1.12):
     dependencies:
       '@cloudflare/kv-asset-handler': 0.5.1
       '@cloudflare/unenv-preset': 2.16.2(unenv@2.0.0-rc.24)(workerd@1.20261208.1)
       '@cloudflare/workers-types': 5.20261208.1
-      '@cloudflare/workers-utils': 0.64.0(@vitest/browser-playwright@4.1.12)(jsdom@25.0.1(supports-color@10.2.2))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.12)
+      '@cloudflare/workers-utils': 0.64.0(@vitest/browser-playwright@4.1.12)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))(vitest@4.1.12)
       '@cspotcode/source-map-support': 0.8.1
       '@types/yargs': 17.0.24
       cloudflare: 5.2.0
@@ -5722,7 +5685,6 @@ snapshots:
       - '@vitest/browser-playwright'
       - bufferutil
       - encoding
-      - jsdom
       - kerberos
       - utf-8-validate
       - vite
