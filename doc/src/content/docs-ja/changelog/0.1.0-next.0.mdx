@@ -1,6 +1,6 @@
 ---
-title: "0.1.0-next.0"
-description: "0.1.0-next.0 のリリースノート。"
+title: 0.1.0-next.0
+description: 0.1.0-next.0 のリリースノート。
 sidebar_position: 1
 ---
 
@@ -41,7 +41,6 @@ Released: 2026-05-24
   slot, so `configurePanel()` writes and `getPanelConfig()` reads from the same object regardless
   of which module instance each call landed in. Public API is bit-identical.
   ([#109](https://github.com/Takazudo/zudo-design-token-panel/issues/109))
-
 - **Deferred reapply via post-configure hooks** — `reapplyPersistedOverrides()` and
   `reapplyFromStorage()` are no longer called at module-init time. They are now registered as a
   post-configure hook (via the new `registerPostConfigureHook` API) and fire only after

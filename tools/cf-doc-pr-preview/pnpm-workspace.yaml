@@ -4,3 +4,6 @@ allowBuilds:
   workerd: true
   sharp: true
   fsevents: false
+# Match the root workspace: CI frozen installs must not wait out pnpm's
+# default 24h minimumReleaseAge on freshly published Cloudflare packages.
+minimumReleaseAge: 0

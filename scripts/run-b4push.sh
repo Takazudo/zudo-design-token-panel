@@ -3,8 +3,8 @@ set -euo pipefail
 
 # Before-push comprehensive check script for zudo-design-token-panel.
 # Runs a local subset of the checks in .github/workflows/ci.yml (install,
-# build, demo deploy builds, test, typecheck, lint) so common failures are
-# caught before pushing. VRT, E2E and consumer-smoke checks run in CI only.
+# markdown format, build, demo deploy builds, test, typecheck, lint) so common
+# failures are caught before pushing. VRT, E2E and consumer-smoke checks run in CI only.
 
 START_TIME=$(date +%s)
 FAILURES=()
@@ -38,15 +38,23 @@ heavy() {
 }
 
 # ── Step 1: Install dependencies ────────────────
-step "Step 1/7: Install dependencies (frozen lockfile)"
+step "Step 1/8: Install dependencies (frozen lockfile)"
 if (cd "$ROOT_DIR" && pnpm install --frozen-lockfile); then
   pass "Dependencies installed"
 else
   fail "Install dependencies"
 fi
 
-# ── Step 2: Build ───────────────────────────────
-step "Step 2/7: Build (pnpm -r build)"
+# ── Step 2: Markdown format ─────────────────────
+step "Step 2/8: Markdown format (pnpm format:md:check)"
+if (cd "$ROOT_DIR" && pnpm format:md:check); then
+  pass "Markdown format passed"
+else
+  fail "Markdown format"
+fi
+
+# ── Step 3: Build ───────────────────────────────
+step "Step 3/8: Build (pnpm -r build)"
 if (cd "$ROOT_DIR" && heavy pnpm build); then
   pass "Build passed"
 else
@@ -54,14 +62,14 @@ else
 fi
 
 # ── Steps 3–4: Public demo deploy builds ────────
-step "Step 3/7: Build Wind demo deploy artifact"
+step "Step 4/8: Build Wind demo deploy artifact"
 if (cd "$ROOT_DIR" && heavy pnpm --filter demo-zudowind build:deploy); then
   pass "Wind demo deploy build passed"
 else
   fail "Wind demo deploy build"
 fi
 
-step "Step 4/7: Build CSS Modules demo deploy artifact"
+step "Step 5/8: Build CSS Modules demo deploy artifact"
 if (cd "$ROOT_DIR" && heavy pnpm --filter demo-cssmodules build:deploy); then
   pass "CSS Modules demo deploy build passed"
 else
@@ -69,7 +77,7 @@ else
 fi
 
 # ── Step 5: Tests ───────────────────────────────
-step "Step 5/7: Tests (pnpm -r test)"
+step "Step 6/8: Tests (pnpm -r test)"
 if (cd "$ROOT_DIR" && heavy pnpm test); then
   pass "All tests passed"
 else
@@ -77,7 +85,7 @@ else
 fi
 
 # ── Step 6: Typecheck ───────────────────────────
-step "Step 6/7: Typecheck (pnpm -r typecheck)"
+step "Step 7/8: Typecheck (pnpm -r typecheck)"
 if (cd "$ROOT_DIR" && pnpm typecheck); then
   pass "Typecheck passed"
 else
@@ -85,7 +93,7 @@ else
 fi
 
 # ── Step 7: Lint ────────────────────────────────
-step "Step 7/7: Lint (pnpm -r lint)"
+step "Step 8/8: Lint (pnpm -r lint)"
 if (cd "$ROOT_DIR" && pnpm lint); then
   pass "Lint passed"
 else

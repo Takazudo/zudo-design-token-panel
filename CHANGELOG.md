@@ -28,7 +28,6 @@ Dates and versions may be absent for unreleased entries.
   configuration singleton on `globalThis[Symbol.for('@takazudo/zudo-design-token-panel:singleton')]`
   so all instances share the same slot regardless of bundler chunk layout. Existing consumers do not
   need code changes. ([#109](https://github.com/Takazudo/zudo-design-token-panel/issues/109))
-
 - **First `toggleDesignPanel()` call being a no-op in non-Astro consumers** — when the browser's
   localStorage contained legacy keys from the default storage prefix (e.g. `zudo-design-token-panel:visible=1`),
   `reapplyFromStorage()` ran at module-init time with the default prefix before `configurePanel()`

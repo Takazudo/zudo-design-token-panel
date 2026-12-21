@@ -197,11 +197,9 @@ Navigate to the **Easing** tab.
 - The **Raw Easings** section shows the four named easing functions as text
   inputs. Edit `Ease In` — the `--myapp-easing-ease-in` variable is overridden
   on `:root` live.
-
 - Because `--myapp-easing-tab-open` is declared as
   `var(--myapp-easing-ease-in)`, the `transition` on `.myapp-tab-panel` picks
   up the new value without any further changes.
-
 - The **Semantic Roles** section lets you re-point a role at a different raw
   item. Change `Tab Open` from `ease-in` to `ease-inout` — the panel writes
   `--myapp-easing-tab-open: var(--myapp-easing-ease-inout)` on disk when you
