@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Derive every committed brand asset from the regular symbol master.
+"""Derive committed brand assets from the regular symbol master.
 
 Input:  doc/public/img/brand/zdtp-symbol.svg (written by trace-gp18.py)
         doc/public/fonts/jost-600.woff2 (outlined lettering)
-Output: logo.svg, symbol black/white, lockups, favicon.svg/.ico/.png,
-        source/social-card.svg and img/social-card.png.
+Output: logo.svg, symbol black/white, lockups, favicon.ico/.png.
+
+favicon.svg, source/social-card.svg and img/social-card.png are approved
+committed files. This script does not rewrite them. Rasterize the social
+card with source/render-social-card.cjs.
 
 Needs: fontTools + brotli (WOFF2), uharfbuzz (kerning), Pillow, resvg-py. None of these are build
 dependencies of the docs site; normal builds use the committed files.
@@ -113,35 +116,16 @@ def main() -> None:
         disp_w = round(w * disp_h / h)
         (BRAND / out).write_text(svg(f"0 0 {w} {h}", body, disp_w, disp_h))
 
-    # Square favicon canvas: pad top and bottom, never stretch.
+    # Raster favicons: square canvas, pad top and bottom, never stretch.
+    # favicon.svg is the approved adaptive SVG and is left unchanged.
     side = max(VB_W, VB_H)
     square_vb = f"{(VB_W - side) / 2:g} {(VB_H - side) / 2:g} {side} {side}"
-    fav_style = (
-        "<style>path{fill:#111111}@media (prefers-color-scheme: dark){path{fill:#ffffff}}</style>"
-    )
-    (PUBLIC / "favicon.svg").write_text(svg(square_vb, fav_style + f'<path fill-rule="evenodd" d="{D}"/>', 32, 32))
     black_square = svg(square_vb, mark("#000000"), side, side)
     frames = {s: render(black_square, s, s, "#ffffff") for s in (16, 32, 48)}
     frames[16].save(PUBLIC / "favicon-16x16.png", optimize=True)
     frames[32].save(PUBLIC / "favicon-32x32.png", optimize=True)
     frames[48].save(PUBLIC / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)],
                     append_images=[frames[16], frames[32]])
-
-    # Social card: 1200 x 630, opaque black, white lockup centred.
-    body, w, h = lockup("#ffffff", "#ffffff")
-    card_w, card_h = 1200, 630
-    target_w = card_w - 2 * 110
-    scale = min(target_w / w, 220 / h)
-    ox, oy = (card_w - w * scale) / 2, (card_h - h * scale) / 2
-    card = svg(
-        f"0 0 {card_w} {card_h}",
-        f'<rect width="{card_w}" height="{card_h}" fill="#000000"/>'
-        f'<g transform="translate({ox:.1f} {oy:.1f}) scale({scale:.5f})">{body}</g>',
-        card_w,
-        card_h,
-    )
-    (HERE / "social-card.svg").write_text(card)
-    render(card, card_w, card_h, "#000000").save(PUBLIC / "img" / "social-card.png", optimize=True)
 
 
 if __name__ == "__main__":
