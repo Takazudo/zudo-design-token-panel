@@ -206,7 +206,7 @@ assert.ok(!panelCss.includes('.zdtp-dashboard'));
   console.log('Packed dashboard: plain Node SSR, both modes, aliases, ruler/palette/type layouts, custom multiline text, escaping, separate public CSS: PASS');
   // Mutate only the unpacked tarball copy; repository dist stays untouched.
   for (const [name, mutated, signature] of [
-    ['CSS import', `import './panel.css';\n${original}`, /TS2307/],
+    ['CSS import', `import './panel.css';\n${original}`, /TS2307|TS2882/],
     ['extensionless import', original.replace(/(from ["']\.\.?\/[^"']+)\.js(["'])/, '$1$2'), /TS2835|TS2834/],
   ]) {
     assert.notEqual(mutated, original, `${name} mutation must change the declaration`);

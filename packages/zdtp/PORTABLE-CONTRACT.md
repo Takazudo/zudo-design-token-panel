@@ -1173,7 +1173,6 @@ if (
   hand or by another tool.) Overrides MUST be re-applied to the configured
   sink (or default `:root`) even when the panel stays hidden, otherwise
   hard-nav produces a FOUT.
-
   `READABLE_STATE_KEY_SUFFIXES` is the dependency-free registry of those four
   readable suffixes. Every storage-format bump MUST update it in the same
   change as the loader. `EAGER_LOAD_GATE_STATE_FAMILY.matchesKey(storagePrefix,

@@ -13,6 +13,8 @@
     "test:release": "node --test 'scripts/release/*.test.mjs' scripts/prune-stale-next-dist-tag.test.mjs",
     "typecheck": "pnpm -r --if-present typecheck",
     "lint": "pnpm -r --if-present lint",
+    "format:md": "mdx-formatter --write --config .mdx-formatter.json \"**/*.{md,mdx}\"",
+    "format:md:check": "mdx-formatter --check --config .mdx-formatter.json \"**/*.{md,mdx}\"",
     "b4push": "bash scripts/run-b4push.sh",
     "check:deploy-paths": "bash scripts/check-deploy-paths.sh",
     "prepare": "lefthook install && bash scripts/install-git-hooks.sh",
@@ -32,8 +34,9 @@
   },
   "homepage": "https://github.com/Takazudo/zudo-design-token-panel",
   "devDependencies": {
-    "@arethetypeswrong/cli": "0.18.5",
-    "lefthook": "^2.3.2",
-    "wrangler": "^4.173.1"
+    "@arethetypeswrong/cli": "0.18.6",
+    "@takazudo/mdx-formatter": "1.3.2",
+    "lefthook": "^2.3.3",
+    "wrangler": "^4.176.1"
   }
 }

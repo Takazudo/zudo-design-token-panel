@@ -32,17 +32,17 @@
     "@takazudo/zfb-runtime": "10.0.1",
     "@takazudo/zudo-doc": "19.1.1",
     "@takazudo/zudo-doc-history-server": "19.1.1",
-    "diff": "^8.0.3",
+    "diff": "^9.0.0",
     "minisearch": "^7.2.0",
     "zod": "^4.3.6"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
-    "cf": "1.1.0",
+    "cf": "1.2.0",
     "html-validate": "^10.17.1",
     "linkinator": "^6.0.0",
     "npm-run-all2": "^7.0.2",
-    "pagefind": "^1.4.0",
-    "typescript": "^5.9.0"
+    "pagefind": "^1.6.0",
+    "typescript": "^7.1.2"
   }
 }

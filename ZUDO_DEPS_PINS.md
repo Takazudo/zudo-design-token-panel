@@ -4,6 +4,7 @@ Provenance for artifacts vendored or generated from first-party (takazudo/zudola
 Updated by /dev-bump-zudo-deps on every sync — keep `pinned:` accurate.
 
 ## zudo-doc
+
 - repo: zudolab/zudo-doc
 - what: generated doc-site route and agent-writing scaffold files, locally adapted; generated light/dark Wind demo panel configs
 - files: demos/zudowind/config/zudo-doc-manifest.generated.ts, doc/pages/index.tsx, doc/pages/docs/[[...slug]].tsx, doc/pages/[locale]/docs/[[...slug]].tsx, doc/scripts/setup-doc-skill.sh, doc/.claude/skills/zudo-doc-writing/SKILL.md, doc/src/content/docs/claude/skills/zudo-doc-writing/index.mdx
