@@ -8,6 +8,14 @@ The format is based on Keep a Changelog, and release notes are generated from th
 
 No unreleased changes yet.
 
+## [0.11.4] - 2026-12-21
+
+### Other Changes
+
+- chore(deps): bump the zfb family to 10.0.1 and zudo-doc 19.1.0. The optional `@takazudo/zfb` peer stays `^9.0.1 || ^10.0.0`. ([#1189](https://github.com/Takazudo/zudo-design-token-panel/pull/1189), 40e4d6b)
+- chore(deps): bump zudo-doc and history-server to 19.1.1. ([#1191](https://github.com/Takazudo/zudo-design-token-panel/pull/1191), a700394)
+- chore(deps): adopt `@takazudo/mdx-formatter` 1.3.2, format published Markdown, and bump the package toolchain to TypeScript 6.0.3 and oxlint 1.98.0. ([#1192](https://github.com/Takazudo/zudo-design-token-panel/pull/1192), 1fb1f3b)
+
 ## [0.11.3] - 2026-12-19
 
 ### Other Changes
