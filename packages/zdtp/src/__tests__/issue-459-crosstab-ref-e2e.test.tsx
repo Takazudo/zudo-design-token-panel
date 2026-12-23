@@ -386,17 +386,12 @@ describe('3. cascade: --zd-surface indirects through var(--palette-base-3) to th
     );
   });
 
-  it('jsdom cannot compute var() substitution on a consuming declaration (documented environment limit, not a panel bug)', () => {
-    // Sanity-check the fallback path this describe block relies on: jsdom's
-    // cssstyle engine returns the literal `var(...)` text for any property
-    // that references a custom property — it never substitutes the target's
-    // value. This is a jsdom limitation (confirmed independently), not
-    // something the panel's apply logic could paper over from inside jsdom.
+  it('a consuming declaration that references the ramp var computes to the ramp value', () => {
     document.documentElement.style.setProperty('--palette-base-3', 'oklch(0.5 0.1 30)');
     const probe = document.createElement('div');
     document.body.appendChild(probe);
     probe.style.setProperty('background-color', 'var(--palette-base-3)');
-    expect(getComputedStyle(probe).backgroundColor).toBe('var(--palette-base-3)');
+    expect(getComputedStyle(probe).backgroundColor).toBe('oklch(0.5 0.1 30)');
     probe.remove();
   });
 
@@ -412,11 +407,9 @@ describe('3. cascade: --zd-surface indirects through var(--palette-base-3) to th
     expect(document.documentElement.style.getPropertyValue('--zd-surface')).toBe(
       'var(--palette-base-3)',
     );
-    // ...and the target it points at holds the seeded concrete value. jsdom
-    // correctly reports a custom property's OWN computed value even though it
-    // cannot substitute var() inside a consuming declaration (see the
-    // preceding test) — this is enough to prove the indirection targets a
-    // live, changeable value rather than a baked-in literal.
+    // ...and the target it points at holds the seeded concrete value, so the
+    // indirection targets a live, changeable value rather than a baked-in
+    // literal.
     expect(
       getComputedStyle(document.documentElement).getPropertyValue('--palette-base-3').trim(),
     ).toBe('oklch(0.7 0 0)');

@@ -171,6 +171,7 @@ describe('#506 x #509 — scheme toggle with a host-owned inline color-scheme', 
     // mounts, using a value the panel's own per-mode-literal sentinel
     // ('light dark') never produces, so a regression back to unconditional
     // clearing is unambiguous.
+    // CSSOM serializes 'only dark' as 'dark only'.
     document.documentElement.style.setProperty('color-scheme', 'only dark');
 
     setTheme('dark');
@@ -178,7 +179,7 @@ describe('#506 x #509 — scheme toggle with a host-owned inline color-scheme', 
     handle.open();
     await flushEffects();
     expect(readVar('--hop0')).toBe('#cc0000');
-    expect(readVar('color-scheme')).toBe('only dark');
+    expect(readVar('color-scheme')).toBe('dark only');
 
     // Toggle to the LIGHT identity — handleSchemeChange clears the color
     // cluster vars (gated by #506 ownership) and loads the new identity's
@@ -190,14 +191,14 @@ describe('#506 x #509 — scheme toggle with a host-owned inline color-scheme', 
     expect(readVar('--hop0')).toBe('#00cc00');
     // The host's value was never touched by the gated clear even though it
     // ran mid-toggle — the panel never owned it.
-    expect(readVar('color-scheme')).toBe('only dark');
+    expect(readVar('color-scheme')).toBe('dark only');
 
     // Toggle back to DARK for good measure — same guarantee both ways.
     setTheme('dark');
     window.dispatchEvent(new Event('color-scheme-changed'));
     await flushEffects();
     expect(readVar('--hop0')).toBe('#cc0000');
-    expect(readVar('color-scheme')).toBe('only dark');
+    expect(readVar('color-scheme')).toBe('dark only');
   });
 });
 
