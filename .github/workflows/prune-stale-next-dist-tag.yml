@@ -17,7 +17,8 @@
 # trusted publisher for this exact workflow filename (owner Takazudo, repo
 # zudo-design-token-panel, no environment) with only "npm dist-tag" allowed.
 # OIDC for `npm dist-tag` needs npm >= 11.21.0, so the job pins npm 11.21.0.
-# Keep this filename stable. See docs/releasing.md.
+# npm expires a trusted publisher left unused, so check its status and recreate
+# it if needed before a real run. Keep this filename stable. See docs/releasing.md.
 
 name: Prune stale next dist-tag
 

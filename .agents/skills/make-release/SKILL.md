@@ -28,5 +28,5 @@ the rules here.
   `dry_run=false`. A new release freezes `main`'s exact HEAD; a resume re-sends
   the same inputs and never switches SHA. A green coordinator is not a finished
   release: confirm the `release.yml` run and `status` → `complete`.
-- In Codex Cloud, see "Codex Cloud environment" in `docs/releasing.md`. A local
-  run is not Cloud acceptance evidence.
+- In Codex Cloud, see "Codex Cloud environment" in `docs/releasing.md`.
+  It is an optional route, not a release requirement.
