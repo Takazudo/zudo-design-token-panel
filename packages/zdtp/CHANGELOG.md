@@ -8,6 +8,13 @@ The format is based on Keep a Changelog, and release notes are generated from th
 
 No unreleased changes yet.
 
+## [0.11.5] - 2026-12-23
+
+### Other Changes
+
+- docs: adopt the approved 03-slider-faders social card and favicon. ([#1194](https://github.com/Takazudo/zudo-design-token-panel/pull/1194), ba5e659)
+- chore(deps): bump the zfb family to 10.1.0 and zudo-doc to 19.1.3. The panel's bundled zudo-react now accepts the `enterkeyhint` attribute. The optional `@takazudo/zfb` peer stays `^9.0.1 || ^10.0.0`. ([#1195](https://github.com/Takazudo/zudo-design-token-panel/pull/1195), c8055bb)
+
 ## [0.11.4] - 2026-12-21
 
 ### Other Changes
