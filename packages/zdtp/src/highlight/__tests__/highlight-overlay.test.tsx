@@ -162,7 +162,7 @@ describe('HighlightOverlay', () => {
     });
 
     const overlay = container.querySelector('.tokenpanel-highlight-overlay') as HTMLElement;
-    expect(overlay.style.outline).toBe('3px solid #abcdef');
+    expect(overlay.style.outline).toBe('3px solid rgb(171, 205, 239)');
   });
 
   it('sets box-shadow inset fallback with slot color and outlineWidth', () => {
@@ -173,7 +173,7 @@ describe('HighlightOverlay', () => {
     });
 
     const overlay = container.querySelector('.tokenpanel-highlight-overlay') as HTMLElement;
-    expect(overlay.style.boxShadow).toBe('inset 0 0 0 2px #ff0000');
+    expect(overlay.style.boxShadow).toBe('rgb(255, 0, 0) 0px 0px 0px 2px inset');
   });
 
   it('renders 3 overlays with their respective slot colors and widths', () => {
@@ -192,13 +192,13 @@ describe('HighlightOverlay', () => {
     ) as NodeListOf<HTMLElement>;
     expect(overlays).toHaveLength(3);
 
-    expect(overlays[0].style.outline).toBe('2px solid #ff0000');
-    expect(overlays[1].style.outline).toBe('3px solid #00ff00');
-    expect(overlays[2].style.outline).toBe('1px solid #0000ff');
+    expect(overlays[0].style.outline).toBe('2px solid rgb(255, 0, 0)');
+    expect(overlays[1].style.outline).toBe('3px solid rgb(0, 255, 0)');
+    expect(overlays[2].style.outline).toBe('1px solid rgb(0, 0, 255)');
 
-    expect(overlays[0].style.boxShadow).toBe('inset 0 0 0 2px #ff0000');
-    expect(overlays[1].style.boxShadow).toBe('inset 0 0 0 3px #00ff00');
-    expect(overlays[2].style.boxShadow).toBe('inset 0 0 0 1px #0000ff');
+    expect(overlays[0].style.boxShadow).toBe('rgb(255, 0, 0) 0px 0px 0px 2px inset');
+    expect(overlays[1].style.boxShadow).toBe('rgb(0, 255, 0) 0px 0px 0px 3px inset');
+    expect(overlays[2].style.boxShadow).toBe('rgb(0, 0, 255) 0px 0px 0px 1px inset');
   });
 
   it('RAF tick updates overlay position when element rect changes (simulates scroll)', async () => {

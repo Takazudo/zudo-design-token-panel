@@ -47,13 +47,20 @@ export function isMissingRange(range) {
  * Upstream range policy, preserved from the manifest job:
  * a missing range stays on 22, an unbounded `>=N` or `>N` pins the lowest
  * admitted major, and any bounded or alternative range is passed through.
+ * A floor inside a major (`>=26.15.0`) keeps its minor and patch, because
+ * setup-node resolves a bare major to the runner's cached release, which can
+ * be older than the floor.
  */
 export function nodeSpecForRange(range) {
   if (isMissingRange(range)) return '22';
   const text = String(range).trim();
-  const match = text.match(/^(>=?)\s*v?([0-9]+)/);
+  const match = text.match(/^(>=?)\s*v?([0-9]+(?:\.[0-9]+){0,2})/);
   if (!text.includes('<') && !text.includes('||') && match) {
-    let major = Number(match[2]);
+    const floor = parseVersion(match[2]);
+    let major = floor[0];
+    if (match[1] === '>=' && (floor[1] > 0 || floor[2] > 0)) {
+      return `>=${match[2]} <${major + 1}`;
+    }
     if (match[1] === '>') major += 1;
     return String(major);
   }
