@@ -1,6 +1,6 @@
 {
   "name": "@takazudo/zdtp",
-  "version": "0.11.4",
+  "version": "0.11.5",
   "description": "Live design-token panel for ZFB, with a local bin that writes CSS custom properties back to source.",
   "private": false,
   "license": "MIT",
@@ -127,8 +127,8 @@
     "typescript": "^6.0.3",
     "vite": "^7.3.8",
     "vitest": "^4.1.12",
-    "oxlint": "^1.98.0",
-    "@takazudo/zfb": "10.0.1"
+    "oxlint": "^1.99.0",
+    "@takazudo/zfb": "10.1.0"
   },
   "peerDependencies": {
     "@takazudo/zfb": "^9.0.1 || ^10.0.0"
