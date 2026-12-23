@@ -13,7 +13,7 @@
     "check": "zfb check",
     "typecheck": "zfb check",
     "check:html": "html-validate \"dist/**/*.html\"",
-    "check:links": "linkinator ./dist --recurse --skip '^https?://(?!localhost|127\\.0\\.0\\.1)'",
+    "check:links": "linkinator ./dist --recurse --retry-errors --retry-errors-jitter 200 --skip '^https?://(?!localhost|127\\.0\\.0\\.1)'",
     "dev:zfb": "node scripts/dev-zfb.mjs",
     "dev:zfb:network": "node scripts/dev-zfb.mjs --host 0.0.0.0",
     "dev:network": "run-p dev:zfb:network dev:history",
