@@ -1,6 +1,6 @@
 # Zudo Design Token Panel
 
-Documentation site built with [zudo-doc](https://github.com/zudolab/zudo-doc) — a ZFB 10.1.0 documentation host with MDX, Wind CSS, and native zudo-react islands (zudo-doc 19.1.3, Node 26.15.0; default Graphite theme). This project is intentionally minimal: one config file (`zfb.config.ts`) plus markdown content — layout, chrome, and islands all ship from `@takazudo/zudo-doc` in `node_modules`.
+Documentation site built with [zudo-doc](https://github.com/zudolab/zudo-doc) — a ZFB 10.1.0 documentation host with MDX, Wind CSS, and native zudo-react islands (zudo-doc 19.2.0, Node 26.15.0; default Graphite theme). This project is intentionally minimal: one config file (`zfb.config.ts`) plus markdown content — layout, chrome, and islands all ship from `@takazudo/zudo-doc` in `node_modules`.
 
 ## Tech Stack
 
@@ -161,7 +161,7 @@ per job. A manifest failure reports the stage (setup, extraction, or browser
 assertion), the package and runtime versions, the commit, and the run URL.
 
 The `doc/` workspace pins an exact published `@takazudo/zdtp` version
-(currently 0.11.4). When it moves, update the getting-started pages from the
+(currently 0.11.5). When it moves, update the getting-started pages from the
 published pin and from the two workspace demos.
 
 ## Content Conventions
