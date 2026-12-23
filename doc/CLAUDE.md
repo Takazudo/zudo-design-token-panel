@@ -139,8 +139,9 @@ temporary consumer outside the pnpm workspace. It installs the matching
 it resolves the latest history-server once and records that exact version.
 Registry and network errors fail setup. The consumer runs on a Node version
 compatible with those packages, using the upstream range policy: an unbounded
-range such as `>=24` is pinned to its lowest admitted major, and a bounded
-range such as `>=24 <25` is passed through. The job logs the declared ranges
+range such as `>=24` is pinned to its lowest admitted major, a floor inside a
+major such as `>=26.15.0` becomes `>=26.15.0 <27`, and a bounded range such as
+`>=24 <25` is passed through. The job logs the declared ranges
 and the actual runtime. `scripts/vendor-consumer-manifest.mjs` loads the public
 `design-token-panel-config` export from that consumer and generates the light
 and dark configs. With no arguments it still vendors from the local `doc/`

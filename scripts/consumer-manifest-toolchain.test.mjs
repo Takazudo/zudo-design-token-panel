@@ -26,6 +26,8 @@ test('upstream range policy pins an unbounded floor and passes a bounded range t
   assert.equal(nodeSpecForRange('>=24'), '24');
   assert.equal(nodeSpecForRange('>24'), '25');
   assert.equal(nodeSpecForRange('>=24 <25'), '>=24 <25');
+  assert.equal(nodeSpecForRange('>=26.15.0'), '>=26.15.0 <27');
+  assert.equal(nodeSpecForRange('>=24.0.0'), '24');
   assert.equal(nodeSpecForRange(''), '22');
   assert.equal(nodeSpecForRange(undefined), '22');
 });
@@ -37,6 +39,8 @@ test('consumer Node selection keeps >=24 on its major and >=24 <25 bounded', () 
   assert.equal(selectConsumerNodeSpec('>=24 <25', '>=24 <25'), '>=24 <25');
   assert.equal(selectConsumerNodeSpec('>=24 <25', '>=24'), '>=24 <25');
   assert.equal(selectConsumerNodeSpec('>=24', '>=26'), '26');
+  assert.equal(selectConsumerNodeSpec('>=26.15.0', '>=26.15.0'), '>=26.15.0 <27');
+  assert.equal(selectConsumerNodeSpec('>=24', '>=26.15.0'), '>=26.15 <27');
   assert.throws(
     () => selectConsumerNodeSpec('>=26', '>=24 <25'),
     (error) => error instanceof ProbeStageError && error.stage === 'setup',
@@ -46,6 +50,8 @@ test('consumer Node selection keeps >=24 on its major and >=24 <25 bounded', () 
 test('a consumer runtime must satisfy the selected range, including a disjoint bound', () => {
   assert.doesNotThrow(() => assertConsumerRuntime('v24.23.0', '24', ['>=24', '>=24']));
   assert.doesNotThrow(() => assertConsumerRuntime('v24.23.0', '>=24 <25', ['>=24 <25']));
+  assert.doesNotThrow(() => assertConsumerRuntime('v26.15.0', '>=26.15.0 <27', ['>=26.15.0']));
+  assert.throws(() => assertConsumerRuntime('v26.13.1', '>=26.15.0 <27', ['>=26.15.0']), ProbeStageError);
   assert.throws(
     () => assertConsumerRuntime('v26.15.0', '>=24 <25', ['>=24 <25']),
     (error) => error instanceof ProbeStageError && error.stage === 'setup' && /26\.15\.0/.test(error.message),
