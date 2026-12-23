@@ -597,8 +597,12 @@ Keep both workflow filenames stable. npm documents that a new configuration
 expires if its first successful publish does not happen within two days.
 Create Publisher 1 close to the next real release. The npm UI shows each
 configuration's status. Then select Settings → Publishing access → **Require
-two-factor authentication and disallow tokens**; trusted publishers keep
-working.
+two-factor authentication and disallow bypass 2fa tokens**; trusted publishers
+keep working.
+
+Publisher 2 is not kept standing. It had expired when checked on 2026-12-23, and
+that does not affect releases. Recreate it only when a stale `next` dist-tag
+exists, right before running the prune, so it is used within the two days.
 
 `prune-stale-next-dist-tag.yml` pins npm 11.21.0 because OIDC for
 `npm dist-tag` starts there. It refuses to change dist-tags while any
@@ -623,6 +627,9 @@ performs the OIDC exchange itself.
   had no npm token input.
 
 ## Codex Cloud environment
+
+Codex Cloud is an optional caller, not a release requirement. Set this up only
+to release from it; every other route works without it.
 
 Use a Codex Cloud environment for `Takazudo/zudo-design-token-panel` with:
 
@@ -658,6 +665,6 @@ Use a Codex Cloud environment for `Takazudo/zudo-design-token-panel` with:
 - Invoke the procedure with the `make-release` skill (`$make-release` in Codex),
   optionally with a bump argument such as `$make-release patch`.
 
-A local run never counts as Cloud acceptance. Cloud acceptance is a real Cloud
-task that runs `preflight`, a `dispatch --dry-run` correlated to its run id,
-and a user-authorized real release.
+This route has not been exercised by a real Codex Cloud task yet. Before relying
+on it, run `preflight` and a `dispatch --dry-run` correlated to its run id in a
+real task. A local run does not prove that it works.
