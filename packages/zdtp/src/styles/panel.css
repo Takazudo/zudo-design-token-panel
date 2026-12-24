@@ -4096,6 +4096,11 @@ html.tokenpanel-elpath-inspecting * {
  * suffix convention so a custom `modalClassPrefix` keeps the same chrome.
  * =========================================================================== */
 
+[data-design-token-panel-modal-variant='import'] {
+  /* The dialog scrolls its load result into view; keep it off the edge. */
+  scroll-padding-block: var(--tokentweak-pad-xl);
+}
+
 [data-design-token-panel-modal-variant='import'] [class$='__analysis'] {
   display: flex;
   flex-direction: column;
