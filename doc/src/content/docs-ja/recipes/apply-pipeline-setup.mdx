@@ -144,6 +144,30 @@ process.on('SIGTERM', forward);
 bin.on('exit', (code) => process.exit(code ?? 0));
 ```
 
+### Node 以外のホスト（Rust の開発サーバーなど）
+
+ホストが Node でなくても、bin は Node.js のサブプロセスとして動かします。同じフラグで `node node_modules/@takazudo/zdtp/dist/bin/server.js` を起動し、処理中の書き込みを完了できるように `SIGINT` / `SIGTERM` を転送してください。`--allow-origin` には、ブラウザーがページを読み込むオリジンを正確に指定します。Tokio の場合は次のようになります。
+
+```rust
+use std::process::Stdio;
+use tokio::process::{Child, Command};
+
+async fn spawn_zdtp_server() -> std::io::Result<Child> {
+    Command::new("node")
+        .arg("node_modules/@takazudo/zdtp/dist/bin/server.js")
+        .args(["--routing", "./design-tokens.routing.json"])
+        .args(["--write-root", "./src/styles"])
+        .args(["--allow-origin", "http://localhost:8080"])
+        .stdout(Stdio::inherit())
+        .stderr(Stdio::inherit())
+        // Forward signals yourself (e.g. libc::kill(pid, SIGTERM)) instead of
+        // kill_on_drop, so the bin can drain and exit cleanly.
+        .spawn()
+}
+```
+
+同期型のホストでは、`std::process::Command` と独自のシグナルハンドラー（`ctrlc`、`signal_hook`）で同じことを行います。
+
 ## 7. 配線をスモークテストする
 
 両方のプロセスが起動したら、bin の healthz エンドポイントを呼び出して確認します。

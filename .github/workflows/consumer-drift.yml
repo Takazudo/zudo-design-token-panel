@@ -13,7 +13,11 @@ concurrency:
   group: consumer-drift
   cancel-in-progress: false
 
+# Weekly re-exam of consumers against drift that ordinary PR CI cannot see.
+# Not a required check. Each job opens or updates one deduplicated issue on
+# failure, so a red run is triaged from that issue, not from PR status.
 jobs:
+  # The latest published zudo-doc, not the doc/ pin, is the consumer here.
   zudo-doc-manifest:
     name: Latest zudo-doc manifest contract
     runs-on: ubuntu-24.04 # Playwright 1.60 has no Chromium for ubuntu-latest (26.04)
@@ -134,6 +138,8 @@ jobs:
             "--expect-version=${ZUDO_DOC_VERSION}" \
             "--stamp=${GITHUB_RUN_ID}"
 
+      # The run-id stamp proves the contract test reads the file this run
+      # generated; a stale committed fixture with a matching version cannot pass.
       - name: Verify this run produced the consumed manifest
         id: verify-manifest
         shell: bash
@@ -261,6 +267,8 @@ jobs:
     # The maintained consumers are the two in-repository ZFB demos. Each leg
     # installs this commit's packed panel into an isolated copy, outside
     # workspace resolution, then builds and exercises that styling strategy.
+    # A leg fails unless the installed version and dist/ hash match the tarball,
+    # so a silently resolved workspace or registry copy cannot pass.
     runs-on: ubuntu-24.04 # Playwright 1.60 has no Chromium for ubuntu-latest (26.04)
     timeout-minutes: 30
     strategy:

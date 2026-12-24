@@ -89,6 +89,12 @@ On ZFB, import the panel inside `getScope().onActivate()` and ignore the result 
   The panel injects its own stylesheet at runtime — when the panel first opens it appends a `<style>` element carrying the bundled CSS. You do **not** need to import the CSS yourself. The `@takazudo/zdtp/styles` (and `/styles.css`) export still resolves to the bundled stylesheet and remains available if you prefer to pull the CSS into your own stylesheet pipeline, but it is now optional.
 </Info>
 
+If the panel appears unstyled, the panel module itself failed to load (a network or bundler problem): the stylesheet is injected by the same code that mounts the panel, so adding a styles import does not fix it.
+
+## Browser support
+
+The panel is a developer tool for evergreen browsers. Its header and tab-bar chrome adapts to the panel's own width through CSS container queries (Baseline 2023, Safari 16+). Older browsers keep the wide layout; there is no JavaScript fallback.
+
 ## Next step
 
 You're installed. Continue with the [quickstart](./quickstart.mdx) and the [ZFB integration guide](./zfb.mdx).

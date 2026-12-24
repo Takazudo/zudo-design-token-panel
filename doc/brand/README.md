@@ -127,10 +127,3 @@ Takazudo/zudo-front-builder (`docs/public/fonts/` at
 
 Jost is Copyright 2020 The Jost Project Authors, licensed under the SIL Open Font
 License 1.1. Keep `OFL.txt` next to the font, unmodified.
-
-## Evidence
-
-`evidence/fidelity.png` (source crop, vector master, pixel overlay),
-`evidence/small-sizes.png` (16/20/24/32 px renders) and `evidence/site.png`
-(docs home, Japanese interior page in Dark, 390 px home, README lockups) were
-captured when GP18 was adopted (#1150).

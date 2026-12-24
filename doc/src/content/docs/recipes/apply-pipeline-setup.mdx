@@ -129,9 +129,7 @@ to match.
 
 ## 5. Vite-only host wiring (no Astro)
 
-A ZFB host calls `configurePanel` from a client island. It does not use a separate host component. The sentence below still applies:
-SSR component. Call `configurePanel` directly at app boot, then import the
-panel module so its side-effects register:
+A Vite host (or any non-Astro host) has no `<DesignTokenPanelHost>` SSR component. Call `configurePanel` directly at app boot, then import the panel module so its side effects register. (A ZFB host does the same from a client island; see [ZFB integration](../getting-started/zfb.mdx).)
 
 ```ts
 // src/main.ts
@@ -192,6 +190,30 @@ process.on('SIGTERM', forward);
 
 bin.on('exit', (code) => process.exit(code ?? 0));
 ```
+
+### Non-Node hosts (for example a Rust dev server)
+
+The bin stays a Node.js subprocess even when the host is not. Spawn `node node_modules/@takazudo/zdtp/dist/bin/server.js` with the same flags, forward `SIGINT` / `SIGTERM` to it so it can finish in-flight writes, and pass the exact origin the browser loads the page from to `--allow-origin`. With Tokio:
+
+```rust
+use std::process::Stdio;
+use tokio::process::{Child, Command};
+
+async fn spawn_zdtp_server() -> std::io::Result<Child> {
+    Command::new("node")
+        .arg("node_modules/@takazudo/zdtp/dist/bin/server.js")
+        .args(["--routing", "./design-tokens.routing.json"])
+        .args(["--write-root", "./src/styles"])
+        .args(["--allow-origin", "http://localhost:8080"])
+        .stdout(Stdio::inherit())
+        .stderr(Stdio::inherit())
+        // Forward signals yourself (e.g. libc::kill(pid, SIGTERM)) instead of
+        // kill_on_drop, so the bin can drain and exit cleanly.
+        .spawn()
+}
+```
+
+A synchronous host does the same with `std::process::Command` and its own signal handler (`ctrlc`, `signal_hook`).
 
 ## 7. Smoke-test the wiring
 
