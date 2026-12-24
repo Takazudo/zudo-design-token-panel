@@ -168,7 +168,8 @@ describe('host-adapter owner-autoload wiring (S2 #419)', () => {
       .map((state) => state.modulePromise)
       .filter((promise): promise is Promise<unknown> => promise !== null);
     await Promise.all(modulePromises);
-    await flushEffects();
+    // Only a loaded panel module schedules mount effects; cold bootstraps have nothing to settle.
+    if (modulePromises.length > 0) await flushEffects();
 
     // Destroy in reverse bootstrap order. A test may reset the shared config
     // registry and bootstrap the same prefix again; the newest handle must
@@ -176,7 +177,6 @@ describe('host-adapter owner-autoload wiring (S2 #419)', () => {
     for (const handle of [...adapterHandles].reverse()) {
       handle.destroy();
     }
-    await flushEffects();
     adapterHandles.length = 0;
     adapterStates.clear();
     localStorage.clear();
