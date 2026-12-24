@@ -18,6 +18,8 @@ import {
   type PanelConfig,
 } from '../config/panel-config';
 import type { ColorClusterDataConfig } from '../config/cluster-config';
+import type { ColorScheme } from '../config/color-schemes';
+import type { ColorTweakState } from '../state/tweak-state';
 import type { TabConfig } from '../tokens/tier-model';
 
 /**
@@ -166,6 +168,72 @@ export const FIXTURE_PANEL_CONFIG: PanelConfig = {
   tabs: FIXTURE_TABS,
   colorPresets: {},
 };
+
+/** A saved 16-color slot that is recognizable by its first palette color. */
+export function colorSlot(first: string): ColorTweakState {
+  return {
+    palette: Array.from({ length: 16 }, (_, i) =>
+      i === 0 ? first : `#${i.toString(16).padStart(2, '0').repeat(3)}`,
+    ),
+    background: 0,
+    foreground: 15,
+    cursor: 6,
+    selectionBg: 0,
+    selectionFg: 15,
+    semanticMappings: {},
+    shikiTheme: 'dracula',
+  };
+}
+
+function colorScheme(first: string): ColorScheme {
+  const { semanticMappings: _mappings, ...slot } = colorSlot(first);
+  return { ...slot, palette: slot.palette as ColorScheme['palette'] };
+}
+
+/**
+ * The fixture tabs with a color tab that pairs scheme `L` (light) with scheme
+ * `D` (dark), so `data-theme` decides which saved slot is active. The first
+ * palette color is `--m0`.
+ */
+export const TWO_SCHEME_TABS: readonly TabConfig[] = [
+  ...FIXTURE_TABS.filter((tab) => tab.id !== 'color'),
+  {
+    id: 'color',
+    label: 'Color',
+    colorExtras: {
+      id: 'm',
+      label: 'M',
+      baseRoles: { background: '--m-bg' },
+      baseDefaults: { background: 0, foreground: 15, cursor: 6, selectionBg: 0, selectionFg: 15 },
+      defaultShikiTheme: 'dracula',
+      colorSchemes: { L: colorScheme('#00dd00'), D: colorScheme('#dd0000') },
+      panelSettings: {
+        colorScheme: 'L',
+        colorMode: { defaultMode: 'light', lightScheme: 'L', darkScheme: 'D' },
+      },
+    },
+    tiers: [
+      {
+        id: 'palette',
+        label: 'Palette',
+        items: Array.from({ length: 16 }, (_, i) => ({
+          id: `m${i}`,
+          cssVar: `--m${i}`,
+          label: `m${i}`,
+          default: '#000000',
+          type: { kind: 'color' as const },
+        })),
+      },
+    ],
+  },
+];
+
+/** Switch the host page to `theme` and tell the panel, as a theme toggle does. */
+export async function switchTheme(theme: 'light' | 'dark'): Promise<void> {
+  document.documentElement.setAttribute('data-theme', theme);
+  window.dispatchEvent(new Event('color-scheme-changed'));
+  await flushEffects();
+}
 
 /**
  * Reset and re-configure the panel-config singleton for a test. Call from

@@ -788,6 +788,11 @@ export interface PersistedEnvelopeV4 {
   tabs?: Record<string, TabOverrides>;
 }
 
+/** Saved color slots of one or more schemes, filed as in the v4 envelope. */
+export type SavedColorSlots = Pick<PersistedEnvelopeV4, 'color' | 'secondary'>;
+
+type SchemeIndependentOverrides = Omit<TweakState, 'color' | 'secondary'>;
+
 /** Produce an empty overrides map — `TweakState` default for new tabs. */
 export function emptyOverrides(): TokenOverrides {
   return {};
@@ -901,6 +906,25 @@ export function initSecondaryDefaults(cluster: ColorClusterDataConfig): ColorTwe
 export function initSecondaryFromConfig(cfg?: PanelConfig): ColorTweakState | undefined {
   const secondary = resolveSecondaryColorCluster(cfg);
   return secondary ? initSecondaryDefaults(secondary) : undefined;
+}
+
+/**
+ * Return a freshly-initialised TweakState: colour defaults from the active
+ * scheme, empty override maps for spacing / typography / size, and the
+ * secondary colour cluster defaults (if configured).
+ *
+ * `cfg` scopes the colour-cluster + secondary-cluster derivation to THIS
+ * mounted panel instance (multi-instance, #357). Omitting it resolves the
+ * default instance, preserving the single-panel path.
+ */
+export function freshTweakState(cfg?: PanelConfig): TweakState {
+  return {
+    color: initColorFromScheme(getActivePrimaryCluster(cfg), cfg),
+    spacing: emptyOverrides(),
+    typography: emptyOverrides(),
+    size: emptyOverrides(),
+    secondary: initSecondaryFromConfig(cfg),
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -2889,28 +2913,37 @@ function writeMergedV4(
     ...readColorMap(existing),
     [identity]: state.color,
   };
-  const envelope: PersistedEnvelopeV4 = {
-    color: colorMap,
-    spacing: state.spacing,
-    typography: state.typography,
-    size: state.size,
-  };
   // Secondary: preserve inactive slots; set-or-delete the active slot to mirror
-  // the runtime (an opt-out host has `state.secondary === undefined`). Omit the
-  // whole map when it ends up empty so opt-out envelopes stay small.
+  // the runtime (an opt-out host has `state.secondary === undefined`).
   const secondaryMap: Record<string, ColorTweakState> = { ...readSecondaryMap(existing) };
   if (state.secondary !== undefined) {
     secondaryMap[identity] = state.secondary;
   } else {
     delete secondaryMap[identity];
   }
-  if (Object.keys(secondaryMap).length > 0) {
-    envelope.secondary = secondaryMap;
+  writeV4Envelope({ color: colorMap, secondary: secondaryMap }, state, storage, cfg);
+}
+
+function writeV4Envelope(
+  slots: SavedColorSlots,
+  overrides: SchemeIndependentOverrides,
+  storage: StorageLike,
+  cfg: PanelConfig,
+): void {
+  const envelope: PersistedEnvelopeV4 = {
+    color: slots.color,
+    spacing: overrides.spacing,
+    typography: overrides.typography,
+    size: overrides.size,
+  };
+  // Omit an empty secondary map so opt-out envelopes stay small.
+  if (slots.secondary && Object.keys(slots.secondary).length > 0) {
+    envelope.secondary = slots.secondary;
   }
   // Generic tab overrides — global, only when non-empty (matches the loader,
   // which only sets `tabs` when hydration produced at least one entry).
-  if (state.tabs && Object.keys(state.tabs).length > 0) {
-    envelope.tabs = state.tabs;
+  if (overrides.tabs && Object.keys(overrides.tabs).length > 0) {
+    envelope.tabs = overrides.tabs;
   }
   try {
     storage.setItem(getStorageKeyV4(cfg), JSON.stringify(envelope));
@@ -3005,6 +3038,51 @@ export function clearPersistedState(
       /* ignore */
     }
   }
+}
+
+/** Whose saved colors a removal covers: Reset covers every scheme, Revert all the active one. */
+export type RemovalScope = 'all-schemes' | 'active-scheme';
+
+/**
+ * File `slots` in place of the saved color slots of every scheme, or of the
+ * scheme `identity` alone, and save the scheme-independent part of `state`.
+ * Returns the slots that were replaced, so that they can be put back.
+ *
+ * When nothing is left to save, every key goes. A remaining v1–v3 key would be
+ * migrated back on the next load, and a slot of default values would count as a
+ * saved override (`hasActiveColorSlot`).
+ */
+export function replacePersistedSlots(
+  scope: RemovalScope,
+  identity: string,
+  slots: SavedColorSlots,
+  state: TweakState,
+  storage: StorageLike = defaultStorage(),
+  cfg: PanelConfig = getPanelConfig(),
+): SavedColorSlots {
+  const envelope = readV4Envelope(storage, cfg);
+  const color = { ...readColorMap(envelope) };
+  const secondary = { ...readSecondaryMap(envelope) };
+  const replaced: Required<SavedColorSlots> = { color: {}, secondary: {} };
+  for (const [saved, taken] of [
+    [color, replaced.color],
+    [secondary, replaced.secondary],
+  ]) {
+    for (const key of Object.keys(saved)) {
+      if (scope === 'active-scheme' && key !== identity) continue;
+      taken[key] = saved[key];
+      delete saved[key];
+    }
+  }
+  Object.assign(color, slots.color);
+  Object.assign(secondary, slots.secondary);
+  const { color: _color, secondary: _secondary, ...overrides } = state;
+  const isEmpty = [color, secondary, ...Object.values(overrides)].every(
+    (part) => Object.keys(part ?? {}).length === 0,
+  );
+  if (isEmpty) clearPersistedState(storage, cfg);
+  else writeV4Envelope({ color, secondary }, overrides, storage, cfg);
+  return replaced;
 }
 
 const UNAVAILABLE_STORAGE: StorageLike = {
