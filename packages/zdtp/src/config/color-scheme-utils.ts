@@ -69,53 +69,6 @@ export const SEMANTIC_DEFAULTS_ZD: Record<string, number> = {
 };
 
 /**
- * Backwards-compatible alias for callers that just want `SEMANTIC_DEFAULTS`
- * without thinking about the suffix. Identical contents.
- */
-export const SEMANTIC_DEFAULTS = SEMANTIC_DEFAULTS_ZD;
-
-/**
- * Example default mapping for a secondary cluster: semantic token name →
- * palette index. This is an example shape that hosts can copy or replace
- * via `setPanelColorPresets` / `configurePanel` — not a normative table.
- *
- * Note the differences from the primary defaults:
- *  - Palette is 9 slots (pa0..pa8), not 16.
- *  - No `cursor` / `selectionBg` / `selectionFg` base roles.
- *  - Semantic table is shorter and uses kebab-case CSS var names
- *    (`--app-secondary-bg-deep`, etc.) — keys here stay camelCase to match
- *    the `semanticMappings` shape used by the panel.
- */
-export const SEMANTIC_DEFAULTS_SECONDARY: Record<string, number> = {
-  bg: 1,
-  bgDeep: 0,
-  surface: 2,
-  border: 3,
-  text: 6,
-  textSecondary: 5,
-  textMuted: 4,
-  accent: 7,
-  accentHover: 8,
-};
-
-/**
- * Example mapping of semantic token name → CSS custom property for a
- * secondary cluster. Hosts can override the prefix and shape via
- * `configurePanel`.
- */
-export const SEMANTIC_CSS_NAMES_SECONDARY: Record<string, string> = {
-  bg: '--app-secondary-bg',
-  bgDeep: '--app-secondary-bg-deep',
-  surface: '--app-secondary-surface',
-  border: '--app-secondary-border',
-  text: '--app-secondary-text',
-  textSecondary: '--app-secondary-text-secondary',
-  textMuted: '--app-secondary-text-muted',
-  accent: '--app-secondary-accent',
-  accentHover: '--app-secondary-accent-hover',
-};
-
-/**
  * Semantic token name → CSS custom property in this package's example
  * design system.
  *
@@ -142,25 +95,9 @@ export const SEMANTIC_CSS_NAMES: Record<string, string> = {
   active: '--zd-semantic-active',
 };
 
-export const lightDarkPairings = [
-  { light: 'Default Light', dark: 'Default Dark', label: 'Default' },
-];
-
 // ---------------------------------------------------------------------------
 // Scheme resolution
 // ---------------------------------------------------------------------------
-
-export function getActiveScheme(): ColorScheme {
-  const scheme = colorSchemes[panelSettings.colorScheme];
-  if (!scheme) {
-    throw new Error(
-      `Unknown color scheme: "${panelSettings.colorScheme}". Available: ${Object.keys(
-        colorSchemes,
-      ).join(', ')}`,
-    );
-  }
-  return scheme;
-}
 
 /**
  * Resolve a `ColorRef` to a concrete color string.
@@ -169,7 +106,7 @@ export function getActiveScheme(): ColorScheme {
  * - `string`     → used as-is (treated as a literal CSS color)
  * - `undefined`  → `fallback`
  */
-export function resolveColor(
+function resolveColor(
   value: ColorRef | undefined,
   palette: string[],
   fallback: string,
@@ -184,7 +121,7 @@ export function resolveColor(
  * `SEMANTIC_DEFAULTS_ZD` palette slot when the scheme doesn't override the
  * token.
  */
-export function resolveSemanticColors(scheme: ColorScheme): Record<string, string> {
+function resolveSemanticColors(scheme: ColorScheme): Record<string, string> {
   const p = scheme.palette;
   const result: Record<string, string> = {};
   for (const [key, defaultIndex] of Object.entries(SEMANTIC_DEFAULTS_ZD)) {
@@ -199,7 +136,7 @@ export function resolveSemanticColors(scheme: ColorScheme): Record<string, strin
  * onto `:root`. Mirrors the upstream shape: base tokens (bg / fg / cursor /
  * selection), the full palette, then every semantic token.
  */
-export function schemeToCssPairs(scheme: ColorScheme): [string, string][] {
+function schemeToCssPairs(scheme: ColorScheme): [string, string][] {
   const p = scheme.palette;
   const sem = resolveSemanticColors(scheme);
   const pairs: [string, string][] = [
@@ -214,13 +151,6 @@ export function schemeToCssPairs(scheme: ColorScheme): [string, string][] {
     pairs.push([cssVar, sem[key]!]);
   }
   return pairs;
-}
-
-export function generateCssCustomProperties(): string {
-  const scheme = getActiveScheme();
-  const pairs = schemeToCssPairs(scheme);
-  const lines = [':root {', ...pairs.map(([prop, value]) => `  ${prop}: ${value};`), '}'];
-  return lines.join('\n');
 }
 
 export function generateLightDarkCssProperties(): string {

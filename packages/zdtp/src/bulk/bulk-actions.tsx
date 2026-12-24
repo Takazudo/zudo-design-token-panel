@@ -58,7 +58,7 @@ function finiteInput(raw: string, fallback: number): number {
 }
 
 /** Return the declared unit for a numeric token kind. */
-export function numericEntryUnit(entry: FlatTabEntry): string {
+function numericEntryUnit(entry: FlatTabEntry): string {
   return entry.item.type.kind === 'length'
     ? entry.item.type.unit
     : entry.item.type.kind === 'number'
@@ -79,11 +79,7 @@ export function isBulkSelectable(entry: FlatTabEntry): boolean {
   return parseNumericTransformValue(entry.value, numericEntryUnit(entry)) !== null;
 }
 
-// A short alias is useful to consumers/tests that describe the rule as
-// "selectable" rather than referring to the feature name.
-export const isSelectable = isBulkSelectable;
-
-export function numericValueForEntry(entry: FlatTabEntry): NumericValue | null {
+function numericValueForEntry(entry: FlatTabEntry): NumericValue | null {
   if (!isBulkSelectable(entry)) return null;
   return parseNumericTransformValue(entry.value, numericEntryUnit(entry));
 }

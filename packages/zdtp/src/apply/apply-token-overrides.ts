@@ -328,7 +328,7 @@ function escapeRegExp(input: string): string {
   return input.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
 }
 
-export type SingleReplaceStatus = 'changed' | 'unchanged' | 'unknown';
+type SingleReplaceStatus = 'changed' | 'unchanged' | 'unknown';
 
 export interface SingleReplaceResult {
   content: string;
@@ -352,7 +352,7 @@ export interface SingleReplaceResult {
  * FIRST occurrence), leaving the live declaration untouched and silently
  * corrupting the user-authored comment.
  */
-export function maskComments(input: string): string {
+function maskComments(input: string): string {
   return input.replace(/\/\*[\s\S]*?\*\//g, (m) => ' '.repeat(m.length));
 }
 

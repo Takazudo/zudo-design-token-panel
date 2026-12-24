@@ -36,7 +36,7 @@ import { read, type Reactive } from '../zr/live';
  * orchestrator (#232) can import from either source — the shapes are
  * identical so TypeScript will accept either.
  */
-export interface HighlightSlotSpec {
+interface HighlightSlotSpec {
   color: string;
   outlineWidth: number;
 }

@@ -10,7 +10,7 @@ export interface TokenAddress {
   itemId: string;
 }
 
-export type TokenSource = 'item' | 'palette-slot' | 'semantic';
+type TokenSource = 'item' | 'palette-slot' | 'semantic';
 
 export interface TokenIndexEntry {
   address: TokenAddress;
@@ -41,10 +41,6 @@ export function tokenAddressKey(address: TokenAddress): string {
   return [address.tabId, address.tierId, address.itemId]
     .map((part) => `${part.length}:${part}`)
     .join('');
-}
-
-export function sameTokenAddress(a: TokenAddress, b: TokenAddress): boolean {
-  return a.tabId === b.tabId && a.tierId === b.tierId && a.itemId === b.itemId;
 }
 
 export function buildTokenIndex(cfg: PanelConfig): TokenIndex {

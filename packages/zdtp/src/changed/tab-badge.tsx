@@ -24,5 +24,3 @@ export function ChangedTabBadge({ tabId, count }: ChangedTabBadgeProps) {
     </Show>
   );
 }
-
-export const TabChangedBadge = ChangedTabBadge;

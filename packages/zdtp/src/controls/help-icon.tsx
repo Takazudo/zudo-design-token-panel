@@ -109,5 +109,3 @@ export function HelpIcon({ text, ariaLabel, tooltip }: HelpIconProps) {
     </div>
   );
 }
-
-export default HelpIcon;

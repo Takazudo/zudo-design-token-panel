@@ -2,8 +2,6 @@ import { signal, type ReadonlySignal } from '@takazudo/zfb/zudo-react';
 
 import {
   storageKey_snapshot,
-  storageKey_snapshotA,
-  storageKey_snapshotB,
   type PanelConfig,
 } from '../config/panel-config';
 import type { TweakState } from '../state/tweak-state';
@@ -70,7 +68,7 @@ function isColorState(value: unknown): boolean {
  * from reaching the apply pipeline while allowing additive state slices to
  * round-trip as the runtime model evolves.
  */
-export function isSnapshotState(value: unknown): value is TweakState {
+function isSnapshotState(value: unknown): value is TweakState {
   if (!isRecord(value) || !isColorState(value.color)) return false;
   if (!isRecord(value.spacing) || !isRecord(value.typography) || !isRecord(value.size)) {
     return false;
@@ -145,7 +143,7 @@ export function saveSnapshot(
 }
 
 /** Remove one snapshot slot. */
-export function removeSnapshot(
+function removeSnapshot(
   slot: SnapshotSlot,
   cfg: PanelConfig,
   storage?: StorageLike,
@@ -157,12 +155,6 @@ export function removeSnapshot(
   } catch {
     /* ignore unavailable storage */
   }
-}
-
-/** Remove both persisted snapshot slots for one panel instance. */
-export function clearSnapshots(cfg: PanelConfig, storage?: StorageLike): void {
-  removeSnapshot('A', cfg, storage);
-  removeSnapshot('B', cfg, storage);
 }
 
 /**
@@ -222,7 +214,3 @@ export function createSnapshotStore(cfg: PanelConfig): {
 
   return { snapshots, save, remove };
 }
-
-// Keep these named imports reachable to downstream callers that historically
-// derive keys from the config module rather than the generic slot helper.
-export { storageKey_snapshotA, storageKey_snapshotB };

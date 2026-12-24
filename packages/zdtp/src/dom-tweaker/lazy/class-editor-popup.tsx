@@ -31,7 +31,7 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-export function computeClassEditorPosition(rect: TrackedElementRect): Record<string, string> {
+function computeClassEditorPosition(rect: TrackedElementRect): Record<string, string> {
   const maxLeft = Math.max(VIEWPORT_GAP, window.innerWidth - POPOVER_WIDTH - VIEWPORT_GAP);
   const left = clamp(rect.left, VIEWPORT_GAP, maxLeft);
   const belowTop = rect.bottom + VIEWPORT_GAP;

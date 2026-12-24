@@ -3,7 +3,7 @@ import { computed, type ReadonlySignal } from '@takazudo/zfb/zudo-react';
 
 import { RoleButton } from '../controls/role-button';
 import type { TweakHistorySnapshot } from '../state/history';
-import { useRegisterRegionItem, type ShellRegionItem, type ShellRegions } from '../shell/regions';
+import type { ShellRegionItem } from '../shell/regions';
 import { useShortcut, type ShortcutDispatcher } from '../shell/shortcut-dispatcher';
 import { read, type MaybeSignal } from '../zr/live';
 
@@ -68,7 +68,7 @@ export function HistoryUndoButton({ canUndo, onUndo }: HistoryButtonProps) {
   );
 }
 
-export function HistoryRedoButton({ canRedo, onRedo }: { canRedo: MaybeSignal<boolean>; onRedo: () => void }) {
+function HistoryRedoButton({ canRedo, onRedo }: { canRedo: MaybeSignal<boolean>; onRedo: () => void }) {
   return (
     <RoleButton
       class={computed(() => `tokenpanel-history-button${read(canRedo) ? '' : ' is-disabled'}`)}
@@ -129,12 +129,6 @@ export function historyRegionItem({
       );
     },
   };
-}
-
-/** Register the history controls in `regions` for the calling component's lifetime. */
-export function HistoryButtons(props: HistoryButtonsProps & { regions: ShellRegions }) {
-  useRegisterRegionItem(props.regions, 'header-right', historyRegionItem(props));
-  return null;
 }
 
 function isEditableTarget(event: KeyboardEvent): boolean {
@@ -225,10 +219,4 @@ export function useHistoryShortcuts({
     },
     enabled,
   );
-}
-
-/** Component form of `useHistoryShortcuts`. */
-export function HistoryShortcuts(props: HistoryShortcutsProps) {
-  useHistoryShortcuts(props);
-  return null;
 }

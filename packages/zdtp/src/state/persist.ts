@@ -101,11 +101,9 @@ export function createPersist(commitTweakState: CommitTweakState) {
 }
 
 type PersistApi = ReturnType<typeof createPersist>;
-export type Persist = PersistApi['persist'];
-export type PersistTab = PersistApi['persistTab'];
 export type PersistColor = PersistApi['persistColor'];
 export type PersistSpacing = PersistApi['persistSpacing'];
-export type PersistTypography = PersistApi['persistTypography'];
+type PersistTypography = PersistApi['persistTypography'];
 /** Upstream alias for `PersistTypography`. See `persistFont` above. */
 export type PersistFont = PersistTypography;
 export type PersistSize = PersistApi['persistSize'];

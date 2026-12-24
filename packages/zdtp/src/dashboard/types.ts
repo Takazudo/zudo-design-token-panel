@@ -20,7 +20,7 @@ export interface DashboardDiagnostic {
   rowKey?: string;
 }
 
-export interface DashboardReference {
+interface DashboardReference {
   key: string;
   cssVar: string;
   label: string;

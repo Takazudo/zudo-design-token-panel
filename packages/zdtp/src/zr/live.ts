@@ -15,7 +15,7 @@ export type Reactive<P, C extends keyof P = never> = {
   [K in keyof P as K extends C ? never : K]: MaybeSignal<P[K]>;
 } & Pick<P, C>;
 
-export function isSignal(value: unknown): value is ReadonlySignal<unknown> {
+function isSignal(value: unknown): value is ReadonlySignal<unknown> {
   return (
     typeof value === 'object' &&
     value !== null &&

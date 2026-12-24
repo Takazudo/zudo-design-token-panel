@@ -58,7 +58,7 @@ export function stringifySearchValue(value: unknown): string {
 }
 
 /** Build the five searchable fields for one indexed token. */
-export function searchFieldsForEntry(
+function searchFieldsForEntry(
   entry: TokenIndexEntry,
   state?: TweakState,
   cfg?: PanelConfig,
@@ -101,7 +101,6 @@ export function filterTokenIndex(
   return index.entries.filter((entry) => matchesTokenEntry(entry, query, state, cfg));
 }
 
-export const filterTokenEntries = filterTokenIndex;
 
 /** Build command-palette token rows from the current registered manifest. */
 export function buildSearchTokens(

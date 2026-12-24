@@ -12,7 +12,7 @@ import {
 } from '../state/tweak-state';
 import { emitTierItemCssValue, resolveRefToCssVar, resolveTierItemValue } from '../apply/tier-resolver';
 import { structuralEqual } from './structural-equal';
-import { paletteSlotIndex, type TokenAddress, type TokenIndexEntry } from './token-index';
+import { paletteSlotIndex, type TokenIndexEntry } from './token-index';
 
 export type ColorBaseline =
   | ColorTweakState
@@ -261,8 +261,4 @@ export function revertEntries(
   cfg: PanelConfig,
 ): TweakStateUpdater {
   return (state) => entries.reduce((next, entry) => revertEntry(entry, baseline, cfg)(next), state);
-}
-
-export function addressMatches(entry: TokenIndexEntry, address: TokenAddress): boolean {
-  return entry.address.tabId === address.tabId && entry.address.tierId === address.tierId && entry.address.itemId === address.itemId;
 }

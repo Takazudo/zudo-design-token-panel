@@ -9,7 +9,7 @@ import type { TokenIndex } from '../utils/token-index';
 import { copyToClipboard } from '../utils/copy-to-clipboard';
 import { Rebuild } from '../zr/rebuild';
 
-export const COPY_REVERT_MS = 2000;
+const COPY_REVERT_MS = 2000;
 
 export interface ChangedFooterContentProps {
   index: TokenIndex;
@@ -87,5 +87,3 @@ export function ChangedFooterContent({
     </div>
   );
 }
-
-export const ChangedFooter = ChangedFooterContent;

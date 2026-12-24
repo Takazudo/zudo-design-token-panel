@@ -67,9 +67,6 @@ import {
   storageKey_stateV2,
   storageKey_stateV3,
   storageKey_stateV4,
-  storageKey_snapshot,
-  storageKey_snapshotA,
-  storageKey_snapshotB,
   markColorSchemeWritten,
   clearColorSchemeOwnership,
   ownsColorScheme,
@@ -95,7 +92,7 @@ import { splitLightDark } from '../tokens/mode-dependence';
 // sites (build-apply-overrides.ts, apply-modal.tsx, tests) keep compiling.
 // `ColorClusterConfig` is an alias for the JSON-serializable
 // `ColorClusterDataConfig` — there is no separate runtime shape.
-export type { BaseRoleKey, ColorClusterDataConfig } from '../config/cluster-config';
+export type { ColorClusterDataConfig } from '../config/cluster-config';
 export { resolvePaletteCssVar } from '../config/cluster-config';
 export type ColorClusterConfig = ColorClusterDataConfig;
 
@@ -168,21 +165,6 @@ export function getSizeKey(cfg: PanelConfig = getPanelConfig()): string {
 
 export function getDensityKey(cfg: PanelConfig = getPanelConfig()): string {
   return storageKey_density(cfg);
-}
-
-export function getSnapshotKey(
-  slot: 'a' | 'b',
-  cfg: PanelConfig = getPanelConfig(),
-): string {
-  return storageKey_snapshot(cfg, slot);
-}
-
-export function getSnapshotAKey(cfg: PanelConfig = getPanelConfig()): string {
-  return storageKey_snapshotA(cfg);
-}
-
-export function getSnapshotBKey(cfg: PanelConfig = getPanelConfig()): string {
-  return storageKey_snapshotB(cfg);
 }
 
 export type DockMode = 'float' | 'right' | 'bottom' | 'mini';
@@ -366,7 +348,7 @@ export const MAX_PANEL_HEIGHT = 1200;
  * viewport so the package stays usable when imported during SSR (no
  * window). Runtime callers should prefer `defaultSize()`.
  */
-export const DEFAULT_SIZE: PanelSize = { width: 1024 * 0.8, height: 768 * 0.8 };
+const DEFAULT_SIZE: PanelSize = { width: 1024 * 0.8, height: 768 * 0.8 };
 
 /**
  * Compute the first-open panel size in px. Mirrors the historical CSS
@@ -1327,7 +1309,7 @@ export function initColorFromSchemeData(
  * `isIndexMapping()` first; resolving the `{ literal }` / `{ ref }` variants
  * is downstream work (#467/#469), not this function's job today.
  */
-export function resolveMapping(
+function resolveMapping(
   mapping: number | 'bg' | 'fg',
   palette: string[],
   bgIndex: number,

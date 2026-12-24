@@ -2,16 +2,13 @@ import { getScope } from '@takazudo/zfb/zudo-react';
 import { read, type MaybeSignal } from '../zr/live';
 
 /** Time the pointer must stay outside the shell before it becomes translucent. */
-export const GHOST_IDLE_DELAY_MS = 700;
+const GHOST_IDLE_DELAY_MS = 700;
 
 /** Class applied to a shell that is currently ghosted. */
-export const GHOST_IDLE_CLASS = 'is-ghosted';
-
-/** The opacity used by the panel CSS while the shell is ghosted. */
-export const GHOST_IDLE_OPACITY = 0.35;
+const GHOST_IDLE_CLASS = 'is-ghosted';
 
 /** Per-panel persisted preference key. */
-export function storageKey_ghostIdle(storagePrefix: string): string {
+function storageKey_ghostIdle(storagePrefix: string): string {
   return `${storagePrefix}-ghost`;
 }
 

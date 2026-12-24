@@ -43,7 +43,6 @@ import { Rebuild } from '../../zr/rebuild';
  *   within an SVG determines paint/hit precedence).
  */
 
-export type { Oklcha } from '../../utils/color-oklch';
 export type { Channel } from '../../utils/palette-curve';
 
 // ── Geometry constants ──────────────────────────────────────────────────────
@@ -701,5 +700,3 @@ function ChartNode({
     </g>
   );
 }
-
-export default PaletteChart;

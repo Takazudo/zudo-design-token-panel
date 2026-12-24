@@ -40,8 +40,8 @@ export class TierResolverError extends Error {
 // Resolution result
 // ---------------------------------------------------------------------------
 
-export type ResolvedLiteral = { kind: 'literal'; value: string };
-export type ResolvedRef = { kind: 'ref'; targetCssVar: string };
+type ResolvedLiteral = { kind: 'literal'; value: string };
+type ResolvedRef = { kind: 'ref'; targetCssVar: string };
 export type ResolvedTierItem = ResolvedLiteral | ResolvedRef;
 
 // ---------------------------------------------------------------------------

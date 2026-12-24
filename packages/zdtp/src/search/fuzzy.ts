@@ -18,7 +18,3 @@ export function fuzzySubsequence(query: string, value: string): boolean {
   }
   return false;
 }
-
-/** Friendly aliases for callers that describe this operation as a match. */
-export const fuzzyMatch = fuzzySubsequence;
-export const isSubsequence = fuzzySubsequence;

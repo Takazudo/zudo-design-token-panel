@@ -9,7 +9,7 @@ import type { FlatTabEntry, RowContribution, TokenAddress } from './types';
 /** Reorders a tier's items for display; read reactively. */
 export type TierItemOrder = (tier: TierConfig) => readonly TierItem[];
 
-export interface TierSectionProps {
+interface TierSectionProps {
   tier: TierConfig;
   entries: ReadonlySignal<readonly FlatTabEntry[]>;
   overrides: ReadonlySignal<TabOverrides>;
@@ -21,7 +21,7 @@ export interface TierSectionProps {
   services: PanelServices;
 }
 
-export function TierSection(props: TierSectionProps) {
+function TierSection(props: TierSectionProps) {
   const { tier, entries, overrides, testId, setValue, deleteValue, orderItems, services } = props;
   const contributions = props.contributions ?? [];
   const isFullWidthSpecimen = tier.preview === 'size' || tier.preview === 'line-height';

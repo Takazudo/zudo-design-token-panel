@@ -55,7 +55,7 @@ import {
 } from '../constants';
 import { structuralEqual } from '../utils/structural-equal';
 
-export { DEFAULT_STORAGE_PREFIX, DEFAULT_TOGGLE_EVENT } from '../constants';
+export { DEFAULT_TOGGLE_EVENT } from '../constants';
 
 /**
  * Apply-routing map.
@@ -80,11 +80,11 @@ export type ApplyRoutingMap = Record<string, string>;
  * side to derive suggestions; `@import` is deliberately rejected by the
  * validator so the lazy boundary never receives network-loading CSS.
  */
-export interface DomTweakerConfig {
+interface DomTweakerConfig {
   themeCss?: string;
 }
 
-export interface PanelDockConfig {
+interface PanelDockConfig {
   /** Whether docked panels reserve space in the host document. Defaults to body-margin. */
   reflow?: 'body-margin' | 'none';
 }
@@ -785,12 +785,6 @@ export function ownsColorScheme(prefix: string): boolean {
   return colorSchemeOwnerSet().has(prefix);
 }
 
-// Re-export cluster resolution helpers so callers can import from panel-config
-// without reaching into cluster-config directly.
-export {
-  resolvePrimaryColorCluster,
-  resolveSecondaryColorClusterFromTabs,
-} from './cluster-config';
 import { resolveSecondaryColorClusterFromTabs } from './cluster-config';
 import type { ColorClusterDataConfig } from './cluster-config';
 

@@ -11,7 +11,7 @@ import { Rebuild } from '../zr/rebuild';
 export { ELEMENT_INSPECT_PORTAL_MOUNT_ID } from '../highlight/find-elements';
 
 /** Class hooks shared by the hover picker and the pinned overlay. */
-export const ELEMENT_INSPECT_PICKER_CLASS_NAMES = {
+const ELEMENT_INSPECT_PICKER_CLASS_NAMES = {
   box: 'tokenpanel-element-inspect-box',
   label: 'tokenpanel-element-inspect-label',
   labelName: 'tokenpanel-element-inspect-label-name',
@@ -111,12 +111,12 @@ function PinnedOverlay({ element, onDetached }: PinnedOverlayProps) {
   ];
 }
 
-export interface ElementInspectOverlayProps {
+interface ElementInspectOverlayProps {
   pinned: Element | null;
   onPinnedDetached?: () => void;
 }
 
-export function ElementInspectOverlay(props: Reactive<ElementInspectOverlayProps, 'onPinnedDetached'>) {
+function ElementInspectOverlay(props: Reactive<ElementInspectOverlayProps, 'onPinnedDetached'>) {
   const pinned = computed(() => read(props.pinned));
   return (
     <Rebuild value={pinned}>

@@ -163,7 +163,7 @@ function buildFlatOptions(refTier: TierConfig): RefOption[] {
 // Props
 // ---------------------------------------------------------------------------
 
-export interface TierRefSelectorProps {
+interface TierRefSelectorProps {
   /** The tab this row belongs to — provides the semantic/reference tier
    *  config and doubles as the default "current tab" for intra-tab refs. */
   tab: TabConfig;
@@ -216,7 +216,7 @@ export interface TierRefSelectorProps {
 // Component
 // ---------------------------------------------------------------------------
 
-export function TierRefSelector(props: TierRefSelectorProps) {
+function TierRefSelector(props: TierRefSelectorProps) {
   const { tab, tierId, itemId, onChange, cssVar } = props;
   const defaultMode = props.defaultMode ?? 'light';
   const rowLabel = props.label ?? itemId;
