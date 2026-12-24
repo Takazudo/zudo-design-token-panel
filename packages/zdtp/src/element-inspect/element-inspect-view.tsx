@@ -1,11 +1,12 @@
 /** @jsxImportSource @takazudo/zfb/zudo-react */
-import { computed, signal, type Child, type ReadonlySignal } from '@takazudo/zfb/zudo-react';
+import { computed, Show, signal, type Child, type ReadonlySignal } from '@takazudo/zfb/zudo-react';
 import { RoleButton } from '../controls/role-button';
 import { ControlledSelect, TextInput } from '../zr/form-controls';
 import { Rebuild } from '../zr/rebuild';
 import { toZrStyle } from '../zr/style';
 import { getTokenController, type TokenController } from '../tabs/flat/token-controller';
 import { tokenAddressKey as flatTokenAddressKey, type TokenAddress } from '../tabs/flat/types';
+import { deriveCyclableUnit } from '../utils/unit-cycle';
 import type { ElementTokenMatch, FindTokensForElementResult } from './find-tokens-for-element';
 import type { ElementInspectController } from './element-inspect-context';
 import { buildBreadcrumb, buildSummary } from '../element-path/build-element-path';
@@ -67,9 +68,10 @@ function InspectorValue({
     );
   }
 
-  const kind = entry.item.type.kind;
-  if (entry.item.type.kind === 'length' || kind === 'number') {
-    const unit = entry.item.type.kind === 'length' ? entry.item.type.unit : '';
+  const { type } = entry.item;
+  if (type.kind === 'length' || type.kind === 'number') {
+    const units = type.kind === 'length' ? type.units : undefined;
+    const unit = computed(() => deriveCyclableUnit(type.unit ?? '', units, value.value).effectiveUnit);
     const draft = signal(parseNumber(value.value));
     let lastValue = value.value;
     const shown = computed(() => {
@@ -92,7 +94,7 @@ function InspectorValue({
             draft.value = raw;
             if (!raw.trim()) return;
             const parsed = Number(raw);
-            if (Number.isFinite(parsed)) controller.value.setValue(unit ? `${parsed}${unit}` : String(parsed));
+            if (Number.isFinite(parsed)) controller.value.setValue(`${parsed}${unit.value}`);
           }}
           onBlur={() => {
             if (!draft.value.trim() || !Number.isFinite(Number(draft.value))) {
@@ -100,12 +102,14 @@ function InspectorValue({
             }
           }}
         />
-        {unit ? <span class="tokenpanel-element-inspect-unit">{unit}</span> : null}
+        <Show when={computed(() => unit.value !== '')}>
+          {() => <span class="tokenpanel-element-inspect-unit">{unit}</span>}
+        </Show>
       </div>
     );
   }
 
-  if (entry.item.type.kind === 'select') {
+  if (type.kind === 'select') {
     return (
       <ControlledSelect
         value={value}
@@ -114,7 +118,7 @@ function InspectorValue({
         aria-label={`${entry.item.cssVar} value`}
         onChange={(next) => controller.value.setValue(next)}
       >
-        {entry.item.type.options.map((option) => <option value={option}>{option}</option>)}
+        {type.options.map((option) => <option value={option}>{option}</option>)}
       </ControlledSelect>
     );
   }
