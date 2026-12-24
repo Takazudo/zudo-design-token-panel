@@ -14,7 +14,8 @@
     "jsxImportSource": "@takazudo/zfb/zudo-react",
     "types": ["node"],
     "paths": {
-      "@takazudo/zdtp": ["./src/index.tsx"]
+      "@takazudo/zdtp": ["./src/index.tsx"],
+      "@takazudo/zdtp/testing": ["./src/testing.ts"]
     },
     "noUnusedLocals": true,
     "noUnusedParameters": true,
