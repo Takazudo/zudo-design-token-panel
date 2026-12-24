@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** The Inspect editor writes and shows the unit of the current value, like the flat rows. */
+/** The Inspect editor writes and shows the unit of the current value. */
 /** @jsxImportSource @takazudo/zfb/zudo-react */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { signal } from '@takazudo/zfb/zudo-react';
@@ -103,6 +103,23 @@ describe('Inspect editor units', () => {
     await row.type('17');
     expect(row.written).toEqual(['17ms']);
     expect(row.shown()).toEqual({ number: '17', unit: 'ms' });
+  });
+
+  it.each<[string, TierValueKind, string, string]>([
+    ['length', { kind: 'length', step: 1, unit: 'rem' }, '16px', '17px'],
+    ['number', { kind: 'number', step: 1, unit: 's' }, '120ms', '17ms'],
+  ])('keeps a stored unit that a %s token does not declare', async (_kind, type, stored, expected) => {
+    const row = await mountToken(type, stored);
+    await row.type('17');
+    expect(row.written).toEqual([expected]);
+    expect(row.shown()).toEqual({ number: '17', unit: expected.slice(2) });
+  });
+
+  it('falls back to the manifest for a stored value without a unit', async () => {
+    const row = await mountToken(REM_OR_PX, '16');
+    expect(row.shown()).toEqual({ number: '16', unit: 'rem' });
+    await row.type('17');
+    expect(row.written).toEqual(['17rem']);
   });
 
   it('follows a unit that is cycled elsewhere while the row is open', async () => {

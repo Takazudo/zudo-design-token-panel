@@ -6,7 +6,7 @@ import { Rebuild } from '../zr/rebuild';
 import { toZrStyle } from '../zr/style';
 import { getTokenController, type TokenController } from '../tabs/flat/token-controller';
 import { tokenAddressKey as flatTokenAddressKey, type TokenAddress } from '../tabs/flat/types';
-import { deriveCyclableUnit } from '../utils/unit-cycle';
+import { deriveCyclableUnit, splitLengthValue } from '../utils/unit-cycle';
 import type { ElementTokenMatch, FindTokensForElementResult } from './find-tokens-for-element';
 import type { ElementInspectController } from './element-inspect-context';
 import { buildBreadcrumb, buildSummary } from '../element-path/build-element-path';
@@ -71,7 +71,9 @@ function InspectorValue({
   const { type } = entry.item;
   if (type.kind === 'length' || type.kind === 'number') {
     const units = type.kind === 'length' ? type.units : undefined;
-    const unit = computed(() => deriveCyclableUnit(type.unit ?? '', units, value.value).effectiveUnit);
+    // A stored value can have a unit that the manifest doesn't offer, e.g. after an import.
+    const unit = computed(() => splitLengthValue(value.value)?.suffix
+      || deriveCyclableUnit(type.unit ?? '', units, value.value).effectiveUnit);
     const draft = signal(parseNumber(value.value));
     let lastValue = value.value;
     const shown = computed(() => {
