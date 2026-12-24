@@ -123,6 +123,32 @@ describe('FlatTab contributions', () => {
     ]);
   });
 
+  it('shows a stored light-dark() pair on a reference tier as a literal, not as a broken reference', () => {
+    const tab: TabConfig = {
+      ...TAB,
+      tiers: [
+        ...TAB.tiers,
+        { id: 'roles', label: 'Roles', referencesTier: 'values', items: [
+          { id: 'role', cssVar: '--role', label: 'Role', default: 'alpha', type: { kind: 'text' } },
+        ] },
+      ],
+    };
+    act(() => {
+      renderZr(() => (
+        <FlatTab
+          tab={tab}
+          getValue={(address, item) => address.tierId === 'roles' ? 'light-dark(red, blue)' : item.default}
+          setValue={vi.fn()}
+          deleteValue={vi.fn()}
+          services={createPanelServices()}
+        />
+      ), container);
+    });
+
+    const select = container.querySelector<HTMLSelectElement>('[data-css-var="--role"] select')!;
+    expect(Array.from(select.selectedOptions).map((option) => option.textContent)).toEqual(['Literal…']);
+  });
+
   it('renders contribution-aware rows in a tier-order override', () => {
     const contribution: RowContribution = {
       id: 'marker',

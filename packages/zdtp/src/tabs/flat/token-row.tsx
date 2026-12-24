@@ -7,6 +7,7 @@ import { RoleButton } from '../../controls/role-button';
 import TierRefSelector, { type TierRefSelectorValue } from '../../controls/tier-ref-selector';
 import TokenLabel from '../../controls/token-label';
 import { HighlightToggleButton } from '../../highlight/highlight-toggle-button';
+import { splitLightDark } from '../../tokens/mode-dependence';
 import { deriveCyclableUnit, nextCyclableUnit } from '../../utils/unit-cycle';
 import { Checkbox, ControlledSelect, TextInput } from '../../zr/form-controls';
 import type { PanelServices } from '../../zr/panel-services';
@@ -106,7 +107,9 @@ function TokenRowInner(props: TokenRowProps) {
             tab={tab}
             tierId={tier.id}
             itemId={item.id}
-            value={computed(() => ({ ref: { tier: refTierId, item: value.value } }))}
+            value={computed(() => splitLightDark(value.value)
+              ? { literal: value.value }
+              : { ref: { tier: refTierId, item: value.value } })}
             onChange={handleTierRefChange}
             previewValueFor={computed(() => {
               const current = overrides.value;

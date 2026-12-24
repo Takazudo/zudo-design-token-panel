@@ -279,6 +279,7 @@ tierId → itemId → overrideValue (CSS string or ref item id)
 | リテラル（`referencesTier` なし） | オーバーライド文字列 | オーバーライド文字列をそのまま出力 |
 | リテラル、オーバーライドなし | — | ピルが設定されていれば `item.pill.customDefault`、それ以外は `item.default` |
 | 参照（`referencesTier` あり） | 参照項目 id | 指定ティアから検索した `var(--target-cssvar)` |
+| 参照、`light-dark()` のペア | `modes` を持つ項目が保存するペア | ペアをそのまま出力 |
 | 参照、オーバーライドなし | — | 参照先ティアで同じ id を持つ項目の `var(--cssVar-of-item-with-same-id)` |
 | 参照、オーバーライドが不明な id を指す | 古い id または存在しない id | 参照先ティアで `itemId` と一致する id の項目へフォールバック。それもなければ参照先ティアの最初の項目へフォールバック。エラーはスローされません。 |
 

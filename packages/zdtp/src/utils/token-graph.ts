@@ -4,6 +4,7 @@ import type { PanelConfig } from '../config/panel-config';
 import type { ColorTweakState, SemanticValue, TweakState } from '../state/tweak-state';
 import { isIndexMapping, isLiteralMapping, isPerModeLiteral, isRefMapping, safeIndex } from '../state/tweak-state';
 import { oklchaToHex, staticCssColorToOklcha } from './color-oklch';
+import { splitLightDark } from '../tokens/mode-dependence';
 import { currentTokenValue, type ColorBaseline } from './token-diff';
 import {
   buildTokenIndex,
@@ -138,6 +139,7 @@ export function buildTokenGraph(
             : state.tabs?.[tab.id]?.[tier.id]?.[entry.address.itemId];
       const targetTier = tab.tiers.find((candidate) => candidate.id === tier.referencesTier);
       if (!targetTier || targetTier.items.length === 0) continue;
+      if (override !== undefined && splitLightDark(override)) continue;
       // Match resolveTierItemValue exactly: absent override first attempts an
       // identity mapping; only a missing selected id enters the default/id/
       // first-item fallback chain.

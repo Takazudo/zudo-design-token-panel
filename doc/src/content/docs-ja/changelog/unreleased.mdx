@@ -23,3 +23,8 @@ sidebar_position: 104
 - 要素が `transition` や `animation` のショートハンドで時間のトークンを使っていても、Inspect タブに「not confirmed」と表示されなくなりました。([#1219](https://github.com/Takazudo/zudo-design-token-panel/issues/1219))
 - Inspect タブのエディターは、現在の値の単位を保つようになりました。以前は、マニフェストの単位が `rem` のとき、保存済みの `16px` に `17` と入力すると `17rem` が書き込まれ、`number` トークンは単位を失っていました。([#1219](https://github.com/Takazudo/zudo-design-token-panel/issues/1219))
 - 時間のトークンの行にあるモーションプレビューは、保存されている値の単位を使うようになりました。以前は、マニフェストの単位が `ms` のとき、`0.3s` が `0.3ms` としてプレビューされていました。([#1219](https://github.com/Takazudo/zudo-design-token-panel/issues/1219))
+- 「Load from JSON」は、タブ内のすべてのマップを読み込むようになりました。以前は `raw` だけを読み込んでいたため、たとえば `font.semantic` のエントリーは何も表示されずに捨てられていました。([#1220](https://github.com/Takazudo/zudo-design-token-panel/issues/1220))
+- 参照ティアに `var(--target)` をインポートすると、その参照先が選択されるようになりました。以前は文字列のまま保存され、ページは既定の参照先を使い続けていました。参照先のティアにないトークンを指す値は、スキップされて一覧に表示されます。([#1220](https://github.com/Takazudo/zudo-design-token-panel/issues/1220))
+- ロード後のインポートダイアログは、タブごとに適用したエントリー数を示し、スキップしたものをすべて一覧にして、その結果までスクロールするようになりました。以前は、カスタムタブを読み込んでいても「Nothing applied」と表示されたり、エントリーが捨てられていても「Loaded.」と表示されたりすることがありました。`deserialize()` はこの件数を `applied` として返します。([#1220](https://github.com/Takazudo/zudo-design-token-panel/issues/1220))
+- 使えるエントリーが 1 つもないインポートでは、パネルが変更されなくなりました。以前は、その場合も「Replace selected tabs」が選択したタブを空にしていました。([#1220](https://github.com/Takazudo/zudo-design-token-panel/issues/1220))
+- `referencesTier` を持つティアにある light／dark の行（`modes`）を編集すると、ページに反映されるようになりました。このような行をエクスポートしてインポートしても色が保たれます。以前は、保存された `light-dark()` のペアが不明な参照として扱われていました。([#1220](https://github.com/Takazudo/zudo-design-token-panel/issues/1220))
