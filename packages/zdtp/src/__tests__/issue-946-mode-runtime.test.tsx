@@ -8,7 +8,7 @@ import {
   __resetPanelConfigForTests, configurePanel, ownsColorScheme, type PanelConfig,
 } from '../config/panel-config';
 import {
-  applyColorSlices, applyFullState, applyManifestModeDefaults, applyNonColorSlices,
+  applyColorSlices, applyFullState, applyManifestModeDefaults, applyRestoredState,
   clearAppliedColorStyles, clearAppliedStyles, getActivePrimaryCluster, getOpenKey,
   initColorFromScheme, initColorFromSchemeData, loadPersistedState, savePersistedState,
   type TweakState,
@@ -236,7 +236,7 @@ describe('#946 — color cluster mode defaults and real overrides', () => {
     configurePanel(cfg);
     const state = freshState(cfg);
     document.documentElement.style.setProperty('--host', 'keep');
-    applyNonColorSlices({ ...state, tabs: { theme: { raw: { surface: '#123456' } } } }, cfg);
+    applyRestoredState({ ...state, tabs: { theme: { raw: { surface: '#123456' } } } }, cfg);
     expect(read('--mode-p0')).toBe(CSS_PAIR);
     expect(read('--mode-surface')).toBe(CSS_PAIR);
     expect(read('--generic-surface')).toBe('#123456');

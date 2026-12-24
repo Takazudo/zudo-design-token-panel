@@ -33,10 +33,10 @@ import {
   type PanelInstanceHandle,
 } from '../config/panel-config';
 import {
+  activeColorSlots,
   getActiveColorIdentity,
   getActivePrimaryCluster,
   getStorageKeyV4,
-  hasActiveColorSlot,
   initColorFromScheme,
   type ColorTweakState,
   type PersistedEnvelopeV4,
@@ -299,7 +299,7 @@ describe('#504 x #509 — config-time semanticDefaults seed a fresh v4 slot for 
     const cluster = getActivePrimaryCluster(SEMANTIC_DEFAULTS_CFG);
     setTheme('light');
     expect(getActiveColorIdentity(cluster, SEMANTIC_DEFAULTS_CFG)).toBe('mode-light');
-    expect(hasActiveColorSlot(SEMANTIC_DEFAULTS_CFG, cluster)).toBe(false);
+    expect(activeColorSlots(SEMANTIC_DEFAULTS_CFG, cluster).color).toBe(false);
 
     const state = initColorFromScheme(cluster, SEMANTIC_DEFAULTS_CFG);
     expect(state.semanticMappings.danger).toEqual(perModeDanger);
@@ -309,7 +309,7 @@ describe('#504 x #509 — config-time semanticDefaults seed a fresh v4 slot for 
     const cluster = getActivePrimaryCluster(SEMANTIC_DEFAULTS_CFG);
     setTheme('dark');
     expect(getActiveColorIdentity(cluster, SEMANTIC_DEFAULTS_CFG)).toBe('mode-dark');
-    expect(hasActiveColorSlot(SEMANTIC_DEFAULTS_CFG, cluster)).toBe(false);
+    expect(activeColorSlots(SEMANTIC_DEFAULTS_CFG, cluster).color).toBe(false);
 
     const state = initColorFromScheme(cluster, SEMANTIC_DEFAULTS_CFG);
     expect(state.semanticMappings.danger).toEqual(perModeDanger);

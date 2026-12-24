@@ -80,10 +80,10 @@ import {
   DEFAULT_DOCK_SIZE,
   MIN_PANEL_WIDTH,
   DEFAULT_POSITION,
+  activeColorSlots,
   applyColorSlices,
-  applyFullState,
   applyManifestModeDefaults,
-  applyNonColorSlices,
+  applyRestoredState,
   clampPosition,
   clampSize,
   clearAppliedColorStyles,
@@ -91,9 +91,8 @@ import {
   densityToGridMin,
   freshTweakState,
   getActivePrimaryCluster,
-  getActiveColorIdentity,
+  getActiveColorIdentities,
   getOpenKey,
-  hasActiveColorSlot,
   initColorFromScheme,
   initSecondaryFromConfig,
   loadDensity,
@@ -102,6 +101,7 @@ import {
   loadPersistedState,
   loadPosition,
   loadSize,
+  recordIdentities,
   saveDensity,
   saveDockMode,
   saveDockSize,
@@ -300,18 +300,14 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
   const { persistColor, persistSpacing, persistFont, persistSize, persistSecondary, persistTab } =
     createPersist(commitTweakState);
 
-  const activeColorIdentity = computed(() => {
-    // Re-derived on every state change, since a scheme switch commits state.
-    void state.value;
-    const cluster = getActivePrimaryCluster(instanceConfig);
-    // `getActiveColorIdentity` consults the host document for a light/dark
-    // cluster. Without a document, use the cluster's configured scheme as
-    // the deterministic identity seed.
-    if (typeof document === 'undefined' || !document.documentElement) {
-      return cluster.panelSettings.colorScheme;
-    }
-    return getActiveColorIdentity(cluster, instanceConfig);
-  });
+  const identityOf = (slice: 'color' | 'secondary') =>
+    computed(() => {
+      // Re-derived on every state change, since a scheme switch commits state.
+      void state.value;
+      return getActiveColorIdentities(instanceConfig)[slice];
+    });
+  const activeColorIdentity = identityOf('color');
+  const activeSecondaryIdentity = identityOf('secondary');
 
   // --- Feature controllers ---
 
@@ -496,10 +492,11 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
 
   // Re-initialize the COLOR slice when the color scheme or light/dark mode
   // changes. Per-scheme tweak model (#500/#509 — supersedes the old global
-  // model): each (scheme, mode) IDENTITY owns its own persisted
-  // color/secondary slot in the v4 envelope.
+  // model): each (scheme, mode) IDENTITY owns its own persisted color slot in
+  // the v4 envelope. The primary and the secondary cluster have an identity each.
   //
-  // On a scheme change we clear the old scheme's inline color vars, then:
+  // On a scheme change we clear the old scheme's inline color vars, then per
+  // cluster:
   //   - if the NEW identity has a persisted slot → hydrate it (through the #503
   //     validation, inside loadPersistedState) and APPLY it via applyColorSlices
   //     so the user's saved overrides for that scheme paint immediately instead
@@ -516,27 +513,24 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
     function handleSchemeChange() {
       clearAppliedColorStyles(undefined, undefined, instanceConfig);
       const cluster = getActivePrimaryCluster(instanceConfig);
-      const slotPresent = hasActiveColorSlot(instanceConfig, cluster);
-      let nextColor: ColorTweakState;
-      let nextSecondary: ColorTweakState | undefined;
-      if (slotPresent) {
-        const loaded = loadPersistedState(undefined, undefined, cluster, instanceConfig);
-        nextColor = loaded ? loaded.color : initColorFromScheme(cluster, instanceConfig);
-        nextSecondary = loaded ? loaded.secondary : initSecondaryFromConfig(instanceConfig);
-        // The new identity has persisted overrides — paint them now.
-        applyColorSlices(nextColor, nextSecondary, instanceConfig);
-      } else {
-        nextColor = initColorFromScheme(cluster, instanceConfig);
-        nextSecondary = initSecondaryFromConfig(instanceConfig);
-        applyManifestModeDefaults(instanceConfig, true);
-      }
+      const slots = activeColorSlots(instanceConfig, cluster);
+      const saved =
+        slots.color || slots.secondary
+          ? loadPersistedState(undefined, undefined, cluster, instanceConfig)
+          : null;
+      const { color, secondary } = saved ?? freshTweakState(instanceConfig);
+      applyColorSlices(
+        slots.color ? color : undefined,
+        slots.secondary ? secondary : undefined,
+        instanceConfig,
+      );
       // Does nothing while no state is loaded: a state made here would keep the
       // first open from loading the saved overrides.
-      commitTweakState(
-        'scheme-reapply',
-        (previous) => ({ ...previous, color: nextColor, secondary: nextSecondary }),
-        { record: false, apply: false, save: false },
-      );
+      commitTweakState('scheme-reapply', (previous) => ({ ...previous, color, secondary }), {
+        record: false,
+        apply: false,
+        save: false,
+      });
     }
     window.addEventListener('color-scheme-changed', handleSchemeChange);
     return () => window.removeEventListener('color-scheme-changed', handleSchemeChange);
@@ -550,18 +544,7 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
     const cluster = getActivePrimaryCluster(instanceConfig);
     const persisted = loadPersistedState(undefined, undefined, cluster, instanceConfig);
     if (persisted) {
-      // Gate color application on whether the ACTIVE (scheme, mode) identity
-      // actually has a persisted color slot. If it does not — a v4 envelope
-      // exists but was saved under a DIFFERENT identity — apply only the
-      // scheme-independent non-color tweaks and let the active scheme's own
-      // stylesheet colors show through, instead of painting synthesized
-      // config-default colors inline (#509 audit; mirrors the scheme-change
-      // handler's missing-slot behavior).
-      if (hasActiveColorSlot(instanceConfig, cluster)) {
-        applyFullState(persisted, instanceConfig);
-      } else {
-        applyNonColorSlices(persisted, instanceConfig);
-      }
+      applyRestoredState(persisted, instanceConfig);
       commitTweakState('initialize', persisted, { record: false, apply: false, save: false });
       return;
     }
@@ -885,7 +868,7 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
 
   const handleSaveSnapshot = (slot: SnapshotSlot) => {
     if (!stateNow) return;
-    saveSnapshotSlot(slot, stateNow, activeColorIdentity.value, history.getSnapshot().cursor);
+    saveSnapshotSlot(slot, stateNow, recordIdentities(instanceConfig), history.getSnapshot().cursor);
     batch(() => {
       selectedSnapshot.value = slot;
       historyNotice.value = null;
@@ -895,7 +878,12 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
   const handleSelectSnapshot = (slot: SnapshotSlot) => {
     const snapshot = snapshots.value[slot];
     if (!snapshot || !stateNow) return;
-    const restored = restoreSnapshotState(snapshot, stateNow, activeColorIdentity.value, slot);
+    const restored = restoreSnapshotState(
+      snapshot,
+      stateNow,
+      getActiveColorIdentities(instanceConfig),
+      slot,
+    );
     commitTweakState(`snapshot-${slot.toLowerCase()}`, restored.state, {
       beforeApply: () => clearAppliedColorStyles(undefined, undefined, instanceConfig),
     });
@@ -960,18 +948,18 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
   // The active scheme/mode is the Color evaluator's identity baseline. A
   // scheme change updates it so reverting a Color row restores the
   // newly-active identity rather than the previous scheme's seed.
-  let colorDefaultsFor: { identity: string; value: ColorTweakState } | null = null;
-  const colorDefaults = computed(() => {
-    const identity = activeColorIdentity.value;
-    if (colorDefaultsFor?.identity !== identity) {
-      colorDefaultsFor = {
-        identity,
-        value: initColorFromScheme(getActivePrimaryCluster(instanceConfig), instanceConfig),
-      };
-    }
-    return colorDefaultsFor.value;
-  });
-  const secondaryDefaults = initSecondaryFromConfig(instanceConfig);
+  const seedFor = <T,>(activeIdentity: ReadonlySignal<string>, seed: () => T) => {
+    let last: { identity: string; value: T } | null = null;
+    return computed(() => {
+      const identity = activeIdentity.value;
+      if (last?.identity !== identity) last = { identity, value: seed() };
+      return last.value;
+    });
+  };
+  const colorDefaults = seedFor(activeColorIdentity, () =>
+    initColorFromScheme(getActivePrimaryCluster(instanceConfig), instanceConfig));
+  const secondaryDefaults = seedFor(activeSecondaryIdentity, () =>
+    initSecondaryFromConfig(instanceConfig));
   const lastApplied = signal(loadLastApplied(instanceConfig));
   const unsavedCount = computed(() => {
     const current = state.value;
@@ -981,7 +969,7 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
 
   const handleApplied = (writtenCssVars: string[]) => {
     commitTweakState('apply', (current) => {
-      const next = reconcileApplied(current, writtenCssVars, instanceConfig, colorDefaults.value, secondaryDefaults);
+      const next = reconcileApplied(current, writtenCssVars, instanceConfig, colorDefaults.value, secondaryDefaults.value);
       // Disk now contains the written subset; retained overrides remain
       // browser-only and therefore intentionally compare dirty against {}.
       saveLastApplied({}, instanceConfig);
@@ -1044,16 +1032,14 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
   // Color rows are backed by a complete ColorTweakState, so their baseline is
   // the active identity's freshly-seeded state. Flat rows continue to compare
   // against manifest defaults through the same S2 evaluator.
-  let baselineFor: { color: ColorTweakState; value: ColorBaseline } | null = null;
+  let lastBaseline: { color: ColorTweakState; secondary?: ColorTweakState } | null = null;
   const changedBaseline = computed<ColorBaseline>(() => {
     const color = colorDefaults.value;
-    if (baselineFor?.color !== color) {
-      baselineFor = {
-        color,
-        value: { color, ...(secondaryDefaults ? { secondary: secondaryDefaults } : {}) },
-      };
+    const secondary = secondaryDefaults.value;
+    if (lastBaseline?.color !== color || lastBaseline.secondary !== secondary) {
+      lastBaseline = { color, secondary };
     }
-    return baselineFor.value;
+    return lastBaseline;
   });
   const changedTokenCounts = computed(() => {
     const current = state.value;
@@ -1505,7 +1491,7 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
                 persistColor={persistColor}
                 secondaryTab={tabConfigById['color-secondary'] ?? null}
                 secondaryState={computed(() =>
-                  presentState.value.secondary ?? initSecondaryFromConfig(instanceConfig) ?? null)}
+                  presentState.value.secondary ?? secondaryDefaults.value ?? null)}
                 persistSecondary={persistSecondary}
                 instanceConfig={instanceConfig}
                 tabOverrides={computed(() => presentState.value.tabs ?? {})}

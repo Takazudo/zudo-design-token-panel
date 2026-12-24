@@ -151,7 +151,7 @@ const COLOR_TAB: TabConfig = {
     colorSchemes: {},
     panelSettings: {
       // Non-empty (though functionally unused — colorSchemes is empty, so
-      // initColorFromScheme short-circuits to initSecondaryDefaults) so this
+      // initColorFromScheme short-circuits to initColorFromDefaults) so this
       // fixture also passes assertValidPanelConfig, the host-adapter trust
       // boundary validator (F8), not just configurePanel itself.
       colorScheme: 'default',

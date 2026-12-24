@@ -58,7 +58,7 @@ describe('TweakHistory', () => {
     history.configure({
       restore: (next) => (current = next),
       getCurrentState: () => current,
-      getIdentity: () => 'light',
+      getIdentities: () => ({ color: 'light', secondary: 'light' }),
     });
     history.undo();
     expect(history.getSnapshot().canRedo).toBe(true);
@@ -75,7 +75,7 @@ describe('TweakHistory', () => {
     history.configure({
       restore: (next) => (current = next),
       getCurrentState: () => current,
-      getIdentity: () => 'dark',
+      getIdentities: () => ({ color: 'dark', secondary: 'dark' }),
     });
     history.record(entry(before, after, 1, { identity: 'light' }));
 
@@ -97,7 +97,7 @@ describe('TweakHistory', () => {
         restores += 1;
       },
       getCurrentState: () => current,
-      getIdentity: () => 'dark',
+      getIdentities: () => ({ color: 'dark', secondary: 'dark' }),
     });
     history.record(entry(before, after, 1, { identity: 'light' }));
 

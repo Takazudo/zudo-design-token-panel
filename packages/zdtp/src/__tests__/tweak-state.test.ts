@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
   ZDTP_LEGACY_TYPOGRAPHY_RENAME_MAP,
+  activeColorSlots,
   clearPersistedState,
   getActivePrimaryCluster,
   getStorageKeyV1,
@@ -9,9 +10,8 @@ import {
   getStorageKeyV4,
   getDockKey,
   getDockSizeKey,
-  hasActiveColorSlot,
+  initColorFromDefaults,
   initColorFromSchemeData,
-  initSecondaryDefaults,
   type ColorTweakState,
   type PersistedEnvelopeV4,
   type StorageLike,
@@ -740,9 +740,9 @@ describe('#488 — initColorFromSchemeData no-ops for a palette-less (paletteSiz
     expect(warnSpy.mock.calls[0]?.[0]).toContain('lone-semantic-fixture');
   });
 
-  it('matches initSecondaryDefaults(cluster) exactly — a scheme load is indistinguishable from no scheme', () => {
+  it('matches initColorFromDefaults(cluster) exactly — a scheme load is indistinguishable from no scheme', () => {
     const state = initColorFromSchemeData(fullScheme, loneSemanticCluster);
-    const noSchemeState = initSecondaryDefaults(loneSemanticCluster);
+    const noSchemeState = initColorFromDefaults(loneSemanticCluster);
     expect(state).toEqual(noSchemeState);
   });
 });
@@ -1282,12 +1282,12 @@ describe('loadPersistedState / savePersistedState — v4 per-scheme envelope (#5
     expect(result!.spacing).toEqual({ 'hsp-md': '5px' });
   });
 
-  it('hasActiveColorSlot reflects whether the active identity has a persisted slot', () => {
+  it('activeColorSlots reflects whether the active identity has a persisted slot', () => {
     const storage = makeStorage();
-    expect(hasActiveColorSlot(undefined, undefined, storage)).toBe(false);
+    expect(activeColorSlots(undefined, undefined, storage).color).toBe(false);
 
     savePersistedState({ color: defaults, spacing: {}, typography: {}, size: {} }, storage);
-    expect(hasActiveColorSlot(undefined, undefined, storage)).toBe(true);
+    expect(activeColorSlots(undefined, undefined, storage).color).toBe(true);
   });
 
   it('a malformed v4 blob falls through to the legacy chain and is re-migrated', () => {
