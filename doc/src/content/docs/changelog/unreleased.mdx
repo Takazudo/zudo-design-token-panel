@@ -15,3 +15,7 @@ sidebar_position: 104
 ### Fixed
 
 - `zdtp-server` no longer doubles the log prefix when the routing file cannot be loaded (`[design-token-panel] Failed to load routing: [design-token-panel] loadRoutingFromFile: ...`). ([#1205](https://github.com/Takazudo/zudo-design-token-panel/issues/1205))
+- "Used on page" and the page highlight now find duration tokens. Before, the panel ignored the unit of a `length` or `number` token, so a token in `ms` or `s` was never looked up in transitions and animations, and its count was always 0. A `number` token with a length unit is now looked up like a `length` token. ([#1219](https://github.com/Takazudo/zudo-design-token-panel/issues/1219))
+- The Inspect tab no longer marks a duration token as "not confirmed" when the element uses it in a `transition` or `animation` shorthand. ([#1219](https://github.com/Takazudo/zudo-design-token-panel/issues/1219))
+- The Inspect editor keeps the unit of the current value. Before, typing `17` over a stored `16px` wrote `17rem` when the manifest's unit was `rem`, and a `number` token lost its unit. ([#1219](https://github.com/Takazudo/zudo-design-token-panel/issues/1219))
+- The motion preview of a duration row uses the unit of the stored value. Before, `0.3s` was previewed as `0.3ms` when the manifest's unit was `ms`. ([#1219](https://github.com/Takazudo/zudo-design-token-panel/issues/1219))
