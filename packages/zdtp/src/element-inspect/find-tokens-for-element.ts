@@ -1,4 +1,5 @@
 import {
+  numericProbeKind,
   probeElementForToken,
   type ProbeTokenKind,
 } from '../highlight/find-elements';
@@ -175,12 +176,12 @@ function propertyOwnsComputed(declared: string, computed: string): boolean {
 }
 
 function toProbeKind(
-  kind: TokenIndexEntry['kind'],
+  { kind, unit }: TokenIndexEntry,
   property: string,
 ): ProbeTokenKind {
   if (property.endsWith('-timing-function')) return 'easing';
   if (property.endsWith('-duration') || property.endsWith('-delay')) return 'time';
-  return kind;
+  return kind === 'length' || kind === 'number' ? numericProbeKind(kind, unit) : kind;
 }
 
 function makeMatches(
@@ -203,7 +204,7 @@ function makeMatches(
       if (seen.has(key)) continue;
       seen.add(key);
 
-      const probeKind = toProbeKind(entry.kind, declaration.property);
+      const probeKind = toProbeKind(entry, declaration.property);
       const probeKey = `${cssVar}\u0000${probeKind}`;
       let changedProperties = probeCache.get(probeKey);
       if (!changedProperties) {
