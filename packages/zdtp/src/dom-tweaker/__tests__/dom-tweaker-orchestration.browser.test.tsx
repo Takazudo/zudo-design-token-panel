@@ -285,7 +285,7 @@ afterEach(async () => {
   await flushEffects();
 });
 
-describe.sequential('DOM Tweaker orchestration', () => {
+describe('DOM Tweaker orchestration', { concurrent: false }, () => {
   it('ports the prototype verification matrix against purged production CSS', async () => {
     injectFixtureStyle(purgedTailwindCss);
 

@@ -90,7 +90,7 @@ try {
   await run('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', '--package-lock=false', tarball,
     ...peers.map((name) => `${name}@${evidence.versions[name]}`)], scratch);
   const consumerRequire = createRequire(join(scratch, 'package.json'));
-  const compiler = await realpath(consumerRequire.resolve('typescript/bin/tsc'));
+  const compiler = await realpath(join(dirname(consumerRequire.resolve('typescript/package.json')), 'bin/tsc'));
   assert.ok(compiler.startsWith(join(scratch, 'node_modules') + sep));
   await run(process.execPath, [compiler, '-p', 'tsconfig.json'], scratch);
   await run(process.execPath, ['build.mjs'], scratch);

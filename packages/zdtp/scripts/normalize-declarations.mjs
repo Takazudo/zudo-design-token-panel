@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import ts from 'typescript';
+// TypeScript 7 ships no in-process parser (createSourceFile needs its API server), so the TS 6 alias supplies it.
+import ts from 'typescript6';
 
 const isFile = (filename) => {
   try { return statSync(filename).isFile(); } catch (error) {
