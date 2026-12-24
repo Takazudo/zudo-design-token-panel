@@ -18,3 +18,7 @@ sidebar_position: 104
 - **Revert all** で、ほかのカラースキーム用に保存した色が削除されなくなりました。削除されるのは件数に含まれるもの、つまりアクティブなスキームの色と、スキームに依存しないオーバーライドだけです。ヘッダーの **Reset** は、これまでどおりすべてのスキームの保存済みオーバーライドを削除します。([#1216](https://github.com/Takazudo/zudo-design-token-panel/issues/1216))
 - **Revert all** または **Reset** のあとに undo すると、すべてのカラースキームの保存済みの色が元に戻り、redo すると再び削除されるようになりました。以前は、アクティブなスキームの色しか戻りませんでした。([#1216](https://github.com/Takazudo/zudo-design-token-panel/issues/1216))
 - ルーティングファイルを読み込めなかったときに、`zdtp-server` のログのプレフィックスが二重に表示されなくなりました（`[design-token-panel] Failed to load routing: [design-token-panel] loadRoutingFromFile: ...`）。([#1205](https://github.com/Takazudo/zudo-design-token-panel/issues/1205))
+- 「used on page」とページ上のハイライトで、時間のトークンが見つかるようになりました。以前は `length`／`number` トークンの単位を見ていなかったため、`ms` や `s` のトークンはトランジションやアニメーションの中から探されず、件数は常に 0 でした。長さの単位を持つ `number` トークンも、`length` トークンと同じように探されるようになりました。([#1219](https://github.com/Takazudo/zudo-design-token-panel/issues/1219))
+- 要素が `transition` や `animation` のショートハンドで時間のトークンを使っていても、Inspect タブに「not confirmed」と表示されなくなりました。([#1219](https://github.com/Takazudo/zudo-design-token-panel/issues/1219))
+- Inspect タブのエディターは、現在の値の単位を保つようになりました。以前は、マニフェストの単位が `rem` のとき、保存済みの `16px` に `17` と入力すると `17rem` が書き込まれ、`number` トークンは単位を失っていました。([#1219](https://github.com/Takazudo/zudo-design-token-panel/issues/1219))
+- 時間のトークンの行にあるモーションプレビューは、保存されている値の単位を使うようになりました。以前は、マニフェストの単位が `ms` のとき、`0.3s` が `0.3ms` としてプレビューされていました。([#1219](https://github.com/Takazudo/zudo-design-token-panel/issues/1219))
