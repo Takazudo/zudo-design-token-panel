@@ -643,6 +643,9 @@ item's persisted value as the id of an item in the referenced tier. The
 emitted CSS override is `var(--target-cssvar)` where `target-cssvar` is the
 `cssVar` of the matched item in the base tier.
 
+A persisted value that is a complete `light-dark()` pair is a literal and is
+emitted as it is. This is how an item with `modes` stores an edit.
+
 By default the write target is `:root` (`document.documentElement`). When a
 `PanelConfig.applySink` is configured for the instance, writes are routed
 through the sink instead — see §3.6.
@@ -1690,8 +1693,10 @@ internal `TweakState`.
       "raw": { "--myapp-spacing-md": "1.25rem" }
     },
     "font": {
-      "raw":      { "--myapp-scale-base": "1rem" },
-      "semantic": { "--myapp-text-base": "var(--myapp-scale-base)" }
+      "raw": {
+        "--myapp-scale-base": "1rem",
+        "--myapp-text-base": "scale-base"
+      }
     },
     "color": {
       "palette":  { "--myapp-palette-1": "#2d6cdf" },
@@ -1704,8 +1709,13 @@ internal `TweakState`.
 Key decisions:
 
 - **cssVar-keyed leaves** — portable across host id renames.
-- **Tier-2 ref values** stored as the literal `var(--tier1-cssvar)` CSS string
-  (no discriminated union — keeps the format flat and hand-editable).
+- **One `raw` map per tab** — `serialize()` writes every tab except `color` as a
+  single `raw` map, whatever its tiers. `deserialize()` reads each map of such a
+  tab under any key (`font.semantic`, for example), because the cssVar alone
+  identifies the token.
+- **Tier-2 ref values** are written as the id of the referenced item.
+  `deserialize()` also takes `var(--tier1-cssvar)` and stores the id. A value
+  that names no item of the referenced tier is skipped with a warning.
 - **Color `semantic` values** are palette-index integers (preserved from v1 so
   the swatch UI can render the resolved color).
 
@@ -1721,6 +1731,20 @@ color cluster is Apply-only and is not added to the export schema here.
 A sparse persisted override equal to today's manifest default remains stored
 but invisible to the UI, diff-only export, and Apply. It can intentionally
 resurface if a later manifest changes that default.
+
+### 9.4 Import result
+
+`deserialize()` returns the new `state` and a report that covers every entry of
+the selected tabs:
+
+| Field           | Contents                                                         |
+| --------------- | ---------------------------------------------------------------- |
+| `applied`       | The selected tabs found in the document, in its order, as `{ id, entries }`. `entries` is the number of entries taken into `state`. |
+| `unknownTokens` | cssVar names that are no editable token of their tab.            |
+| `warnings`      | One message for every other entry or map that was skipped, and for a semantic color `{ ref }` whose target is missing. Such a `{ ref }` is stored and counted in `applied`. |
+
+The Import modal shows the same report. When no entry can be used, it does not
+load the state, so a `replace` import cannot empty a tab by mistake.
 
 ---
 

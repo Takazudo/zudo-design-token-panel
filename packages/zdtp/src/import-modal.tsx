@@ -25,10 +25,13 @@ import {
   SCHEMA_V2,
   SCHEMA_V3,
 } from './utils/design-token-serde';
-import type { DeserializeOptions, ImportAnalysis } from './utils/design-token-serde';
+import type {
+  DeserializeOptions,
+  DeserializeResult,
+  ImportAnalysis,
+} from './utils/design-token-serde';
 import type { ColorTweakState, TweakState } from './state/tweak-state';
 import { getPanelConfig, modalClass, type PanelConfig } from './config/panel-config';
-import { structuralEqual } from './utils/structural-equal';
 import { uniqueId } from './utils/unique-id';
 import { read, type Reactive } from './zr/live';
 
@@ -59,6 +62,8 @@ export interface ImportModalProps {
 interface InlineNote {
   kind: 'error' | 'info';
   text: string;
+  /** One line per entry that a load skipped or could not resolve. */
+  skipped?: string[];
 }
 
 interface AnalysisState {
@@ -79,6 +84,10 @@ function schemaErrorText(error: DesignTokenSchemaError): string {
     return `Missing "$schema" key. Expected "${SCHEMA_V3}", "${SCHEMA_V2}", or "${SCHEMA_V1}".`;
   }
   return 'Input is not a JSON object.';
+}
+
+function entryCount(count: number): string {
+  return `${count} ${count === 1 ? 'entry' : 'entries'}`;
 }
 
 const MODE_SIDE_OPTIONS: ReadonlyArray<readonly [ModeSides, string]> = [
@@ -106,11 +115,13 @@ export function ImportModal(
   const strategy = signal<string | null>('replace');
   const dialogRef: { current: HTMLDialogElement | null } = { current: null };
   const textareaRef: { current: HTMLTextAreaElement | null } = { current: null };
+  const noteRef: { current: HTMLDivElement | null } = { current: null };
   let analysisTimer: ReturnType<typeof setTimeout> | null = null;
   let analysisRevision = 0;
   // Resolve THIS instance's config (multi-instance, #357); a prop-less test
   // render falls back to the active default instance.
   const cfg = props.instanceConfig ?? getPanelConfig();
+  const tabLabel = (tabId: string) => cfg.tabs.find((tab) => tab.id === tabId)?.label ?? tabId;
 
   getScope().onActivate(() => {
     const dialog = dialogRef.current;
@@ -229,6 +240,32 @@ export function ImportModal(
       : previous.filter((id) => id !== tabId);
   }
 
+  function describeLoad(
+    total: number,
+    result: DeserializeResult,
+    analysis: ImportAnalysis,
+  ): InlineNote {
+    const skipped = [
+      ...new Set([
+        ...result.unknownTokens.map((name) => `${name}: unknown or read-only token; skipped.`),
+        ...result.warnings,
+        ...analysis.tabs
+          .filter((tab) => !tab.known)
+          .map((tab) => `${tab.id} (${entryCount(tab.entries)}): not a tab of this panel; skipped.`),
+      ]),
+    ];
+    if (total === 0) {
+      const reason =
+        skipped.length > 0
+          ? 'The reasons are listed below.'
+          : 'The selected tabs contain no entries to load.';
+      return { kind: 'error', text: `Nothing applied, the panel is unchanged. ${reason}`, skipped };
+    }
+    const tabs = result.applied.map((tab) => `${tabLabel(tab.id)} ${tab.entries}`).join(', ');
+    const more = skipped.length > 0 ? ' Skipped or unresolved entries are listed below.' : '';
+    return { kind: 'info', text: `Loaded. Applied ${entryCount(total)}: ${tabs}.${more}`, skipped };
+  }
+
   function handleLoad(): void {
     note.value = null;
     const current = analysisState.value;
@@ -237,14 +274,13 @@ export function ImportModal(
       return;
     }
 
-    const colorDefaults = read(props.colorDefaults);
     try {
       // Thread the mounted instance's config + live state so scoped loading,
       // merge, and one-side mode options all operate on this panel instance.
-      const { state, unknownTokens, warnings } = deserialize(
+      const result = deserialize(
         current.parsed,
         {
-          colorDefaults,
+          colorDefaults: read(props.colorDefaults),
           current: read(props.current),
           tabs: selectedTabs.value,
           modeSides: modeSides.value as ModeSides,
@@ -252,6 +288,7 @@ export function ImportModal(
         },
         cfg,
       );
+      const { state, applied, unknownTokens, warnings } = result;
 
       if (unknownTokens.length > 0) {
         // Grouped console.warn so developers can inspect the list without
@@ -275,36 +312,14 @@ export function ImportModal(
         console.warn('[design-token-serde] warnings:', warnings);
       }
 
-      props.onLoad(state);
-
-      // "Nothing applied" = every spacing/typography/size override landed in
-      // unknownTokens (so the payload had data but nothing mapped), AND the
-      // color block effectively matches the baseline. Surface a stronger
-      // warning so the user isn't left thinking the import silently succeeded.
-      const appliedCount =
-        Object.keys(state.spacing).length +
-        Object.keys(state.typography).length +
-        Object.keys(state.size).length;
-      const colorMatchesBaseline = structuralEqual(state.color, colorDefaults);
-      const nothingApplied = appliedCount === 0 && colorMatchesBaseline && unknownTokens.length > 0;
-
-      if (nothingApplied) {
-        note.value = {
-          kind: 'error',
-          text: `Nothing applied — all ${unknownTokens.length} token${
-            unknownTokens.length === 1 ? '' : 's'
-          } in the payload were unknown. See console for the list.`,
-        };
-      } else if (unknownTokens.length > 0) {
-        note.value = {
-          kind: 'info',
-          text: `Loaded. ${unknownTokens.length} unknown token${
-            unknownTokens.length === 1 ? '' : 's'
-          } ignored — see console for the list.`,
-        };
-      } else {
-        note.value = { kind: 'info', text: 'Loaded.' };
-      }
+      // A document without a usable entry must not replace the user's overrides.
+      const total = applied.reduce((sum, tab) => sum + tab.entries, 0);
+      if (total > 0) props.onLoad(state);
+      note.value = describeLoad(total, result, current.analysis);
+      // Load sits below the analysis, so the note above it is often scrolled out.
+      window.requestAnimationFrame(() => {
+        noteRef.current?.scrollIntoView({ block: 'nearest' });
+      });
     } catch (error) {
       if (error instanceof DesignTokenSchemaError) {
         note.value = { kind: 'error', text: schemaErrorText(error) };
@@ -322,6 +337,7 @@ export function ImportModal(
   const showAnalysis = computed(() => analysis.value !== null && !analysisPending.value);
   const analysisTabs = computed(() => analysis.value?.tabs ?? []);
   const unknownTokens = computed(() => analysis.value?.unknownTokens ?? []);
+  const skipped = computed(() => note.value?.skipped ?? []);
   const perModeEntries = computed(
     () => analysis.value?.tabs.reduce((total, tab) => total + tab.perModeEntries, 0) ?? 0,
   );
@@ -350,6 +366,31 @@ export function ImportModal(
           ))}
         </div>
       </fieldset>
+    );
+  }
+
+  function EntryList(list: { heading: string; rows: typeof skipped }) {
+    return (
+      <Show when={computed(() => list.rows.value.length > 0)}>
+        {() => (
+          <div class={modalClass(cfg, '__unknown')}>
+            <div role="heading" aria-level={3} class={modalClass(cfg, '__section-heading')}>
+              {list.heading}
+            </div>
+            <div class={modalClass(cfg, '__unknown-list')}>
+              <For each={list.rows} by={(row) => row}>
+                {(row) => (
+                  <div
+                    class={`${modalClass(cfg, '__list-item')} ${modalClass(cfg, '__unknown-item')}`}
+                  >
+                    <span class="tokenpanel-code">{row}</span>
+                  </div>
+                )}
+              </For>
+            </div>
+          </div>
+        )}
+      </Show>
     );
   }
 
@@ -399,6 +440,7 @@ export function ImportModal(
       <Show when={computed(() => note.value !== null)}>
         {() => (
           <div
+            ref={noteRef}
             role={computed(() => (note.value?.kind === 'error' ? 'alert' : 'status'))}
             class={computed(() => statusClass(note.value?.kind ?? 'info'))}
           >
@@ -406,6 +448,7 @@ export function ImportModal(
           </div>
         )}
       </Show>
+      <EntryList heading="Skipped or unresolved" rows={skipped} />
 
       <Show when={showAnalysis}>
         {() => (
@@ -424,11 +467,6 @@ export function ImportModal(
                 <For each={analysisTabs} by={(tab) => tab.id}>
                   {(tab) => {
                     const input: { current: HTMLInputElement | null } = { current: null };
-                    const tabLabel = computed(
-                      () =>
-                        cfg.tabs.find((configured) => configured.id === tab.value.id)?.label ??
-                        tab.value.id,
-                    );
                     getScope().effect(() => {
                       const checked = tab.value.known && selectedTabs.value.includes(tab.value.id);
                       if (input.current) input.current.checked = checked;
@@ -443,12 +481,11 @@ export function ImportModal(
                             handleTabChange(tab.value.id, event.currentTarget.checked)
                           }
                         />
-                        <span class={modalClass(cfg, '__tab-name')}>{tabLabel}</span>
+                        <span class={modalClass(cfg, '__tab-name')}>
+                          {computed(() => tabLabel(tab.value.id))}
+                        </span>
                         <span class={modalClass(cfg, '__tab-meta')}>
-                          {computed(
-                            () =>
-                              `${tab.value.entries} ${tab.value.entries === 1 ? 'entry' : 'entries'}`,
-                          )}
+                          {computed(() => entryCount(tab.value.entries))}
                         </span>
                         <Show when={computed(() => !tab.value.known)}>
                           {() => (
@@ -484,26 +521,7 @@ export function ImportModal(
               options={STRATEGY_OPTIONS}
             />
 
-            <Show when={computed(() => unknownTokens.value.length > 0)}>
-              {() => (
-                <div class={modalClass(cfg, '__unknown')}>
-                  <div role="heading" aria-level={3} class={modalClass(cfg, '__section-heading')}>
-                    Unknown tokens (will be skipped)
-                  </div>
-                  <div class={modalClass(cfg, '__unknown-list')}>
-                    <For each={unknownTokens} by={(token) => token}>
-                      {(token) => (
-                        <div
-                          class={`${modalClass(cfg, '__list-item')} ${modalClass(cfg, '__unknown-item')}`}
-                        >
-                          <span class="tokenpanel-code">{token}</span>
-                        </div>
-                      )}
-                    </For>
-                  </div>
-                </div>
-              )}
-            </Show>
+            <EntryList heading="Unknown tokens (will be skipped)" rows={unknownTokens} />
           </div>
         )}
       </Show>

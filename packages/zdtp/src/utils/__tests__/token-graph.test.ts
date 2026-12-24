@@ -21,6 +21,21 @@ function state(): TweakState {
   };
 }
 
+const MOTION_CONFIG: PanelConfig = {
+  ...EXAMPLE_PANEL_CONFIG,
+  tabs: [{
+    id: 'motion', label: 'Motion', tiers: [
+      { id: 'raw', label: 'Raw', items: [
+        { id: 'same', cssVar: '--raw-same', label: 'Same', default: 'linear', type: { kind: 'text' } },
+        { id: 'declared', cssVar: '--raw-declared', label: 'Declared', default: 'ease', type: { kind: 'text' } },
+      ] },
+      { id: 'semantic', label: 'Semantic', referencesTier: 'raw', items: [
+        { id: 'same', cssVar: '--semantic-same', label: 'Same', default: 'declared', type: { kind: 'text' } },
+      ] },
+    ],
+  }],
+};
+
 describe('buildTokenGraph', () => {
   it('uses current semantic mappings, and moving one changes both edges and dependents', () => {
     const before = buildTokenGraph(EXAMPLE_PANEL_CONFIG, state());
@@ -58,27 +73,25 @@ describe('buildTokenGraph', () => {
   });
 
   it('matches reference-tier identity-first default resolution', () => {
-    const cfg: PanelConfig = {
-      ...EXAMPLE_PANEL_CONFIG,
-      tabs: [{
-        id: 'motion', label: 'Motion', tiers: [
-          { id: 'raw', label: 'Raw', items: [
-            { id: 'same', cssVar: '--raw-same', label: 'Same', default: 'linear', type: { kind: 'text' } },
-            { id: 'declared', cssVar: '--raw-declared', label: 'Declared', default: 'ease', type: { kind: 'text' } },
-          ] },
-          { id: 'semantic', label: 'Semantic', referencesTier: 'raw', items: [
-            { id: 'same', cssVar: '--semantic-same', label: 'Same', default: 'declared', type: { kind: 'text' } },
-          ] },
-        ],
-      }],
-    };
     const current = state();
     current.tabs = {};
-    const graph = buildTokenGraph(cfg, current);
+    const graph = buildTokenGraph(MOTION_CONFIG, current);
     expect(graph.resolutionChain({ tabId: 'motion', tierId: 'semantic', itemId: 'same' })).toEqual([
       { kind: 'token', address: { tabId: 'motion', tierId: 'semantic', itemId: 'same' }, cssVar: '--semantic-same' },
       { kind: 'token', address: { tabId: 'motion', tierId: 'raw', itemId: 'same' }, cssVar: '--raw-same' },
       { kind: 'literal', value: 'linear' },
+    ]);
+  });
+
+  it('treats a stored light-dark() pair on a reference tier as a literal', () => {
+    const current = state();
+    current.tabs = { motion: { semantic: { same: 'light-dark(red, blue)' } } };
+    const graph = buildTokenGraph(MOTION_CONFIG, current);
+    const address = { tabId: 'motion', tierId: 'semantic', itemId: 'same' };
+    expect(graph.dependentsOf({ tabId: 'motion', tierId: 'raw', itemId: 'same' })).toEqual([]);
+    expect(graph.resolutionChain(address)).toEqual([
+      { kind: 'token', address, cssVar: '--semantic-same' },
+      { kind: 'literal', value: 'light-dark(red, blue)' },
     ]);
   });
 });
