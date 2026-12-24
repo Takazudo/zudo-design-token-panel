@@ -82,7 +82,7 @@ semantic.tab-open override = 'ease-in'
 }
 ```
 
-オーバーライドは `tabs` の下でタブ別、さらにティア別（`raw`、`palette`、`semantic`）にまとめられ、CSS カスタムプロパティがリーフのキーになります。汎用の参照ティアのオーバーライドは、このポータブルな状態形式では選択した項目 id を保持し、Apply エミッターが CSS を生成するときに `var(--targetCssVar)` へ解決します。セマンティックカラーのオブジェクト形式のマッピングには v3 が必要です。インポート時、パネルは `$schema` を正規の `SCHEMA_V1`／`SCHEMA_V2`／`SCHEMA_V3` 定数と照合します。SerDe が読み取らない表示専用ラベルである `PanelConfig.schemaId` とは照合しません（[`configurePanel` リファレンス](./configure-panel.mdx#panelconfig-インターフェース)を参照）。正規定数のどれにも一致しない値は、`schema-mismatch` エラーとして拒否されます。
+オーバーライドは `tabs` の下でタブ別、さらにティア別（`raw`、`palette`、`semantic`）にまとめられ、CSS カスタムプロパティがリーフのキーになります。汎用の参照ティアのオーバーライドは、このポータブルな状態形式では選択した項目 id を保持し、Apply エミッターが CSS を生成するときに `var(--targetCssVar)` へ解決します。インポートでは、id の代わりに `var(--targetCssVar)` も使えます（[インポートの範囲](./import-scope.mdx#結果を確認する)を参照）。セマンティックカラーのオブジェクト形式のマッピングには v3 が必要です。インポート時、パネルは `$schema` を正規の `SCHEMA_V1`／`SCHEMA_V2`／`SCHEMA_V3` 定数と照合します。SerDe が読み取らない表示専用ラベルである `PanelConfig.schemaId` とは照合しません（[`configurePanel` リファレンス](./configure-panel.mdx#panelconfig-インターフェース)を参照）。正規定数のどれにも一致しない値は、`schema-mismatch` エラーとして拒否されます。
 
 <Note title="差分のみのエクスポート">
 デフォルトでは、変更されたフラットタブのトークンとプライマリカラートークンだけをエクスポートします。現在のスキーマはセカンダリカラークラスターをエクスポートしません。
