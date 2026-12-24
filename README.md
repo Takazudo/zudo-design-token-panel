@@ -78,7 +78,7 @@ Requirements:
 
 - [mise](https://mise.jdx.dev/) (installs the pins in `mise.toml`)
 - Node.js 26.15.0 (from `mise.toml`; the published `@takazudo/zdtp` package requires `>=24`)
-- pnpm 12.29.0 (from `mise.toml`; `package.json` `packageManager` stays `pnpm@12.29.0` for Corepack)
+- pnpm 12.30.1 (from `mise.toml`; `package.json` `packageManager` stays `pnpm@12.30.1` for Corepack)
 
 Install the pinned tools, then dependencies at the repo root:
 

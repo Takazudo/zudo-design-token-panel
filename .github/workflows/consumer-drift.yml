@@ -20,7 +20,7 @@ jobs:
   # The latest published zudo-doc, not the doc/ pin, is the consumer here.
   zudo-doc-manifest:
     name: Latest zudo-doc manifest contract
-    runs-on: ubuntu-24.04 # Playwright 1.60 has no Chromium for ubuntu-latest (26.04)
+    runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
       - name: Checkout
@@ -269,7 +269,7 @@ jobs:
     # workspace resolution, then builds and exercises that styling strategy.
     # A leg fails unless the installed version and dist/ hash match the tarball,
     # so a silently resolved workspace or registry copy cannot pass.
-    runs-on: ubuntu-24.04 # Playwright 1.60 has no Chromium for ubuntu-latest (26.04)
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
