@@ -388,7 +388,9 @@ are selected. If that identity has no color slot yet, color is seeded from the
 active scheme's defaults; the global `tabs`, `spacing`, `typography`, and `size`
 slices still load. A save replaces only the active identity's color/secondary
 slots and preserves every other identity slot by merge, so editing one scheme
-cannot overwrite another scheme's tweaks.
+cannot overwrite another scheme's tweaks. A stored slot counts as an override,
+even when it holds default values, so Revert all removes the active identity's
+slots instead of saving defaults there (§3.8).
 
 ### 2.1 Default first-open geometry
 
@@ -727,9 +729,21 @@ bulk actions, imports, snapshot restore, undo, redo, and reset. A transaction
 applies the new state and CSS-variable writes, saves the persisted envelope,
 updates component state, and then records the history entry in that order.
 History is identity-aware and held in memory only; the persisted A/B snapshots
-and token envelope are separate storage concerns. After a disk apply, the
-implementation resets the last-applied baseline to `{}` and reconciles only
-variables confirmed as written, so retained or unrouted overrides stay dirty.
+and token envelope are separate storage concerns.
+
+Reset and Revert all return to the manifest defaults and remove saved
+overrides. Reset removes the token state of every color scheme, including the
+legacy v1–v3 keys. Revert all removes what the footer counts: the active
+identity's `color` and `secondary` slots, and the global `spacing`,
+`typography`, `size`, and `tabs` slices. The slots of other identities stay.
+When no slot is left, Revert all removes the keys the way Reset does. The
+history entry keeps the removed slots, so undo restores the saved colors of
+every scheme and redo removes them again. Such an undo saves before it writes
+the CSS variables, because the restored slots decide which colors to show.
+
+After a disk apply, the implementation resets the last-applied baseline to `{}`
+and reconciles only variables confirmed as written, so retained or unrouted
+overrides stay dirty.
 Because disk Apply does not write base-role variables, a confirmed semantic
 write derived from an unchanged `bg` or `fg` alias also reconciles that alias's
 role-index dependency. Before resetting the dependency, other unwritten

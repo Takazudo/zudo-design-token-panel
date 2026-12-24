@@ -14,4 +14,7 @@ sidebar_position: 104
 
 ### バグ修正
 
+- パネルを最初に開く前にホスト側でテーマを切り替えても、保存済みのオーバーライドが失われなくなりました。以前は、パネルが閉じたままマウントされている状態（owner autoload や、保存済みのオーバーライドがあるページの読み込み）で切り替えると、パネルがデフォルト値から始まり、次の編集で、保存済みのスペーシング、タイポグラフィ、サイズ、汎用タブの値が上書きされていました。([#1216](https://github.com/Takazudo/zudo-design-token-panel/issues/1216))
+- **Revert all** で、ほかのカラースキーム用に保存した色が削除されなくなりました。削除されるのは件数に含まれるもの、つまりアクティブなスキームの色と、スキームに依存しないオーバーライドだけです。ヘッダーの **Reset** は、これまでどおりすべてのスキームの保存済みオーバーライドを削除します。([#1216](https://github.com/Takazudo/zudo-design-token-panel/issues/1216))
+- **Revert all** または **Reset** のあとに undo すると、すべてのカラースキームの保存済みの色が元に戻り、redo すると再び削除されるようになりました。以前は、アクティブなスキームの色しか戻りませんでした。([#1216](https://github.com/Takazudo/zudo-design-token-panel/issues/1216))
 - ルーティングファイルを読み込めなかったときに、`zdtp-server` のログのプレフィックスが二重に表示されなくなりました（`[design-token-panel] Failed to load routing: [design-token-panel] loadRoutingFromFile: ...`）。([#1205](https://github.com/Takazudo/zudo-design-token-panel/issues/1205))

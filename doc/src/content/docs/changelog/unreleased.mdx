@@ -14,4 +14,7 @@ sidebar_position: 104
 
 ### Fixed
 
+- A host theme toggle before the first open no longer costs the user their saved overrides. When the panel was mounted but closed (owner autoload, or a page load with saved overrides), the toggle made the panel start from the defaults, and the next edit overwrote the saved spacing, typography, size, and generic-tab values. ([#1216](https://github.com/Takazudo/zudo-design-token-panel/issues/1216))
+- **Revert all** no longer deletes the colors saved for other color schemes. It removes what its count covers: the active scheme's colors and the overrides that don't depend on a scheme. The header's **Reset** still removes the saved overrides of every scheme. ([#1216](https://github.com/Takazudo/zudo-design-token-panel/issues/1216))
+- Undo after **Revert all** or **Reset** restores the saved colors of every color scheme, and redo removes them again. Before, only the colors of the active scheme came back. ([#1216](https://github.com/Takazudo/zudo-design-token-panel/issues/1216))
 - `zdtp-server` no longer doubles the log prefix when the routing file cannot be loaded (`[design-token-panel] Failed to load routing: [design-token-panel] loadRoutingFromFile: ...`). ([#1205](https://github.com/Takazudo/zudo-design-token-panel/issues/1205))
