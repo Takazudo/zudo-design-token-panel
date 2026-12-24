@@ -15,6 +15,7 @@
  *   --allow-origin <origin>  repeatable; required at least once for browser POST
  *   --quiet                  suppress per-request logs
  *   --help                   print usage and exit 0
+ *   --version                print the package version and exit 0
  *
  * On invalid input, throws a descriptive `Error`. The bin entry catches it,
  * writes the message to stderr, and exits 1.
@@ -32,6 +33,7 @@ export interface ParsedArgs {
   allowOrigins: string[];
   quiet: boolean;
   help: boolean;
+  version: boolean;
 }
 
 export const HELP_TEXT = `Usage: zdtp-server [options]
@@ -51,7 +53,8 @@ Options:
   --allow-origin <origin>   Origin allowed to POST to /apply. Repeatable.
                             At least one is required for any browser to apply.
   --quiet                   Suppress per-request logs.
-  --help                    Print this message and exit.
+  --help, -h                Print this message and exit.
+  --version, -v             Print the package version and exit.
 
 Examples:
   zdtp-server \\
@@ -74,6 +77,7 @@ export function parseArgs(argv: readonly string[]): ParsedArgs {
     allowOrigins: [],
     quiet: false,
     help: false,
+    version: false,
   };
 
   let i = 0;
@@ -83,6 +87,11 @@ export function parseArgs(argv: readonly string[]): ParsedArgs {
       case '--help':
       case '-h':
         result.help = true;
+        i += 1;
+        break;
+      case '--version':
+      case '-v':
+        result.version = true;
         i += 1;
         break;
       case '--quiet':
@@ -129,8 +138,8 @@ export function parseArgs(argv: readonly string[]): ParsedArgs {
     }
   }
 
-  // --help short-circuits validation so `--help` works on a bare invocation.
-  if (result.help) return result;
+  // --help / --version short-circuit validation so they work on a bare invocation.
+  if (result.help || result.version) return result;
 
   if (!result.writeRoot) {
     throw new Error('--write-root is required (the only directory the bin will write into)');

@@ -4,4 +4,14 @@ description: Changes planned for the next release; not yet published to npm.
 sidebar_position: 104
 ---
 
-No unreleased changes yet.
+### Breaking Changes
+
+- `zdtp-server` now exits `1` at startup when a routing target resolves outside `--write-root` or is not a `.css` file, naming each offending prefix and path. Before, such a routing started normally and only failed with `Path not allowed` on the first apply. **Migration**: point every routing entry at a `.css` file inside `--write-root`, or widen `--write-root` to contain it. ([#1205](https://github.com/Takazudo/zudo-design-token-panel/issues/1205))
+
+### Features
+
+- `zdtp-server --version` (`-v`) prints the package version and exits `0`; `--help` lists it. ([#1205](https://github.com/Takazudo/zudo-design-token-panel/issues/1205))
+
+### Fixed
+
+- `zdtp-server` no longer doubles the log prefix when the routing file cannot be loaded (`[design-token-panel] Failed to load routing: [design-token-panel] loadRoutingFromFile: ...`). ([#1205](https://github.com/Takazudo/zudo-design-token-panel/issues/1205))

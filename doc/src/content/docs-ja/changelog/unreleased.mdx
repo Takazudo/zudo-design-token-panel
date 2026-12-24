@@ -4,4 +4,14 @@ description: 次回リリースに向けた変更。まだ npm には公開さ�
 sidebar_position: 104
 ---
 
-未リリースの変更はまだありません。
+### 破壊的変更
+
+- `zdtp-server` は、ルーティング先が `--write-root` の外に解決される場合や `.css` ファイルでない場合に、該当するプレフィックスとパスを示して起動時に終了コード `1` で終了するようになりました。以前はそのようなルーティングでも通常どおり起動し、最初の apply で `Path not allowed` になって初めて失敗していました。**移行方法**: すべてのルーティングエントリーを `--write-root` 内の `.css` ファイルへ向けるか、そのファイルを含むように `--write-root` を広げてください。([#1205](https://github.com/Takazudo/zudo-design-token-panel/issues/1205))
+
+### 機能
+
+- `zdtp-server --version`（`-v`）でパッケージのバージョンを表示して `0` で終了できるようになりました。`--help` にも記載されています。([#1205](https://github.com/Takazudo/zudo-design-token-panel/issues/1205))
+
+### バグ修正
+
+- ルーティングファイルを読み込めなかったときに、`zdtp-server` のログのプレフィックスが二重に表示されなくなりました（`[design-token-panel] Failed to load routing: [design-token-panel] loadRoutingFromFile: ...`）。([#1205](https://github.com/Takazudo/zudo-design-token-panel/issues/1205))

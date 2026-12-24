@@ -128,6 +128,13 @@ Path to the routing JSON file that maps token-prefix → repo-relative CSS
 file path. The file is loaded **once at startup** via `loadRoutingFromFile`;
 restart the bin to pick up changes.
 
+At startup the bin also checks every routing target with the same
+path-safety rule the apply handler uses: each path is resolved against
+`--root` and must be a `.css` file strictly inside `--write-root`. If any
+target fails, the bin exits `1` before binding a port and lists each
+offending prefix and path, so a misconfigured entry surfaces immediately
+instead of as `Path not allowed` on the first apply.
+
 ```bash
 zdtp-server \
   --write-root tokens \
@@ -226,7 +233,7 @@ allowed`. The CLI does not require the flag at parse time — but no
 production-style use of the panel will work without it.
 </Warning>
 
-### Logging and help flags
+### Logging, help, and version flags
 
 #### `--quiet`
 
@@ -255,6 +262,19 @@ validation, so `--help` works even with no other flags set.
 ```bash
 zdtp-server --help
 zdtp-server -h
+```
+
+#### `--version` / `-v`
+
+- **Type:** boolean flag
+- **Default:** `false`
+- **Required:** No
+
+Print the installed package version to stdout and exit `0`. Like `--help`,
+it works without any other flags.
+
+```bash
+zdtp-server --version
 ```
 
 ## Endpoint contract

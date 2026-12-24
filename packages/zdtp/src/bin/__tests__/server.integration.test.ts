@@ -166,6 +166,25 @@ async function killBin(child: BinChild): Promise<void> {
   }
 }
 
+/** Spawn the bin for a run that is expected to exit on its own. */
+async function runBinToExit(
+  args: string[],
+): Promise<{ code: number | null; stdout: string; stderr: string }> {
+  const child = spawn('node', [BIN_PATH, ...args], { stdio: ['ignore', 'pipe', 'pipe'] });
+  const stdout: string[] = [];
+  const stderr: string[] = [];
+  child.stdout.setEncoding('utf-8');
+  child.stderr.setEncoding('utf-8');
+  child.stdout.on('data', (chunk: string) => stdout.push(chunk));
+  child.stderr.on('data', (chunk: string) => stderr.push(chunk));
+  const timer = setTimeout(() => child.kill('SIGKILL'), 5000);
+  const code = await new Promise<number | null>((resolveExit) => {
+    child.on('close', (exitCode) => resolveExit(exitCode));
+  });
+  clearTimeout(timer);
+  return { code, stdout: stdout.join(''), stderr: stderr.join('') };
+}
+
 interface TmpFixture {
   dir: string;
   routingPath: string;
@@ -651,4 +670,64 @@ describe.skipIf(!BIN_EXISTS)('zdtp-server bin (integration)', () => {
     expect(exitCode).toBe(1);
     expect(secondStderr.join('')).toMatch(/EADDRINUSE|already in use/i);
   }, 10_000);
+
+  it('--version prints the package version and exits 0', async () => {
+    const pkg = JSON.parse(readFileSync(resolve(HERE, '../../../package.json'), 'utf-8')) as {
+      version: string;
+    };
+    const result = await runBinToExit(['--version']);
+    expect(result.code).toBe(0);
+    expect(result.stdout).toBe(`${pkg.version}\n`);
+  });
+
+  it('exits 1 at startup when routing targets fall outside --write-root, naming each one', async () => {
+    const fix = makeTmpFixture();
+    cleanupTasks.push(() => rmSync(fix.dir, { recursive: true, force: true }));
+    const writeRoot = join(fix.dir, 'tokens');
+    mkdirSync(writeRoot);
+    writeFileSync(
+      fix.routingPath,
+      JSON.stringify({ ok: 'tokens/ok.css', a: '../outside.css', b: 'tokens.css' }),
+      'utf-8',
+    );
+
+    const result = await runBinToExit([
+      '--root',
+      fix.dir,
+      '--write-root',
+      writeRoot,
+      '--routing',
+      fix.routingPath,
+      '--port',
+      '0',
+    ]);
+
+    expect(result.code).toBe(1);
+    expect(result.stdout).not.toMatch(STARTUP_LINE_RE);
+    expect(result.stderr).toContain(writeRoot);
+    expect(result.stderr).toContain('"a" -> ../outside.css');
+    expect(result.stderr).toContain('"b" -> tokens.css');
+    expect(result.stderr).not.toContain('"ok"');
+  });
+
+  it('prints a missing routing file error with a single log prefix', async () => {
+    const fix = makeTmpFixture();
+    cleanupTasks.push(() => rmSync(fix.dir, { recursive: true, force: true }));
+    const missing = join(fix.dir, 'missing.routing.json');
+
+    const result = await runBinToExit([
+      '--write-root',
+      fix.dir,
+      '--routing',
+      missing,
+      '--port',
+      '0',
+    ]);
+
+    expect(result.code).toBe(1);
+    expect(result.stderr).toContain(
+      `[design-token-panel] Failed to load routing: cannot read file at ${missing}`,
+    );
+    expect(result.stderr.match(/\[design-token-panel\]/g)).toHaveLength(1);
+  });
 });

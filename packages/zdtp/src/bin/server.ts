@@ -12,7 +12,8 @@
  *
  *   - parses argv via `parseArgs`
  *   - resolves --root / --write-root / --routing
- *   - loads the routing JSON via `loadRoutingFromFile`
+ *   - loads the routing JSON via `loadRoutingFromFile` and exits 1 if any
+ *     target would fail the apply handler's path-safety check
  *   - serves OPTIONS/POST /apply with CORS gating, plus GET /healthz, plus
  *     404/405 for everything else
  *   - logs apply outcomes (unless --quiet)
@@ -27,6 +28,12 @@ import { pathToFileURL } from 'node:url';
 import { createApplyHandler, loadRoutingFromFile } from '../server';
 import { buildCorsHeaders, isOriginAllowed } from './cors';
 import { HELP_TEXT, parseArgs, type ParsedArgs } from './parse-args';
+import {
+  describeRoutingLoadError,
+  findUnsafeRoutingTargets,
+  formatUnsafeRoutingTargets,
+} from './routing-check';
+import { ZDTP_VERSION } from '../version';
 
 const APPLY_PATH = '/apply';
 const HEALTHZ_PATH = '/healthz';
@@ -326,13 +333,26 @@ function main(): void {
     process.exit(0);
   }
 
+  if (parsed.version) {
+    process.stdout.write(`${ZDTP_VERSION}\n`);
+    process.exit(0);
+  }
+
   const config = buildRuntimeConfig(parsed);
 
   let routing;
   try {
     routing = loadRoutingFromFile(config.routingPath);
   } catch (err) {
-    console.error(`[design-token-panel] Failed to load routing: ${(err as Error).message}`);
+    console.error(`[design-token-panel] Failed to load routing: ${describeRoutingLoadError(err)}`);
+    process.exit(1);
+  }
+
+  const unsafeTargets = findUnsafeRoutingTargets(routing, config.rootDir, config.writeRoot);
+  if (unsafeTargets.length > 0) {
+    console.error(
+      `[design-token-panel] ${formatUnsafeRoutingTargets(unsafeTargets, config.writeRoot)}`,
+    );
     process.exit(1);
   }
 
