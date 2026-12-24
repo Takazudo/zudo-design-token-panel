@@ -148,6 +148,11 @@ describe('resolveTierItemValue — manifest modes', () => {
       .toEqual({ kind: 'literal', value: '#fff' });
   });
 
+  it.each([['raw', 'surface'], ['semantic', 'text']])('keeps a stored pair in %s as a literal', (tier, item) => {
+    const value = 'light-dark(red, blue)';
+    expect(resolveTierItemValue(tab, tier, item, { [tier]: { [item]: value } })).toEqual({ kind: 'literal', value });
+  });
+
   it('keeps the established reference semantics for an existing override', () => {
     expect(resolveTierItemValue(tab, 'semantic', 'text', { semantic: { text: 'surface' } }))
       .toEqual({ kind: 'ref', targetCssVar: '--surface' });

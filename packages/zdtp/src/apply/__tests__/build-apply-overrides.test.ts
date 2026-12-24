@@ -301,6 +301,12 @@ describe('buildApplyOverrides — reference tier resolution', () => {
     // The resolver should produce `var(--zd-font-sm-size)`, NOT the literal `text-sm`.
     expect(result['--zd-font-body']).toBe('var(--zd-font-sm-size)');
   });
+
+  it('emits a stored light-dark() pair as it is', () => {
+    const state = makeState({}, { 'body-text': 'light-dark(red, blue)' });
+    const result = buildApplyOverrides(state, undefined, STUB_CLUSTER, TABS_WITH_REFERENCE_TIER);
+    expect(result['--zd-font-body']).toBe('light-dark(red, blue)');
+  });
 });
 
 // ---------------------------------------------------------------------------
