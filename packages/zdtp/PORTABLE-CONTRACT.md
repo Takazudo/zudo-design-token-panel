@@ -738,8 +738,10 @@ identity's `color` and `secondary` slots, and the global `spacing`,
 `typography`, `size`, and `tabs` slices. The slots of other identities stay.
 When no slot is left, Revert all removes the keys the way Reset does. The
 history entry keeps the removed slots, so undo restores the saved colors of
-every scheme and redo removes them again. Such an undo saves before it writes
-the CSS variables, because the restored slots decide which colors to show.
+every scheme and redo removes them again. Undo also keeps the slots that were
+saved after the removal, and redo puts them back. Such an undo saves before it
+writes the CSS variables, because the restored slots decide which colors to
+show.
 
 After a disk apply, the implementation resets the last-applied baseline to `{}`
 and reconciles only variables confirmed as written, so retained or unrouted

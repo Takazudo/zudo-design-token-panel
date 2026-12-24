@@ -111,6 +111,23 @@ async function resetFromHeader() {
   await flushEffects();
 }
 
+async function type(label: string, value: string) {
+  const input = document.querySelector<HTMLInputElement>(`[aria-label="${label}"]`)!;
+  input.value = value;
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  await flushEffects();
+}
+const editSpacing = (value: string) => type('--zd-spacing-vgap-sm value', value);
+
+/** Give a palette color of the tab `tab` another value, through its color picker. */
+async function editColor(value: string, cssVar = '--m0', tab = 'color') {
+  await press(`[role="tab"][id$="-${tab}"]`);
+  const swatch = `.tokenpanel-color-swatch-button[aria-label^="${cssVar}:"]`;
+  await press(swatch);
+  await type('Hex color value', value);
+  await press(swatch);
+}
+
 beforeEach(reset);
 afterEach(reset);
 
@@ -223,18 +240,59 @@ describe('Undo and Redo of a removal under the other color scheme', () => {
     expect(savedValues()).toEqual({ colors: { D: '#222222' }, spacing: {} });
     expect(painted()).toEqual({ color: '', spacing: '' });
   });
+
+  it('Reset: Redo brings back a color that was saved for the other scheme after it', async () => {
+    await openPanel(SAVED);
+    await resetFromHeader();
+    await switchTheme('dark');
+    await editColor('#333333');
+    await switchTheme('light');
+
+    await undo();
+    expect(savedValues()?.colors).toEqual({ L: '#111111', D: '#222222' });
+    await redo();
+    expect(savedValues()).toEqual({ colors: { D: '#333333' }, spacing: {} });
+    expect(painted()).toEqual({ color: '', spacing: '' });
+
+    await switchTheme('dark');
+    expect(painted().color).toBe('#333333');
+  });
+
+  it('Revert all: Undo keeps the secondary colors of a scheme with nothing saved', async () => {
+    const config = { ...cfg, tabs: [...TWO_SCHEME_TABS, SECONDARY_TAB] };
+    await openPanel({ ...SAVED, color: { L: SAVED.color.L } }, config);
+    await revertAll();
+    await switchTheme('dark');
+    await undo();
+    expect(document.querySelector('.tokenpanel-changed-summary')?.textContent).toMatch(/^1 token changed/);
+
+    await editColor('#abcdef', '--s0', 'color-secondary');
+    expect(document.documentElement.style.getPropertyValue('--s0')).toBe('#abcdef');
+  });
 });
 
-describe('the history list across a Reset', () => {
-  async function editSpacing(value: string) {
-    const input = document.querySelector<HTMLInputElement>('[aria-label="--zd-spacing-vgap-sm value"]')!;
-    input.value = value;
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-    await flushEffects();
-  }
+it('Redo of Revert all leaves no slot behind when a later color edit was undone too', async () => {
+  await openPanel(SAVED);
+  await revertAll();
+  await editColor('#555555');
+  expect(savedValues()?.colors).toEqual({ L: '#555555', D: '#222222' });
+  await undo();
+  await undo();
+  expect(savedValues()?.colors).toEqual({ L: '#111111', D: '#222222' });
+
+  await redo();
+  expect(savedValues()?.colors).toEqual({ D: '#222222' });
+  expect(painted().color).toBe('');
+  await redo();
+  expect(savedValues()?.colors).toEqual({ L: '#555555', D: '#222222' });
+});
+
+describe('the history list', () => {
+  // The list shows the newest entry first.
+  const entry = (n: number) => `.tokenpanel-history-entry:nth-child(${n})`;
   const D = () => read()?.color.D?.palette[0];
 
-  it('brings the other scheme back on a jump behind the Reset, and removes it on a jump past it', async () => {
+  it('brings the other scheme back on a jump behind a Reset, and removes it on a jump past it', async () => {
     await openPanel(SAVED);
     await editSpacing('20px');
     await resetFromHeader();
@@ -242,8 +300,6 @@ describe('the history list across a Reset', () => {
     expect(D()).toBeUndefined();
     await press('[aria-label="History rail"]');
 
-    // The list shows the newest entry first.
-    const entry = (n: number) => `.tokenpanel-history-entry:nth-child(${n})`;
     await press(entry(3));
     expect(D()).toBe('#222222');
     expect(read()?.color.L.palette[0]).toBe('#111111');
@@ -255,5 +311,26 @@ describe('the history list across a Reset', () => {
 
     await press('.tokenpanel-history-start');
     expect(savedValues()).toEqual({ colors: { L: '#111111', D: '#222222' }, spacing: { 'hsp-md': '24px' } });
+  });
+
+  it('shows the colors that the active scheme had, also on a jump across an entry of the other one', async () => {
+    await openPanel(SAVED);
+    await switchTheme('dark');
+    await editColor('#333333');
+    await switchTheme('light');
+    await revertAll();
+    await switchTheme('dark');
+    await editColor('#444444');
+    await press('[aria-label="History rail"]');
+
+    await press(entry(3));
+    expect(painted().color).toBe('#333333');
+    expect(savedValues()?.colors).toEqual({ L: '#111111', D: '#333333' });
+    await press(entry(1));
+    expect(painted().color).toBe('#444444');
+    expect(savedValues()?.colors).toEqual({ D: '#444444' });
+    await press(entry(2));
+    expect(painted().color).toBe('#333333');
+    expect(savedValues()?.colors).toEqual({ D: '#333333' });
   });
 });

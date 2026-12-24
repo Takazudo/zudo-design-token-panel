@@ -3040,68 +3040,49 @@ export function clearPersistedState(
   }
 }
 
-/** Whose saved colors a removal takes: Reset takes every scheme's, Revert all the active one's. */
+/** Whose saved colors a removal covers: Reset covers every scheme, Revert all the active one. */
 export type RemovalScope = 'all-schemes' | 'active-scheme';
 
 /**
- * Remove saved overrides, and return the color slots that went with them so
- * that `putBackRemovedSlots` can undo the removal.
+ * File `slots` in place of the saved color slots of every scheme, or of the
+ * scheme `identity` alone, and save the scheme-independent part of `state`.
+ * Returns the slots that were replaced, so that they can be put back.
  *
- * `'active-scheme'` removes the slots of `identity` and the scheme-independent
- * overrides. The slots of other schemes stay, and `identity` gets no slot of
- * default values: `hasActiveColorSlot` would read it as a saved override. When
- * no slot is left, every key goes, because a remaining v1–v3 key would be
- * migrated back on the next load.
+ * When nothing is left to save, every key goes. A remaining v1–v3 key would be
+ * migrated back on the next load, and a slot of default values would count as a
+ * saved override (`hasActiveColorSlot`).
  */
-export function removePersistedOverrides(
+export function replacePersistedSlots(
   scope: RemovalScope,
   identity: string,
+  slots: SavedColorSlots,
+  state: TweakState,
   storage: StorageLike = defaultStorage(),
   cfg: PanelConfig = getPanelConfig(),
 ): SavedColorSlots {
   const envelope = readV4Envelope(storage, cfg);
   const color = { ...readColorMap(envelope) };
   const secondary = { ...readSecondaryMap(envelope) };
-  if (scope === 'all-schemes') {
-    clearPersistedState(storage, cfg);
-    return { color, secondary };
+  const replaced: Required<SavedColorSlots> = { color: {}, secondary: {} };
+  for (const [saved, taken] of [
+    [color, replaced.color],
+    [secondary, replaced.secondary],
+  ]) {
+    for (const key of Object.keys(saved)) {
+      if (scope === 'active-scheme' && key !== identity) continue;
+      taken[key] = saved[key];
+      delete saved[key];
+    }
   }
-  const removed = { color: takeSlot(color, identity), secondary: takeSlot(secondary, identity) };
-  if (Object.keys(color).length + Object.keys(secondary).length > 0) {
-    const none = { spacing: emptyOverrides(), typography: emptyOverrides(), size: emptyOverrides() };
-    writeV4Envelope({ color, secondary }, none, storage, cfg);
-  } else {
-    clearPersistedState(storage, cfg);
-  }
-  return removed;
-}
-
-/** Move the slot of `identity` out of `map` into a map of its own. */
-function takeSlot(
-  map: Record<string, ColorTweakState>,
-  identity: string,
-): Record<string, ColorTweakState> {
-  const slot = map[identity];
-  delete map[identity];
-  return slot === undefined ? {} : { [identity]: slot };
-}
-
-/**
- * Undo `removePersistedOverrides`: file the removed slots again, next to the
- * slots that are stored now, with the scheme-independent part of `state`.
- */
-export function putBackRemovedSlots(
-  removed: SavedColorSlots,
-  state: TweakState,
-  storage: StorageLike = defaultStorage(),
-  cfg: PanelConfig = getPanelConfig(),
-): void {
-  const envelope = readV4Envelope(storage, cfg);
-  const slots = {
-    color: { ...readColorMap(envelope), ...removed.color },
-    secondary: { ...readSecondaryMap(envelope), ...removed.secondary },
-  };
-  writeV4Envelope(slots, state, storage, cfg);
+  Object.assign(color, slots.color);
+  Object.assign(secondary, slots.secondary);
+  const { color: _color, secondary: _secondary, ...overrides } = state;
+  const isEmpty = [color, secondary, ...Object.values(overrides)].every(
+    (part) => Object.keys(part ?? {}).length === 0,
+  );
+  if (isEmpty) clearPersistedState(storage, cfg);
+  else writeV4Envelope({ color, secondary }, overrides, storage, cfg);
+  return replaced;
 }
 
 const UNAVAILABLE_STORAGE: StorageLike = {

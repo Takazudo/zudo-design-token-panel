@@ -115,9 +115,7 @@ export class TweakHistory {
   undo(): HistoryRestoreResult {
     let skippedReason: string | undefined;
     while (this.cursor > 0) {
-      const entry = this.items[this.cursor - 1];
-      this.cursor -= 1;
-      const result = this.stepOver(entry, 'before');
+      const result = this.step('before');
       skippedReason ??= result.skippedReason;
       if (result.entry) return { ...result, skippedReason };
     }
@@ -128,9 +126,7 @@ export class TweakHistory {
   redo(): HistoryRestoreResult {
     let skippedReason: string | undefined;
     while (this.cursor < this.items.length) {
-      const entry = this.items[this.cursor];
-      this.cursor += 1;
-      const result = this.stepOver(entry, 'after');
+      const result = this.step('after');
       skippedReason ??= result.skippedReason;
       if (result.entry) return { ...result, skippedReason };
     }
@@ -138,28 +134,27 @@ export class TweakHistory {
     return { entry: null, skippedReason: skippedReason ?? this.lastSkippedReason ?? undefined };
   }
 
-  /** Restore the state after entry `index`; `-1` means the pre-history state. */
+  /**
+   * Restore the state after entry `index`; `-1` means the pre-history state.
+   * Goes there entry by entry, because the state of the target entry alone
+   * holds the colors of one scheme only.
+   */
   jumpTo(index: number): HistoryRestoreResult {
-    if (this.items.length === 0) return { entry: null };
     const targetCursor = Math.max(0, Math.min(index + 1, this.items.length));
-    if (targetCursor === this.cursor) return { entry: null };
     const side = targetCursor < this.cursor ? 'before' : 'after';
-    const crossed =
-      side === 'before'
-        ? this.items.slice(targetCursor, this.cursor).reverse()
-        : this.items.slice(this.cursor, targetCursor);
-    this.cursor = targetCursor;
-    // Entries with a replay can't be skipped: the landing state holds one scheme's colors only.
-    let landed: HistoryRestoreResult | undefined;
-    for (const entry of crossed) {
-      landed = entry.replay ? this.stepOver(entry, side) : undefined;
+    let result: HistoryRestoreResult = { entry: null };
+    let skippedReason: string | undefined;
+    while (this.cursor !== targetCursor) {
+      result = this.step(side);
+      skippedReason ??= result.skippedReason;
     }
-    if (landed) return landed;
-    const entry = targetCursor === 0 ? this.items[0] : this.items[targetCursor - 1];
-    return this.restoreEntry(entry, targetCursor === 0 ? entry.before : entry.after);
+    return { ...result, skippedReason };
   }
 
-  private stepOver(entry: TweakHistoryEntry, side: HistorySide): HistoryRestoreResult {
+  /** Move over one entry, back to its `before` state or forward to its `after` state. */
+  private step(side: HistorySide): HistoryRestoreResult {
+    const entry = this.items[side === 'before' ? this.cursor - 1 : this.cursor];
+    this.cursor += side === 'before' ? -1 : 1;
     if (!entry.replay || !this.getCurrentState()) return this.restoreEntry(entry, entry[side]);
     entry.replay[side]();
     this.lastSkippedReason = null;

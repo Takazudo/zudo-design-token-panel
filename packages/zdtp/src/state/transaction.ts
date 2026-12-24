@@ -14,10 +14,10 @@ import {
   getActivePrimaryCluster,
   hasActiveColorSlot,
   loadPersistedState,
-  putBackRemovedSlots,
-  removePersistedOverrides,
+  replacePersistedSlots,
   savePersistedState,
   type RemovalScope,
+  type SavedColorSlots,
   type TweakState,
 } from './tweak-state';
 
@@ -86,7 +86,9 @@ export interface TweakStateTransaction {
 
 /**
  * The sole state-mutation pipeline for a mounted panel. Side effects retain
- * the established order: apply, persist, then publish component state.
+ * the established order: apply, persist, then publish component state. A
+ * removal and its undo persist first, because the slots that are left decide
+ * which colors the page shows.
  */
 export function createTweakStateTransaction({
   cfg,
@@ -115,46 +117,60 @@ export function createTweakStateTransaction({
     getIdentity: activeIdentity,
   });
 
-  /** False when the page shows the stylesheet's own colors, as on a load without a saved slot. */
-  const showsPanelColors = ({ color, secondary }: TweakState) => {
+  const hasColorEdits = ({ color, secondary }: TweakState) => {
     const seed = freshTweakState(cfg);
     return (
-      hasActiveColorSlot(cfg) ||
       !structuralEqual(color, seed.color) ||
       (secondary !== undefined && !structuralEqual(secondary, seed.secondary))
     );
   };
 
+  /** False when the page shows the stylesheet's own colors, as on a load without a saved slot. */
+  const showsPanelColors = (state: TweakState) => hasActiveColorSlot(cfg) || hasColorEdits(state);
+
   const removeOverrides: TweakStateTransaction['removeOverrides'] = (reason, scope) => {
     const before = getState();
     if (!before) return;
     const identity = activeIdentity();
+    // Slots saved after the removal. Undo replaces them, so redo has to put them back.
+    let savedLater: SavedColorSlots = { color: {} };
+
+    /** `state` with the active scheme's colors: its slot if `slots` has one, otherwise `colors`. */
+    const withColors = (state: TweakState, slots: SavedColorSlots, colors: TweakState) => {
+      const saved = slots.color[activeIdentity()]
+        ? loadPersistedState(undefined, undefined, getActivePrimaryCluster(cfg), cfg)
+        : null;
+      const { color, secondary = colors.secondary } = saved ?? colors;
+      return { ...state, color, secondary };
+    };
 
     const remove = () => {
-      // Revert all, redone under another scheme, leaves the colors of that scheme alone.
-      const kept = scope === 'active-scheme' && identity !== activeIdentity() ? getState() : null;
       const fresh = freshTweakState(cfg);
-      const next = kept ? { ...fresh, color: kept.color, secondary: kept.secondary } : fresh;
+      const slots = replacePersistedSlots(scope, identity, savedLater, fresh, undefined, cfg);
+      // Revert all, redone under another scheme, leaves the colors of that scheme alone.
+      const isCovered = scope === 'all-schemes' || identity === activeIdentity();
+      const next = withColors(fresh, savedLater, isCovered ? fresh : (getState() ?? fresh));
       clearAppliedStyles(undefined, cfg);
       applyManifestModeDefaults(cfg);
-      if (kept && showsPanelColors(kept)) applyColorSlices(kept.color, kept.secondary, cfg);
-      const slots = removePersistedOverrides(scope, identity, undefined, cfg);
+      if (next.color !== fresh.color && showsPanelColors(next)) {
+        applyColorSlices(next.color, next.secondary, cfg);
+      }
       setState(next);
       return { next, slots };
     };
 
-    const { next: after, slots } = remove();
+    const { next: after, slots: removed } = remove();
 
     const putBack = () => {
-      // Storage comes first here: it decides which colors the active scheme shows.
-      putBackRemovedSlots(slots, before, undefined, cfg);
-      const { color, secondary } =
-        identity === activeIdentity()
-          ? before
-          : (loadPersistedState(undefined, undefined, getActivePrimaryCluster(cfg), cfg) ??
-            getState() ??
-            before);
-      const next = { ...before, color, secondary };
+      const current = getState() ?? before;
+      const active = activeIdentity();
+      savedLater = replacePersistedSlots(scope, identity, removed, before, undefined, cfg);
+      // An undone color edit leaves a slot of default values, which redo must not bring back.
+      if (!hasColorEdits(current)) {
+        delete savedLater.color[active];
+        delete savedLater.secondary?.[active];
+      }
+      const next = identity === active ? before : withColors(before, removed, current);
       clearAppliedStyles(undefined, cfg);
       if (showsPanelColors(next)) {
         applyFullState(next, cfg);
@@ -175,7 +191,7 @@ export function createTweakStateTransaction({
         replay: { before: putBack, after: remove },
       },
       // Another scheme can lose its colors while the active one is at its defaults.
-      { force: Object.keys({ ...slots.color, ...slots.secondary }).length > 0 },
+      { force: Object.keys({ ...removed.color, ...removed.secondary }).length > 0 },
     );
   };
 
