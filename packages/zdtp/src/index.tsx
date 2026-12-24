@@ -620,7 +620,7 @@ function unmountInstance(cfg: PanelConfig): void {
 // Public API (consumed by astro/host-adapter.ts)
 // ---------------------------------------------------------------------------
 
-// Re-exports for non-Astro consumers documented in README §4. The Astro
+// Re-exports for non-Astro consumers. The Astro
 // adapter calls configurePanel internally, but a Vite-only host needs to
 // reach it from the package root per PORTABLE-CONTRACT.md §1.
 export { assertValidPanelConfig, configurePanel, setPanelColorPresets } from './config/panel-config';

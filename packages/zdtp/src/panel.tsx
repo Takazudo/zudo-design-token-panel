@@ -522,7 +522,7 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
 
   // Re-initialize the COLOR slice when the color scheme or light/dark mode
   // changes. Per-scheme tweak model (#500/#509 — supersedes the old global
-  // model in README §9): each (scheme, mode) IDENTITY owns its own persisted
+  // model): each (scheme, mode) IDENTITY owns its own persisted
   // color/secondary slot in the v4 envelope.
   //
   // On a scheme change we clear the old scheme's inline color vars, then:

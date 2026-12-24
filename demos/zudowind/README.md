@@ -20,7 +20,8 @@ Production deploy:
 
 ```sh
 pnpm --filter demo-zudowind build:deploy
-pnpm --dir demos/zudowind exec wrangler deploy
+pnpm --dir tools/cf-demos install --frozen-lockfile
+node scripts/cf-demo.mjs zudowind deploy
 ```
 
 Worker `zdtp-demo-zudowind`, domain `https://zdtp-demo-zudowind.zudolab.dev/`.
