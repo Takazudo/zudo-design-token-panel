@@ -41,8 +41,10 @@
  *       "raw": { "--zfb-spacing-md": "1.25rem" }
  *     },
  *     "font": {
- *       "raw":      { "--zfb-scale-base": "1rem" },
- *       "semantic": { "--zfb-text-base": "var(--zfb-scale-base)" }
+ *       "raw": {
+ *         "--zfb-scale-base": "1rem",
+ *         "--zfb-text-base": "zfb-scale-base"   // reference tier: item id
+ *       }
  *     },
  *     "color": {
  *       "palette":  { "--zfb-palette-1": "#2d6cdf" },
@@ -61,8 +63,10 @@
  *
  * Key decisions (issue #74):
  * - cssVar-keyed leaves for portability across host id renames.
- * - Tier-2 ref values are stored as the literal `var(--tier1-cssvar)` CSS
- *   string (no discriminated union — keeps the format flat and hand-editable).
+ * - A reference-tier value is written as the id of the referenced item. An
+ *   import also takes `var(--cssvar-of-that-item)`.
+ * - Every tab except `color` is written as one `raw` map. An import reads each
+ *   map of a tab, whatever its key (`font.semantic`, for example).
  * - Color `semantic` values are palette-index integers (preserved from v1 so
  *   the swatch UI can render the resolved color).
  *
@@ -100,10 +104,10 @@ import {
   normalizeSchemePaletteEntry,
 } from '../state/tweak-state';
 import { getPanelConfig, type PanelConfig } from '../config/panel-config';
-import { resolvePaletteCssVar } from '../config/cluster-config';
+import { resolvePaletteCssVar, type BaseRoleKey } from '../config/cluster-config';
 import { resolveRefToCssVar } from '../apply/tier-resolver';
 import { flatOverrideChanged, semanticMappingsEqual } from './token-diff';
-import type { TierItem } from '../tokens/tier-model';
+import type { TabConfig, TierConfig, TierItem } from '../tokens/tier-model';
 import { splitLightDark } from '../tokens/mode-dependence';
 
 /** Minimal token-like interface extracted from TierItem for serde lookups. */
@@ -183,25 +187,22 @@ function flattenTabOverrides(tabOverrides: TabOverrides | undefined): TokenOverr
 }
 
 /**
- * Build a `cssVar → { tierId, itemId }` reverse lookup for a tab (readonly items
- * skipped). Used by the generic-tab deserialize pass to rebuild the tier-nested
- * `TabOverrides` shape — `getTabItems` flattens away the tier id, so it can't be
- * used here. Returns an empty map when the tab is not configured.
+ * The value a tier stores for an imported entry, or `undefined` when the tier
+ * cannot use it. A reference tier stores the id of the referenced item, which a
+ * document may also name as `var(--cssvar)`. `light-dark()` pairs are literals
+ * on every tier (see `resolveTierItemValue`).
  */
-function buildTabVarLookup(
-  tabId: string,
-  cfg: PanelConfig,
-): Map<string, { tierId: string; itemId: string }> {
-  const map = new Map<string, { tierId: string; itemId: string }>();
-  const tab = cfg.tabs.find((t) => t.id === tabId);
-  if (!tab) return map;
-  for (const tier of tab.tiers) {
-    for (const item of tier.items) {
-      if (item.readonly) continue;
-      map.set(item.cssVar, { tierId: tier.id, itemId: item.id });
-    }
-  }
-  return map;
+function storedTierValue(
+  value: string,
+  item: TierItem,
+  tier: TierConfig,
+  tab: TabConfig,
+): string | undefined {
+  if (tier.referencesTier === undefined || splitLightDark(value)) return value;
+  const targets = tab.tiers.find((t) => t.id === tier.referencesTier)?.items ?? [];
+  if (value === item.default || targets.some((target) => target.id === value)) return value;
+  const cssVar = /^\s*var\(\s*(--[^\s,()]+)\s*\)\s*$/i.exec(value)?.[1];
+  return targets.find((target) => target.cssVar === cssVar)?.id;
 }
 
 /** The canonical v2 schema identifier emitted by serialize() when every
@@ -221,15 +222,6 @@ export const SCHEMA_V1 = 'zudo-design-tokens/v1';
  * so legacy exports keep parsing byte-for-byte as before.
  */
 export const SCHEMA_V3 = 'zudo-design-tokens/v3';
-
-/** Local alias for an empty override map — inlined (rather than imported from
- *  `../state/tweak-state`) to avoid pulling the tweak-state runtime module into
- *  the serde's dependency chain. The serde itself only needs a type-only view
- *  of the state envelope; keeping this function local lets the serde's test
- *  suite exercise it in isolation. */
-function emptyOverrides(): TokenOverrides {
-  return {};
-}
 
 /**
  * Read the design-token schema id at call time.
@@ -259,7 +251,7 @@ export function getDesignTokenSchema(cfg: PanelConfig = getPanelConfig()): strin
  * A single tier's cssVar-keyed overrides.
  *
  * For token tiers (spacing/font/size raw): values are CSS length/value strings.
- * For reference tiers (font semantic, etc.): values are `var(--tier1-cssvar)` strings.
+ * For reference tiers: values are ids of items in the referenced tier.
  * For color palette: values are color strings — hex, or `oklch(...)` when the
  * palette tier declares `type.format: 'oklch'`.
  * For color semantic: values are palette-index integers.
@@ -272,7 +264,7 @@ type V2TierMap = Record<string, string | number>;
  * (spacing / font / size AND host-coined generic tabs) uses the single synthetic
  * external key `raw` regardless of its internal tier ids; the cssVar leaves under
  * `raw` carry the identity, so the external JSON never depends on a tab's
- * internal tier structure.
+ * internal tier structure. Imports read these tabs under any other key as well.
  */
 type V2TabEntry = Record<string, V2TierMap>;
 
@@ -339,11 +331,25 @@ export interface SerializeOptions {
 export interface DeserializeResult {
   /** The reconstructed tweak state, with unknown-token values dropped. */
   state: TweakState;
+  /** The selected tabs found in the payload, in its order, each with the number
+   *  of entries that were taken into `state`. */
+  applied: { id: string; entries: number }[];
   /** CSS var names present in the payload that don't match any known token. */
   unknownTokens: string[];
   /** Human-readable errors that did not prevent a state from being produced
    *  (e.g. "semantic mapping dropped because value isn't a number"). */
   warnings: string[];
+}
+
+/** Filled while a document is read. `applied` counts entries by tab id. */
+interface ImportReport {
+  applied: Map<string, number>;
+  unknownTokens: string[];
+  warnings: string[];
+}
+
+function countApplied(report: ImportReport, tabId: string): void {
+  report.applied.set(tabId, (report.applied.get(tabId) ?? 0) + 1);
 }
 
 export interface DeserializeOptions {
@@ -703,7 +709,7 @@ export function deserialize(
     cfg.tabs.filter((tab) => opts.tabs === undefined || opts.tabs.includes(tab.id)).map((tab) => tab.id),
   );
   if (selected.size === 0 && opts.current) {
-    return { state: opts.current, unknownTokens: [], warnings: [] };
+    return { state: opts.current, applied: [], unknownTokens: [], warnings: [] };
   }
 
   const scoped = scopeImportDocument(obj, selected, opts, cfg);
@@ -712,16 +718,22 @@ export function deserialize(
   const parseOptions = opts.strategy === 'merge' && opts.current
     ? { colorDefaults: opts.current.color }
     : opts;
-  const result = obj.$schema === SCHEMA_V1
-    ? deserializeV1(scoped, parseOptions, cfg)
-    : obj.$schema === SCHEMA_V2
-      ? deserializeV2(scoped, parseOptions, cfg)
-      : deserializeV3(scoped, parseOptions, cfg);
+  const baseline = parseOptions.colorDefaults ?? neutralColorDefaults(cfg);
+  const report: ImportReport = { applied: new Map(), unknownTokens: [], warnings: [] };
+  const imported = obj.$schema === SCHEMA_V1
+    ? deserializeV1(scoped, baseline, cfg, report)
+    : deserializeTabs(normalizeTabsRaw(scoped.tabs), obj.$schema, baseline, cfg, report);
 
-  if (opts.current) {
-    result.state = combineImportedState(result.state, opts.current, selected, opts.strategy === 'merge');
-  }
-  return result;
+  return {
+    state: opts.current
+      ? combineImportedState(imported, opts.current, selected, opts.strategy === 'merge')
+      : imported,
+    applied: Object.keys(importTabs(obj))
+      .filter((id) => selected.has(id))
+      .map((id) => ({ id, entries: report.applied.get(id) ?? 0 })),
+    unknownTokens: report.unknownTokens,
+    warnings: report.warnings,
+  };
 }
 
 /** Keep analysis and import schema errors identical, including their messages. */
@@ -751,11 +763,13 @@ function validateImportDocument(input: unknown): Record<string, unknown> & { $sc
   );
 }
 
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
 /** Narrow `obj.tabs` into a plain object, defaulting to `{}` for any other shape. */
 function normalizeTabsRaw(tabs: unknown): Record<string, unknown> {
-  return tabs && typeof tabs === 'object' && !Array.isArray(tabs)
-    ? (tabs as Record<string, unknown>)
-    : {};
+  return isPlainObject(tabs) ? tabs : {};
 }
 
 /** Give legacy documents the same external tab ids as v2/v3 for scope/analysis. */
@@ -954,8 +968,8 @@ function scopeImportDocument(
   cfg: PanelConfig,
 ): Record<string, unknown> {
   const tabs = Object.fromEntries(Object.entries(importTabs(obj)).filter(([id]) => selected.has(id)).map(([id, raw]) => {
-    if (opts.modeSides === undefined || opts.modeSides === 'as-is') return [id, raw];
-    const entry = Object.fromEntries(Object.entries(normalizeTabsRaw(raw)).map(([tier, map]) => {
+    if (opts.modeSides === undefined || opts.modeSides === 'as-is' || !isPlainObject(raw)) return [id, raw];
+    const entry = Object.fromEntries(Object.entries(raw).map(([tier, map]) => {
       const mapValue = (cssVar: string, value: unknown): unknown => mapImportModeValue(
         value, opts.modeSides, () => retainedModeSides(id, tier, cssVar, opts, cfg),
       );
@@ -1010,150 +1024,106 @@ function combineImportedState(
   return state;
 }
 
+/** `raw` as a map. Anything else counts as empty and is reported, unless it is absent. */
+function readMap(raw: unknown, label: string, report: ImportReport): Record<string, unknown> {
+  if (raw !== undefined && !isPlainObject(raw)) {
+    report.warnings.push(`${label} is not an object; ignored.`);
+  }
+  return normalizeTabsRaw(raw);
+}
+
 /**
- * Shared deserialization for every tab EXCEPT `color` — spacing / font / size
- * and host-coined generic tabs. Identical between v2 and v3 (the widened
- * `SemanticValue` leaf only affects `color.semantic`), so both
- * `deserializeV2` and `deserializeV3` call this instead of duplicating it.
+ * Read one cssVar-keyed map of a non-color tab into `out`, nested by tier. The
+ * cssVar alone decides which token an entry belongs to. `label` is the map's
+ * path in the document, for messages.
  */
-function deserializeNonColorSlices(
-  tabsRaw: Record<string, unknown>,
+function readTierMap(
+  map: unknown,
+  label: string,
+  tab: TabConfig,
+  out: Record<string, Record<string, string>>,
+  report: ImportReport,
+): void {
+  const byVar = new Map(tab.tiers.flatMap((tier) => tier.items
+    .filter((item) => !item.readonly)
+    .map((item) => [item.cssVar, { tier, item }] as const)));
+  for (const [cssVar, value] of Object.entries(readMap(map, label, report))) {
+    const hit = byVar.get(cssVar);
+    if (!hit) {
+      report.unknownTokens.push(cssVar);
+      continue;
+    }
+    if (typeof value !== 'string' || value.length === 0) {
+      report.warnings.push(`${label}.${cssVar} is not a non-empty string; ignored.`);
+      continue;
+    }
+    const { tier, item } = hit;
+    const stored = storedTierValue(value, item, tier, tab);
+    if (stored === undefined) {
+      report.warnings.push(
+        `${label}.${cssVar} has value ${JSON.stringify(value)}, which names no token of the ` +
+          `"${tier.referencesTier}" tier; ignored.`,
+      );
+      continue;
+    }
+    (out[tier.id] ??= {})[item.id] = stored;
+    countApplied(report, tab.id);
+  }
+}
+
+/** Read every map of one non-color document tab, whatever its key. */
+function readTab(
+  tabId: string,
+  raw: unknown,
   cfg: PanelConfig,
-  unknownTokens: string[],
-  warnings: string[],
-): {
-  spacing: TokenOverrides;
-  typography: TokenOverrides;
-  size: TokenOverrides;
-  tabsState: Record<string, TabOverrides> | undefined;
-} {
-  // Spacing tab (id "spacing").
-  const spacingTab = tabsRaw['spacing'];
-  const spacingRaw = spacingTab && typeof spacingTab === 'object'
-    ? (spacingTab as Record<string, unknown>)['raw']
-    : undefined;
-  const spacing = deserializeOverridesV2(spacingRaw, getTabItems('spacing', cfg), 'spacing', unknownTokens, warnings);
+  report: ImportReport,
+): TabOverrides {
+  const out: Record<string, Record<string, string>> = {};
+  const tab = cfg.tabs.find((t) => t.id === tabId);
+  if (!tab) return out;
+  for (const [key, map] of Object.entries(readMap(raw, tabId, report))) {
+    readTierMap(map, `${tabId}.${key}`, tab, out, report);
+  }
+  return out;
+}
 
-  // Font tab (id "font" in external schema, maps to internal "typography").
-  const fontTab = tabsRaw['font'];
-  const fontRaw = fontTab && typeof fontTab === 'object'
-    ? (fontTab as Record<string, unknown>)['raw']
-    : undefined;
-  const typography = deserializeOverridesV2(fontRaw, getTabItems('font', cfg), 'font.raw', unknownTokens, warnings);
+// ---------------------------------------------------------------------------
+// v2 / v3 deserialization — the same shape, except that `color.semantic` leaves
+// may also be a `SemanticValue` object variant in v3 (#462).
+// ---------------------------------------------------------------------------
 
-  // Size tab.
-  const sizeTab = tabsRaw['size'];
-  const sizeRaw = sizeTab && typeof sizeTab === 'object'
-    ? (sizeTab as Record<string, unknown>)['raw']
-    : undefined;
-  const size = deserializeOverridesV2(sizeRaw, getTabItems('size', cfg), 'size', unknownTokens, warnings);
+function deserializeTabs(
+  tabsRaw: Record<string, unknown>,
+  schema: string,
+  baseline: ColorTweakState,
+  cfg: PanelConfig,
+  report: ImportReport,
+): TweakState {
+  const color = (schema === SCHEMA_V2 ? deserializeColorV2 : deserializeColorV3)(
+    readColorMaps(tabsRaw['color'], report), baseline, getActivePrimaryCluster(cfg), cfg, report,
+  );
+  const spacing = flattenTabOverrides(readTab('spacing', tabsRaw['spacing'], cfg, report));
+  const typography = flattenTabOverrides(readTab('font', tabsRaw['font'], cfg, report));
+  const size = flattenTabOverrides(readTab('size', tabsRaw['size'], cfg, report));
 
   // Generic (custom-id) tabs — driven by the CONFIGURED tabs, not arbitrary
   // payload keys, so foreign / unconfigured tab ids in the JSON are ignored
-  // rather than admitted into `state.tabs` (there is no "unknownTabs" channel;
-  // unknown cssVars within a configured tab still surface via `unknownTokens`).
-  // Rebuilds the tier-nested `TabOverrides` shape so the round-trip equals what
-  // `persistTab` writes and `applyFullState` consumes.
-  let tabsState: Record<string, TabOverrides> | undefined;
+  // rather than admitted into `state.tabs` (`analyzeDesignTokenJson` lists
+  // them). They keep the tier-nested `TabOverrides` shape, so the round-trip
+  // equals what `persistTab` writes and `applyFullState` consumes.
+  const tabs: Record<string, TabOverrides> = {};
   for (const tab of cfg.tabs) {
     if (RESERVED_TAB_IDS.has(tab.id)) continue;
-    const tabEntry = tabsRaw[tab.id];
-    const rawMap =
-      tabEntry && typeof tabEntry === 'object' && !Array.isArray(tabEntry)
-        ? (tabEntry as Record<string, unknown>)['raw']
-        : undefined;
-    if (!rawMap || typeof rawMap !== 'object' || Array.isArray(rawMap)) continue;
-
-    const lookup = buildTabVarLookup(tab.id, cfg);
-    const tierBuckets: Record<string, Record<string, string>> = {};
-    let wrote = false;
-    for (const [cssVar, value] of Object.entries(rawMap as Record<string, unknown>)) {
-      const hit = lookup.get(cssVar);
-      if (!hit) {
-        unknownTokens.push(cssVar);
-        continue;
-      }
-      if (typeof value !== 'string' || value.length === 0) {
-        warnings.push(`${tab.id}.raw.${cssVar} is not a non-empty string; ignored.`);
-        continue;
-      }
-      const bucket = tierBuckets[hit.tierId] ?? (tierBuckets[hit.tierId] = {});
-      bucket[hit.itemId] = value;
-      wrote = true;
-    }
-    if (wrote) {
-      if (!tabsState) tabsState = {};
-      tabsState[tab.id] = tierBuckets;
-    }
+    const overrides = readTab(tab.id, tabsRaw[tab.id], cfg, report);
+    if (Object.keys(overrides).length > 0) tabs[tab.id] = overrides;
+  }
+  for (const id of ['color-secondary', 'notes']) {
+    if (tabsRaw[id] !== undefined) report.warnings.push(`${id} is not part of the import format; ignored.`);
   }
 
-  return { spacing, typography, size, tabsState };
-}
-
-// ---------------------------------------------------------------------------
-// v2 deserialization
-// ---------------------------------------------------------------------------
-
-function deserializeV2(
-  obj: Record<string, unknown>,
-  opts: DeserializeOptions,
-  cfg: PanelConfig,
-): DeserializeResult {
-  const warnings: string[] = [];
-  const unknownTokens: string[] = [];
-  const baseline = opts.colorDefaults ?? neutralColorDefaults(cfg);
-  const cluster = getActivePrimaryCluster(cfg);
-
-  const tabsRaw = normalizeTabsRaw(obj.tabs);
-
-  // Color tab.
-  const color = deserializeColorV2(tabsRaw['color'], baseline, cluster, warnings, cfg);
-
-  const { spacing, typography, size, tabsState } = deserializeNonColorSlices(
-    tabsRaw,
-    cfg,
-    unknownTokens,
-    warnings,
-  );
-
   return {
-    state: { color, spacing, typography, size, ...(tabsState ? { tabs: tabsState } : {}) },
-    unknownTokens,
-    warnings,
-  };
-}
-
-// ---------------------------------------------------------------------------
-// v3 deserialization — same shape as v2, but `color.semantic` leaves may also
-// be a `SemanticValue` object variant (#462).
-// ---------------------------------------------------------------------------
-
-function deserializeV3(
-  obj: Record<string, unknown>,
-  opts: DeserializeOptions,
-  cfg: PanelConfig,
-): DeserializeResult {
-  const warnings: string[] = [];
-  const unknownTokens: string[] = [];
-  const baseline = opts.colorDefaults ?? neutralColorDefaults(cfg);
-  const cluster = getActivePrimaryCluster(cfg);
-
-  const tabsRaw = normalizeTabsRaw(obj.tabs);
-
-  // Color tab — the only slice that differs from v2.
-  const color = deserializeColorV3(tabsRaw['color'], baseline, cluster, warnings, cfg);
-
-  const { spacing, typography, size, tabsState } = deserializeNonColorSlices(
-    tabsRaw,
-    cfg,
-    unknownTokens,
-    warnings,
-  );
-
-  return {
-    state: { color, spacing, typography, size, ...(tabsState ? { tabs: tabsState } : {}) },
-    unknownTokens,
-    warnings,
+    color, spacing, typography, size,
+    ...(Object.keys(tabs).length > 0 ? { tabs } : {}),
   };
 }
 
@@ -1217,99 +1187,114 @@ function normalizeImportedPaletteEntry(value: string): string {
   return splitLightDark(value) ? value : normalizeSchemePaletteEntry(value);
 }
 
+interface ColorMaps {
+  palette: Record<string, unknown>;
+  semantic: Record<string, unknown>;
+}
+
+/** Pick the two maps of a v2 / v3 `color` tab and report everything else in it. */
+function readColorMaps(raw: unknown, report: ImportReport): ColorMaps {
+  const { palette, semantic, ...others } = readMap(raw, 'color', report);
+  for (const key of Object.keys(others)) {
+    report.warnings.push(`color.${key} is neither "palette" nor "semantic"; ignored.`);
+  }
+  return {
+    palette: readMap(palette, 'color.palette', report),
+    semantic: readMap(semantic, 'color.semantic', report),
+  };
+}
+
 /**
  * Deserialize the `palette` tier shared by v2 and v3 `color` tabs — a
  * cssVar-keyed map of hex/oklch color strings. Extracted so
  * `deserializeColorV2` and `deserializeColorV3` don't duplicate it.
  */
 function deserializePaletteTier(
-  raw: Record<string, unknown>,
+  paletteMap: Record<string, unknown>,
   baseline: ColorTweakState,
   cluster: ReturnType<typeof getActivePrimaryCluster>,
   readonlyVars: ReadonlySet<string>,
+  report: ImportReport,
 ): string[] {
-  if (!raw['palette'] || typeof raw['palette'] !== 'object' || Array.isArray(raw['palette'])) {
-    return [...baseline.palette];
-  }
-  const paletteMap = raw['palette'] as Record<string, unknown>;
   const newPalette = [...baseline.palette];
-  for (let i = 0; i < cluster.paletteSize; i++) {
-    const cssVar = resolvePaletteCssVar(cluster, i);
-    if (readonlyVars.has(cssVar)) continue;
-    const val = paletteMap[cssVar];
-    if (typeof val === 'string') {
+  const cssVars = Array.from({ length: cluster.paletteSize }, (_, i) => resolvePaletteCssVar(cluster, i));
+  for (const [cssVar, val] of Object.entries(paletteMap)) {
+    if (!cssVars.includes(cssVar)) {
+      report.warnings.push(`color.palette: unknown cssVar "${cssVar}"; skipped.`);
+    } else if (readonlyVars.has(cssVar)) {
+      report.warnings.push(`color.palette.${cssVar} is read-only; skipped.`);
+    } else if (typeof val !== 'string') {
+      report.warnings.push(`color.palette.${cssVar} is not a string; kept baseline.`);
+    } else {
       // Apply the same seed-time sanitiser (commit 8d54e07): preserve
       // valid oklch() verbatim and route everything else through
       // cssColorToHex() so a garbage entry like "18" becomes '#000000'
       // instead of leaking verbatim into a CSS custom property.
-      newPalette[i] = normalizeImportedPaletteEntry(val);
+      const color = normalizeImportedPaletteEntry(val);
+      cssVars.forEach((name, slot) => { if (name === cssVar) newPalette[slot] = color; });
+      countApplied(report, 'color');
     }
   }
   return newPalette;
 }
 
 function deserializeColorV3(
-  raw: unknown,
+  maps: ColorMaps,
   baseline: ColorTweakState,
   cluster: ReturnType<typeof getActivePrimaryCluster>,
-  warnings: string[],
   cfg: PanelConfig,
+  report: ImportReport,
 ): ColorTweakState {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
-    // No color tab — fall back entirely to baseline.
-    return { ...baseline, palette: [...baseline.palette], semanticMappings: { ...baseline.semanticMappings } };
-  }
-
-  const c = raw as Record<string, unknown>;
   const readonlyVars = readonlyColorVars(cfg);
-  const palette = deserializePaletteTier(c, baseline, cluster, readonlyVars);
+  const palette = deserializePaletteTier(maps.palette, baseline, cluster, readonlyVars, report);
 
   // Semantic tier: cssVar-keyed. Accepts a palette-index integer (same as v2)
   // OR one of the `SemanticValue` object variants (#462) via
   // `parseSemanticExternalValue`.
   const semanticMappings: Record<string, SemanticValue> = { ...baseline.semanticMappings };
-  if (c['semantic'] && typeof c['semantic'] === 'object' && !Array.isArray(c['semantic'])) {
-    const semMap = c['semantic'] as Record<string, unknown>;
-    // Build reverse map: cssName → key from cluster.semanticCssNames.
-    const cssNameToKey = new Map<string, string>(
-      Object.entries(cluster.semanticCssNames).map(([k, v]) => [v, k]),
-    );
-    for (const [cssName, val] of Object.entries(semMap)) {
-      if (readonlyVars.has(cssName)) continue;
-      const key = cssNameToKey.get(cssName);
-      if (!key) {
-        warnings.push(`color.semantic: unknown cssVar "${cssName}"; skipped.`);
-        continue;
-      }
-      const parsed = parseSemanticExternalValue(val, cluster.paletteSize);
-      if (parsed === undefined) {
-        warnings.push(
-          `color.semantic.${cssName} has unsupported value ${JSON.stringify(val)}; kept baseline.`,
-        );
-        continue;
-      }
-      // A `{ ref }` mapping's target tab/tier/item may no longer exist
-      // (renamed ramp item, host dropped a tab) — `resolveRefToCssVar` throws
-      // in that case. Warn so the Import modal can surface it, but still keep
-      // the parsed ref (not degraded to baseline): the apply path
-      // (`resolveSemanticCssValue`) already skips an unresolvable ref and
-      // leaves the token at its stylesheet default, so this stays a graceful
-      // degradation rather than a silent no-op.
-      if (isRefMapping(parsed)) {
-        const colorTab = cfg.tabs.find((t) => t.id === 'color');
-        try {
-          if (!colorTab) throw new Error('no color tab configured');
-          resolveRefToCssVar(parsed.ref, colorTab, cfg.tabs);
-        } catch {
-          warnings.push(
-            `color.semantic.${cssName} ref points to a missing target ` +
-              `(tab "${parsed.ref.tab ?? colorTab?.id ?? '?'}", tier "${parsed.ref.tier}", ` +
-              `item "${parsed.ref.item}"); kept as an unresolved reference.`,
-          );
-        }
-      }
-      semanticMappings[key] = parsed;
+  // Build reverse map: cssName → key from cluster.semanticCssNames.
+  const cssNameToKey = new Map<string, string>(
+    Object.entries(cluster.semanticCssNames).map(([k, v]) => [v, k]),
+  );
+  for (const [cssName, val] of Object.entries(maps.semantic)) {
+    if (readonlyVars.has(cssName)) {
+      report.warnings.push(`color.semantic.${cssName} is read-only; skipped.`);
+      continue;
     }
+    const key = cssNameToKey.get(cssName);
+    if (!key) {
+      report.warnings.push(`color.semantic: unknown cssVar "${cssName}"; skipped.`);
+      continue;
+    }
+    const parsed = parseSemanticExternalValue(val, cluster.paletteSize);
+    if (parsed === undefined) {
+      report.warnings.push(
+        `color.semantic.${cssName} has unsupported value ${JSON.stringify(val)}; kept baseline.`,
+      );
+      continue;
+    }
+    // A `{ ref }` mapping's target tab/tier/item may no longer exist
+    // (renamed ramp item, host dropped a tab) — `resolveRefToCssVar` throws
+    // in that case. Warn so the Import modal can surface it, but still keep
+    // the parsed ref (not degraded to baseline): the apply path
+    // (`resolveSemanticCssValue`) already skips an unresolvable ref and
+    // leaves the token at its stylesheet default, so this stays a graceful
+    // degradation rather than a silent no-op.
+    if (isRefMapping(parsed)) {
+      const colorTab = cfg.tabs.find((t) => t.id === 'color');
+      try {
+        if (!colorTab) throw new Error('no color tab configured');
+        resolveRefToCssVar(parsed.ref, colorTab, cfg.tabs);
+      } catch {
+        report.warnings.push(
+          `color.semantic.${cssName} ref points to a missing target ` +
+            `(tab "${parsed.ref.tab ?? colorTab?.id ?? '?'}", tier "${parsed.ref.tier}", ` +
+            `item "${parsed.ref.item}"); kept as an unresolved reference.`,
+        );
+      }
+    }
+    semanticMappings[key] = parsed;
+    countApplied(report, 'color');
   }
 
   return {
@@ -1325,22 +1310,16 @@ function deserializeColorV3(
 }
 
 function deserializeColorV2(
-  raw: unknown,
+  maps: ColorMaps,
   baseline: ColorTweakState,
   cluster: ReturnType<typeof getActivePrimaryCluster>,
-  warnings: string[],
   cfg: PanelConfig,
+  report: ImportReport,
 ): ColorTweakState {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
-    // No color tab — fall back entirely to baseline.
-    return { ...baseline, palette: [...baseline.palette], semanticMappings: { ...baseline.semanticMappings } };
-  }
-
-  const c = raw as Record<string, unknown>;
   const readonlyVars = readonlyColorVars(cfg);
 
   // Palette tier: cssVar-keyed.
-  const palette = deserializePaletteTier(c, baseline, cluster, readonlyVars);
+  const palette = deserializePaletteTier(maps.palette, baseline, cluster, readonlyVars, report);
 
   // Semantic tier: cssVar-keyed palette-index integers. Only ever populated
   // with legacy `number` values below (v2 deserialize doesn't admit
@@ -1348,24 +1327,25 @@ function deserializeColorV2(
   // `SemanticValue` because that's `ColorTweakState.semanticMappings`'s type
   // (#459), and `baseline.semanticMappings` may already carry the wider shape.
   const semanticMappings: Record<string, SemanticValue> = { ...baseline.semanticMappings };
-  if (c['semantic'] && typeof c['semantic'] === 'object' && !Array.isArray(c['semantic'])) {
-    const semMap = c['semantic'] as Record<string, unknown>;
-    // Build reverse map: cssName → key from cluster.semanticCssNames.
-    const cssNameToKey = new Map<string, string>(
-      Object.entries(cluster.semanticCssNames).map(([k, v]) => [v, k]),
-    );
-    for (const [cssName, val] of Object.entries(semMap)) {
-      if (readonlyVars.has(cssName)) continue;
-      const key = cssNameToKey.get(cssName);
-      if (!key) {
-        warnings.push(`color.semantic: unknown cssVar "${cssName}"; skipped.`);
-        continue;
-      }
-      if (typeof val === 'number') {
-        semanticMappings[key] = val;
-      } else {
-        warnings.push(`color.semantic.${cssName} has non-number value ${JSON.stringify(val)}; kept baseline.`);
-      }
+  // Build reverse map: cssName → key from cluster.semanticCssNames.
+  const cssNameToKey = new Map<string, string>(
+    Object.entries(cluster.semanticCssNames).map(([k, v]) => [v, k]),
+  );
+  for (const [cssName, val] of Object.entries(maps.semantic)) {
+    if (readonlyVars.has(cssName)) {
+      report.warnings.push(`color.semantic.${cssName} is read-only; skipped.`);
+      continue;
+    }
+    const key = cssNameToKey.get(cssName);
+    if (!key) {
+      report.warnings.push(`color.semantic: unknown cssVar "${cssName}"; skipped.`);
+      continue;
+    }
+    if (typeof val === 'number') {
+      semanticMappings[key] = val;
+      countApplied(report, 'color');
+    } else {
+      report.warnings.push(`color.semantic.${cssName} has non-number value ${JSON.stringify(val)}; kept baseline.`);
     }
   }
 
@@ -1381,80 +1361,48 @@ function deserializeColorV2(
   };
 }
 
-function deserializeOverridesV2(
-  raw: unknown,
-  items: readonly SerdeItem[],
-  label: string,
-  unknownTokens: string[],
-  warnings: string[],
-): TokenOverrides {
-  if (!raw || typeof raw !== 'object') return emptyOverrides();
-
-  // Build cssVar → SerdeItem lookup (skip readonly — they're not editable).
-  const byVar = new Map<string, SerdeItem>();
-  for (const t of items) {
-    if (t.readonly) continue;
-    byVar.set(t.cssVar, t);
-  }
-
-  const out: TokenOverrides = {};
-  for (const [cssVar, value] of Object.entries(raw as Record<string, unknown>)) {
-    const t = byVar.get(cssVar);
-    if (!t) {
-      unknownTokens.push(cssVar);
-      continue;
-    }
-    if (typeof value !== 'string' || value.length === 0) {
-      warnings.push(`${label}.${cssVar} is not a non-empty string; ignored.`);
-      continue;
-    }
-    out[t.id] = value;
-  }
-  return out;
-}
-
 // ---------------------------------------------------------------------------
 // v1 deserialization (one-way migration, no longer a valid output format)
 // ---------------------------------------------------------------------------
 
 function deserializeV1(
   obj: Record<string, unknown>,
-  opts: DeserializeOptions,
+  baseline: ColorTweakState,
   cfg: PanelConfig,
-): DeserializeResult {
-  const warnings: string[] = [];
-  const unknownTokens: string[] = [];
-  const baseline = opts.colorDefaults ?? neutralColorDefaults(cfg);
-
-  const color = deserializeColorV1(obj.color, baseline, warnings, cfg);
-  // Read items from tabs[] so a host-supplied config drives validation.
-  // v1 used "typography" as the key (not "font") for the typography tab.
-  const spacing = deserializeOverridesV1(obj.spacing, getTabItems('spacing', cfg), 'spacing', unknownTokens, warnings);
-  const typography = deserializeOverridesV1(obj.typography, getTabItems('font', cfg), 'typography', unknownTokens, warnings);
-  const size = deserializeOverridesV1(obj.size, getTabItems('size', cfg), 'size', unknownTokens, warnings);
-
+  report: ImportReport,
+): TweakState {
+  // v1 has one flat map per slice, and used "typography" as the key (not
+  // "font") for the typography tab.
+  const readSlice = (key: 'spacing' | 'typography' | 'size', tabId: string): TokenOverrides => {
+    const out: Record<string, Record<string, string>> = {};
+    const tab = cfg.tabs.find((t) => t.id === tabId);
+    if (tab) readTierMap(obj[key], key, tab, out, report);
+    return flattenTabOverrides(out);
+  };
   return {
-    state: { color, spacing, typography, size },
-    unknownTokens,
-    warnings,
+    color: deserializeColorV1(obj.color, baseline, cfg, report),
+    spacing: readSlice('spacing', 'spacing'),
+    typography: readSlice('typography', 'font'),
+    size: readSlice('size', 'size'),
   };
 }
+
+/** External v1 names of the base roles. */
+const V1_BASE_ROLES = new Map<string, BaseRoleKey>([
+  ['bg', 'background'],
+  ['fg', 'foreground'],
+  ['cursor', 'cursor'],
+  ['sel-bg', 'selectionBg'],
+  ['sel-fg', 'selectionFg'],
+]);
 
 function deserializeColorV1(
   raw: unknown,
   baseline: ColorTweakState,
-  warnings: string[],
   cfg: PanelConfig,
+  report: ImportReport,
 ): ColorTweakState {
-  if (!raw || typeof raw !== 'object') {
-    // No color block at all — user probably diffed only spacing/typography/size.
-    return {
-      ...baseline,
-      palette: [...baseline.palette],
-      semanticMappings: { ...baseline.semanticMappings },
-    };
-  }
-  const c = raw as Record<string, unknown>;
+  const c = readMap(raw, 'color', report);
   const cluster = getActivePrimaryCluster(cfg);
   const readonlyVars = readonlyColorVars(cfg);
 
@@ -1467,26 +1415,42 @@ function deserializeColorV1(
       // oklch() verbatim and route everything else through cssColorToHex() so
       // a garbage entry like "18" becomes '#000000' instead of leaking into a
       // CSS custom property.
-      palette = parsed.map((value, index) => readonlyVars.has(resolvePaletteCssVar(cluster, index))
-        ? baseline.palette[index] : normalizeImportedPaletteEntry(value));
+      palette = parsed.map((value, index) => {
+        const cssVar = resolvePaletteCssVar(cluster, index);
+        if (readonlyVars.has(cssVar)) {
+          report.warnings.push(`color.palette.${cssVar} is read-only; skipped.`);
+          return baseline.palette[index];
+        }
+        countApplied(report, 'color');
+        return normalizeImportedPaletteEntry(value);
+      });
     } else if (c.palette.length > 0) {
       const detail =
         parsed.length < c.palette.length
           ? `${c.palette.length - parsed.length} non-string entries dropped, leaving ${parsed.length}`
           : `${c.palette.length} entries`;
-      warnings.push(
+      report.warnings.push(
         `color.palette: expected ${baseline.palette.length} string entries; got ${detail}. Palette ignored.`,
       );
     }
+  } else if (c.palette !== undefined) {
+    report.warnings.push('color.palette is not an array; ignored.');
   }
 
   // Base colors
-  const base = c.base && typeof c.base === 'object' ? (c.base as Record<string, unknown>) : {};
-  const background = numOr(base.bg, baseline.background);
-  const foreground = numOr(base.fg, baseline.foreground);
-  const cursor = numOr(base.cursor, baseline.cursor);
-  const selectionBg = numOr(base['sel-bg'], baseline.selectionBg);
-  const selectionFg = numOr(base['sel-fg'], baseline.selectionFg);
+  const { background, foreground, cursor, selectionBg, selectionFg } = baseline;
+  const base = { background, foreground, cursor, selectionBg, selectionFg };
+  for (const [key, val] of Object.entries(readMap(c.base, 'color.base', report))) {
+    const role = V1_BASE_ROLES.get(key);
+    if (!role) {
+      report.warnings.push(`color.base: unknown role "${key}"; skipped.`);
+    } else if (typeof val !== 'number' || !Number.isFinite(val)) {
+      report.warnings.push(`color.base.${key} is not a number; kept baseline.`);
+    } else {
+      base[role] = val;
+      countApplied(report, 'color');
+    }
+  }
 
   // Semantic mappings — merge over baseline so diff-only exports still
   // produce a complete map. Typed as `SemanticValue` (not the legacy
@@ -1496,76 +1460,28 @@ function deserializeColorV1(
   const semanticMappings: Record<string, SemanticValue> = {
     ...baseline.semanticMappings,
   };
-  if (c.semantic && typeof c.semantic === 'object') {
-    for (const [key, val] of Object.entries(c.semantic as Record<string, unknown>)) {
-      if (!Object.hasOwn(cluster.semanticCssNames, key)) {
-        warnings.push(`color.semantic: unknown token "${key}"; skipped.`);
-        continue;
-      }
-      if (readonlyVars.has(cluster.semanticCssNames[key])) continue;
-      if (typeof val === 'number') {
-        semanticMappings[key] = val;
-      } else if (val === 'bg' || val === 'fg') {
-        semanticMappings[key] = val;
-      } else {
-        warnings.push(
-          `color.semantic.${key} has unsupported value ${JSON.stringify(val)}; kept baseline.`,
-        );
-      }
+  for (const [key, val] of Object.entries(readMap(c.semantic, 'color.semantic', report))) {
+    if (!Object.hasOwn(cluster.semanticCssNames, key)) {
+      report.warnings.push(`color.semantic: unknown token "${key}"; skipped.`);
+    } else if (readonlyVars.has(cluster.semanticCssNames[key])) {
+      report.warnings.push(`color.semantic.${key} is read-only; skipped.`);
+    } else if (typeof val === 'number' || val === 'bg' || val === 'fg') {
+      semanticMappings[key] = val;
+      countApplied(report, 'color');
+    } else {
+      report.warnings.push(
+        `color.semantic.${key} has unsupported value ${JSON.stringify(val)}; kept baseline.`,
+      );
     }
   }
 
-  const shikiTheme =
-    typeof c.shikiTheme === 'string' && c.shikiTheme.length > 0
-      ? c.shikiTheme
-      : baseline.shikiTheme;
-
-  return {
-    palette,
-    background,
-    foreground,
-    cursor,
-    selectionBg,
-    selectionFg,
-    semanticMappings,
-    shikiTheme,
-  };
-}
-
-function deserializeOverridesV1(
-  raw: unknown,
-  items: readonly SerdeItem[],
-  label: string,
-  unknownTokens: string[],
-  warnings: string[],
-): TokenOverrides {
-  if (!raw || typeof raw !== 'object') return emptyOverrides();
-
-  // Build cssVar → SerdeItem lookup (skip readonly — they're not editable).
-  const byVar = new Map<string, SerdeItem>();
-  for (const t of items) {
-    if (t.readonly) continue;
-    byVar.set(t.cssVar, t);
+  let { shikiTheme } = baseline;
+  if (typeof c.shikiTheme === 'string' && c.shikiTheme.length > 0) {
+    shikiTheme = c.shikiTheme;
+    countApplied(report, 'color');
   }
 
-  const out: TokenOverrides = {};
-  for (const [cssVar, value] of Object.entries(raw as Record<string, unknown>)) {
-    const t = byVar.get(cssVar);
-    if (!t) {
-      unknownTokens.push(cssVar);
-      continue;
-    }
-    if (typeof value !== 'string' || value.length === 0) {
-      warnings.push(`${label}.${cssVar} is not a non-empty string; ignored.`);
-      continue;
-    }
-    out[t.id] = value;
-  }
-  return out;
-}
-
-function numOr(v: unknown, fallback: number): number {
-  return typeof v === 'number' && Number.isFinite(v) ? v : fallback;
+  return { palette, ...base, semanticMappings, shikiTheme };
 }
 
 /**
