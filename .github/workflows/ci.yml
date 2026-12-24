@@ -33,6 +33,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Typecheck panel before any build
+        run: pnpm --filter @takazudo/zdtp typecheck
+
       - name: Check markdown formatting
         run: pnpm format:md:check
 
