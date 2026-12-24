@@ -405,7 +405,7 @@ describe('locked yielded-header geometry with the full vendored manifest', () =>
         expect(inlineDiff.getBoundingClientRect().width).toBeGreaterThanOrEqual(24);
       } else {
         await page.elementLocator(getKebabTrigger()).click();
-        await flushEffects();
+        await expect.poll(getPopover).not.toBeNull();
         const popover = getPopover()!;
         expect(popover.querySelector('.tokenpanel-domtweaker-diff-button')).toBeNull();
         const diffActions = [...popover.querySelectorAll<HTMLElement>('.tokenpanel-action-link')]
@@ -414,11 +414,9 @@ describe('locked yielded-header geometry with the full vendored manifest', () =>
         const toggle = requiredElement(popover, '.tokenpanel-tweaker-toggle');
         expect(toggle.textContent).toContain('DOM Tweaker');
         await page.elementLocator(toggle).click();
-        await flushEffects();
-        expect(toggle.getAttribute('aria-pressed')).toBe('true');
+        await expect.poll(() => toggle.getAttribute('aria-pressed')).toBe('true');
         toggle.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
-        await flushEffects();
-        expect(toggle.getAttribute('aria-pressed')).toBe('false');
+        await expect.poll(() => toggle.getAttribute('aria-pressed')).toBe('false');
         await page.elementLocator(diffActions[0]!).click();
         // The lazy orchestrator portals this dialog into document.body,
         // outside the panel mount. Wait for both lazy mount and showModal().
@@ -439,13 +437,12 @@ describe('locked yielded-header geometry with the full vendored manifest', () =>
     });
     const openMenu = async () => {
       await page.elementLocator(getKebabTrigger()).click();
-      await flushEffects();
-      expect(getPopover()).not.toBeNull();
+      await expect.poll(getPopover).not.toBeNull();
     };
     await openMenu();
     getPopoverActionByLabel('Load from JSON…').click();
-    await flushEffects();
-    expect(getPopover()).toBeNull();
+    await expect.poll(getPopover).toBeNull();
+    await expect.poll(() => container.querySelector('[data-design-token-panel-modal-variant="import"]')).not.toBeNull();
     const dialog = requiredElement(container, '[data-design-token-panel-modal-variant="import"]') as HTMLDialogElement;
     const input = requiredElement(dialog, 'textarea') as HTMLTextAreaElement;
     await page.elementLocator(input).fill(JSON.stringify({ $schema: SCHEMA_V2, tabs: { spacing: { raw: { '--zd-spacing-hgap-md': '53px' } } } }));
@@ -453,14 +450,12 @@ describe('locked yielded-header geometry with the full vendored manifest', () =>
     const analyze = [...dialog.querySelectorAll<HTMLElement>('[role="button"]')].find((element) => element.textContent?.trim() === 'Analyze');
     expect(analyze).toBeDefined();
     await page.elementLocator(analyze!).click();
-    await flushEffects();
-    expect(dialog.textContent).toContain('Import scope');
+    await expect.poll(() => dialog.textContent).toContain('Import scope');
     const load = [...dialog.querySelectorAll<HTMLElement>('[role="button"]')].find((element) => element.textContent?.trim() === 'Load');
     expect(load).toBeDefined();
     await page.elementLocator(load!).click();
-    await flushEffects();
-    expect(dialog.textContent).toContain('Loaded.');
-    expect(document.documentElement.style.getPropertyValue('--zd-spacing-hgap-md')).toBe('53px');
+    await expect.poll(() => dialog.textContent).toContain('Loaded.');
+    await expect.poll(() => document.documentElement.style.getPropertyValue('--zd-spacing-hgap-md')).toBe('53px');
     dialog.close();
     await flushEffects();
     await openMenu();
@@ -468,33 +463,28 @@ describe('locked yielded-header geometry with the full vendored manifest', () =>
     const undo = requiredElement(getPopover()!, '[aria-label="Undo"]');
     expect(undo.getAttribute('aria-disabled')).not.toBe('true');
     undo.click();
-    await flushEffects();
-    expect(getPopover()).toBeNull();
-    expect(document.documentElement.style.getPropertyValue('--zd-spacing-hgap-md')).not.toBe('53px');
+    await expect.poll(getPopover).toBeNull();
+    await expect.poll(() => document.documentElement.style.getPropertyValue('--zd-spacing-hgap-md')).not.toBe('53px');
     await openMenu();
     const redo = requiredElement(getPopover()!, '[aria-label="Redo"]');
     expect(redo.getAttribute('aria-disabled')).not.toBe('true');
     redo.click();
-    await flushEffects();
-    expect(document.documentElement.style.getPropertyValue('--zd-spacing-hgap-md')).toBe('53px');
+    await expect.poll(() => document.documentElement.style.getPropertyValue('--zd-spacing-hgap-md')).toBe('53px');
     await openMenu();
     const history = requiredElement(getPopover()!, '[aria-label="History rail"]');
     history.click();
-    await flushEffects();
-    expect(getPopover()).toBeNull();
+    await expect.poll(getPopover).toBeNull();
     await openMenu();
     expect(requiredElement(getPopover()!, '[aria-label="History rail"]').getAttribute('aria-expanded')).toBe('true');
     getPopoverActionByLabel('Reset').click();
-    await flushEffects();
-    expect(getPopover()).toBeNull();
-    expect(document.documentElement.style.getPropertyValue('--zd-spacing-hgap-md')).toBe('');
+    await expect.poll(getPopover).toBeNull();
+    await expect.poll(() => document.documentElement.style.getPropertyValue('--zd-spacing-hgap-md')).toBe('');
     await openMenu();
     const apply = getPopoverActionByLabel('Apply');
     expect(apply.getAttribute('aria-disabled')).not.toBe('true');
     apply.click();
-    await flushEffects();
-    expect(getPopover()).toBeNull();
-    expect(container.querySelector('[data-design-token-panel-modal-variant="apply"]')).not.toBeNull();
+    await expect.poll(getPopover).toBeNull();
+    await expect.poll(() => container.querySelector('[data-design-token-panel-modal-variant="apply"]')).not.toBeNull();
   });
 
   for (const width of [320, 380, 440, 700, 1152]) {
@@ -539,11 +529,9 @@ describe('locked yielded-header geometry with the full vendored manifest', () =>
           expect(control.textContent?.trim().length).toBeGreaterThan(0);
           expect(control.getBoundingClientRect().height).toBeGreaterThanOrEqual(24);
           await page.elementLocator(control).click();
-          await flushEffects();
-          expect(control.getAttribute('aria-pressed')).toBe('true');
+          await expect.poll(() => control.getAttribute('aria-pressed')).toBe('true');
           control.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
-          await flushEffects();
-          expect(control.getAttribute('aria-pressed')).toBe('false');
+          await expect.poll(() => control.getAttribute('aria-pressed')).toBe('false');
         }
         expect(requiredElement(popover, '.tokenpanel-apply-sync').textContent).toContain('in sync');
         for (const name of ['Undo', 'Redo', 'History rail']) {
@@ -559,7 +547,7 @@ describe('locked yielded-header geometry with the full vendored manifest', () =>
       await mountPanelAtWidth(width, zudoDocConfigs.dark);
       if (width === 320) {
         await page.elementLocator(getKebabTrigger()).click();
-        await flushEffects();
+        await expect.poll(getPopover).not.toBeNull();
       }
       const root = width === 320 ? getPopover()! : getShell();
       const slider = requiredElement(root, width === 320 ? '.tokenpanel-density-slider' : '.tokenpanel-tabbar .tokenpanel-density-slider') as HTMLInputElement;
@@ -568,15 +556,13 @@ describe('locked yielded-header geometry with the full vendored manifest', () =>
       await userEvent.keyboard('{Home}');
       for (const [index, value] of ['192px', '288px', '100%'].entries()) {
         if (index) await userEvent.keyboard('{ArrowRight}');
-        await flushEffects();
+        await expect.poll(() => getShell().style.getPropertyValue('--tokenpanel-grid-min')).toBe(value);
         expect(slider.value).toBe(String(index));
-        expect(getShell().style.getPropertyValue('--tokenpanel-grid-min')).toBe(value);
       }
       for (const [index, value] of ['192px', '288px', '100%'].entries()) {
         const rect = slider.getBoundingClientRect();
         await page.elementLocator(slider).click({ position: { x: 8 + (rect.width - 16) * index / 2, y: rect.height / 2 } });
-        await flushEffects();
-        expect(getShell().style.getPropertyValue('--tokenpanel-grid-min')).toBe(value);
+        await expect.poll(() => getShell().style.getPropertyValue('--tokenpanel-grid-min')).toBe(value);
       }
     });
   }
@@ -651,8 +637,7 @@ describe('wide panel (>1135px container width)', () => {
     expect(enabledApply?.getAttribute('aria-disabled')).not.toBe('true');
     expect(enabledApply?.title).toBe('');
     enabledApply?.click();
-    await flushEffects();
-    expect(container.querySelector('[data-design-token-panel-modal-variant="apply"]')).not.toBeNull();
+    await expect.poll(() => container.querySelector('[data-design-token-panel-modal-variant="apply"]')).not.toBeNull();
   });
 });
 
@@ -700,9 +685,8 @@ describe('data-zdtp-action stable hook', () => {
     }
 
     getKebabTrigger().click();
-    await flushEffects();
+    await expect.poll(getPopover).not.toBeNull();
     const popover = getPopover();
-    expect(popover).not.toBeNull();
 
     for (const [index, id] of ACTION_HOOK_IDS.entries()) {
       const matches = getActionHookElements(id);
@@ -739,7 +723,7 @@ describe('data-zdtp-action stable hook', () => {
   it('leaves Apply\'s aria-disabled and title untouched on both affordances', async () => {
     await mountPanelAtWidth(1024);
     getKebabTrigger().click();
-    await flushEffects();
+    await expect.poll(getPopover).not.toBeNull();
 
     for (const el of getActionHookElements('apply')) {
       expect(el.getAttribute('aria-disabled')).toBe('true');
@@ -754,14 +738,12 @@ describe('data-zdtp-action stable hook', () => {
   it('selects the action by id and fires it without matching the label', async () => {
     await mountPanelAtWidth(1024);
     getKebabTrigger().click();
-    await flushEffects();
+    await expect.poll(getPopover).not.toBeNull();
 
     const target = getActionHookElements('export').find((el) => visible(el));
     expect(target).toBeDefined();
     target!.click();
-    await flushEffects();
-
-    expect(getPopover()).toBeNull();
+    await expect.poll(getPopover).toBeNull();
     expect(
       container.querySelector('[data-design-token-panel-modal-variant="export"]'),
     ).not.toBeNull();
@@ -788,10 +770,9 @@ describe('narrow panel (<480px container width)', () => {
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
 
     trigger.click();
-    await flushEffects();
+    await expect.poll(getPopover).not.toBeNull();
 
     const popover = getPopover();
-    expect(popover).not.toBeNull();
     expect(popover!.getAttribute('role')).toBe('dialog');
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
 
@@ -804,12 +785,10 @@ describe('narrow panel (<480px container width)', () => {
   it('clicking an action closes the popover and fires the action (Export modal opens)', async () => {
     await mountPanelAtWidth(700);
     getKebabTrigger().click();
-    await flushEffects();
+    await expect.poll(getPopover).not.toBeNull();
 
     getPopoverActionByLabel('Export').click();
-    await flushEffects();
-
-    expect(getPopover()).toBeNull();
+    await expect.poll(getPopover).toBeNull();
     expect(getKebabTrigger().getAttribute('aria-expanded')).toBe('false');
     expect(
       container.querySelector('[data-design-token-panel-modal-variant="export"]'),
@@ -819,7 +798,7 @@ describe('narrow panel (<480px container width)', () => {
   it('keeps unconfigured Apply disabled and inert in the compact menu', async () => {
     await mountPanelAtWidth(400);
     getKebabTrigger().click();
-    await flushEffects();
+    await expect.poll(getPopover).not.toBeNull();
 
     const apply = getPopoverActionByLabel('Apply');
     expect(apply.getAttribute('aria-disabled')).toBe('true');
@@ -834,16 +813,13 @@ describe('narrow panel (<480px container width)', () => {
   it('Escape closes the popover without closing the panel', async () => {
     await mountPanelAtWidth(400);
     getKebabTrigger().click();
-    await flushEffects();
-    expect(getPopover()).not.toBeNull();
+    await expect.poll(getPopover).not.toBeNull();
 
     // cancelable:true is required — the dismiss-layer arbiter calls
     // preventDefault() to signal "handled"; on a non-cancelable synthetic event
     // that is a no-op and the panel's bubble-phase listener would still fire.
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
-    await flushEffects();
-
-    expect(getPopover()).toBeNull();
+    await expect.poll(getPopover).toBeNull();
     // The panel itself must still be open — the dismiss-layer stack marks
     // the Escape as handled so the panel's own ESC listener stands down.
     expect(getShell()).toBeTruthy();
@@ -852,13 +828,10 @@ describe('narrow panel (<480px container width)', () => {
   it('an outside pointerdown closes the popover', async () => {
     await mountPanelAtWidth(400);
     getKebabTrigger().click();
-    await flushEffects();
-    expect(getPopover()).not.toBeNull();
+    await expect.poll(getPopover).not.toBeNull();
 
     document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
-    await flushEffects();
-
-    expect(getPopover()).toBeNull();
+    await expect.poll(getPopover).toBeNull();
   });
 
   it('keyboard Enter on the kebab trigger opens the popover', async () => {
@@ -866,9 +839,7 @@ describe('narrow panel (<480px container width)', () => {
     const trigger = getKebabTrigger();
 
     trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-    await flushEffects();
-
-    expect(getPopover()).not.toBeNull();
+    await expect.poll(getPopover).not.toBeNull();
   });
 });
 
@@ -885,7 +856,7 @@ describe('very narrow panel (<380px container width)', () => {
     expect(getComputedStyle(density!).display).toBe('none');
 
     getKebabTrigger().click();
-    await flushEffects();
+    await expect.poll(getPopover).not.toBeNull();
     const compactDensityLabel = getPopover()?.querySelector<HTMLElement>(
       '.tokenpanel-density.is-compact .tokenpanel-density-label',
     );
@@ -969,8 +940,7 @@ describe('320px right-docked panel', () => {
     if (!compactDensity) throw new Error('compact density slider not found');
     compactDensity.value = '2';
     compactDensity.dispatchEvent(new Event('input', { bubbles: true }));
-    await flushEffects();
-    expect(localStorage.getItem(getDensityKey(CFG))).toBe('2');
+    await expect.poll(() => localStorage.getItem(getDensityKey(CFG))).toBe('2');
   });
 });
 
@@ -1050,9 +1020,8 @@ describe('rendered CSS actions-menu boundary', () => {
       );
       expect(labeledFloat?.textContent).toBe('Float panel');
       await page.elementLocator(labeledFloat!).click();
-      await flushEffects();
-      expect(getPopover()).toBeNull();
-      expect(localStorage.getItem(getDockKey(CFG))).toBe('float');
+      await expect.poll(getPopover).toBeNull();
+      await expect.poll(() => localStorage.getItem(getDockKey(CFG))).toBe('float');
     });
   }
 });
@@ -1164,9 +1133,7 @@ describe('tabs strip overflow (.has-overflow fade hint)', () => {
 
     strip.scrollLeft = strip.scrollWidth;
     strip.dispatchEvent(new Event('scroll', { bubbles: true }));
-    await flushEffects();
-
-    expect(strip.classList.contains('has-overflow')).toBe(false);
+    await expect.poll(() => strip.classList.contains('has-overflow')).toBe(false);
   });
 
   it('does not add has-overflow when the strip fits (few tabs, wide panel)', async () => {

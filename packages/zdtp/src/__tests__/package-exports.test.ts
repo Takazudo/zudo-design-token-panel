@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, type TestContext } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -9,10 +9,8 @@ import { spawnSync } from 'node:child_process';
  * Mechanical pin so an accidental edit to the exports map (or a build
  * refactor that renames a dist artifact) fails fast in unit-test land.
  *
- * The `dist/`-existence assertions only fire when the dist directory
- * actually exists — i.e. after a `pnpm build` run. CI runs build before
- * tests; local quick `pnpm test` runs without a fresh build skip the
- * existence check rather than fail.
+ * The `dist/` assertions need a `pnpm build`. Without one they fail in CI
+ * and report the test as skipped locally, after the source-level checks.
  */
 
 const packageRoot = fileURLToPath(new URL('../..', import.meta.url));
@@ -26,6 +24,13 @@ interface ExportConditional {
 interface PackageJsonShape {
   name?: string;
   exports?: Record<string, string | ExportConditional>;
+}
+
+function requireDist(ctx: TestContext): void {
+  if (existsSync(`${packageRoot}/dist`)) return;
+  const reason = 'dist/ is not built — run pnpm --filter @takazudo/zdtp build';
+  if (process.env.CI) throw new Error(reason);
+  ctx.skip(reason);
 }
 
 function readPackageJson(): PackageJsonShape {
@@ -55,7 +60,7 @@ describe('package.json — name and exports map shape', () => {
 });
 
 describe('dashboard package boundary', () => {
-  it('publishes independent runtime, declarations, and CSS exports', () => {
+  it('publishes independent runtime, declarations, and CSS exports', (ctx) => {
     const pkg = readPackageJson();
     expect(pkg.exports?.['./dashboard']).toEqual({
       types: './dist/dashboard/index.d.ts',
@@ -63,14 +68,14 @@ describe('dashboard package boundary', () => {
       default: './dist/dashboard/index.js',
     });
     expect(pkg.exports?.['./dashboard/styles.css']).toBe('./dist/dashboard/styles.css');
-    if (!existsSync(`${packageRoot}/dist`)) return;
+    requireDist(ctx);
     expect(readFileSync(`${packageRoot}/dist/dashboard/styles.css`, 'utf8')).toContain('.zdtp-dashboard');
     expect(readFileSync(`${packageRoot}/dist/zdtp.css`, 'utf8')).not.toContain('.zdtp-dashboard');
     expect(readFileSync(`${packageRoot}/dist/dashboard/index.d.ts`, 'utf8')).not.toContain('.css');
   });
 
-  it('imports and server-renders the built dashboard in plain Node without browser globals', () => {
-    if (!existsSync(`${packageRoot}/dist`)) return;
+  it('imports and server-renders the built dashboard in plain Node without browser globals', (ctx) => {
+    requireDist(ctx);
     const result = spawnSync(process.execPath, ['--input-type=module', '-e', `
       import { h } from '@takazudo/zfb/zudo-react';
       import { renderToString } from '@takazudo/zfb/zudo-react/server';
@@ -93,7 +98,7 @@ describe('package.json exports — ./astro/host-adapter sub-export', () => {
     ).toBeDefined();
   });
 
-  it('points the import target at ./dist/astro/host-adapter.js', () => {
+  it('points the import target at ./dist/astro/host-adapter.js', (ctx) => {
     const pkg = readPackageJson();
     const entry = pkg.exports?.['./astro/host-adapter'];
     expect(entry, 'exports["./astro/host-adapter"] must be a conditional object').toBeTypeOf(
@@ -101,31 +106,26 @@ describe('package.json exports — ./astro/host-adapter sub-export', () => {
     );
     if (typeof entry === 'object' && entry !== null) {
       expect(entry.import).toBe('./dist/astro/host-adapter.js');
-      // Skip existence assertion when dist/ has not been built yet.
+      requireDist(ctx);
       const resolvedJs = `${packageRoot}/dist/astro/host-adapter.js`;
-      const distExists = existsSync(`${packageRoot}/dist`);
-      if (distExists) {
-        expect(
-          existsSync(resolvedJs),
-          `${resolvedJs} must exist on disk — run pnpm --filter @takazudo/zdtp build first`,
-        ).toBe(true);
-      }
+      expect(
+        existsSync(resolvedJs),
+        `${resolvedJs} must exist on disk — run pnpm --filter @takazudo/zdtp build first`,
+      ).toBe(true);
     }
   });
 
-  it('points the types target at ./dist/astro/host-adapter.d.ts', () => {
+  it('points the types target at ./dist/astro/host-adapter.d.ts', (ctx) => {
     const pkg = readPackageJson();
     const entry = pkg.exports?.['./astro/host-adapter'];
     if (typeof entry === 'object' && entry !== null) {
       expect(entry.types).toBe('./dist/astro/host-adapter.d.ts');
+      requireDist(ctx);
       const resolvedDts = `${packageRoot}/dist/astro/host-adapter.d.ts`;
-      const distExists = existsSync(`${packageRoot}/dist`);
-      if (distExists) {
-        expect(
-          existsSync(resolvedDts),
-          `${resolvedDts} must exist on disk — run the package build to refresh tsc output`,
-        ).toBe(true);
-      }
+      expect(
+        existsSync(resolvedDts),
+        `${resolvedDts} must exist on disk — run the package build to refresh tsc output`,
+      ).toBe(true);
     }
   });
 });
@@ -141,9 +141,8 @@ describe('main entry — TweakState + emptyOverrides re-exports (#49)', () => {
    * Two layers of assertion:
    *  (1) source-level — the index.tsx re-export line is present.
    *  (2) dist-level runtime smoke — the built `dist/index.js` actually
-   *      surfaces `emptyOverrides` as a callable export. Skipped when
-   *      `dist/` has not been built yet (mirrors the existing pattern
-   *      used by the other dist-existence assertions in this file).
+   *      surfaces `emptyOverrides` as a callable export. Needs a build
+   *      (see `requireDist`).
    */
 
   it('source: index.tsx re-exports TweakState (type) and emptyOverrides (value)', () => {
@@ -158,13 +157,8 @@ describe('main entry — TweakState + emptyOverrides re-exports (#49)', () => {
     ).toMatch(/export\s*\{[^}]*\bemptyOverrides\b[^}]*\}\s+from\s+['"]\.\/state\/tweak-state['"]/);
   });
 
-  it('dist: built index.js exposes emptyOverrides as a callable export', async () => {
-    const distExists = existsSync(`${packageRoot}/dist`);
-    if (!distExists) {
-      // Mirror the skip-when-not-built behaviour of the other dist
-      // assertions in this file. CI runs the build before tests.
-      return;
-    }
+  it('dist: built index.js exposes emptyOverrides as a callable export', async (ctx) => {
+    requireDist(ctx);
     const distIndex = `${packageRoot}/dist/index.js`;
     expect(
       existsSync(distIndex),

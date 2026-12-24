@@ -1,9 +1,9 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-// CI generates the Wind demo's build-info module before tests.
+// vitest.config.ts redirects the demo's build-info import to a test-generated non-deploy copy.
 import { panelConfig } from '../../../../demos/zudowind/config/panel-config';
 
 const windRoot = fileURLToPath(new URL('../../../../demos/zudowind/', import.meta.url));
@@ -12,6 +12,9 @@ const packageRoot = fileURLToPath(new URL('../..', import.meta.url));
 
 describe('Wind demo panel config', () => {
   it('passes the built public validator with a fresh storage namespace', () => {
+    if (!existsSync(join(packageRoot, 'dist/index.js'))) {
+      throw new Error('This test validates the built @takazudo/zdtp export: run `pnpm --filter @takazudo/zdtp build` first.');
+    }
     // Bypass Vitest's source alias: this consumer checks the actual public export.
     const output = execFileSync(process.execPath, ['--input-type=module', '--eval', `
       import { assertValidPanelConfig } from '@takazudo/zdtp';

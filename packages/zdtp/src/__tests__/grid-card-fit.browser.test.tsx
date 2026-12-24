@@ -145,7 +145,9 @@ function nativeValueFits(input: HTMLInputElement) {
   document.body.appendChild(probe);
   const width = probe.getBoundingClientRect().width;
   probe.remove();
-  expect(width, `native numeric value ${input.value}`).toBeLessThanOrEqual(input.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight) + EPS);
+  // Chromium 159 excludes padding from <input> clientWidth (older builds include it), so derive the text box from the border box.
+  const box = contentBox(input);
+  expect(width, `native numeric value ${input.value}`).toBeLessThanOrEqual(box.right - box.left + EPS);
 }
 function checkCards(root: HTMLElement, compactText = true) {
   const cards = [...root.querySelectorAll<HTMLElement>('.tokenpanel-card')].filter(visible);
@@ -207,9 +209,12 @@ function checkGridAndBody(root: HTMLElement) {
     }
   }
 }
-async function edit(input: HTMLInputElement | HTMLSelectElement, value: string) {
+function dispatchEdit(input: HTMLInputElement | HTMLSelectElement, value: string) {
   input.value = value;
   input.dispatchEvent(new Event(input instanceof HTMLSelectElement ? 'change' : 'input', { bubbles: true }));
+}
+async function edit(input: HTMLInputElement | HTMLSelectElement, value: string) {
+  dispatchEdit(input, value);
   await flushEffects();
 }
 async function mount(cfg: PanelConfig, width: number, density: PanelDensity, tab: string) {
@@ -290,7 +295,9 @@ describe('full vendored zudo-doc minimum card fit', () => {
     checkCards(root);
     // Respect the real manifest's three readonly rows. All writable rows
     // change, including every row of the hsp/vsp/icon tiers.
-    for (const [index, input] of editable.entries()) await edit(input, String(-20.5 - index));
+    for (const [index, input] of editable.entries()) dispatchEdit(input, String(-20.5 - index));
+    await flushEffects();
+    editable.forEach((input, index) => expect(input.value).toBe(String(-20.5 - index)));
     expect(root.querySelectorAll('.tokenpanel-changed-revert')).toHaveLength(20);
     expect(root.querySelectorAll('.tokenpanel-changed-tail')).toHaveLength(20);
     for (const input of readonly) expect(input.closest('.is-changed')).toBeNull();
@@ -382,8 +389,8 @@ describe('bounded absent control shapes and interactions', () => {
       expect(document.activeElement).toBe(target);
       expect(getComputedStyle(target).order).toBe('0');
     }
-    await edit(required<HTMLSelectElement>('.tokenpanel-row-select', root), 'multiply');
-    await edit(required<HTMLInputElement>('.tokenpanel-row-text-input', root), 'edited text');
+    dispatchEdit(required<HTMLSelectElement>('.tokenpanel-row-select', root), 'multiply');
+    dispatchEdit(required<HTMLInputElement>('.tokenpanel-row-text-input', root), 'edited text');
     const ref = required<HTMLSelectElement>('.tokenpanel-tier-ref-select', root);
     const nextOption = [...ref.options].find((option) => option.value !== ref.value && !option.disabled)!;
     await edit(ref, nextOption.value);
