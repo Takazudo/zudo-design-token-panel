@@ -578,7 +578,8 @@ describe('locked yielded-header geometry with the full vendored manifest', () =>
   }
 });
 
-afterEach(() => {
+afterEach(async () => {
+  await flushEffects();
   if (container) {
     act(() => {
       unmountZrIn(container);

@@ -177,6 +177,7 @@ describe('host-adapter owner-autoload wiring (S2 #419)', () => {
     for (const handle of [...adapterHandles].reverse()) {
       handle.destroy();
     }
+    await flushEffects();
     adapterHandles.length = 0;
     adapterStates.clear();
     localStorage.clear();
