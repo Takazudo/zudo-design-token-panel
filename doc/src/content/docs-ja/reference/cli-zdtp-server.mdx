@@ -99,6 +99,8 @@ zdtp-server \
 
 トークンのプレフィックスからリポジトリ相対の CSS ファイルパスへの対応を定義する、ルーティング JSON ファイルのパスです。このファイルは `loadRoutingFromFile` によって**起動時に一度だけ**読み込まれます。変更を反映するには bin を再起動してください。
 
+起動時には、apply ハンドラーと同じパス安全性の規則ですべてのルーティング先も検査します。各パスは `--root` を基準に解決され、`--write-root` の内側にある `.css` ファイルでなければなりません。条件を満たさない先が 1 つでもあれば、bin はポートを確保する前に終了コード `1` で終了し、該当するプレフィックスとパスを列挙します。そのため、設定の誤りは最初の apply で `Path not allowed` になるのを待たずに、すぐに分かります。
+
 ```bash
 zdtp-server \
   --write-root tokens \
@@ -181,7 +183,7 @@ zdtp-server \
 `--allow-origin` を指定せずに bin を起動すると、起動ログに `WARNING: no --allow-origin set; browser POST /apply will be rejected.` というバナーが表示され、それ以降のブラウザーからの POST はすべて `403 Origin not allowed` で失敗します。CLI はパース時にはこのフラグを必須としませんが、これなしではパネルの本番相当の使用方法は機能しません。
 </Warning>
 
-### ログとヘルプのフラグ
+### ログ、ヘルプ、バージョンのフラグ
 
 #### `--quiet`
 
@@ -208,6 +210,18 @@ zdtp-server --quiet \
 ```bash
 zdtp-server --help
 zdtp-server -h
+```
+
+#### `--version` / `-v`
+
+- **型:** 真偽値フラグ
+- **デフォルト:** `false`
+- **必須:** いいえ
+
+インストールされているパッケージのバージョンを stdout に表示し、`0` で終了します。`--help` と同じく、ほかのフラグがなくても機能します。
+
+```bash
+zdtp-server --version
 ```
 
 ## エンドポイントの契約

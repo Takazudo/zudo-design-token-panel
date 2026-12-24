@@ -92,4 +92,14 @@ describe('parseArgs', () => {
     const args = parseArgs(['--write-root', './w', '--routing', './r.json', '--port', '0']);
     expect(args.port).toBe(0);
   });
+
+  it('returns version: true without requiring --write-root / --routing', () => {
+    expect(parseArgs(['--version']).version).toBe(true);
+    expect(parseArgs(['-v']).version).toBe(true);
+    expect(parseArgs(['--write-root', './w', '--routing', './r.json']).version).toBe(false);
+  });
+
+  it('lists --version in HELP_TEXT', () => {
+    expect(HELP_TEXT).toMatch(/--version/);
+  });
 });
