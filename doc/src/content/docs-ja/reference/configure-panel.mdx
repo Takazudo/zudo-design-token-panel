@@ -346,7 +346,7 @@ window.dispatchEvent(new CustomEvent('my-custom-event'));
 
 Color／secondary の調整値は、単一の `state-v4` キー内で**（scheme、mode）の identity ごと**に永続化されます。スキームごとにキーが増えることはありません。identity は、シード時にパネルがすでに解決しているアクティブなスキーム名です。`colorMode` のないクラスターは 1 つの一定した identity（1 スロット）に解決され、light／dark のクラスターはそれぞれの側で異なる identity に解決されます。このため、light と dark の調整値は同じエンベロープ内の独立したスロットを占め、もう一方のスキームを経由してラウンドトリップしても、それぞれが**維持**されます。`spacing` / `typography` / `size` / `tabs` の slice は v1〜v3 とまったく同じく、グローバルでキー分けされません。scheme／mode の切り替えによって変更されることはありません。ある identity で color を編集しても、その identity のスロットだけが上書きされ、他のすべての identity のスロットは保存時にもそのまま維持されます。ホストが所有するインラインの `color-scheme`（サイトレベルのテーマ切り替えなど）は、パネルによって消去されることはありません。削除されるのは、パネル自身が適用した `color-scheme` 値だけです。
 
-プライマリとセカンダリのクラスターは、それぞれ自身の identity を持ちます。一方に light／dark のペアがあっても、もう一方の色は切り替わりません。`colorSchemes` も `colorMode` のペアもないセカンダリクラスターは自身のスキームを持たず、プライマリの identity を使います。
+プライマリとセカンダリのクラスターは、それぞれ自身の identity を持ちます。一方に light／dark のペアがあっても、もう一方の色は切り替わりません。`colorSchemes` も `colorMode` のペアもないセカンダリクラスターは自身のスキームを持たず、プライマリの identity を使います。`color-secondary` タブのないページは、保存済みの secondary スロットを変更しません。
 
 エンベロープには番号 `revision` があります。この番号がないものは 0.11.x 以前に保存されたエンベロープで、パネルが読み込み時に変換します。secondary のスロットは、プライマリのスキーム名からセカンダリ自身のスキーム名へ移されます。以前のリリースが保存した自動生成のグレーのパレットは、クラスターの[初期色](./color-cluster.mdx#初期色)に置き換えられます。
 

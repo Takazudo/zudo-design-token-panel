@@ -392,8 +392,9 @@ On load, the slot of each cluster's active identity is selected. A cluster
 without such a slot starts from its own colors (§4.3); the global `tabs`,
 `spacing`, `typography`, and `size` slices still load. A save replaces only the
 active slot of each cluster and preserves every other slot by merge, so editing
-one scheme cannot overwrite another scheme's tweaks. A stored slot counts as an
-override, even when it holds default values, so Revert all removes the active
+one scheme cannot overwrite another scheme's tweaks. A page whose config has no
+secondary cluster leaves the `secondary` map as it is. A stored slot counts as
+an override, even when it holds default values, so Revert all removes the active
 slots instead of saving defaults there (§3.8).
 
 An envelope without `revision` was written by 0.11.x or older. It is converted
@@ -402,7 +403,8 @@ when it is read (§8.3).
 An A/B snapshot records the identity of each cluster (`identity` and
 `secondaryIdentity`), and a restore skips the colors of a cluster whose active
 identity is another one. Without `secondaryIdentity`, as 0.11.x saved it,
-`identity` applies to both clusters.
+`identity` applies to both clusters, and the colors are converted like those of
+an envelope without `revision`.
 
 ### 2.1 Default first-open geometry
 
@@ -1681,8 +1683,16 @@ and the next save stores the result:
   schemes, from a generated gray palette, and the first edit on any tab saved
   it. A saved value that still equals this start is replaced by the cluster's
   own (§4.3). Every other value is kept.
-- A primary palette that was saved with fewer entries than the palette tier has
-  items is completed from the items.
+
+A page whose config has no secondary cluster cannot convert the `secondary`
+slots. It keeps them and stores `revision: 1`, and the next page that has the
+cluster converts them.
+
+The palette of a primary cluster with `colorSchemes` holds the 16 entries of the
+scheme and one more for each further item of the palette tier. A saved palette
+with another number of further entries is completed from the items, or cut. Any
+other palette whose length does not match the cluster is replaced by the colors
+that the cluster starts with.
 
 The retained v3 envelope has a flat, single-slot `color` and global slices:
 
