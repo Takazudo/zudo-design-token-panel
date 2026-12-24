@@ -347,7 +347,8 @@ const HEX_COLOR_RE = /^#/;
  * Previous pattern had `%?` as an optional suffix AFTER a required unit,
  * which matched the nonsensical `10px%` but not the valid `50%`.
  */
-const LENGTH_RE = /^-?(?:\d+\.?\d*|\.\d+)(px|rem|em|vh|vw|vmin|vmax|pt|pc|in|cm|mm|ex|ch|fr|%)$/;
+const LENGTH_RE =
+  /^-?(?:\d+\.?\d*|\.\d+)(px|r?(?:em|ex|ch|cap|ic|lh)|[sld]?v(?:h|w|i|b|min|max)|cq(?:w|h|i|b|min|max)|pt|pc|in|cm|mm|q|fr|%)$/i;
 
 /** Bare unitless number (including floating point). */
 const BARE_NUMBER_RE = /^-?\d+(\.\d+)?$/;
@@ -446,6 +447,22 @@ function detectKind(
     return 'text';
   }
   return 'text';
+}
+
+/**
+ * Probe kind for a `length` or `number` token, from its declared unit. The
+ * manifest kind is not enough: `length` is also how `ms` durations are declared.
+ * Units that no probe reads (e.g. `deg`) keep the manifest kind.
+ */
+export function numericProbeKind(
+  kind: 'length' | 'number',
+  unit = '',
+): 'length' | 'number' | 'time' {
+  const sample = `1${unit}`;
+  if (TIME_RE.test(sample)) return 'time';
+  // A percentage is as valid for opacity as for a width, so the kind decides.
+  if (unit !== '%' && LENGTH_RE.test(sample)) return 'length';
+  return kind;
 }
 
 // ---------------------------------------------------------------------------

@@ -3,7 +3,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TokenAddress, TokenIndex, TokenIndexEntry } from '../../utils/token-index';
 
-vi.mock('../../highlight/find-elements', () => ({
+vi.mock('../../highlight/find-elements', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../highlight/find-elements')>()),
   probeElementForToken: (_el: Element, cssVar: string, kind: string) => {
     if (cssVar.includes('inline')) return ['margin-left', 'margin-right'];
     if (cssVar.includes('space')) return ['padding-top', 'padding-right', 'padding-bottom', 'padding-left'];

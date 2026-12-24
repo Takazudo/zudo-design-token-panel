@@ -19,6 +19,8 @@ export interface TokenIndexEntry {
   cssVar: string;
   label: string;
   kind: TierValueKind['kind'];
+  /** Unit declared for a `length` or `number` token. */
+  unit?: string;
   default: string | SemanticValue;
   source: TokenSource;
 }
@@ -76,6 +78,7 @@ export function buildTokenIndex(cfg: PanelConfig): TokenIndex {
           cssVar: isPalette ? resolvePaletteCssVar(cluster, itemIndex) : item.cssVar,
           label: item.label,
           kind: item.type.kind,
+          ...('unit' in item.type ? { unit: item.type.unit } : {}),
           default: isSemantic ? (cluster.semanticDefaults[item.id] ?? item.default) : item.default,
           source,
         };

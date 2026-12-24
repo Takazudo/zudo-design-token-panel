@@ -101,11 +101,12 @@ description: 目のアイコンを切り替えて、トークンを使用して�
 
 **CSS 関数を通るトークン** — color・length・number・自動検出された値について、パネルは**2 プローブ差分方式**を使用します。2 つの異なるセンチネル値を順に適用し、プローブ間で計算済みプロパティが異なる要素をマークします。これにより、`calc()` や `color-mix()` でラップされた使用箇所も検出できます。文字列専用のマニフェスト kind では、このような変換を文法上適用できないため、1 回の等価性プローブを使用します。
 
-**トークン型に基づくプロパティ調査** — パネルは、どの CSS プロパティを調べるべきか把握する必要があります。型ヒントは、パネルマニフェストにあるトークンの `type.kind` フィールドから与えられます。公開 kind は `color`、`length`、`number`、`text`、`select`、`cursor`、`content`、`mask-image` です。`text` と `select` の値には、`documentElement` 上で解決された値に基づく内部的な自動検出が使われます。型によって、センチネルと比較する計算済みのロングハンドおよび複合プロパティの一覧が決まります。
+**トークン型に基づくプロパティ調査** — パネルは、どの CSS プロパティを調べるべきか把握する必要があります。型ヒントは、パネルマニフェストにあるトークンの `type.kind` フィールドから与えられます。公開 kind は `color`、`length`、`number`、`text`、`select`、`cursor`、`content`、`mask-image` です。`text` と `select` の値には、`documentElement` 上で解決された値に基づく内部的な自動検出が使われます。`length` と `number` のトークンでは、宣言された単位も使われます。`ms` と `s` では時間のプロパティが対象になり、長さの単位を持つ `number` トークンは `length` トークンと同じように調べられます。型によって、センチネルと比較する計算済みのロングハンドおよび複合プロパティの一覧が決まります。
 
 - `color` — 色のプロパティ（`color`、`background-color`、`border-color` など）と、`box-shadow` のような複合プロパティを調べます。
 - `length` — 寸法のプロパティ（`padding`、`margin`、`width`、`font-size` など）と、`transform` のような複合プロパティを調べます。
 - `number` — 単位なしの数値プロパティ（`opacity`、`line-height`、`z-index` など）を調べます。
+- 単位が `ms` または `s` の `length`／`number` — `transition-duration`、`transition-delay`、`animation-duration`、`animation-delay` を調べます。`transition` や `animation` のショートハンドで指定された場合も対象です。
 - `text` — カスタム識別子のプロパティ（`font-family`、`animation-name`、`transition-property`、`will-change`）を調べます。
 - **自動検出されるイージング／時間値** — `text` または `select` のアイテムは、解決済みの値から自動検出されます。値が内部のプローブ分類に一致すると、タイミング関数や duration／delay のプロパティも対象に含まれます。公開 `TierValueKind` ユニオンに `easing` や `time` という値はありません。
 

@@ -35,8 +35,12 @@ import {
   type HighlightState,
   type HighlightSlotSpec,
 } from './highlight-state';
-import { findElementsUsingToken, HIGHLIGHT_PORTAL_MOUNT_ID } from './find-elements';
-import type { FindElementsResult } from './find-elements';
+import {
+  findElementsUsingToken,
+  HIGHLIGHT_PORTAL_MOUNT_ID,
+  numericProbeKind,
+} from './find-elements';
+import type { FindElementsOptions, FindElementsResult } from './find-elements';
 import type { HighlightOverlayItem } from './highlight-overlay';
 import { HighlightOverlay } from './highlight-overlay';
 import { getPanelConfig, type PanelConfig } from '../config/panel-config';
@@ -50,14 +54,14 @@ import { buildTokenIndex, tokenAddressKey, type TokenAddress, type TokenIndex } 
 // Kind helpers
 // ---------------------------------------------------------------------------
 
-type ProbeKind = 'color' | 'length' | 'number' | 'text' | 'easing' | 'cursor' | 'content' | 'mask-image';
-
-export function tierKindToProbeKind(t: TierValueKind | undefined): ProbeKind | undefined {
+export function tierKindToProbeKind(
+  t: TierValueKind | undefined,
+): FindElementsOptions['kind'] {
   if (!t) return undefined;
   switch (t.kind) {
     case 'color': return 'color';
-    case 'length': return 'length';
-    case 'number': return 'number';
+    case 'length':
+    case 'number': return numericProbeKind(t.kind, t.unit);
     // 'text' is a string-valued catch-all in this repo (ref-tier identifiers,
     // easing functions, font families, animation names, etc.). Fall back to
     // auto-detect so the resolved value picks the right probe ('easing' for

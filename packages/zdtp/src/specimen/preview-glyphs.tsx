@@ -1,11 +1,12 @@
 /** @jsxImportSource @takazudo/zfb/zudo-react */
 import { computed } from '@takazudo/zfb/zudo-react';
 import type { RowContribution } from '../tabs/flat/types';
+import { formatNumericTransformValue, parseNumericTransformValue } from '../utils/numeric-transform';
 import { lengthToPx } from './specimen-values';
 
 function timeToCss(value: string, unit: string | undefined): string {
-  const parsed = parseFloat(value);
-  return Number.isFinite(parsed) ? `${parsed}${unit ?? ''}` : value;
+  const parsed = parseNumericTransformValue(value, unit);
+  return parsed === null ? value : formatNumericTransformValue(parsed);
 }
 
 export function previewGlyphContribution(): RowContribution {
