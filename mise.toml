@@ -2,4 +2,4 @@
 # Keep package.json `engines` / `packageManager` and CI in sync with these pins.
 [tools]
 node = "26.15.0"
-pnpm = "12.29.0"
+pnpm = "12.30.1"

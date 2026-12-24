@@ -118,12 +118,12 @@
     "tailwind-merge": "3.7.3"
   },
   "devDependencies": {
-    "@playwright/test": "^1.60.0",
+    "@playwright/test": "^1.66.1",
     "@types/culori": "^4.0.1",
     "@types/node": "^26.6.12",
     "@vitest/browser-playwright": "4.1.12",
     "jsdom": "^31.3.0",
-    "playwright": "^1.60.0",
+    "playwright": "^1.66.1",
     "typescript": "^6.0.3",
     "vite": "^7.3.8",
     "vitest": "^4.1.12",
