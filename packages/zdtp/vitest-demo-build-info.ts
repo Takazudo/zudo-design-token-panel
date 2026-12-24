@@ -1,0 +1,20 @@
+import path from 'node:path';
+import type { Plugin } from 'vite';
+
+export const GENERATOR_PATH = path.resolve(__dirname, '../../scripts/generate-example-build-info.mjs');
+export const DEMO_BUILD_INFO_PATH = path.resolve(__dirname, '.cache/test/demo-build-info.generated.ts');
+
+const demoConfigDir = path.resolve(__dirname, '../../demos') + path.sep;
+
+export function demoBuildInfoPlugin(): Plugin {
+  return {
+    name: 'zdtp-test-demo-build-info',
+    enforce: 'pre',
+    resolveId(source, importer) {
+      if (source !== './build-info.generated' || !importer) return null;
+      const file = importer.split('?')[0]!;
+      if (!file.startsWith(demoConfigDir) || path.basename(path.dirname(file)) !== 'config') return null;
+      return DEMO_BUILD_INFO_PATH;
+    },
+  };
+}

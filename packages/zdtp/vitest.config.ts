@@ -2,6 +2,7 @@ import path from 'path';
 import { defineConfig, mergeConfig } from 'vitest/config';
 import { playwright } from '@vitest/browser-playwright';
 import viteConfig from './vite.config';
+import { demoBuildInfoPlugin } from './vitest-demo-build-info';
 
 // Node 26.15.0 exposes an experimental global `localStorage` that stays undefined
 // unless `--localstorage-file` is set. That getter is what jsdom would install
@@ -28,6 +29,7 @@ if (!process.env.NODE_OPTIONS?.includes(nodeWebStorageFlag)) {
 export default mergeConfig(
   viteConfig,
   defineConfig({
+    plugins: [demoBuildInfoPlugin()],
     resolve: {
       alias: {
         // Map the package self-reference used by host-adapter.ts's
@@ -39,6 +41,7 @@ export default mergeConfig(
     },
     test: {
       globals: true,
+      globalSetup: ['./vitest-global-setup.ts'],
       projects: [
         {
           extends: true,
