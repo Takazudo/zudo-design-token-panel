@@ -230,8 +230,9 @@ export interface PanelConfig {
    * documented in `state/autoload-state.ts`) writes `${storagePrefix}:autoload`
    * with `'auto'` provenance.
    *
-   * Defaults to `true` (unchanged historical behaviour). The docs site
-   * recipe "Load the panel only for you" (recipes/owner-autoload) names the auto-remember footgun this field addresses: because any visible
+   * Defaults to `true` (unchanged historical behaviour). The docs recipe
+   * "Load the panel only for you" (recipes/owner-autoload) names the
+   * auto-remember footgun this field addresses: because any visible
    * "open panel" trigger arms owner-mode autoload for whoever clicks it, a
    * PUBLIC DOCS SITE that wants a panel button visible to every visitor
    * (not just its owner) cannot use the documented mitigation of hiding the
