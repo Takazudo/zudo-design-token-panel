@@ -53,7 +53,8 @@ function cssImports(source) {
     (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
     node.moduleSpecifier && /\.css(?:[?#]|$)/i.test(node.moduleSpecifier.text));
 }
-const { default: typescript } = await import(join(panel, 'node_modules/typescript/lib/typescript.js'));
+// TypeScript 7 ships no in-process parser, so the panel's TS 6 alias supplies createSourceFile.
+const { default: typescript } = await import(join(panel, 'node_modules/typescript6/lib/typescript.js'));
 try {
   if (!process.argv.includes('--skip-build')) run('pnpm', ['--filter', '@takazudo/zdtp', 'build']);
   run('pnpm', ['--filter', '@takazudo/zdtp', 'pack', '--pack-destination', scratch]);

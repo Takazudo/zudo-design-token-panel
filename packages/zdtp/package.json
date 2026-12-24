@@ -126,7 +126,8 @@
     "jsdom": "^31.3.0",
     "oxlint": "^1.99.0",
     "playwright": "^1.66.1",
-    "typescript": "^6.0.3",
+    "typescript": "^7.1.2",
+    "typescript6": "npm:typescript@^6.0.3",
     "vite": "^7.3.8",
     "vitest": "^5.1.2"
   },

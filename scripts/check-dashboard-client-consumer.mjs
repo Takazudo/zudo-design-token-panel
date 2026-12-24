@@ -44,7 +44,7 @@ try {
     assert.ok(target);
     await readFile(join(installed, typeof target === 'string' ? target : target.import));
   }
-  run(process.execPath, [require.resolve('typescript/bin/tsc'), '-p', 'tsconfig.json'], scratch);
+  run(process.execPath, [join(dirname(require.resolve('typescript/package.json')), 'bin/tsc'), '-p', 'tsconfig.json'], scratch);
   run(process.execPath, [join(scratch, 'node_modules/vite/bin/vite.js'), 'build'], scratch);
   const outputFiles = await readdir(join(scratch, 'dist/assets'));
   const scripts = await Promise.all(outputFiles.filter((file) => file.endsWith('.js')).map((file) => readFile(join(scratch, 'dist/assets', file), 'utf8')));
