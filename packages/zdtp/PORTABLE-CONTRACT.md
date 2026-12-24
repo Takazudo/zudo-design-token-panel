@@ -1336,7 +1336,7 @@ window.zdtp.toggle = () => void | Promise<void>;  // toggle the panel
 
 - **Scope: `show` / `hide` / `toggle` only.** `enableAutoload()` /
   `disableAutoload()` stay on `window[consoleNamespace].*` (§6.4) and the
-  package-root exports (README.md §10) — there is no
+  package-root exports — there is no
   `window.zdtp.enableAutoload`.
 - **`window[consoleNamespace].*` is unaffected.** It stays fully intact as
   the multi-tenant, per-namespace API; `window.zdtp` is sugar for the common

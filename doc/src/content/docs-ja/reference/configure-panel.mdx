@@ -346,6 +346,8 @@ window.dispatchEvent(new CustomEvent('my-custom-event'));
 
 Color／secondary の調整値は、単一の `state-v4` キー内で**（scheme、mode）の identity ごと**に永続化されます。スキームごとにキーが増えることはありません。identity は、シード時にパネルがすでに解決しているアクティブなスキーム名です。`colorMode` のないクラスターは 1 つの一定した identity（1 スロット）に解決され、light／dark のクラスターはそれぞれの側で異なる identity に解決されます。このため、light と dark の調整値は同じエンベロープ内の独立したスロットを占め、もう一方のスキームを経由してラウンドトリップしても、それぞれが**維持**されます。`spacing` / `typography` / `size` / `tabs` の slice は v1〜v3 とまったく同じく、グローバルでキー分けされません。scheme／mode の切り替えによって変更されることはありません。ある identity で color を編集しても、その identity のスロットだけが上書きされ、他のすべての identity のスロットは保存時にもそのまま維持されます。ホストが所有するインラインの `color-scheme`（サイトレベルのテーマ切り替えなど）は、パネルによって消去されることはありません。削除されるのは、パネル自身が適用した `color-scheme` 値だけです。
 
+ホストが `window` に `color-scheme-changed` イベントを dispatch すると（たとえば light／dark 切り替え時）、パネルは直前の identity のインライン color override を消去し、新しくアクティブになった identity の live な color state を再シードします。永続化されたスロットがあればそこから、なければそのスキームのデフォルトから読み込みます。スキーム切り替え時に調整値のキーを自分で削除しないでください。エンベロープにはスキームに依存しない `spacing` / `typography` / `size` の override も含まれています。
+
 ### `legacyIdRenameMap` のマイグレーション
 
 `loadPersistedState` は、パネルをレンダリングする前のマイグレーション処理で `legacyIdRenameMap` を適用します。古い item ID は新しい正規 ID へ移動され、`null` にマップされた ID は完全に削除されるため、古い localStorage エントリが蓄積しません。
@@ -498,7 +500,7 @@ window[consoleNamespace].hideDesignPanel = () => Promise<void>;
 window[consoleNamespace].toggleDesignPanel = () => Promise<void>;
 ```
 
-各ヘルパーはアダプターモジュールを遅延インポートし、対応する同期の公開関数へ転送します。
+各ヘルパーはアダプターモジュールを遅延インポートし、対応する同期の公開関数へ転送します。アダプターは既存の `window[consoleNamespace]` オブジェクトを置き換えずに、そこへヘルパーをマージします。そのため、複数の開発ツールが 1 つの名前空間を共有できます（たとえば別パッケージの `window.myapp.ogpDebug` と `window.myapp.showDesignPanel` の併存）。
 </Tip>
 
 ### 固定名の `window.zdtp` グローバル
@@ -548,6 +550,38 @@ setLifecycleAdapter({
 Astro 以外のホスト（Vite、プレーン HTML、Next.js など）向けにライフサイクルフックを登録します。Astro ホストアダプターは `astro:before-swap` イベントと `astro:page-load` イベントを介してこれらを自動的に接続します。Astro 以外のホストでは、ナビゲーションのたびに `reapplyPersistedOverrides` が実行されるよう、パネルが動的に読み込まれる前に `setLifecycleAdapter` を呼び出す必要があります。
 
 `configurePanel` の後、パネルを初めて表示する前に `setLifecycleAdapter` を呼び出してください。複数回呼び出すと、以前のアダプターを置き換えます。
+
+## カスタムホストからの遅延起動
+
+副作用のない `@takazudo/zdtp/constants` サブパスを使うと、カスタムホストは初期バンドルでトグルリスナーだけを登録し、起動されたときに初めてパネルを取得できます。このサブパスは `DEFAULT_STORAGE_PREFIX`（`'zudo-design-token-panel'`）、`DEFAULT_TOGGLE_EVENT`（`'toggle-design-token-panel'`）、`resolveToggleEventName`、および機械可読な eager-load ゲートのメタデータ（`EAGER_LOAD_GATE_KEY_SUFFIXES`、`EAGER_LOAD_GATE_STATE_FAMILY`）をエクスポートします。
+
+```ts
+import type { PanelConfig } from '@takazudo/zdtp';
+import { resolveToggleEventName } from '@takazudo/zdtp/constants';
+
+export function installLazyPanel(config: PanelConfig): void {
+  const toggleEvent = resolveToggleEventName(config);
+  let loading: Promise<void> | undefined;
+
+  function loadOnToggle(): void {
+    if (loading) return;
+    loading = import('@takazudo/zdtp')
+      .then(({ configurePanel }) => {
+        configurePanel(config);
+        window.removeEventListener(toggleEvent, loadOnToggle);
+        window.dispatchEvent(new CustomEvent(toggleEvent));
+      })
+      .catch((error: unknown) => {
+        loading = undefined;
+        console.error('Failed to load @takazudo/zdtp', error);
+      });
+  }
+
+  window.addEventListener(toggleEvent, loadOnToggle);
+}
+```
+
+`resolveToggleEventName` は、デフォルトのプレフィックスでは config が `toggleEvent` を指定していても従来のデフォルトイベントを維持します。それ以外のプレフィックスでは `toggleEvent` を使い、省略時は `toggle-${storagePrefix}` を導出します。この例は起動だけを扱います。保存済み state の eager-load ゲート（パネルを開く前のリロード時に永続化された override を再適用する処理）は実装していません。完全なホストアダプターでは、`PORTABLE-CONTRACT.md` §6.2 のゲート契約に従って実装してください。
 
 ## `setPanelColorPresets(presets)`
 

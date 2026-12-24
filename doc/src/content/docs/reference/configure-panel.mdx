@@ -356,6 +356,8 @@ uses `-`. This is a historical artifact preserved for storage-key continuity.
 
 Color/secondary tweaks are persisted **per (scheme, mode) identity** inside the single `state-v4` key — there is no per-scheme key fan-out. The identity is the active scheme name the panel already resolves for seeding; a cluster without `colorMode` resolves one constant identity (one slot), while a light/dark cluster resolves a distinct identity per side, so a light tweak and a dark tweak occupy independent slots in the same envelope and each **survives** a round-trip through the other scheme. The `spacing` / `typography` / `size` / `tabs` slices stay global and unkeyed, exactly as in v1–v3 — a scheme/mode toggle never touches them. Editing color under one identity only ever overwrites that identity's slot; every other identity's slot is preserved untouched on save. A host-owned inline `color-scheme` (e.g. a site-level theme toggle) is never cleared by the panel — only a `color-scheme` value the panel itself applied is ever removed.
 
+When the host dispatches a `color-scheme-changed` event on `window` (for example from its light/dark toggle), the panel clears the previous identity's inline color overrides and re-seeds the live color state for the newly active identity: from its persisted slot when one exists, otherwise from that scheme's defaults. Do not delete the tweak keys yourself on a scheme toggle; the envelope also holds the scheme-independent `spacing` / `typography` / `size` overrides.
+
 ### `legacyIdRenameMap` migration
 
 `loadPersistedState` applies `legacyIdRenameMap` during the migration pass before the panel renders. Old item ids are moved to their new canonical ids; ids mapped to `null` are dropped entirely so stale localStorage entries don't accumulate.
@@ -512,7 +514,7 @@ window[consoleNamespace].hideDesignPanel = () => Promise<void>;
 window[consoleNamespace].toggleDesignPanel = () => Promise<void>;
 ```
 
-Each helper lazy-imports the adapter module and forwards to its corresponding synchronous public function.
+Each helper lazy-imports the adapter module and forwards to its corresponding synchronous public function. The adapter merges these helpers into an existing `window[consoleNamespace]` object instead of replacing it, so several dev tools can share one namespace (for example `window.myapp.ogpDebug` from another package next to `window.myapp.showDesignPanel`).
 </Tip>
 
 ### The fixed-name `window.zdtp` global
@@ -562,6 +564,38 @@ setLifecycleAdapter({
 Registers lifecycle hooks for non-Astro hosts (Vite, plain HTML, Next.js, etc.). The Astro host-adapter wires these automatically via `astro:before-swap` and `astro:page-load` events; non-Astro hosts must call `setLifecycleAdapter` before the panel dynamically loads to ensure `reapplyPersistedOverrides` fires on each navigation.
 
 Call `setLifecycleAdapter` after `configurePanel` and before the panel is first shown. Calling it more than once replaces the previous adapter.
+
+## Lazy activation from a custom host
+
+The side-effect-free `@takazudo/zdtp/constants` subpath lets a custom host register the toggle listener in its initial bundle and fetch the panel only when it is activated. It exports `DEFAULT_STORAGE_PREFIX` (`'zudo-design-token-panel'`), `DEFAULT_TOGGLE_EVENT` (`'toggle-design-token-panel'`), `resolveToggleEventName`, and the machine-readable eager-load gate metadata (`EAGER_LOAD_GATE_KEY_SUFFIXES`, `EAGER_LOAD_GATE_STATE_FAMILY`).
+
+```ts
+import type { PanelConfig } from '@takazudo/zdtp';
+import { resolveToggleEventName } from '@takazudo/zdtp/constants';
+
+export function installLazyPanel(config: PanelConfig): void {
+  const toggleEvent = resolveToggleEventName(config);
+  let loading: Promise<void> | undefined;
+
+  function loadOnToggle(): void {
+    if (loading) return;
+    loading = import('@takazudo/zdtp')
+      .then(({ configurePanel }) => {
+        configurePanel(config);
+        window.removeEventListener(toggleEvent, loadOnToggle);
+        window.dispatchEvent(new CustomEvent(toggleEvent));
+      })
+      .catch((error: unknown) => {
+        loading = undefined;
+        console.error('Failed to load @takazudo/zdtp', error);
+      });
+  }
+
+  window.addEventListener(toggleEvent, loadOnToggle);
+}
+```
+
+`resolveToggleEventName` keeps the historical default event for the default prefix, even when the config supplies `toggleEvent`; any other prefix uses its `toggleEvent`, or `toggle-${storagePrefix}` when it is omitted. This example only handles activation. It does not implement the saved-state eager-load gate (re-applying persisted overrides on a reload before the panel is opened); a complete host adapter must, following the gate contract in `PORTABLE-CONTRACT.md` §6.2.
 
 ## `setPanelColorPresets(presets)`
 
