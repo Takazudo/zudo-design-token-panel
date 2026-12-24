@@ -19,6 +19,10 @@ that is not present in the mounted panel is shown for transparency but cannot be
 selected. Unknown token keys inside a selected known tab are reported and
 skipped by the loader.
 
+In every tab except `color`, the loader reads each map, whatever its key. The
+CSS variable alone decides which token an entry belongs to, so `font.raw` and
+`font.semantic` load the same way.
+
 The loader scopes the document before deserializing it. Unselected tabs do not
 produce warnings and keep their current state. This makes it safe to load one
 tab from a document exported by a larger panel.
@@ -58,6 +62,22 @@ mounted instance's current state and configuration to `deserialize()`, so tab
 scope, one-side preservation, and merge behavior apply to the panel the user is
 operating. After the user chooses the scope and options, **Load** performs the
 deserialization and commits the resulting state.
+
+## Read the result
+
+After **Load**, the modal says how many entries it applied in each selected tab,
+and lists everything that it skipped or could not resolve: unknown or read-only
+tokens, values that a token cannot hold, maps that are not part of the format,
+and tabs that this panel does not have. When it cannot use any entry, it says so
+and leaves the panel unchanged, also with `replace`.
+
+In a tier with `referencesTier`, an entry names the token that it points at. The
+export writes the item id of that token, and an import also accepts
+`var(--css-variable-of-that-token)`. A value that names no token of the
+referenced tier is listed as skipped.
+
+`deserialize()` returns the same report: `applied` holds the selected tabs of the
+document with their entry counts, next to `unknownTokens` and `warnings`.
 
 The export/import schema and diff rules are described in the
 [Apply pipeline reference](./apply-pipeline.mdx). The manifest shape for direct

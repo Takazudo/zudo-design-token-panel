@@ -1406,6 +1406,10 @@ describe('deserialize — scoped modes and strategy', () => {
           'retired-tab': current.tabs!['retired-tab'],
         },
       }),
+      applied: [
+        { id: 'color', entries: 4 }, { id: 'ui-color', entries: 2 },
+        { id: 'spacing', entries: 1 }, { id: 'size', entries: 1 },
+      ],
       unknownTokens: [], warnings: [],
     });
     expect(doc).toEqual(originalDoc);
@@ -1425,6 +1429,7 @@ describe('deserialize — scoped modes and strategy', () => {
     }, { tabs: ['spacing'], strategy, current }, MODE_CONFIG);
     expect(state).toEqual({
       state: { ...current, spacing: strategy === 'merge' ? { 'hsp-md': '12px', 'vsp-sm': '22px' } : { 'hsp-md': '12px' } },
+      applied: [{ id: 'spacing', entries: 1 }],
       unknownTokens: [], warnings: [],
     });
   });
@@ -1465,10 +1470,12 @@ describe('deserialize — scoped modes and strategy', () => {
   it('tabs: [] returns the current instance exactly or an empty/default state', () => {
     const current = scopedCurrent();
     const doc = { $schema: SCHEMA_V3, tabs: { spacing: { raw: { '--unknown': 42 } } } };
-    expect(deserialize(doc, { tabs: [], current }, MODE_CONFIG)).toEqual({ state: current, warnings: [], unknownTokens: [] });
+    expect(deserialize(doc, { tabs: [], current }, MODE_CONFIG)).toEqual({
+      state: current, applied: [], warnings: [], unknownTokens: [],
+    });
     expect(deserialize(doc, { tabs: [], current }, MODE_CONFIG).state).toBe(current);
     expect(deserialize(doc, { tabs: [], colorDefaults: COLOR_BASELINE }, MODE_CONFIG)).toEqual({
-      state: makeState(), warnings: [], unknownTokens: [],
+      state: makeState(), applied: [], warnings: [], unknownTokens: [],
     });
     expect(() => deserialize({ $schema: 'bad' }, { tabs: [], current }, MODE_CONFIG)).toThrow(DesignTokenSchemaError);
   });
@@ -1556,6 +1563,31 @@ describe('deserialize — scoped modes and strategy', () => {
     }, cfg).state.tabs).toEqual({ 'reference-tab': { semantic: { use: 'light-dark(var(--ref-base), #0000ff)' } } });
   });
 
+  it('keeps the side that the page shows when a reference row names no target', () => {
+    const item = (id: string, value: string) => ({
+      id, cssVar: `--ref-${id}`, label: id, default: value, type: { kind: 'text' as const },
+    });
+    const cfg: PanelConfig = {
+      ...MODE_CONFIG,
+      tabs: [...MODE_CONFIG.tabs, {
+        id: 'reference-tab', label: 'References', tiers: [
+          { id: 'raw', label: 'Raw', items: [item('first', 'red'), item('second', 'blue')] },
+          { id: 'semantic', label: 'Semantic', referencesTier: 'raw', items: [
+            item('stale-override', 'second'), item('stale-default', 'retired'),
+          ] },
+        ],
+      }],
+    };
+    const current = makeState({ tabs: { 'reference-tab': { semantic: { 'stale-override': 'retired' } } } });
+    const raw = { '--ref-stale-override': 'light-dark(red, blue)', '--ref-stale-default': 'light-dark(red, blue)' };
+    expect(deserialize({ $schema: SCHEMA_V3, tabs: { 'reference-tab': { raw } } }, {
+      current, modeSides: 'light-only',
+    }, cfg).state.tabs).toEqual({ 'reference-tab': { semantic: {
+      'stale-override': 'light-dark(red, var(--ref-second))',
+      'stale-default': 'light-dark(red, var(--ref-first))',
+    } } });
+  });
+
   it.each([SCHEMA_V1, SCHEMA_V2, SCHEMA_V3])('applies raw side mapping and merge under %s', ($schema) => {
     const current = scopedCurrent();
     current.typography['text-base'] = CURRENT_CSS;
@@ -1587,6 +1619,52 @@ describe('deserialize — scoped modes and strategy', () => {
       current, tabs: ['foreign'], modeSides: 'swap',
     }, MODE_CONFIG).state).toBe(current);
   });
+});
+
+describe('deserialize — reference tiers', () => {
+  const item = (id: string, value: string) => ({
+    id, cssVar: `--${id}`, label: id, default: value, type: { kind: 'text' as const },
+  });
+  const cfg: PanelConfig = {
+    ...FIXTURE_PANEL_CONFIG,
+    tabs: [...FIXTURE_TABS, {
+      id: 'easing', label: 'Easing', tiers: [
+        { id: 'raw', label: 'Raw', items: [item('ease-in', 'ease'), item('ease-out', 'linear')] },
+        { id: 'semantic', label: 'Semantic', referencesTier: 'raw', items: [
+          item('tab-open', 'ease-in'), item('tab-close', 'retired'),
+        ] },
+      ],
+    }],
+  };
+  const load = (raw: Record<string, string>, opts?: DeserializeOptions) =>
+    deserialize({ $schema: SCHEMA_V2, tabs: { easing: { raw } } }, opts, cfg);
+
+  it.each(['ease-out', 'var(--ease-out)', '  VAR( --ease-out )  '])('stores %j as the id of the item it names', (value) => {
+    expect(load({ '--tab-open': value })).toMatchObject({
+      state: { tabs: { easing: { semantic: { 'tab-open': 'ease-out' } } } },
+      applied: [{ id: 'easing', entries: 1 }],
+      warnings: [],
+    });
+  });
+
+  it('takes the manifest default and a light-dark() pair as they are', () => {
+    const semantic = { 'tab-close': 'retired', 'tab-open': IMPORT_CSS };
+    expect(load({ '--tab-close': 'retired', '--tab-open': IMPORT_CSS })).toMatchObject({
+      state: { tabs: { easing: { semantic } } }, warnings: [],
+    });
+  });
+
+  it.each(['--ease-out', 'var(--tab-close)', 'var(--ease-out, linear)', 'linear'])(
+    'reports %j, which names no target, and keeps the current reference in a merge', (value) => {
+      const current = makeState({ tabs: { easing: { semantic: { 'tab-open': 'ease-out' } } } });
+      const result = load({ '--tab-open': value }, { current, strategy: 'merge' });
+      expect(result.state).toEqual(current);
+      expect(result.applied).toEqual([{ id: 'easing', entries: 0 }]);
+      expect(result.warnings).toEqual([
+        `easing.raw.--tab-open has value ${JSON.stringify(value)}, which names no token of the "raw" tier; ignored.`,
+      ]);
+    },
+  );
 });
 
 describe('analyzeDesignTokenJson', () => {
@@ -1676,7 +1754,7 @@ describe('analyzeDesignTokenJson', () => {
   });
 });
 
-describe('scoped analysis/import — readonly color rows', () => {
+describe('scoped analysis/import — readonly color rows and skipped entries', () => {
   const cfg: PanelConfig = {
     ...FIXTURE_PANEL_CONFIG,
     tabs: FIXTURE_TABS.map((tab) => tab.id !== 'color' ? tab : {
@@ -1708,6 +1786,86 @@ describe('scoped analysis/import — readonly color rows', () => {
     expect(deserialize(doc, { tabs: ['color'], modeSides: 'swap', colorDefaults: COLOR_BASELINE }, cfg).state).toEqual(
       makeState({ color: expected }),
     );
+  });
+
+  it.each([SCHEMA_V2, SCHEMA_V3])('%s counts every applied entry and names every other one', ($schema) => {
+    const result = deserialize({
+      $schema,
+      tabs: {
+        spacing: { raw: { '--zd-spacing-hgap-md': '12px', '--zd-spacing-vgap-sm': '', '--unknown': '1px' } },
+        color: {
+          raw: { '--fixture-p3': '#333333' },
+          palette: { '--fixture-p0': '#000000', '--fixture-p1': '#123456', '--fixture-p2': 2, '--unknown-p': '#fff' },
+          semantic: {
+            '--fixture-semantic-accent': 3, '--fixture-semantic-active': 'red',
+            '--fixture-semantic-muted': 4, '--unknown-semantic': 1,
+          },
+        },
+        font: { semantic: { '--zd-font-base-size': '2rem' } },
+        size: [],
+        foreign: { raw: { '--foreign': '1px' } },
+      },
+    }, { colorDefaults: COLOR_BASELINE }, cfg);
+    const color = cloneBaseline();
+    color.palette[1] = '#123456';
+    color.semanticMappings.muted = 4;
+    expect(result).toEqual({
+      state: makeState({ color, spacing: { 'hsp-md': '12px' }, typography: { 'text-base': '2rem' } }),
+      applied: [
+        { id: 'spacing', entries: 1 }, { id: 'color', entries: 2 },
+        { id: 'font', entries: 1 }, { id: 'size', entries: 0 },
+      ],
+      unknownTokens: ['--unknown'],
+      warnings: [
+        'color.raw is neither "palette" nor "semantic"; ignored.',
+        'color.palette.--fixture-p0 is read-only; skipped.',
+        'color.palette.--fixture-p2 is not a string; kept baseline.',
+        'color.palette: unknown cssVar "--unknown-p"; skipped.',
+        'color.semantic.--fixture-semantic-accent is read-only; skipped.',
+        `color.semantic.--fixture-semantic-active has ${$schema === SCHEMA_V2 ? 'non-number' : 'unsupported'} value "red"; kept baseline.`,
+        'color.semantic: unknown cssVar "--unknown-semantic"; skipped.',
+        'spacing.raw.--zd-spacing-vgap-sm is not a non-empty string; ignored.',
+        'size is not an object; ignored.',
+      ],
+    });
+  });
+
+  it('v1 counts every applied entry and names every other one', () => {
+    const palette = [...PALETTE_BASELINE];
+    palette[0] = '#abcdef';
+    palette[1] = '#123456';
+    const result = deserialize({
+      $schema: SCHEMA_V1,
+      color: {
+        palette,
+        base: { bg: 4, fg: 'red', border: 1 },
+        semantic: { accent: 3, active: 'red', muted: 4 },
+        shikiTheme: 'nord',
+      },
+      spacing: { '--zd-spacing-hgap-md': '12px', '--unknown': '1px' },
+      typography: { '--zd-font-base-size': '' },
+      size: 'none',
+    }, { colorDefaults: COLOR_BASELINE }, cfg);
+    const color = { ...cloneBaseline(), background: 4, shikiTheme: 'nord' };
+    color.palette[1] = '#123456';
+    color.semanticMappings.muted = 4;
+    expect(result).toEqual({
+      state: makeState({ color, spacing: { 'hsp-md': '12px' } }),
+      applied: [
+        { id: 'color', entries: 18 }, { id: 'spacing', entries: 1 },
+        { id: 'font', entries: 0 }, { id: 'size', entries: 0 },
+      ],
+      unknownTokens: ['--unknown'],
+      warnings: [
+        'color.palette.--fixture-p0 is read-only; skipped.',
+        'color.base.fg is not a number; kept baseline.',
+        'color.base: unknown role "border"; skipped.',
+        'color.semantic.accent is read-only; skipped.',
+        'color.semantic.active has unsupported value "red"; kept baseline.',
+        'typography.--zd-font-base-size is not a non-empty string; ignored.',
+        'size is not an object; ignored.',
+      ],
+    });
   });
 
   it('v1 drops unknown semantic keys that analysis reports', () => {

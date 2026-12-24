@@ -6,6 +6,7 @@ import { act, cleanupZr, renderZr } from '../zr/test-utils';
 import { ImportModal } from '../import-modal';
 import type { ColorTweakState, TweakState } from '../state/tweak-state';
 import { __resetPanelConfigForTests } from '../config/panel-config';
+import type { TabConfig } from '../tokens/tier-model';
 import { FIXTURE_CLUSTER, FIXTURE_TABS, installFixturePanelConfig } from './_test-helpers';
 import { SCHEMA_V3 } from '../utils/design-token-serde';
 
@@ -105,6 +106,7 @@ beforeEach(() => {
     this.removeAttribute('open');
     this.dispatchEvent(new Event('close'));
   };
+  Element.prototype.scrollIntoView = vi.fn();
 });
 
 afterEach(() => {
@@ -232,5 +234,107 @@ describe('ImportModal scoped loading', () => {
     expect(container.textContent).toContain('--unknown');
     expect(container.textContent).toContain('not in this panel');
     expect(tabCheckbox('foreign').disabled).toBe(true);
+  });
+});
+
+describe('ImportModal load result', () => {
+  const EASING: TabConfig = {
+    id: 'easing', label: 'Easing', tiers: [{ id: 'raw', label: 'Raw', items: [
+      { id: 'ease-in', cssVar: '--ease-in', label: 'In', default: 'ease', type: { kind: 'text' } },
+    ] }],
+  };
+  const note = () => container.querySelector('[role="status"], [role="alert"]');
+  const skippedRows = () => {
+    const heading = [...container.querySelectorAll('[role="heading"]')]
+      .find((node) => node.textContent?.trim() === 'Skipped or unresolved');
+    return [...(heading?.nextElementSibling?.children ?? [])].map((row) => row.textContent);
+  };
+
+  beforeEach(() => {
+    installFixturePanelConfig({ tabs: [...FIXTURE_TABS, EASING] });
+    vi.spyOn(console, 'groupCollapsed').mockImplementation(() => undefined);
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  });
+
+  it('names the tabs it applied and lists every other entry', () => {
+    const onLoad = mount();
+    setJson(modalText({
+      easing: { raw: { '--ease-in': 'linear' } },
+      spacing: { raw: { '--zd-spacing-hgap-md': '24px', '--zd-spacing-vgap-sm': 4, '--nope': '1px' } },
+      size: { raw: { '--nope': '1px' } },
+      foreign: { raw: { '--foreign': '1px' } },
+    }));
+    analyze();
+    loadByKeyboard();
+
+    expect(onLoad.mock.calls[0][0]).toMatchObject({
+      spacing: { 'hsp-md': '24px' }, tabs: { easing: { raw: { 'ease-in': 'linear' } } },
+    });
+    expect(note()?.getAttribute('role')).toBe('status');
+    expect(note()?.textContent).toBe(
+      'Loaded. Applied 2 entries: Easing 1, Spacing 1, Size 0. Skipped or unresolved entries are listed below.',
+    );
+    expect(skippedRows()).toEqual([
+      '--nope: unknown or read-only token; skipped.',
+      'spacing.raw.--zd-spacing-vgap-sm is not a non-empty string; ignored.',
+      'foreign (1 entry): not a tab of this panel; skipped.',
+    ]);
+
+    setJson(modalText({}));
+    expect(skippedRows()).toEqual([]);
+  });
+
+  it('loads every map of a tab and says so without a list', () => {
+    const onLoad = mount();
+    setJson(modalText({ font: { semantic: { '--zd-font-base-size': '2rem' } } }));
+    analyze();
+    loadByKeyboard();
+
+    expect(onLoad.mock.calls[0][0].typography).toEqual({ 'text-base': '2rem' });
+    expect(note()?.textContent).toBe('Loaded. Applied 1 entry: Font 1.');
+    expect(container.textContent).not.toContain('Skipped or unresolved');
+  });
+
+  it.each(['replace', 'merge'])('%s keeps the current overrides when no entry can be used', (strategy) => {
+    const onLoad = mount(makeState({ spacing: { 'hsp-md': '10px' } }));
+    setJson(modalText({ spacing: { raw: { '--nope': '1px' } } }));
+    analyze();
+    act(() => {
+      modeRadio(strategy).click();
+    });
+    loadByKeyboard();
+
+    expect(onLoad).not.toHaveBeenCalled();
+    expect(note()?.getAttribute('role')).toBe('alert');
+    expect(note()?.textContent).toBe(
+      'Nothing applied, the panel is unchanged. The reasons are listed below.',
+    );
+    expect(skippedRows()).toEqual(['--nope: unknown or read-only token; skipped.']);
+  });
+
+  it('scrolls the result into view, because Load sits below the analysis', () => {
+    const frames: FrameRequestCallback[] = [];
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((run) => frames.push(run));
+    mount();
+    setJson(modalText({ font: { raw: { '--zd-font-base-size': '2rem' } } }));
+    analyze();
+    loadByKeyboard();
+    frames.forEach((run) => run(0));
+
+    const scroll = vi.mocked(Element.prototype.scrollIntoView).mock;
+    expect(scroll.calls).toEqual([[{ block: 'nearest' }]]);
+    expect(scroll.contexts).toEqual([note()]);
+  });
+
+  it('says so when the selected tabs have no entries', () => {
+    const onLoad = mount();
+    setJson(modalText({}));
+    analyze();
+    loadByKeyboard();
+
+    expect(onLoad).not.toHaveBeenCalled();
+    expect(note()?.textContent).toBe(
+      'Nothing applied, the panel is unchanged. The selected tabs contain no entries to load.',
+    );
   });
 });

@@ -17,9 +17,10 @@
  *
  * For a literal tier (no referencesTier) the value is the CSS string to emit.
  * For a reference tier (referencesTier is set) the value is the id of a target
- * item in the named tier.
+ * item in the named tier, or a complete `light-dark()` pair, which is a literal.
  */
 
+import { splitLightDark } from '../tokens/mode-dependence';
 import type { TabConfig, TierConfig, TierItem } from '../tokens/tier-model';
 
 export type TabOverrides = Readonly<Record<string, Readonly<Record<string, string>>>>;
@@ -71,6 +72,7 @@ function findItem(tier: TierConfig, itemId: string): TierItem | undefined {
  *   The override value is interpreted as an item id in the referenced tier.
  *   Returns { kind: 'ref', targetCssVar } pointing at the referenced item's
  *   cssVar so callers can emit `var(--targetCssVar)`.
+ *   A complete `light-dark()` pair, as a mode row stores it, is a literal.
  *
  * Pill semantics:
  *   When a literal-tier item has a `pill` spec and the override value equals
@@ -114,13 +116,16 @@ export function resolveTierItemValue(
   const tierOverrides = overrides[tierId];
   const overrideValue = tierOverrides?.[itemId];
 
-  // An explicit manifest pair is a literal even on a reference tier. Stored
-  // overrides keep their existing literal / reference semantics and win.
+  // An explicit manifest pair is a literal even on a reference tier, and so is
+  // a stored pair. Other overrides keep the semantics of their tier and win.
   if (overrideValue === undefined && item.modes !== undefined) {
     return {
       kind: 'literal',
       value: `light-dark(${item.modes.light}, ${item.modes.dark})`,
     };
+  }
+  if (overrideValue !== undefined && splitLightDark(overrideValue)) {
+    return { kind: 'literal', value: overrideValue };
   }
 
   // -------------------------------------------------------------------------
