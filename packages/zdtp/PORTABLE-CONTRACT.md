@@ -288,7 +288,7 @@ derives the keys at runtime from this single base.
 
 | Logical key | Derivation                  | Owner                | Purpose                                                                                                                                                      |
 | ----------- | --------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `state-v4`  | `${storagePrefix}-state-v4` | tweak-state          | Current unified envelope. `color` (and optional `secondary`) is keyed by active scheme/mode identity; global `tabs`, `spacing`, `typography`, and `size` slices remain unkeyed. |
+| `state-v4`  | `${storagePrefix}-state-v4` | tweak-state          | Current unified envelope. `color` and the optional `secondary` are keyed by the scheme/mode identity of their own cluster; global `tabs`, `spacing`, `typography`, and `size` slices remain unkeyed. |
 | `state-v3`  | `${storagePrefix}-state-v3` | tweak-state (legacy) | Retained downgrade-compatible envelope with a flat, single-slot `color` (plus global `tabs`, `spacing`, `typography`, and `size`). The selected v3 state is copied into v4; this key is not deleted by the v4 migration. |
 | `state-v2`  | `${storagePrefix}-state-v2` | tweak-state (legacy) | Pre-v3 unified envelope (color + spacing + typography + size). When selected, it is written to `state-v3` and the v2 key is deleted, then the result is copied into v4. |
 | `state-v1`  | `${storagePrefix}-state`    | tweak-state (legacy) | Pre-v2 flat-state format (Color-only). When selected, it is written to `state-v3` and the v1 key is deleted, then the result is copied into v4. |
@@ -301,8 +301,8 @@ derives the keys at runtime from this single base.
 | `density`   | `${storagePrefix}-density`  | panel                | Tab-grid density preference (`0`, `1`, or `2`).                                                                                                             |
 | `ghost`     | `${storagePrefix}-ghost`    | shell                | Ghost-when-idle preference (`'1'` when enabled).                                                                                                            |
 | `specimen`  | `${storagePrefix}-specimen` | specimen              | Font specimen toolbar JSON: `{ text, preset, overridden, width }`; width is clamped to 240–720.                                                          |
-| `snapshot-a` | `${storagePrefix}-snapshot-a` | snapshots            | Persisted A snapshot: `{ state, identity, savedAt, edits }`.                                                                                               |
-| `snapshot-b` | `${storagePrefix}-snapshot-b` | snapshots            | Persisted B snapshot: `{ state, identity, savedAt, edits }`.                                                                                               |
+| `snapshot-a` | `${storagePrefix}-snapshot-a` | snapshots            | Persisted A snapshot: `{ state, identity, secondaryIdentity, savedAt, edits }`.                                                                            |
+| `snapshot-b` | `${storagePrefix}-snapshot-b` | snapshots            | Persisted B snapshot: `{ state, identity, secondaryIdentity, savedAt, edits }`.                                                                            |
 | `last-applied` | `${storagePrefix}-last-applied` | apply              | Flat comparison baseline; a successful apply resets it to `{}` while unconfirmed overrides remain in live state.                                             |
 | `visible`   | `${storagePrefix}:visible`  | adapter              | Adapter-level visibility-intent flag, owned by the lazy-load gate (§6).                                                                                      |
 | `autoload`  | `${storagePrefix}:autoload` | autoload-state       | Owner-mode autoload flag. `'1'` (explicit, set by `enableAutoload()`) or `'auto'` (auto-remembered, set by opening the panel — see §6.2) both mean "load the panel bundle eagerly and mount CLOSED on every page load." `enableAutoload()` / `disableAutoload()` manage the explicit value; `disableAutoload()` clears either. See §6.2. |
@@ -363,17 +363,18 @@ shared readable-suffix registry in the same change.
 ### Current `state-v4` envelope
 
 The current persisted envelope is stored under one `${storagePrefix}-state-v4`
-key. Its color slices are keyed by the active scheme/mode identity, while the
+key. Its color slices hold one slot per scheme/mode identity, while the
 non-color slices are global and unkeyed:
 
 ```jsonc
 {
+  "revision": 2,
   "color": {
     "Default Light": { "palette": [], "semanticMappings": {} /* ... */ },
     "Default Dark": { "palette": [], "semanticMappings": {} /* ... */ }
   },
   "secondary": {
-    "Default Light": { "palette": [], "semanticMappings": {} /* ... */ }
+    "Accent Light": { "palette": [], "semanticMappings": {} /* ... */ }
   },
   "tabs": { "my-custom-tab": { "tier-id": { "item-id": "value" } } },
   "spacing": { "item-id": "value" },
@@ -382,15 +383,26 @@ non-color slices are global and unkeyed:
 }
 ```
 
-`secondary` is optional and, when present, uses the same identity keys as the
-primary `color` map. On load, the active identity's color and secondary slots
-are selected. If that identity has no color slot yet, color is seeded from the
-active scheme's defaults; the global `tabs`, `spacing`, `typography`, and `size`
-slices still load. A save replaces only the active identity's color/secondary
-slots and preserves every other identity slot by merge, so editing one scheme
-cannot overwrite another scheme's tweaks. A stored slot counts as an override,
-even when it holds default values, so Revert all removes the active identity's
+`secondary` is optional. Each of the two maps uses the identities of its own
+cluster, so a light/dark pair on one cluster does not switch the other. A
+secondary cluster with neither `colorSchemes` nor a `colorMode` pair has no
+scheme of its own, and its slots use the primary's identities.
+
+On load, the slot of each cluster's active identity is selected. A cluster
+without such a slot starts from its own colors (§4.3); the global `tabs`,
+`spacing`, `typography`, and `size` slices still load. A save replaces only the
+active slot of each cluster and preserves every other slot by merge, so editing
+one scheme cannot overwrite another scheme's tweaks. A stored slot counts as an
+override, even when it holds default values, so Revert all removes the active
 slots instead of saving defaults there (§3.8).
+
+An envelope without `revision` was written by 0.11.x or older. It is converted
+when it is read (§8.3).
+
+An A/B snapshot records the identity of each cluster (`identity` and
+`secondaryIdentity`), and a restore skips the colors of a cluster whose active
+identity is another one. Without `secondaryIdentity`, as 0.11.x saved it,
+`identity` applies to both clusters.
 
 ### 2.1 Default first-open geometry
 
@@ -736,9 +748,9 @@ and token envelope are separate storage concerns.
 
 Reset and Revert all return to the manifest defaults and remove saved
 overrides. Reset removes the token state of every color scheme, including the
-legacy v1–v3 keys. Revert all removes what the footer counts: the active
-identity's `color` and `secondary` slots, and the global `spacing`,
-`typography`, `size`, and `tabs` slices. The slots of other identities stay.
+legacy v1–v3 keys. Revert all removes what the footer counts: the active slot
+of each color cluster, and the global `spacing`, `typography`, `size`, and
+`tabs` slices. The slots of other identities stay.
 When no slot is left, Revert all removes the keys the way Reset does. The
 history entry keeps the removed slots, so undo restores the saved colors of
 every scheme and redo removes them again. Undo also keeps the slots that were
@@ -791,21 +803,25 @@ export interface ColorClusterExtras {
   defaultShikiTheme: string;
   /**
    * Color-scheme registry. Keyed by display name (`"Default Dark"`, etc.).
-   * Pass `{}` for clusters that don't use schemes.
+   * Pass `{}` for clusters that don't use schemes. They start from their
+   * palette items (§4.3).
    */
   colorSchemes: Record<string, ColorScheme>;
   /**
    * Panel-level scheme settings. Drives `getActiveSchemeName` / `initColorFromScheme`.
    */
   panelSettings: {
-    /** Scheme name to seed state from when `colorMode` is `false`. */
+    /**
+     * Name of the scheme to start from when `colorMode` is `false`, or when
+     * `data-theme` on `<html>` is neither `light` nor `dark`.
+     */
     colorScheme: string;
     /**
-     * Optional light/dark pairing. When set to an object, the panel honours
-     * `document.documentElement[data-theme]` and switches schemes accordingly
-     * on init. Set to `false` to disable scheme-to-`data-theme` binding; this
-     * does not disable per-mode literal editing or emitted `light-dark(...)`
-     * values.
+     * Optional light/dark pairing. When set to an object, the cluster follows
+     * `data-theme` on `<html>`: at init, and whenever the host dispatches
+     * `color-scheme-changed`. Set to `false` to disable scheme-to-`data-theme`
+     * binding; this does not disable per-mode literal editing or emitted
+     * `light-dark(...)` values.
     */
     colorMode: false | { defaultMode: 'light' | 'dark'; lightScheme: string; darkScheme: string };
   };
@@ -857,6 +873,20 @@ The package supports a primary color cluster and an optional secondary cluster.
 
 Both tabs follow the same render / apply / clear contract, scoped to their
 respective palette and semantic vocabulary.
+
+Each cluster has its own active scheme, and `colorMode` on one of them does not
+affect the other. Each starts from its own colors: a palette item with `modes`
+from its light/dark pair, and every other item from the first of these that
+exists:
+
+1. The entry in the palette of the cluster's active scheme.
+2. The item's `default`, exactly as written.
+3. A generated gray, only for an item with an empty `default`.
+
+These colors are the baseline for the "changed" state of a row, for Revert, and
+for the Apply diff (§5.1). The first edit on any tab writes the colors of both
+clusters as inline CSS variables, so hosts keep the manifest equal to the
+stylesheet.
 
 ### 4.4 Host-supplied scheme presets — `colorPresets`
 
@@ -934,7 +964,8 @@ an empty flat override or one equal to its manifest default is omitted;
 semantic role aliases and palette indices compare by their resolved palette
 slot, while literal and ref mappings compare structurally. Palette slots use
 the active color-identity baseline. The Apply payload may also contain a
-secondary color cluster, diffed against that cluster's configured defaults.
+secondary color cluster, diffed against the colors which that cluster starts
+with under its own active scheme (§4.3).
 
 **Request**
 
@@ -1626,17 +1657,32 @@ precedence and deletion rules are explicit:
 
 | Storage condition | Selection / migration action | Key-retention result |
 | ----------------- | ---------------------------- | --------------------- |
-| Valid `${storagePrefix}-state-v4` (v4) | Select the active identity's `color` and optional `secondary` slots; load global `tabs`, `spacing`, `typography`, and `size`. | v4 wins; no legacy key is touched. |
+| Valid `${storagePrefix}-state-v4` (v4) | Select the active slot of each color cluster; load global `tabs`, `spacing`, `typography`, and `size`. | v4 wins; no legacy key is touched. |
 | v4 key absent or invalid | Fall through and inspect the legacy keys in order. | No deletion is caused by the v4 probe. |
-| Valid `${storagePrefix}-state-v3` (v3) | Use v3; do not inspect, rewrite, or delete lower legacy keys. | Copy the resulting state into v4 under the active identity; retain v3 for downgrade compatibility. |
+| Valid `${storagePrefix}-state-v3` (v3) | Use v3; do not inspect, rewrite, or delete lower legacy keys. | Copy the resulting state into v4 under the active identity of each color cluster; retain v3 for downgrade compatibility. |
 | Valid `${storagePrefix}-state-v2` (v2), with no valid v3 | Parse v2 and write the resulting flat state to v3. | Delete v2, then copy the resulting v3 state into v4; retain v3 for downgrade compatibility. |
 | Valid `${storagePrefix}-state` (v1), with no valid v3 or v2 | Lift the flat Color-only state into the unified state and write it to v3. | Delete v1, then copy the resulting v3 state into v4; retain v3 for downgrade compatibility. |
 
 Thus a v3 key wins over v2 and v1, and a v4 migration never removes v3. The
 selected or newly written v3 state is always filed into the v4 envelope under
-the identity active at that moment. Subsequent loads read v4 first; a
+the identities active at that moment. Subsequent loads read v4 first; a
 downgrade can still read the retained v3 envelope. Malformed legacy values are
 skipped in the same order so the next lower legacy key can be considered.
+
+A v4 envelope without `revision`, and every state from the legacy chain, holds
+colors the way 0.11.x and older saved them. They are converted while reading,
+and the next save stores the result:
+
+- Those releases filed the `secondary` slots under the primary's scheme names.
+  The slot that was used under a `data-theme` value goes to the scheme that the
+  secondary cluster uses under the same value. When two slots meet in one
+  scheme, the one of the active theme is kept.
+- Those releases started the secondary cluster, and a primary cluster without
+  schemes, from a generated gray palette, and the first edit on any tab saved
+  it. A saved value that still equals this start is replaced by the cluster's
+  own (§4.3). Every other value is kept.
+- A primary palette that was saved with fewer entries than the palette tier has
+  items is completed from the items.
 
 The retained v3 envelope has a flat, single-slot `color` and global slices:
 
@@ -1654,8 +1700,8 @@ The retained v3 envelope has a flat, single-slot `color` and global slices:
 }
 ```
 
-The current v4 envelope and its active-identity seeding and merge-write rules
-are specified in §2 above.
+The current v4 envelope and its slot selection and merge-write rules are
+specified in §2 above.
 
 ### 8.4 Typography-id rename map
 

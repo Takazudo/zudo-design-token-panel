@@ -315,7 +315,7 @@ window.dispatchEvent(new CustomEvent('my-custom-event'));
 
 | 論理キー | 派生 | 目的 |
 | --- | --- | --- |
-| `state-v4` | `${storagePrefix}-state-v4` | 現在の統合エンベロープです。v3 と同じ slice を持ちますが、`color`（および任意の secondary cluster slice）は単一のフラットなオブジェクトではなく、identity をキーとするマップで、アクティブな（scheme、mode）identity ごとに 1 スロットを持ちます。以下の「スキームごとの color 永続化」を参照してください。 |
+| `state-v4` | `${storagePrefix}-state-v4` | 現在の統合エンベロープです。v3 と同じ slice を持ちますが、`color`（および任意の `secondary` slice）は単一のフラットなオブジェクトではなく、identity をキーとするマップで、そのクラスターの（scheme、mode）identity ごとに 1 スロットを持ちます。以下の「スキームごとの color 永続化」を参照してください。 |
 | `state-v3` | `${storagePrefix}-state-v3` | v4 より前の従来のエンベロープです（フラットな単一スロットの `color`）。初回読み込み時に `state-v4` へ移行されます。ダウングレード時にも読み取れるよう、削除せず残されます。 |
 | `state-v2` | `${storagePrefix}-state-v2` | v2 エンベロープです。初回読み込み時に v3 へ移行され、そこから v4 へ移行された後に削除されます。 |
 | `state-v1` | `${storagePrefix}-state` | v2 より前のフラットな state 形式（Color のみ）です。初回読み込み時に v3 へ移行され、そこから v4 へ移行された後に削除されます。 |
@@ -327,8 +327,8 @@ window.dispatchEvent(new CustomEvent('my-custom-event'));
 | `density` | `${storagePrefix}-density` | タブグリッドの密度設定（`0`、`1`、`2`）です。 |
 | `ghost` | `${storagePrefix}-ghost` | ghost idle の設定です（有効時は `'1'`）。フェードは表示設定であり、トークン状態ではありません。 |
 | `specimen` | `${storagePrefix}-specimen` | フォント specimen ツールバーの JSON：`{ text, preset, overridden, width }`。width は 240〜720 に制限されます。 |
-| `snapshot-a` | `${storagePrefix}-snapshot-a` | 永続化された A スナップショット：`{ state, identity, savedAt, edits }`。 |
-| `snapshot-b` | `${storagePrefix}-snapshot-b` | 永続化された B スナップショット：`{ state, identity, savedAt, edits }`。 |
+| `snapshot-a` | `${storagePrefix}-snapshot-a` | 永続化された A スナップショット：`{ state, identity, secondaryIdentity, savedAt, edits }`。 |
+| `snapshot-b` | `${storagePrefix}-snapshot-b` | 永続化された B スナップショット：`{ state, identity, secondaryIdentity, savedAt, edits }`。 |
 | `last-applied` | `${storagePrefix}-last-applied` | フラットな CSS 変数比較の基準です。適用に成功すると、現在の実装は `{}` を保存し、確認されていない override のみを live state に保持します。 |
 | `visible` | `${storagePrefix}:visible` | アダプターレベルの表示意図フラグです。 |
 | `autoload` | `${storagePrefix}:autoload` | オーナーの自動読み込みの由来：`'1'`（明示的）または `'auto'`（自動記憶）です。 |
@@ -346,7 +346,11 @@ window.dispatchEvent(new CustomEvent('my-custom-event'));
 
 Color／secondary の調整値は、単一の `state-v4` キー内で**（scheme、mode）の identity ごと**に永続化されます。スキームごとにキーが増えることはありません。identity は、シード時にパネルがすでに解決しているアクティブなスキーム名です。`colorMode` のないクラスターは 1 つの一定した identity（1 スロット）に解決され、light／dark のクラスターはそれぞれの側で異なる identity に解決されます。このため、light と dark の調整値は同じエンベロープ内の独立したスロットを占め、もう一方のスキームを経由してラウンドトリップしても、それぞれが**維持**されます。`spacing` / `typography` / `size` / `tabs` の slice は v1〜v3 とまったく同じく、グローバルでキー分けされません。scheme／mode の切り替えによって変更されることはありません。ある identity で color を編集しても、その identity のスロットだけが上書きされ、他のすべての identity のスロットは保存時にもそのまま維持されます。ホストが所有するインラインの `color-scheme`（サイトレベルのテーマ切り替えなど）は、パネルによって消去されることはありません。削除されるのは、パネル自身が適用した `color-scheme` 値だけです。
 
-ホストが `window` に `color-scheme-changed` イベントを dispatch すると（たとえば light／dark 切り替え時）、パネルは直前の identity のインライン color override を消去し、新しくアクティブになった identity の live な color state を再シードします。永続化されたスロットがあればそこから、なければそのスキームのデフォルトから読み込みます。スキーム切り替え時に調整値のキーを自分で削除しないでください。エンベロープにはスキームに依存しない `spacing` / `typography` / `size` の override も含まれています。
+プライマリとセカンダリのクラスターは、それぞれ自身の identity を持ちます。一方に light／dark のペアがあっても、もう一方の色は切り替わりません。`colorSchemes` も `colorMode` のペアもないセカンダリクラスターは自身のスキームを持たず、プライマリの identity を使います。
+
+エンベロープには番号 `revision` があります。この番号がないものは 0.11.x 以前に保存されたエンベロープで、パネルが読み込み時に変換します。secondary のスロットは、プライマリのスキーム名からセカンダリ自身のスキーム名へ移されます。以前のリリースが保存した自動生成のグレーのパレットは、クラスターの[初期色](./color-cluster.mdx#初期色)に置き換えられます。
+
+ホストが `window` に `color-scheme-changed` イベントを dispatch すると（たとえば light／dark 切り替え時）、パネルは直前の identity のインライン color override を消去し、各クラスターの live な color state を、新しくアクティブになった identity で再シードします。永続化されたスロットがあればそこから、なければそのスキームでのクラスターの[初期色](./color-cluster.mdx#初期色)から読み込みます。スキーム切り替え時に調整値のキーを自分で削除しないでください。エンベロープにはスキームに依存しない `spacing` / `typography` / `size` の override も含まれています。
 
 ### `legacyIdRenameMap` のマイグレーション
 

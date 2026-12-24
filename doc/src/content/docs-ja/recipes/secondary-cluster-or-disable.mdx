@@ -142,7 +142,7 @@ export const myPanelConfig: PanelConfig = {
 
 ## ケース 3 — セカンダリでライト／ダークを組み合わせる
 
-形式はケース 2 と同じですが、`panelSettings.colorMode` によるライト／ダークの組み合わせを有効にします。パネルは `document.documentElement[data-theme]` を監視し、初期化時に対応するスキームへ切り替えます。
+形式はケース 2 と同じですが、`panelSettings.colorMode` によるライト／ダークの組み合わせを有効にします。セカンダリは `<html>` の `data-theme` に従うようになります。パネルは、初期化時と、ホストが `window` に `color-scheme-changed` を dispatch するたびに、対応するスキームを選びます。
 
 ```ts
 export const colorSecondaryTab: TabConfig = {
@@ -168,7 +168,7 @@ export const colorSecondaryTab: TabConfig = {
 ```
 
 <Info>
-`colorMode` はプライマリとセカンダリで独立しています。一方に設定し、もう一方を `false` のままにできます。パネルはそれぞれを別々に解決します。
+`colorMode` はプライマリとセカンダリで独立しています。一方に設定し、もう一方を `false` のままにできます。パネルはそれぞれを別々に解決し、色も各クラスター自身のスキームごとに保存します。
 </Info>
 
 ## 関連項目

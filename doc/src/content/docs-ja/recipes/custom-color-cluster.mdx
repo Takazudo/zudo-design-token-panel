@@ -125,7 +125,7 @@ export const myTabs: readonly TabConfig[] = [colorTab];
 ```
 
 <Info>
-**パレット長の不変条件。** `ColorScheme.palette.length` は、パレットティアの項目数と等しくなければ**なりません**。パレット項目とスキーム配列を一緒に追加または削除してください。そうしなければ、初期化時にパネルが設定を拒否します。
+**パレットの長さ。** `ColorScheme.palette` は常に 16 エントリーです。パレットティアの項目がそれより少ない場合は、先頭から項目の数だけ使われます。[パレットの長さ](../reference/color-cluster.mdx#colorscheme-パレットの長さ)を参照してください。
 </Info>
 
 ## 2. `configurePanel` へ組み込む

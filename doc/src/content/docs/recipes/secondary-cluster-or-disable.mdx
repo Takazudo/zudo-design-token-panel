@@ -155,8 +155,9 @@ export const myPanelConfig: PanelConfig = {
 ## Case 3 — light/dark pairing on the secondary
 
 Same shape as Case 2, but with `panelSettings.colorMode` light/dark pairing
-enabled. The panel watches `document.documentElement[data-theme]` and
-swaps schemes accordingly on init.
+enabled. The secondary then follows `data-theme` on `<html>`: the panel picks
+the scheme at init, and again whenever the host dispatches
+`color-scheme-changed` on `window`.
 
 ```ts
 export const colorSecondaryTab: TabConfig = {
@@ -183,7 +184,8 @@ export const colorSecondaryTab: TabConfig = {
 
 <Info>
 `colorMode` is independent on the primary and the secondary. You can set it
-on one and leave the other as `false`; the panel resolves them separately.
+on one and leave the other as `false`; the panel resolves them separately, and
+saves the colors of each cluster per scheme of its own.
 </Info>
 
 ## Related

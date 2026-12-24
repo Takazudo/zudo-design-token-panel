@@ -369,7 +369,10 @@ export interface ColorClusterExtras {
   baseDefaults: Partial<Record<BaseRoleKey, number>>;
   /** Fallback shikiTheme name when a scheme lacks one. Inert when no shiki integration. */
   defaultShikiTheme: string;
-  /** Bundled color-scheme registry keyed by display name. Pass `{}` when unused. */
+  /**
+   * Bundled color-scheme registry keyed by display name. Pass `{}` when unused:
+   * the cluster then starts from its palette items.
+   */
   colorSchemes: Record<string, ColorScheme>;
   /** Panel-level scheme settings. */
   panelSettings: ClusterPanelSettings;
@@ -411,7 +414,7 @@ export interface ColorScheme {
   cursor: ColorRef;
   selectionBg: ColorRef;
   selectionFg: ColorRef;
-  palette: readonly string[]; // length must equal the palette tier's item count
+  palette: readonly string[]; // the type requires exactly 16 entries
   shikiTheme: string;
   semantic?: Record<string, ColorRef>; // keys must be a subset of the semantic tier's item ids
 }
@@ -424,9 +427,14 @@ A `ColorScheme` is a fully-resolved snapshot: the palette hex values plus role a
 - A **number** references an index into `palette` (e.g. `2` → `palette[2]`).
 - A **string** is a literal color value (hex like `#33ff33`, `rgb(...)`, etc.). The shorthand `"bg"` resolves to the scheme's background; `"fg"` resolves to the foreground.
 
-### Palette length invariant
+### Palette length
 
-`ColorScheme.palette.length` MUST equal the number of items in the palette tier. Schemes with mismatched palette lengths are rejected at init time.
+`ColorScheme.palette` always has 16 entries, also when the palette tier has another number of items. The entries go to the items in order:
+
+- With fewer than 16 items, the first entries are used, one per item. Point the base and semantic roles only at these.
+- With more than 16 items, the items beyond the scheme start from their own `modes` pair or `default`.
+
+The panel does not reject a palette tier whose item count differs from the scheme's.
 
 ### Semantic key invariant
 
@@ -438,16 +446,32 @@ Carried inside `ColorClusterExtras.panelSettings`.
 
 ```ts
 export interface ClusterPanelSettings {
-  /** Scheme name to seed state from when `colorMode` is `false`. */
+  /**
+   * Name of the scheme to start from when `colorMode` is `false`, or when
+   * `data-theme` on `<html>` is neither `light` nor `dark`.
+   */
   colorScheme: string;
   /**
    * `false` disables scheme-to-`data-theme` binding only; it does not disable
-   * per-mode editing or change what gets emitted. An object honours `data-theme`
-   * on `<html>` and switches schemes on init.
+   * per-mode editing or change what gets emitted. An object makes this cluster
+   * follow `data-theme` on `<html>`: at init, and whenever the host dispatches
+   * `color-scheme-changed`.
    */
   colorMode: false | { defaultMode: 'light' | 'dark'; lightScheme: string; darkScheme: string };
 }
 ```
+
+## Starting colors
+
+The primary and the secondary cluster find their starting colors in the same way, each from its own configuration. A palette item with `modes` starts from its light/dark pair. Every other item starts from the first of these that exists:
+
+1. The entry in the palette of the cluster's active scheme (`colorSchemes` and `panelSettings`).
+2. The item's `default`, exactly as written.
+3. A generated gray. Only an item with an empty `default` gets one.
+
+These colors are also what the panel compares with: they decide which rows count as changed, what Revert restores, and what Apply sends.
+
+Keep them equal to your stylesheet. The first edit on any tab writes the colors of both clusters as inline CSS variables, so a color that differs from the stylesheet changes the page at that moment.
 
 ## Internal bridge: `resolveColorClusterFromTab`
 
@@ -476,6 +500,8 @@ configurePanel({
 | Present with `colorExtras` | Secondary section rendered and applied independently. |
 
 Resolution is performed via `resolveSecondaryColorClusterFromTabs(tabs)` exported from `panel-config`.
+
+Each cluster has its own active scheme and saves its colors per scheme of its own. A light/dark pair on the secondary therefore works without one on the primary, and the other way round. A secondary cluster with neither `colorSchemes` nor a `colorMode` pair has no scheme of its own, so its colors are saved per scheme of the primary. See [Per-scheme color persistence](./configure-panel.mdx#storage-key-derivation-per-scheme-color-persistence-v4-envelope).
 
 ## Host-supplied scheme presets
 
