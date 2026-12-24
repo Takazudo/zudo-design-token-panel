@@ -2,12 +2,22 @@ import type { PanelConfig } from '../config/panel-config';
 import { structuralEqual } from '../utils/structural-equal';
 import { createTweakHistory, type TweakHistory } from './history';
 import {
+  applyColorSlices,
   applyFullState,
+  applyManifestModeDefaults,
+  applyNonColorSlices,
   clearAppliedColorStyles,
+  clearAppliedStyles,
   clearDroppedGenericTabOverrides,
+  freshTweakState,
   getActiveColorIdentity,
   getActivePrimaryCluster,
+  hasActiveColorSlot,
+  loadPersistedState,
+  putBackRemovedSlots,
+  removePersistedOverrides,
   savePersistedState,
+  type RemovalScope,
   type TweakState,
 } from './tweak-state';
 
@@ -69,6 +79,8 @@ export type CommitTweakState = (
 
 export interface TweakStateTransaction {
   commitTweakState: CommitTweakState;
+  /** Go back to the defaults and take the overrides in `scope` out of storage. */
+  removeOverrides: (reason: string, scope: RemovalScope) => void;
   history: TweakHistory;
 }
 
@@ -95,11 +107,77 @@ export function createTweakStateTransaction({
     setState(next);
   };
 
+  const activeIdentity = () => getActiveColorIdentity(getActivePrimaryCluster(cfg), cfg);
+
   history.configure({
     restore,
     getCurrentState: getState,
-    getIdentity: () => getActiveColorIdentity(getActivePrimaryCluster(cfg), cfg),
+    getIdentity: activeIdentity,
   });
+
+  /** False when the page shows the stylesheet's own colors, as on a load without a saved slot. */
+  const showsPanelColors = ({ color, secondary }: TweakState) => {
+    const seed = freshTweakState(cfg);
+    return (
+      hasActiveColorSlot(cfg) ||
+      !structuralEqual(color, seed.color) ||
+      (secondary !== undefined && !structuralEqual(secondary, seed.secondary))
+    );
+  };
+
+  const removeOverrides: TweakStateTransaction['removeOverrides'] = (reason, scope) => {
+    const before = getState();
+    if (!before) return;
+    const identity = activeIdentity();
+
+    const remove = () => {
+      // Revert all, redone under another scheme, leaves the colors of that scheme alone.
+      const kept = scope === 'active-scheme' && identity !== activeIdentity() ? getState() : null;
+      const fresh = freshTweakState(cfg);
+      const next = kept ? { ...fresh, color: kept.color, secondary: kept.secondary } : fresh;
+      clearAppliedStyles(undefined, cfg);
+      applyManifestModeDefaults(cfg);
+      if (kept && showsPanelColors(kept)) applyColorSlices(kept.color, kept.secondary, cfg);
+      const slots = removePersistedOverrides(scope, identity, undefined, cfg);
+      setState(next);
+      return { next, slots };
+    };
+
+    const { next: after, slots } = remove();
+
+    const putBack = () => {
+      // Storage comes first here: it decides which colors the active scheme shows.
+      putBackRemovedSlots(slots, before, undefined, cfg);
+      const { color, secondary } =
+        identity === activeIdentity()
+          ? before
+          : (loadPersistedState(undefined, undefined, getActivePrimaryCluster(cfg), cfg) ??
+            getState() ??
+            before);
+      const next = { ...before, color, secondary };
+      clearAppliedStyles(undefined, cfg);
+      if (showsPanelColors(next)) {
+        applyFullState(next, cfg);
+        savePersistedState(next, undefined, cfg);
+      } else {
+        applyNonColorSlices(next, cfg);
+      }
+      setState(next);
+    };
+
+    history.record(
+      {
+        reason,
+        identity,
+        before,
+        after,
+        timestamp: Date.now(),
+        replay: { before: putBack, after: remove },
+      },
+      // Another scheme can lose its colors while the active one is at its defaults.
+      { force: Object.keys({ ...slots.color, ...slots.secondary }).length > 0 },
+    );
+  };
 
   const commitTweakState: CommitTweakState = (reason, updaterOrState, opts = {}) => {
     const before = getState();
@@ -120,7 +198,7 @@ export function createTweakStateTransaction({
           reason,
           address:
             opts.address ?? (reason === 'persist' ? changedLeafAddress(before, next) : undefined),
-          identity: getActiveColorIdentity(getActivePrimaryCluster(cfg), cfg),
+          identity: activeIdentity(),
           before,
           after: next,
           timestamp: opts.timestamp ?? Date.now(),
@@ -130,5 +208,5 @@ export function createTweakStateTransaction({
     }
   };
 
-  return { commitTweakState, history };
+  return { commitTweakState, removeOverrides, history };
 }

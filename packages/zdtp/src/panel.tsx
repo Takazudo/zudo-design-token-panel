@@ -87,11 +87,9 @@ import {
   clampPosition,
   clampSize,
   clearAppliedColorStyles,
-  clearAppliedStyles,
-  clearPersistedState,
   defaultSize,
   densityToGridMin,
-  emptyOverrides,
+  freshTweakState,
   getActivePrimaryCluster,
   getActiveColorIdentity,
   getOpenKey,
@@ -146,30 +144,6 @@ function computePanelSize(storedSize: PanelSize): {
   return {
     width: storedSize.width,
     height: storedSize.height,
-  };
-}
-
-// --- State factory ---
-
-/**
- * Return a freshly-initialised TweakState: colour defaults from the active
- * scheme, empty override maps for spacing / typography / size, and the
- * secondary colour cluster defaults (if configured).
- *
- * Extracted from four identical inline object literals throughout the panel
- * so that adding or renaming a state slice only requires one change.
- *
- * `cfg` scopes the colour-cluster + secondary-cluster derivation to THIS
- * mounted panel instance (multi-instance, #357). Omitting it resolves the
- * default instance, preserving the single-panel path.
- */
-function freshTweakState(cfg?: PanelConfig): TweakState {
-  return {
-    color: initColorFromScheme(getActivePrimaryCluster(cfg), cfg),
-    spacing: emptyOverrides(),
-    typography: emptyOverrides(),
-    size: emptyOverrides(),
-    secondary: initSecondaryFromConfig(cfg),
   };
 }
 
@@ -312,7 +286,7 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
   const layers = createLayerActivity();
 
   const history = createTweakHistory();
-  const { commitTweakState } = createTweakStateTransaction({
+  const { commitTweakState, removeOverrides } = createTweakStateTransaction({
     cfg: instanceConfig,
     history,
     getState: () => stateNow,
@@ -556,11 +530,11 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
         nextSecondary = initSecondaryFromConfig(instanceConfig);
         applyManifestModeDefaults(instanceConfig, true);
       }
+      // Does nothing while no state is loaded: a state made here would keep the
+      // first open from loading the saved overrides.
       commitTweakState(
         'scheme-reapply',
-        stateNow
-          ? (previous) => ({ ...previous, color: nextColor, secondary: nextSecondary })
-          : { ...freshTweakState(instanceConfig), color: nextColor, secondary: nextSecondary },
+        (previous) => ({ ...previous, color: nextColor, secondary: nextSecondary }),
         { record: false, apply: false, save: false },
       );
     }
@@ -887,19 +861,9 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
     });
   };
 
-  const handleResetAll = () => {
-    // Clear + reset are scoped to THIS instance's storage keys, clusters, and
-    // sink so a reset on panel A never touches panel B's storage/vars (#357).
-    // Always seed the secondary slice — every fresh-state path emits a
-    // uniform envelope shape so persistence stays consistent.
-    commitTweakState('reset-all', freshTweakState(instanceConfig), {
-      apply: () => {
-        clearAppliedStyles(undefined, instanceConfig);
-        applyManifestModeDefaults(instanceConfig);
-      },
-      save: () => clearPersistedState(undefined, instanceConfig),
-    });
-  };
+  const handleResetAll = () => removeOverrides('reset-all', 'all-schemes');
+  // Covers what the footer counts, so the colors saved for other schemes stay.
+  const handleRevertAll = () => removeOverrides('revert-all', 'active-scheme');
 
   const handleHistoryResult = (result: { skippedReason?: string }) => {
     historyNotice.value = result.skippedReason ?? null;
@@ -1221,7 +1185,7 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
         state={computed(() => state.value!)}
         baseline={changedBaseline}
         cfg={instanceConfig}
-        onRevertAll={handleResetAll}
+        onRevertAll={handleRevertAll}
       />
     ),
   };

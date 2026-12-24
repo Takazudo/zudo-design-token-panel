@@ -788,6 +788,11 @@ export interface PersistedEnvelopeV4 {
   tabs?: Record<string, TabOverrides>;
 }
 
+/** Saved color slots of one or more schemes, filed as in the v4 envelope. */
+export type SavedColorSlots = Pick<PersistedEnvelopeV4, 'color' | 'secondary'>;
+
+type SchemeIndependentOverrides = Omit<TweakState, 'color' | 'secondary'>;
+
 /** Produce an empty overrides map — `TweakState` default for new tabs. */
 export function emptyOverrides(): TokenOverrides {
   return {};
@@ -901,6 +906,25 @@ export function initSecondaryDefaults(cluster: ColorClusterDataConfig): ColorTwe
 export function initSecondaryFromConfig(cfg?: PanelConfig): ColorTweakState | undefined {
   const secondary = resolveSecondaryColorCluster(cfg);
   return secondary ? initSecondaryDefaults(secondary) : undefined;
+}
+
+/**
+ * Return a freshly-initialised TweakState: colour defaults from the active
+ * scheme, empty override maps for spacing / typography / size, and the
+ * secondary colour cluster defaults (if configured).
+ *
+ * `cfg` scopes the colour-cluster + secondary-cluster derivation to THIS
+ * mounted panel instance (multi-instance, #357). Omitting it resolves the
+ * default instance, preserving the single-panel path.
+ */
+export function freshTweakState(cfg?: PanelConfig): TweakState {
+  return {
+    color: initColorFromScheme(getActivePrimaryCluster(cfg), cfg),
+    spacing: emptyOverrides(),
+    typography: emptyOverrides(),
+    size: emptyOverrides(),
+    secondary: initSecondaryFromConfig(cfg),
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -2889,28 +2913,37 @@ function writeMergedV4(
     ...readColorMap(existing),
     [identity]: state.color,
   };
-  const envelope: PersistedEnvelopeV4 = {
-    color: colorMap,
-    spacing: state.spacing,
-    typography: state.typography,
-    size: state.size,
-  };
   // Secondary: preserve inactive slots; set-or-delete the active slot to mirror
-  // the runtime (an opt-out host has `state.secondary === undefined`). Omit the
-  // whole map when it ends up empty so opt-out envelopes stay small.
+  // the runtime (an opt-out host has `state.secondary === undefined`).
   const secondaryMap: Record<string, ColorTweakState> = { ...readSecondaryMap(existing) };
   if (state.secondary !== undefined) {
     secondaryMap[identity] = state.secondary;
   } else {
     delete secondaryMap[identity];
   }
-  if (Object.keys(secondaryMap).length > 0) {
-    envelope.secondary = secondaryMap;
+  writeV4Envelope({ color: colorMap, secondary: secondaryMap }, state, storage, cfg);
+}
+
+function writeV4Envelope(
+  slots: SavedColorSlots,
+  overrides: SchemeIndependentOverrides,
+  storage: StorageLike,
+  cfg: PanelConfig,
+): void {
+  const envelope: PersistedEnvelopeV4 = {
+    color: slots.color,
+    spacing: overrides.spacing,
+    typography: overrides.typography,
+    size: overrides.size,
+  };
+  // Omit an empty secondary map so opt-out envelopes stay small.
+  if (slots.secondary && Object.keys(slots.secondary).length > 0) {
+    envelope.secondary = slots.secondary;
   }
   // Generic tab overrides — global, only when non-empty (matches the loader,
   // which only sets `tabs` when hydration produced at least one entry).
-  if (state.tabs && Object.keys(state.tabs).length > 0) {
-    envelope.tabs = state.tabs;
+  if (overrides.tabs && Object.keys(overrides.tabs).length > 0) {
+    envelope.tabs = overrides.tabs;
   }
   try {
     storage.setItem(getStorageKeyV4(cfg), JSON.stringify(envelope));
@@ -3005,6 +3038,70 @@ export function clearPersistedState(
       /* ignore */
     }
   }
+}
+
+/** Whose saved colors a removal takes: Reset takes every scheme's, Revert all the active one's. */
+export type RemovalScope = 'all-schemes' | 'active-scheme';
+
+/**
+ * Remove saved overrides, and return the color slots that went with them so
+ * that `putBackRemovedSlots` can undo the removal.
+ *
+ * `'active-scheme'` removes the slots of `identity` and the scheme-independent
+ * overrides. The slots of other schemes stay, and `identity` gets no slot of
+ * default values: `hasActiveColorSlot` would read it as a saved override. When
+ * no slot is left, every key goes, because a remaining v1–v3 key would be
+ * migrated back on the next load.
+ */
+export function removePersistedOverrides(
+  scope: RemovalScope,
+  identity: string,
+  storage: StorageLike = defaultStorage(),
+  cfg: PanelConfig = getPanelConfig(),
+): SavedColorSlots {
+  const envelope = readV4Envelope(storage, cfg);
+  const color = { ...readColorMap(envelope) };
+  const secondary = { ...readSecondaryMap(envelope) };
+  if (scope === 'all-schemes') {
+    clearPersistedState(storage, cfg);
+    return { color, secondary };
+  }
+  const removed = { color: takeSlot(color, identity), secondary: takeSlot(secondary, identity) };
+  if (Object.keys(color).length + Object.keys(secondary).length > 0) {
+    const none = { spacing: emptyOverrides(), typography: emptyOverrides(), size: emptyOverrides() };
+    writeV4Envelope({ color, secondary }, none, storage, cfg);
+  } else {
+    clearPersistedState(storage, cfg);
+  }
+  return removed;
+}
+
+/** Move the slot of `identity` out of `map` into a map of its own. */
+function takeSlot(
+  map: Record<string, ColorTweakState>,
+  identity: string,
+): Record<string, ColorTweakState> {
+  const slot = map[identity];
+  delete map[identity];
+  return slot === undefined ? {} : { [identity]: slot };
+}
+
+/**
+ * Undo `removePersistedOverrides`: file the removed slots again, next to the
+ * slots that are stored now, with the scheme-independent part of `state`.
+ */
+export function putBackRemovedSlots(
+  removed: SavedColorSlots,
+  state: TweakState,
+  storage: StorageLike = defaultStorage(),
+  cfg: PanelConfig = getPanelConfig(),
+): void {
+  const envelope = readV4Envelope(storage, cfg);
+  const slots = {
+    color: { ...readColorMap(envelope), ...removed.color },
+    secondary: { ...readSecondaryMap(envelope), ...removed.secondary },
+  };
+  writeV4Envelope(slots, state, storage, cfg);
 }
 
 const UNAVAILABLE_STORAGE: StorageLike = {
