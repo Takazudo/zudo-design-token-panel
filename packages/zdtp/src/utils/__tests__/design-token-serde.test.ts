@@ -1563,6 +1563,31 @@ describe('deserialize — scoped modes and strategy', () => {
     }, cfg).state.tabs).toEqual({ 'reference-tab': { semantic: { use: 'light-dark(var(--ref-base), #0000ff)' } } });
   });
 
+  it('keeps the side that the page shows when a reference row names no target', () => {
+    const item = (id: string, value: string) => ({
+      id, cssVar: `--ref-${id}`, label: id, default: value, type: { kind: 'text' as const },
+    });
+    const cfg: PanelConfig = {
+      ...MODE_CONFIG,
+      tabs: [...MODE_CONFIG.tabs, {
+        id: 'reference-tab', label: 'References', tiers: [
+          { id: 'raw', label: 'Raw', items: [item('first', 'red'), item('second', 'blue')] },
+          { id: 'semantic', label: 'Semantic', referencesTier: 'raw', items: [
+            item('stale-override', 'second'), item('stale-default', 'retired'),
+          ] },
+        ],
+      }],
+    };
+    const current = makeState({ tabs: { 'reference-tab': { semantic: { 'stale-override': 'retired' } } } });
+    const raw = { '--ref-stale-override': 'light-dark(red, blue)', '--ref-stale-default': 'light-dark(red, blue)' };
+    expect(deserialize({ $schema: SCHEMA_V3, tabs: { 'reference-tab': { raw } } }, {
+      current, modeSides: 'light-only',
+    }, cfg).state.tabs).toEqual({ 'reference-tab': { semantic: {
+      'stale-override': 'light-dark(red, var(--ref-second))',
+      'stale-default': 'light-dark(red, var(--ref-first))',
+    } } });
+  });
+
   it.each([SCHEMA_V1, SCHEMA_V2, SCHEMA_V3])('applies raw side mapping and merge under %s', ($schema) => {
     const current = scopedCurrent();
     current.typography['text-base'] = CURRENT_CSS;

@@ -105,7 +105,7 @@ import {
 } from '../state/tweak-state';
 import { getPanelConfig, type PanelConfig } from '../config/panel-config';
 import { resolvePaletteCssVar, type BaseRoleKey } from '../config/cluster-config';
-import { resolveRefToCssVar } from '../apply/tier-resolver';
+import { emitTierItemCssValue, resolveRefToCssVar, resolveTierItemValue } from '../apply/tier-resolver';
 import { flatOverrideChanged, semanticMappingsEqual } from './token-diff';
 import type { TabConfig, TierConfig, TierItem } from '../tokens/tier-model';
 import { splitLightDark } from '../tokens/mode-dependence';
@@ -900,13 +900,13 @@ function retainedModeSides(
   const tab = cfg.tabs.find((tab) => tab.id === tabId);
   const tier = tab?.tiers.find((tier) => tier.items.some((item) => item.cssVar === cssVar));
   const item = tier?.items.find((item) => item.cssVar === cssVar);
-  const referencedItem = tier?.referencesTier
-    ? tab?.tiers.find((target) => target.id === tier.referencesTier)?.items.find((target) => target.id === item?.default)
-    : undefined;
-  const manifestSides = item?.modes ?? (referencedItem
-    ? valueSides(`var(${referencedItem.cssVar})`)
-    : valueSides(item?.default));
   if (tabId === 'color') {
+    const referencedItem = tier?.referencesTier
+      ? tab?.tiers.find((target) => target.id === tier.referencesTier)?.items.find((target) => target.id === item?.default)
+      : undefined;
+    const manifestSides = item?.modes ?? (referencedItem
+      ? valueSides(`var(${referencedItem.cssVar})`)
+      : valueSides(item?.default));
     const cluster = getActivePrimaryCluster(cfg);
     if (tierId === 'palette') {
       const index = Array.from({ length: cluster.paletteSize }, (_, i) => resolvePaletteCssVar(cluster, i)).indexOf(cssVar);
@@ -925,20 +925,20 @@ function retainedModeSides(
     }
     return manifestSides;
   }
-  if (!item || !tier) return null;
+  if (!tab || !tier || !item) return null;
   const flat = tabId === 'spacing' ? opts.current?.spacing
     : tabId === 'font' ? opts.current?.typography
       : tabId === 'size' ? opts.current?.size
         : opts.current?.tabs?.[tabId]?.[tier.id];
   const currentValue = flat?.[item.id];
-  const currentReference = tier.referencesTier
-    ? tab?.tiers.find((target) => target.id === tier.referencesTier)?.items
-      .find((target) => target.id === currentValue)
-    : undefined;
-  // Reference overrides are stored as item ids, not CSS literals. Preserve
-  // their variable reference when retaining one side of an imported pair.
-  return (currentReference ? valueSides(`var(${currentReference.cssVar})`) : valueSides(currentValue))
-    ?? manifestSides;
+  try {
+    // Resolve like the page does: a reference row stores an item id, not CSS.
+    return valueSides(emitTierItemCssValue(resolveTierItemValue(
+      tab, tier.id, item.id, currentValue ? { [tier.id]: { [item.id]: currentValue } } : {},
+    )));
+  } catch {
+    return null;
+  }
 }
 
 function mapImportModeValue(
