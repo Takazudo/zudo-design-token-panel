@@ -335,7 +335,9 @@ git commit -m "chore(release): bump to v<version>"
 Then integrate via the route `preflight` allowed:
 
 - **Direct (primary local checkout on `main`):** `git push origin main`.
-  Never from a linked worktree, and never with the hook bypass.
+  Never from a linked worktree, and never with the hook bypass. `main` has a
+  ruleset requiring a PR and CI; this push works only through its repository
+  admin bypass.
 - **PR (Codex Cloud, worktrees, or whenever direct push is unavailable):** push
   a fresh branch `release/v<version>` (or let Codex create the PR from its
   branch), open a PR to `main`, wait for its checks, and merge it with a regular
