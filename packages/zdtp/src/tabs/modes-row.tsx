@@ -9,7 +9,7 @@ import type { TokenAddress } from './flat/types';
 import { tokenAddressKey } from './flat/types';
 import { commitModePair, modeValueFormat, resolveModeRowSides, type ModeSides } from './mode-sides';
 
-export { commitModePair, resolveModeRowSides, type ModeSides } from './mode-sides';
+export { resolveModeRowSides, type ModeSides } from './mode-sides';
 
 export interface ModesValuePairProps {
   sides: MaybeSignal<ModeSides>;

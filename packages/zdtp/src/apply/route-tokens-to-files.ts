@@ -17,12 +17,7 @@
 
 import type { ApplyRoutingMap } from '../config/panel-config';
 
-/**
- * Prefix-family identifier. Plain string — the routing map is host-supplied.
- */
-export type TokenPrefix = string;
-
-export interface RouteGroup {
+interface RouteGroup {
   /** Which prefix family these tokens belong to. */
   prefix: string;
   /** Repo-relative path of the source CSS file the rewriter should edit. */

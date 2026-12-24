@@ -11,7 +11,6 @@ import type { PanelConfig } from '../config/panel-config';
 import type { TweakState } from '../state/tweak-state';
 import {
   isChanged,
-  revertEntry,
   type ColorBaseline,
 } from '../utils/token-diff';
 import type { TokenIndex, TokenAddress } from '../utils/token-index';
@@ -131,11 +130,3 @@ export function changedContribution(
     ),
   };
 }
-
-/** Explicit factory alias for feature callers and downstream consumers. */
-export const createChangedContribution = changedContribution;
-export const changedStateContribution = changedContribution;
-
-// Keep the S2 updater available to callers that need to build a transaction
-// callback without importing implementation details from this module.
-export { revertEntry };

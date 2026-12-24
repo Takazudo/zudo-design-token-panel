@@ -252,43 +252,6 @@ export function getDesignTokenSchema(cfg: PanelConfig = getPanelConfig()): strin
 }
 
 // ---------------------------------------------------------------------------
-// v1 external JSON types (legacy, accepted on import only)
-// ---------------------------------------------------------------------------
-
-/** External JSON value for a base-color / semantic-color entry (v1). */
-type ColorSlotValue = number | 'bg' | 'fg';
-
-export interface DesignTokenJsonColorBase {
-  bg?: number;
-  fg?: number;
-  cursor?: number;
-  /** Dashed keys mirror the external docs; they are quoted in source. */
-  'sel-bg'?: number;
-  'sel-fg'?: number;
-}
-
-export interface DesignTokenJsonColor {
-  palette?: string[];
-  base?: DesignTokenJsonColorBase;
-  /** Palette-index (or "bg"/"fg") mappings, same keys as `SEMANTIC_DEFAULTS`. */
-  semantic?: Record<string, ColorSlotValue>;
-  shikiTheme?: string;
-}
-
-/** External token map keyed by CSS var name. */
-export type DesignTokenJsonOverrides = Record<string, string>;
-
-/** Legacy v1 external JSON document shape. */
-export interface DesignTokenJson {
-  $schema: string;
-  exportedAt: string;
-  color?: DesignTokenJsonColor;
-  spacing?: DesignTokenJsonOverrides;
-  typography?: DesignTokenJsonOverrides;
-  size?: DesignTokenJsonOverrides;
-}
-
-// ---------------------------------------------------------------------------
 // v2 external JSON types (current output format)
 // ---------------------------------------------------------------------------
 
@@ -301,7 +264,7 @@ export interface DesignTokenJson {
  * palette tier declares `type.format: 'oklch'`.
  * For color semantic: values are palette-index integers.
  */
-export type V2TierMap = Record<string, string | number>;
+type V2TierMap = Record<string, string | number>;
 
 /**
  * Per-tab overrides in v2 format. Keyed nominally by tier id — but only the
@@ -311,7 +274,7 @@ export type V2TierMap = Record<string, string | number>;
  * `raw` carry the identity, so the external JSON never depends on a tab's
  * internal tier structure.
  */
-export type V2TabEntry = Record<string, V2TierMap>;
+type V2TabEntry = Record<string, V2TierMap>;
 
 /** v2 external JSON document shape. */
 export interface DesignTokenJsonV2 {
@@ -325,10 +288,10 @@ export interface DesignTokenJsonV2 {
 // ---------------------------------------------------------------------------
 
 /** A single-color (non-per-mode) literal semantic mapping, external shape. */
-export type SemanticLiteralExternal = { literal: string } | { literal: { light: string; dark: string } };
+type SemanticLiteralExternal = { literal: string } | { literal: { light: string; dark: string } };
 
 /** A cross-tab/tier ramp-item reference semantic mapping, external shape. */
-export type SemanticRefExternal = { ref: { tab?: string; tier: string; item: string } };
+type SemanticRefExternal = { ref: { tab?: string; tier: string; item: string } };
 
 /**
  * The widened leaf type for `tabs.color.semantic` entries under `SCHEMA_V3`.
@@ -336,18 +299,18 @@ export type SemanticRefExternal = { ref: { tab?: string; tier: string; item: str
  * the object variants are the new `SemanticValue` shapes serialize() emits
  * verbatim (no index resolution) when the state holds one (#462).
  */
-export type SemanticExternalValue = number | SemanticLiteralExternal | SemanticRefExternal;
+type SemanticExternalValue = number | SemanticLiteralExternal | SemanticRefExternal;
 
 /** `tabs.color.semantic` leaf map under `SCHEMA_V3` — same cssVar keys as
  *  v2's `V2TierMap`, but values may be the wider `SemanticExternalValue`. */
-export type V3SemanticTierMap = Record<string, SemanticExternalValue>;
+type V3SemanticTierMap = Record<string, SemanticExternalValue>;
 
 /**
  * Per-tab overrides accepted/emitted at `SCHEMA_V3`. Identical to `V2TabEntry`
  * for every tier EXCEPT `color.semantic`, whose leaf may be the widened
  * `SemanticExternalValue` union instead of just `string | number`.
  */
-export type V3TabEntry = Record<string, V2TierMap | V3SemanticTierMap>;
+type V3TabEntry = Record<string, V2TierMap | V3SemanticTierMap>;
 
 /** v3 external JSON document shape — see `SCHEMA_V3` for when serialize() emits this. */
 export interface DesignTokenJsonV3 {

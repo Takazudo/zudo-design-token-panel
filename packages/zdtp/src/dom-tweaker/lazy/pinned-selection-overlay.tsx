@@ -107,7 +107,7 @@ export function trackElementRect(
   return rect;
 }
 
-export function rectToFixedStyle(rect: TrackedElementRect): Record<string, string> {
+function rectToFixedStyle(rect: TrackedElementRect): Record<string, string> {
   return {
     left: `${rect.left}px`,
     top: `${rect.top}px`,

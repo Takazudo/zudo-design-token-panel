@@ -30,15 +30,11 @@ export function parseNumericTransformValue(
   };
 }
 
-/** Short aliases for callers that use the token-model helper naming. */
-export const parseNumericValue = parseNumericTransformValue;
-
 /** Format a transformed value using the canonical token-model formatter. */
 export function formatNumericTransformValue(value: NumericValue): string {
   return formatValue(value.magnitude, value.unit);
 }
 
-export const formatNumericValue = formatNumericTransformValue;
 
 function finiteOr(value: number, fallback: number): number {
   return Number.isFinite(value) ? value : fallback;

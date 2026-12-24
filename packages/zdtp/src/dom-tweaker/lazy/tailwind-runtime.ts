@@ -2,7 +2,7 @@ export interface RuntimeOptions {
   readonly themeCss?: string;
 }
 
-export type RuntimeStartMode = 'module-import' | 'blob-script';
+type RuntimeStartMode = 'module-import' | 'blob-script';
 
 export interface RuntimeHandle {
   readonly ready: true;

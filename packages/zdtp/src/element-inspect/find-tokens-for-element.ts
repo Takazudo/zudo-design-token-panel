@@ -23,7 +23,7 @@ export interface ElementTokenMatch {
   inheritedFrom?: Element;
 }
 
-export interface ElementTokenPropertyGroup {
+interface ElementTokenPropertyGroup {
   property: string;
   matches: readonly ElementTokenMatch[];
 }

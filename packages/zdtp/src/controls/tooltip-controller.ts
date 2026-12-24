@@ -13,10 +13,10 @@
  * the default token tooltip — used by `controls/help-icon.tsx`
  * for the multi-sentence Literal / Per-mode explainer tips.
  */
-export type TooltipVariant = 'help';
+type TooltipVariant = 'help';
 
 /** Opt-in horizontal anchor for triggers whose box is wider than its text. */
-export type TooltipAnchor = 'text';
+type TooltipAnchor = 'text';
 
 export interface TooltipOptions {
   /** Opt into a presentation variant — see `TooltipVariant` above. */

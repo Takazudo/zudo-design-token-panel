@@ -18,7 +18,7 @@ import TierSection, { type TierItemOrder } from './tier-section';
 import type { FlatTabEntry, RowContribution, TokenAddress } from './types';
 import { tokenAddressKey } from './types';
 
-export type FlatTabValueGetter = (address: TokenAddress, item: TierItem) => string;
+type FlatTabValueGetter = (address: TokenAddress, item: TierItem) => string;
 
 export interface FlatTabProps {
   tab: TabConfig;

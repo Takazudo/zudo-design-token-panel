@@ -24,10 +24,6 @@
 import type { ColorScheme } from './color-schemes';
 import type { SemanticValue } from '../tokens/tier-model';
 
-// Re-exported so callers that only import from `cluster-config` (rather than
-// `tokens/tier-model` or `state/tweak-state`) can still reach the type.
-export type { SemanticValue } from '../tokens/tier-model';
-
 /**
  * Base-role keys that a cluster may declare. Subset is allowed (a cluster may
  * ship zero base roles when its design system doesn't expose them as tokens).

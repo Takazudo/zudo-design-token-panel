@@ -46,7 +46,7 @@ export type TokenGroup = string;
  * stay on the interface with zero defaults for non-slider rows so the manifest
  * shape stays uniform.
  */
-export type TokenControl = 'slider' | 'select' | 'text';
+type TokenControl = 'slider' | 'select' | 'text';
 
 export interface TokenDef {
   /** Stable id used as the Record key in persisted state (e.g. `hsp-2xs`). */
@@ -131,19 +131,6 @@ export interface TokenManifest {
   groupTitles?: Readonly<Record<string, string>>;
 }
 
-/** Convenience: build a lookup map keyed by token id. */
-export function buildTokenIndex(
-  ...groups: readonly (readonly TokenDef[])[]
-): Record<string, TokenDef> {
-  const out: Record<string, TokenDef> = {};
-  for (const group of groups) {
-    for (const t of group) {
-      out[t.id] = t;
-    }
-  }
-  return out;
-}
-
 /** Human-readable section titles for grouped rendering. */
 export const GROUP_TITLES: Record<TokenGroup, string> = {
   hsp: 'HORIZONTAL SPACING (HSP)',
@@ -175,22 +162,6 @@ export const FONT_GROUP_ORDER: readonly TokenGroup[] = [
 export const SIZE_GROUP_ORDER: readonly TokenGroup[] = ['radius', 'transition'] as const;
 
 // --- Value parsing helpers (shared across controls + persist) ---
-
-/**
- * Parse a CSS length string like `"1.5rem"` into its numeric part.
- * Returns `null` for anything non-numeric (e.g. `clamp(...)`, `"0"` counts as 0).
- *
- * Intentionally permissive: strips any non-numeric suffix after the leading
- * number, which is exactly what our slider rows need (user-typed `"1.5rem"` →
- * 1.5, `"12px"` → 12). Falls back to `null` for unparseable input so the caller
- * can decide the error UX.
- */
-export function parseNumericValue(value: string): number | null {
-  const match = value.trim().match(/^(-?\d+(?:\.\d+)?)/);
-  if (!match) return null;
-  const n = Number(match[1]);
-  return Number.isFinite(n) ? n : null;
-}
 
 /** Format a numeric slider value back into the stored string form. */
 export function formatValue(n: number, unit: string): string {

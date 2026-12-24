@@ -12,7 +12,7 @@ import {
   type TokenIndexEntry,
 } from './token-index';
 
-export type ResolutionHop =
+type ResolutionHop =
   | { kind: 'token'; address: TokenAddress; cssVar: string; value?: undefined }
   | { kind: 'literal'; value: string; address?: undefined; cssVar?: undefined };
 

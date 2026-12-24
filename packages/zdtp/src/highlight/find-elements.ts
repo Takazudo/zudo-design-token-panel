@@ -311,7 +311,7 @@ export const ELPATH_PORTAL_MOUNT_ID = 'tokenpanel-elpath-mount';
 export const DOM_TWEAKER_PORTAL_MOUNT_ID = 'tokenpanel-domtweaker-mount';
 export const ELEMENT_INSPECT_PORTAL_MOUNT_ID = 'tokenpanel-element-inspect-mount';
 /** Attribute on the host-document font specimen portal mount. */
-export const ON_PAGE_SPECIMEN_SELECTOR = '[data-zdtp-specimen]';
+const ON_PAGE_SPECIMEN_SELECTOR = '[data-zdtp-specimen]';
 
 /**
  * Selector matching every panel-owned surface that must NEVER be treated as a

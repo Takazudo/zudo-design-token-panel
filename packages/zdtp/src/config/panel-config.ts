@@ -55,7 +55,7 @@ import {
 } from '../constants';
 import { structuralEqual } from '../utils/structural-equal';
 
-export { DEFAULT_STORAGE_PREFIX, DEFAULT_TOGGLE_EVENT } from '../constants';
+export { DEFAULT_TOGGLE_EVENT } from '../constants';
 
 /**
  * Apply-routing map.
@@ -80,11 +80,11 @@ export type ApplyRoutingMap = Record<string, string>;
  * side to derive suggestions; `@import` is deliberately rejected by the
  * validator so the lazy boundary never receives network-loading CSS.
  */
-export interface DomTweakerConfig {
+interface DomTweakerConfig {
   themeCss?: string;
 }
 
-export interface PanelDockConfig {
+interface PanelDockConfig {
   /** Whether docked panels reserve space in the host document. Defaults to body-margin. */
   reflow?: 'body-margin' | 'none';
 }
@@ -230,8 +230,9 @@ export interface PanelConfig {
    * documented in `state/autoload-state.ts`) writes `${storagePrefix}:autoload`
    * with `'auto'` provenance.
    *
-   * Defaults to `true` (unchanged historical behaviour). README §10.1 names
-   * the auto-remember footgun this field addresses: because any visible
+   * Defaults to `true` (unchanged historical behaviour). The docs recipe
+   * "Load the panel only for you" (recipes/owner-autoload) names the
+   * auto-remember footgun this field addresses: because any visible
    * "open panel" trigger arms owner-mode autoload for whoever clicks it, a
    * PUBLIC DOCS SITE that wants a panel button visible to every visitor
    * (not just its owner) cannot use the documented mitigation of hiding the
@@ -785,12 +786,6 @@ export function ownsColorScheme(prefix: string): boolean {
   return colorSchemeOwnerSet().has(prefix);
 }
 
-// Re-export cluster resolution helpers so callers can import from panel-config
-// without reaching into cluster-config directly.
-export {
-  resolvePrimaryColorCluster,
-  resolveSecondaryColorClusterFromTabs,
-} from './cluster-config';
 import { resolveSecondaryColorClusterFromTabs } from './cluster-config';
 import type { ColorClusterDataConfig } from './cluster-config';
 

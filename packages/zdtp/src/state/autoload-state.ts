@@ -111,10 +111,10 @@ import type { PanelConfig } from '../config/panel-config';
 import { storageKey_autoload } from '../config/panel-config';
 
 /** Stored `:autoload` value meaning "the owner armed owner mode deliberately". */
-export const AUTOLOAD_EXPLICIT = '1';
+const AUTOLOAD_EXPLICIT = '1';
 
 /** Stored `:autoload` value meaning "owner mode was inferred from a panel open". */
-export const AUTOLOAD_AUTO_REMEMBERED = 'auto';
+const AUTOLOAD_AUTO_REMEMBERED = 'auto';
 
 /**
  * Return `true` iff this browser has the owner-autoload flag set, regardless of

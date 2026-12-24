@@ -14,7 +14,7 @@ import { ModesRow, resolveModeRowSides } from '../modes-row';
 import type { FlatTabEntry, RowContribution, TokenAddress } from './types';
 import { tokenAddressKey } from './types';
 
-export interface TokenRowProps {
+interface TokenRowProps {
   entry: ReadonlySignal<FlatTabEntry>;
   overrides: ReadonlySignal<TabOverrides>;
   contributions?: readonly RowContribution[];
@@ -324,7 +324,7 @@ function TokenRowInner(props: TokenRowProps) {
 
 /** The grid allocates this box; the row inside may query it without
  * containing an intrinsically sized editor or nesting pill containers. */
-export function TokenRow(props: TokenRowProps) {
+function TokenRow(props: TokenRowProps) {
   return <div class="tokenpanel-card"><TokenRowInner {...props} /></div>;
 }
 

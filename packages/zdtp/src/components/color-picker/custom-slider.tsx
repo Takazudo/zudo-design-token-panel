@@ -24,7 +24,7 @@ export interface SliderConfig {
   format: (v: number) => string;
 }
 
-export interface CustomSliderProps {
+interface CustomSliderProps {
   disabled?: boolean;
   config: SliderConfig;
   value: number;
@@ -212,5 +212,3 @@ export function CustomSlider(props: CustomSliderLiveProps) {
     </div>
   );
 }
-
-export default CustomSlider;

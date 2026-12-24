@@ -2,7 +2,7 @@ import type { TweakState } from './tweak-state';
 import { structuralEqual } from '../utils/structural-equal';
 
 export const HISTORY_LIMIT = 100;
-export const HISTORY_COALESCE_MS = 500;
+const HISTORY_COALESCE_MS = 500;
 
 export interface TweakHistoryEntry {
   reason: string;

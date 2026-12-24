@@ -99,5 +99,3 @@ export function ColorField(props: Reactive<ColorFieldProps, 'onChange'>) {
     </div>
   );
 }
-
-export default ColorField;

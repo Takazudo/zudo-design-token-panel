@@ -33,14 +33,6 @@ import { ensureDomTweakerStyles } from './style-injection';
 import { ensureRuntime } from './tailwind-runtime';
 import { read, type Reactive } from '../../zr/live';
 
-export {
-  buildStaticSuggestions,
-  buildSuggestions,
-  buildThemeSuggestions,
-  filterSuggestions,
-  STATIC_SUGGESTIONS,
-} from './suggestions';
-
 const DOM_TWEAKER_PICKER_FEATURE_ID = 'dom-tweaker';
 
 const DOM_TWEAKER_PICKER_CLASS_NAMES: AltClickPickerClassNames = {

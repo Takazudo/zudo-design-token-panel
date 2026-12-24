@@ -77,7 +77,7 @@ function countLabel(count: number | undefined, suffix = ''): string {
   return count === undefined ? '…' : `${count} element${count === 1 ? '' : 's'}${suffix}`;
 }
 
-export interface TokenChainPopoverProps {
+interface TokenChainPopoverProps {
   address: TokenAddress;
   anchorRef: { readonly current: HTMLElement | null };
   onClose: () => void;
@@ -90,7 +90,7 @@ export interface TokenChainPopoverProps {
  * Renders into its own root on `document.body` so panel overflow cannot
  * clip it.
  */
-export function TokenChainPopover(props: TokenChainPopoverProps) {
+function TokenChainPopover(props: TokenChainPopoverProps) {
   const { address, services } = props;
   const addressKey = tokenAddressKey(address);
   getScope().onActivate(() => {
@@ -290,6 +290,3 @@ export function createTokenChainContribution(services: PanelServices): RowContri
     trailing: (entry) => <TokenChainButton address={entry.value.address} services={services} />,
   };
 }
-
-export const ChainPopover = TokenChainPopover;
-export const ChainButton = TokenChainButton;

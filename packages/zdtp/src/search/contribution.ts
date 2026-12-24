@@ -21,5 +21,3 @@ export function tokenSearchContribution(query: MaybeSignal<string>): RowContribu
     },
   };
 }
-
-export const createTokenSearchContribution = tokenSearchContribution;

@@ -18,7 +18,8 @@ Production deploy:
 
 ```sh
 pnpm --filter demo-cssmodules build:deploy
-pnpm --dir demos/cssmodules exec wrangler deploy
+pnpm --dir tools/cf-demos install --frozen-lockfile
+node scripts/cf-demo.mjs cssmodules deploy
 ```
 
 Worker `zdtp-demo-cssmodules`, domain `https://zdtp-demo-cssmodules.zudolab.dev/`.
