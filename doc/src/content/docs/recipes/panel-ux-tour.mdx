@@ -33,6 +33,12 @@ from live overrides. After a successful disk apply the implementation resets
 that baseline to `{}` and reconciles only variables confirmed as written, so
 the user's retained or unrouted overrides remain visible as changed.
 
+**Revert all** covers what the footer counts: the colors of the active color
+scheme, and the overrides that don't depend on a scheme (spacing, typography,
+size, and your own tabs). Colors that you saved for another scheme stay. The
+header's **Reset** goes further and removes the saved overrides of every color
+scheme. You can undo both. Undo restores the colors of all schemes.
+
 ## Type specimen and glyph previews
 
 Set `TierConfig.preview` to opt a tier into the matching preview. `size` shows
@@ -152,9 +158,10 @@ owner autoload's element-path arm does not block a later DOM Tweaker arm.
 The panel can export its canonical JSON envelope and import a compatible
 schema. Import, reset, snapshot restore, and ordinary row edits all use the
 same transaction path. Reset clears the panel instance's CSS-variable set (or
-the configured `applySink`) and removes the persisted token state; UI
-preferences such as dock geometry, ghost, specimen, and snapshots remain
-separate.
+the configured `applySink`) and removes the persisted token state of every
+color scheme; UI preferences such as dock geometry, ghost, specimen, and
+snapshots remain separate. To keep the colors of the other schemes, use
+[Revert all](#changed-state-visibility) instead.
 
 ## Keyboard shortcuts
 

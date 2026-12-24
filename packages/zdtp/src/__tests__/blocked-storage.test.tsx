@@ -14,16 +14,21 @@ import { loadLastApplied, saveLastApplied } from '../apply/last-applied';
 import { storageKey_lastApplied, type PanelConfig } from '../config/panel-config';
 import {
   clearPersistedState,
-  getActivePrimaryCluster,
+  freshTweakState,
   getOpenKey,
   getStorageKeyV4,
-  initColorFromScheme,
-  initSecondaryFromConfig,
   loadPersistedState,
   savePersistedState,
   type TweakState,
 } from '../state/tweak-state';
-import { FIXTURE_TABS, flushEffects, installFixturePanelConfig } from './_test-helpers';
+import { createTweakStateTransaction } from '../state/transaction';
+import {
+  colorSlot,
+  FIXTURE_TABS,
+  flushEffects,
+  installFixturePanelConfig,
+  TWO_SCHEME_TABS,
+} from './_test-helpers';
 
 const SPACING_TAB = FIXTURE_TABS.find((t) => t.id === 'spacing')!;
 
@@ -36,16 +41,6 @@ function makeConfig(prefix: string): PanelConfig {
     exportFilenameBase: prefix,
     tabs: [SPACING_TAB],
     colorPresets: {},
-  };
-}
-
-function freshTweakState(cfg: PanelConfig): TweakState {
-  return {
-    color: initColorFromScheme(getActivePrimaryCluster(cfg), cfg),
-    spacing: {},
-    typography: {},
-    size: {},
-    secondary: initSecondaryFromConfig(cfg),
   };
 }
 
@@ -169,6 +164,37 @@ describe('storage helpers with a throwing setItem', () => {
     ).not.toThrow();
     await flushEffects();
     expect(document.documentElement.style.getPropertyValue('--zd-spacing-hgap-md')).toBe('48px');
+  });
+});
+
+describe('Undo after Reset with blocked storage', () => {
+  const cfg = { ...makeConfig('blocked-undo'), tabs: TWO_SCHEME_TABS };
+  const older = JSON.stringify({ color: { L: colorSlot('#111111') }, spacing: {}, typography: {}, size: {} });
+
+  it.each([
+    ['reads', blockStorageGetter],
+    ['writes', () => blockStorageWrites({})],
+    ['writes over an older save', () => blockStorageWrites({ [getStorageKeyV4(cfg)]: older })],
+  ])('brings back a color edit that lives in memory only (blocked %s)', (_blocked, block) => {
+    let state: TweakState | null = freshTweakState(cfg);
+    const { commitTweakState, removeOverrides, history } = createTweakStateTransaction({
+      cfg,
+      getState: () => state,
+      setState: (next) => {
+        state = next;
+      },
+    });
+    block();
+    const painted = () => document.documentElement.style.getPropertyValue('--m0');
+    commitTweakState('persist', (prev) => ({ ...prev, color: colorSlot('#123456') }));
+    expect(painted()).toBe('#123456');
+
+    removeOverrides('reset-all', 'all-schemes');
+    expect([painted(), state?.color.palette[0]]).toEqual(['', '#00dd00']);
+    history.undo();
+    expect([painted(), state?.color.palette[0]]).toEqual(['#123456', '#123456']);
+    history.redo();
+    expect([painted(), state?.color.palette[0]]).toEqual(['', '#00dd00']);
   });
 });
 
