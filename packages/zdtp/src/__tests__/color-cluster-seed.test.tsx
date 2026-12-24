@@ -6,11 +6,13 @@ import { __resetInstanceBindingsForTests } from '../index';
 import {
   __resetPanelConfigForTests,
   configurePanel,
+  storageKey_snapshot,
   storageKey_stateV3,
 } from '../config/panel-config';
 import type { ColorScheme } from '../config/color-schemes';
-import { getStorageKeyV4, type PersistedEnvelopeV4 } from '../state/tweak-state';
+import { freshTweakState, getStorageKeyV4, type PersistedEnvelopeV4 } from '../state/tweak-state';
 import type { ColorClusterExtras, TabConfig, TierItem } from '../tokens/tier-model';
+import { deserialize, SCHEMA_V1, serialize } from '../utils/design-token-serde';
 import { FIXTURE_PANEL_CONFIG, FIXTURE_TABS, flushEffects, switchTheme } from './_test-helpers';
 
 /** Every scheme has 16 entries, no matter how many slots the cluster has. */
@@ -186,17 +188,6 @@ describe('the colors that a cluster starts with', () => {
     expect(changes()).toMatch(/^1 token changed/);
   });
 
-  it('come from the palette items where the scheme has no entry', async () => {
-    const items = Array.from({ length: 18 }, (_, i) => `#0000${i + 10}`);
-    const tab = clusterTab('color', items, only('Main', scheme('#110000')));
-    await open(tab);
-    expect([shown('m0'), shown('m16'), shown('m17')]).toEqual(['#110000', '#000026', '#000027']);
-
-    await editColor('m17', '#abcdef');
-    await open(tab);
-    expect([shown('m0'), shown('m16'), shown('m17')]).toEqual(['#110000', '#000026', '#abcdef']);
-  });
-
   it('do not warn about the scheme of a cluster that has only semantic colors', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const palette = clusterTab('color-secondary', ['#300000'], ACCENT_PAIR);
@@ -208,6 +199,71 @@ describe('the colors that a cluster starts with', () => {
     expect(saved()?.secondary?.['Accent Light'].palette).toEqual([]);
     warn.mockRestore();
   });
+});
+
+describe('a palette tier with more items than its scheme has entries', () => {
+  const tier = (size: number) => {
+    const items = Array.from({ length: size }, (_, i) => `#0000${i + 10}`);
+    return clusterTab('color', items, only('Main', scheme('#110000')));
+  };
+  /** What 0.11.x saved for it: the entries of the scheme, with an edit of the first one. */
+  const oldState = {
+    color: { ...oldSlot(''), palette: ['#abcdef', ...scheme().palette.slice(1)] },
+    spacing: {},
+    typography: {},
+    size: {},
+  };
+  const ends = (size: number) => [shown('m0'), shown('m16'), shown(`m${size - 1}`)];
+
+  it('shows every item, and keeps an edit through a reload', async () => {
+    await open(tier(18));
+    expect(ends(18)).toEqual(['#110000', '#000026', '#000027']);
+    await editColor('m17', '#abcdef');
+    await open(tier(18));
+    expect(ends(18)).toEqual(['#110000', '#000026', '#abcdef']);
+  });
+
+  it('keeps the saved colors when the host adds or removes items', async () => {
+    await open(tier(16));
+    await editColor('m0', '#abcdef');
+    await open(tier(18));
+    expect(ends(18)).toEqual(['#abcdef', '#000026', '#000027']);
+    await editColor('m16', '#fedcba');
+    await open(tier(17));
+    expect(ends(17)).toEqual(['#abcdef', '#fedcba', '#fedcba']);
+  });
+
+  it('keeps the colors of a state of the v3 format', async () => {
+    localStorage.setItem(storageKey_stateV3(FIXTURE_PANEL_CONFIG), JSON.stringify(oldState));
+    await open(tier(18));
+    expect(ends(18)).toEqual(['#abcdef', '#000026', '#000027']);
+  });
+
+  it('keeps the colors of a snapshot of 0.11.x', async () => {
+    saveSnapshotA({ state: oldState, identity: 'Main' });
+    await open(tier(18));
+    await press('[aria-label="History rail"]');
+    await press('[aria-label="Compare snapshot A"]');
+    expect(ends(18)).toEqual(['#abcdef', '#000026', '#000027']);
+    await open(tier(18));
+    expect(ends(18)).toEqual(['#abcdef', '#000026', '#000027']);
+  });
+
+  it('takes the palette of a v1 JSON file', () => {
+    const cfg = config(tier(18));
+    const file = { $schema: SCHEMA_V1, color: { palette: oldState.color.palette } };
+    const { state, warnings } = deserialize(file, { colorDefaults: freshTweakState(cfg).color }, cfg);
+    expect(warnings).toEqual([]);
+    expect(state.color.palette).toEqual([...oldState.color.palette, '#000026', '#000027']);
+  });
+});
+
+it('a palette default that only the page can resolve survives a JSON export and import', () => {
+  const cfg = config(clusterTab('color', ['var(--brand)', '#202020']));
+  const { color, ...rest } = freshTweakState(cfg);
+  const file = serialize({ color, ...rest }, { includeDefaults: true }, cfg);
+  const { state } = deserialize(file, { colorDefaults: color }, cfg);
+  expect(state.color.palette).toEqual(['var(--brand)', '#202020']);
 });
 
 describe('a secondary cluster with fewer slots than its scheme has entries', () => {
@@ -347,7 +403,34 @@ describe.each([
     await editSpacing();
     expect(Object.keys(saved()!.secondary!).sort()).toEqual(['Accent Dark', 'Accent Light']);
   });
+
+  it('loads that also after a page without the secondary cluster has saved', async () => {
+    const { light, dark } = primarySchemes;
+    save({ color: {}, secondary: { [light]: oldSlot('#abcdef'), [dark]: oldSlot('#fedcba') } });
+    await open(primary);
+    await editSpacing();
+    await press('.tokenpanel-changed-revert-all');
+    await editSpacing();
+    await press('[data-zdtp-action="reset"]');
+    await editSpacing();
+    await press('[aria-label="History rail"]');
+    await press('[aria-label="Undo"]');
+    await press('[aria-label="Undo"]');
+    await switchTheme('dark');
+    await editSpacing('31px');
+
+    await open(...tabs);
+    expect(painted('s0', 's2')).toEqual(['#d00000', '#fedcba']);
+    await switchTheme('light');
+    expect(painted('s0', 's2')).toEqual(['#a00000', light === dark ? '#fedcba' : '#abcdef']);
+  });
 });
+
+/** Keep a snapshot from before the page load. */
+function saveSnapshotA(snapshot: object) {
+  const key = storageKey_snapshot(FIXTURE_PANEL_CONFIG, 'a');
+  localStorage.setItem(key, JSON.stringify({ savedAt: 1, edits: 1, ...snapshot }));
+}
 
 /** A slot of a cluster with four colors in 0.11.x, which started it from a gray ramp. */
 function oldSlot(thirdColor: string) {
@@ -366,6 +449,14 @@ function oldSlot(thirdColor: string) {
 describe('the gray ramp that 0.11.x saved', () => {
   const primary = clusterTab('color', ['#110000', '#120000', '#130000', '#140000']);
   const tabs = [primary, clusterTab('color-secondary', ACCENT)];
+  const withPair = [primary, clusterTab('color-secondary', ACCENT, ACCENT_PAIR)];
+  const oldState = {
+    color: oldSlot('#abcdef'),
+    secondary: oldSlot('#fedcba'),
+    spacing: {},
+    typography: {},
+    size: {},
+  };
 
   it('gives way to the colors of the palette items', async () => {
     save({ color: { '': oldSlot('#abcdef') }, secondary: { '': oldSlot('#fedcba') } });
@@ -384,21 +475,30 @@ describe('the gray ramp that 0.11.x saved', () => {
     expect(painted('m0', 'm1', 's0', 's1')).toEqual(['#000000', '#120000', '#000000', '#310000']);
   });
 
+  it('is not confused with one on a page without the secondary cluster either', async () => {
+    save({ color: { '': oldSlot('#abcdef') }, secondary: { '': oldSlot('#fedcba') } });
+    await open(primary);
+    await editColor('m0', '#000000');
+    await open(...tabs);
+    expect(painted('m0', 'm1', 's0', 's2')).toEqual(['#000000', '#120000', '#300000', '#fedcba']);
+  });
+
   it('gives way in a state of the v3 format too', async () => {
-    localStorage.setItem(
-      storageKey_stateV3(FIXTURE_PANEL_CONFIG),
-      JSON.stringify({
-        color: oldSlot('#abcdef'),
-        secondary: oldSlot('#fedcba'),
-        spacing: {},
-        typography: {},
-        size: {},
-      }),
-    );
-    const withPair = [primary, clusterTab('color-secondary', ACCENT, ACCENT_PAIR)];
+    localStorage.setItem(storageKey_stateV3(FIXTURE_PANEL_CONFIG), JSON.stringify(oldState));
     await open(...withPair);
     expect(painted('m0', 'm2', 's0', 's2')).toEqual(['#110000', '#abcdef', '#a00000', '#fedcba']);
     await switchTheme('dark');
+    expect(painted('m0', 'm2', 's0', 's2')).toEqual(['#110000', '#abcdef', '#d00000', '#fedcba']);
+  });
+
+  it('gives way in a snapshot too', async () => {
+    saveSnapshotA({ state: oldState, identity: '' });
+    await open(...withPair);
+    await press('[aria-label="History rail"]');
+    await press('[aria-label="Compare snapshot A"]');
+    expect(painted('m0', 'm2', 's0', 's2')).toEqual(['#110000', '#abcdef', '#a00000', '#fedcba']);
+    await switchTheme('dark');
+    await press('[aria-label="Compare snapshot A"]');
     expect(painted('m0', 'm2', 's0', 's2')).toEqual(['#110000', '#abcdef', '#d00000', '#fedcba']);
   });
 });

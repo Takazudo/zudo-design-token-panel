@@ -96,6 +96,7 @@ import type {
   TweakState,
 } from '../state/tweak-state';
 import {
+  fitPalette,
   getActivePrimaryCluster,
   isIndexMapping,
   isLiteralMapping,
@@ -1182,9 +1183,17 @@ function parseSemanticExternalValue(val: unknown, paletteSize: number): Semantic
   return undefined;
 }
 
-/** A parsed mode pair must reach state intact instead of a single-color sanitizer. */
-function normalizeImportedPaletteEntry(value: string): string {
-  return splitLightDark(value) ? value : normalizeSchemePaletteEntry(value);
+/**
+ * A parsed mode pair must reach state intact instead of a single-color sanitizer. So must the
+ * item's own `default`, which can be a color that only the page can resolve (`var(--brand)`).
+ */
+function normalizeImportedPaletteEntry(
+  value: string,
+  cluster: ReturnType<typeof getActivePrimaryCluster>,
+  slot: number,
+): string {
+  const isIntact = splitLightDark(value) !== null || value === cluster.paletteDefaults?.[slot];
+  return isIntact ? value : normalizeSchemePaletteEntry(value);
 }
 
 interface ColorMaps {
@@ -1230,8 +1239,9 @@ function deserializePaletteTier(
       // valid oklch() verbatim and route everything else through
       // cssColorToHex() so a garbage entry like "18" becomes '#000000'
       // instead of leaking verbatim into a CSS custom property.
-      const color = normalizeImportedPaletteEntry(val);
-      cssVars.forEach((name, slot) => { if (name === cssVar) newPalette[slot] = color; });
+      cssVars.forEach((name, slot) => {
+        if (name === cssVar) newPalette[slot] = normalizeImportedPaletteEntry(val, cluster, slot);
+      });
       countApplied(report, 'color');
     }
   }
@@ -1410,19 +1420,22 @@ function deserializeColorV1(
   let palette = [...baseline.palette];
   if (Array.isArray(c.palette)) {
     const parsed = c.palette.filter((v): v is string => typeof v === 'string');
-    if (parsed.length === baseline.palette.length && parsed.length === c.palette.length) {
+    const isWhole = parsed.length === c.palette.length && parsed.length <= baseline.palette.length;
+    const fitted = isWhole ? fitPalette(parsed, baseline.palette, cluster) : null;
+    if (fitted) {
       // Apply the same seed-time sanitiser (commit 8d54e07): preserve valid
       // oklch() verbatim and route everything else through cssColorToHex() so
       // a garbage entry like "18" becomes '#000000' instead of leaking into a
       // CSS custom property.
-      palette = parsed.map((value, index) => {
+      palette = fitted.map((value, index) => {
+        if (index >= parsed.length) return value;
         const cssVar = resolvePaletteCssVar(cluster, index);
         if (readonlyVars.has(cssVar)) {
           report.warnings.push(`color.palette.${cssVar} is read-only; skipped.`);
           return baseline.palette[index];
         }
         countApplied(report, 'color');
-        return normalizeImportedPaletteEntry(value);
+        return normalizeImportedPaletteEntry(value, cluster, index);
       });
     } else if (c.palette.length > 0) {
       const detail =

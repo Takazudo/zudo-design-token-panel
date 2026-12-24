@@ -99,6 +99,7 @@ import {
   loadDockMode,
   loadDockSize,
   loadPersistedState,
+  loadRecordedState,
   loadPosition,
   loadSize,
   recordIdentities,
@@ -879,7 +880,7 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
     const snapshot = snapshots.value[slot];
     if (!snapshot || !stateNow) return;
     const restored = restoreSnapshotState(
-      snapshot,
+      { ...snapshot, state: loadRecordedState(snapshot.state, snapshot, instanceConfig) },
       stateNow,
       getActiveColorIdentities(instanceConfig),
       slot,

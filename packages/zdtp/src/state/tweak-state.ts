@@ -777,7 +777,7 @@ export interface TweakState {
  * preserving every inactive identity's slot.
  */
 export interface PersistedEnvelopeV4 {
-  /** `ENVELOPE_REVISION`. Envelopes of 0.11.x and older don't have it, see `upgradeV4Envelope`. */
+  /** Missing in envelopes of 0.11.x and older, see `upgradeV4Envelope`. */
   revision?: number;
   color: Record<string, ColorTweakState>;
   secondary?: Record<string, ColorTweakState>;
@@ -788,7 +788,8 @@ export interface PersistedEnvelopeV4 {
 }
 
 /** Saved color slots of one or more schemes, filed as in the v4 envelope. */
-export type SavedColorSlots = Pick<PersistedEnvelopeV4, 'color' | 'secondary'>;
+export type SavedColorSlots = Pick<PersistedEnvelopeV4, 'revision' | 'color' | 'secondary'>;
+type ReplacedColorSlots = SavedColorSlots & Required<Pick<SavedColorSlots, 'secondary'>>;
 
 type SchemeIndependentOverrides = Omit<TweakState, ColorSlice>;
 
@@ -1325,6 +1326,26 @@ function initSecondaryForScheme(cluster: ColorClusterDataConfig, schemeName: str
   const scheme = findScheme(cluster, schemeName);
   if (!scheme) return initColorFromDefaults(cluster);
   return seedFromScheme(scheme, scheme.palette.slice(0, cluster.paletteSize), cluster);
+}
+
+/** The number of palette colors in a `ColorScheme`. A palette tier can have fewer or more items. */
+const SCHEME_PALETTE_SIZE = 16;
+
+/**
+ * `saved` as a palette with the slots of `seed`, or null when it was made for another palette.
+ * With a scheme, the entries after the scheme's own ones stand for further items of the tier.
+ * The host can add or remove such items without costing the user the other colors.
+ */
+export function fitPalette(
+  saved: readonly string[],
+  seed: readonly string[],
+  cluster: ColorClusterDataConfig,
+): string[] | null {
+  const hasScheme = Object.keys(cluster.colorSchemes).length > 0;
+  const fits =
+    saved.length === seed.length ||
+    (hasScheme && Math.min(saved.length, seed.length) >= SCHEME_PALETTE_SIZE);
+  return fits ? seed.map((own, i) => saved[i] ?? own) : null;
 }
 
 /** `schemePalette` is the part of the scheme's palette that the cluster uses. */
@@ -2447,39 +2468,30 @@ function hydrateSemanticMappings(
 /**
  * Fill missing fields on a `ColorTweakState`-shaped object using defaults.
  *
- * `paletteSize` must be the LIVE cluster's palette size, passed explicitly
- * by every caller — it is NOT inferred from `defaults.palette.length`,
- * because that invariant (defaults sized to match the live cluster) is not
- * enforced anywhere the callers below construct `defaults` (#497).
+ * `cluster` must be the LIVE one, passed explicitly by every caller. Its palette
+ * size is NOT inferred from `defaults.palette.length`, because that invariant
+ * (defaults sized to match the live cluster) is not enforced anywhere the
+ * callers below construct `defaults` (#497).
  */
 function hydrateColorState(
   partial: Partial<ColorTweakState>,
   defaults: ColorTweakState,
-  paletteSize: number,
+  cluster: ColorClusterDataConfig,
 ): ColorTweakState {
   // palette is loaded from untrusted persisted
   // storage. Validate that every element is a string before casting; a
   // single non-string element would otherwise reach `style.setProperty` and
   // either crash or silently coerce. Falling back to defaults on bad data
   // keeps the panel functional and surfaces the corruption via console.error.
-  const paletteRaw = Array.isArray(partial.palette) ? partial.palette : null;
-  let palette: string[];
-  if (
-    paletteRaw &&
-    paletteRaw.length === defaults.palette.length &&
-    paletteRaw.every((v) => typeof v === 'string')
-  ) {
-    palette = paletteRaw as string[];
-  } else {
-    if (paletteRaw && paletteRaw.some((v) => typeof v !== 'string')) {
-      console.error(
-        '[design-token-panel] Persisted palette contained non-string elements; falling back to defaults.',
-      );
-    }
-    palette = defaults.palette;
+  const paletteRaw = Array.isArray(partial.palette) ? partial.palette : [];
+  const isText = paletteRaw.every((v) => typeof v === 'string');
+  if (!isText) {
+    console.error(
+      '[design-token-panel] Persisted palette contained non-string elements; falling back to defaults.',
+    );
   }
   return {
-    palette,
+    palette: (isText && fitPalette(paletteRaw, defaults.palette, cluster)) || defaults.palette,
     background: typeof partial.background === 'number' ? partial.background : defaults.background,
     foreground: typeof partial.foreground === 'number' ? partial.foreground : defaults.foreground,
     cursor: typeof partial.cursor === 'number' ? partial.cursor : defaults.cursor,
@@ -2490,7 +2502,7 @@ function hydrateColorState(
     semanticMappings: hydrateSemanticMappings(
       partial.semanticMappings,
       defaults.semanticMappings,
-      paletteSize,
+      cluster.paletteSize,
     ),
     shikiTheme:
       typeof partial.shikiTheme === 'string' && partial.shikiTheme.length > 0
@@ -2665,9 +2677,9 @@ function hydrateV2OrV3Object(
   // Return null only when color is completely absent or not an object-shaped
   // value. A palette-size mismatch (common during a supported config evolution
   // where the host grows/shrinks paletteSize) is tolerated: hydrateColorState
-  // falls back to defaults.palette for the color slice and the non-color slices
-  // (spacing/typography/size/tabs) the user set under the previous config are
-  // preserved.
+  // fits the palette or falls back to defaults.palette for the color slice, and
+  // the non-color slices (spacing/typography/size/tabs) the user set under the
+  // previous config are preserved.
   if (!obj.color || typeof obj.color !== 'object') return null;
 
   const defaults = colorDefaults ?? tryInitColorFromScheme(cluster, cfg);
@@ -2679,7 +2691,7 @@ function hydrateV2OrV3Object(
   // map.
   const renameMap = cfg.legacyIdRenameMap ?? {};
   const next: TweakState = {
-    color: hydrateColorState(obj.color as Partial<ColorTweakState>, defaults, cluster.paletteSize),
+    color: hydrateColorState(obj.color as Partial<ColorTweakState>, defaults, cluster),
     // New sections added after v1 migration — tolerate their absence so
     // older v2 payloads (Color-only) still load cleanly.
     spacing: hydrateOverrides(obj.spacing),
@@ -2696,15 +2708,15 @@ function hydrateV2OrV3Object(
   // entirely — the apply path also skips secondary writes, and the
   // JSON envelope simply omits the slice for opt-out hosts. Defaults
   // come from `initSecondaryFromConfig(cfg)`.
-  const paletteSize = resolveSecondaryColorCluster(cfg)?.paletteSize;
+  const secondaryCluster = resolveSecondaryColorCluster(cfg);
   const secondaryDefaults = initSecondaryFromConfig(cfg);
   if (
-    paletteSize !== undefined &&
+    secondaryCluster &&
     secondaryDefaults &&
     obj.secondary &&
-    isValidColorShape(obj.secondary, paletteSize)
+    isValidColorShape(obj.secondary, secondaryCluster.paletteSize)
   ) {
-    next.secondary = hydrateColorState(obj.secondary, secondaryDefaults, paletteSize);
+    next.secondary = hydrateColorState(obj.secondary, secondaryDefaults, secondaryCluster);
   }
   // v3 extension: generic tab overrides keyed by tab id.
   const tabs = hydrateTabs(obj.tabs);
@@ -2755,9 +2767,9 @@ function loadLegacyPersistedState(
         //     opt-in rename map regresses every user back to non-applying
         //     overrides.
         // (b) The stored color palette length differs from the current
-        //     cluster.paletteSize. hydrateColorState already fell back to
-        //     defaults.palette in that case; we rewrite v3 so the stale
-        //     palette is replaced and `hasPersistedOverrides` stays accurate.
+        //     cluster.paletteSize. hydrateColorState already fitted or replaced
+        //     the palette in that case; we rewrite v3 so the stale palette is
+        //     replaced and `hasPersistedOverrides` stays accurate.
         const typographySlice = obj.typography !== undefined ? obj.typography : obj.font;
         const typographyChanged =
           JSON.stringify(typographySlice ?? {}) !== JSON.stringify(next.typography);
@@ -2820,7 +2832,7 @@ function loadLegacyPersistedState(
       if (!partial.shikiTheme) {
         partial.shikiTheme = defaults.shikiTheme;
       }
-      const color = hydrateColorState(partial, defaults, cluster.paletteSize);
+      const color = hydrateColorState(partial, defaults, cluster);
       const migrated: TweakState = {
         color,
         spacing: emptyOverrides(),
@@ -2858,7 +2870,7 @@ function loadLegacyPersistedState(
  * are untrusted until run through the hardened hydrator (#503).
  */
 interface PersistedEnvelopeV4Raw {
-  revision?: unknown;
+  revision?: number;
   color: Record<string, unknown>;
   secondary?: unknown;
   spacing?: unknown;
@@ -2870,6 +2882,8 @@ interface PersistedEnvelopeV4Raw {
 
 /** The `revision` of the v4 envelopes written today. */
 const ENVELOPE_REVISION = 2;
+/** The `revision` of an envelope whose secondary slots are still those of 0.11.x. */
+const OLD_SECONDARY_REVISION = 1;
 
 /**
  * Read an envelope of 0.11.x or older, which has no `revision`, in today's terms.
@@ -2884,26 +2898,44 @@ function upgradeV4Envelope(
   primary: ColorClusterDataConfig,
   cfg: PanelConfig,
 ): PersistedEnvelopeV4Raw {
-  if (envelope.revision === ENVELOPE_REVISION) return envelope;
-  const grayState = (cluster: ColorClusterDataConfig): ColorTweakState => ({
-    ...initColorFromDefaults(cluster),
-    palette: grayPalette(cluster),
-  });
+  const { revision } = envelope;
+  if (revision === ENVELOPE_REVISION) return envelope;
+  const color =
+    revision === OLD_SECONDARY_REVISION
+      ? envelope.color
+      : upgradePrimarySlots(envelope.color, primary);
+  const saved = readSecondaryMap(envelope);
+  if (!saved) return { ...envelope, revision: ENVELOPE_REVISION, color };
+  const cluster = resolveSecondaryColorCluster(cfg);
+  // Another page with this storage key can have the secondary cluster, and only
+  // that page can convert its slots.
+  if (!cluster) return { ...envelope, revision: OLD_SECONDARY_REVISION, color };
+  const secondary = upgradeSecondarySlots(saved, cluster, primary, cfg);
+  return { ...envelope, revision: ENVELOPE_REVISION, color, secondary };
+}
 
-  const color: Record<string, unknown> = {};
-  for (const [name, slot] of Object.entries(envelope.color)) {
-    const scheme = findScheme(primary, name);
-    const seed = scheme ? initColorFromSchemeData(scheme, primary) : initColorFromDefaults(primary);
+function upgradePrimarySlots(
+  saved: Record<string, unknown>,
+  cluster: ColorClusterDataConfig,
+): Record<string, unknown> {
+  const upgraded: Record<string, unknown> = {};
+  for (const [name, slot] of Object.entries(saved)) {
+    const scheme = findScheme(cluster, name);
+    const seed = scheme ? initColorFromSchemeData(scheme, cluster) : initColorFromDefaults(cluster);
     const start = scheme
       ? { ...seed, palette: seed.palette.slice(0, scheme.palette.length) }
-      : grayState(primary);
-    color[name] = replaceStartValues(slot, start, seed);
+      : grayState(cluster);
+    upgraded[name] = replaceStartValues(slot, start, seed);
   }
+  return upgraded;
+}
 
-  const cluster = resolveSecondaryColorCluster(cfg);
-  const saved = readSecondaryMap(envelope);
-  if (!cluster || !saved) return { ...envelope, color };
-  const secondary: Record<string, unknown> = {};
+function upgradeSecondarySlots(
+  saved: Record<string, unknown>,
+  cluster: ColorClusterDataConfig,
+  primary: ColorClusterDataConfig,
+  cfg: PanelConfig,
+): Record<string, unknown> {
   // One slot can serve several schemes and the other way round. The active
   // theme comes first, so its colors stay when only one slot is left.
   const renamed: [string, unknown][] = hasOwnScheme(cluster)
@@ -2912,12 +2944,18 @@ function upgradeV4Envelope(
         saved[schemeNameForTheme(primary, theme)],
       ])
     : Object.entries(saved);
+  const upgraded: Record<string, unknown> = {};
   for (const [name, slot] of renamed) {
-    if (slot === undefined || Object.hasOwn(secondary, name)) continue;
+    if (slot === undefined || Object.hasOwn(upgraded, name)) continue;
     const seed = initSecondaryForScheme(cluster, name);
-    secondary[name] = replaceStartValues(slot, grayState(cluster), seed);
+    upgraded[name] = replaceStartValues(slot, grayState(cluster), seed);
   }
-  return { ...envelope, color, secondary };
+  return upgraded;
+}
+
+/** What 0.11.x started a cluster with when it had no scheme, and the secondary one always. */
+function grayState(cluster: ColorClusterDataConfig): ColorTweakState {
+  return { ...initColorFromDefaults(cluster), palette: grayPalette(cluster) };
 }
 
 /**
@@ -3067,8 +3105,9 @@ export function activeColorSlots(
  * Merge-save `state` into the v4 envelope: overwrite the ACTIVE identity's
  * color/secondary slots while PRESERVING every inactive identity's slot (the
  * drift guard at the heart of #500 — an edit under scheme A must never mutate
- * scheme B's stored color). The global non-color slices are taken wholesale
- * from the runtime snapshot (they carry the full current value, same as v1–v3).
+ * scheme B's stored color). A page without the secondary cluster keeps all of
+ * its slots. The global non-color slices are taken wholesale from the runtime
+ * snapshot (they carry the full current value, same as v1–v3).
  *
  * `existing` is the pre-read envelope whose inactive slots are preserved; pass
  * `null` to start fresh (the migration path, which overwrites any malformed v4).
@@ -3085,15 +3124,10 @@ function writeMergedV4(
     ...readColorMap(existing),
     [identities.color]: state.color,
   };
-  // Secondary: preserve inactive slots; set-or-delete the active slot to mirror
-  // the runtime (an opt-out host has `state.secondary === undefined`).
   const secondaryMap: Record<string, ColorTweakState> = { ...readSecondaryMap(existing) };
-  if (state.secondary !== undefined) {
-    secondaryMap[identities.secondary] = state.secondary;
-  } else {
-    delete secondaryMap[identities.secondary];
-  }
-  writeV4Envelope({ color: colorMap, secondary: secondaryMap }, state, storage, cfg);
+  if (state.secondary !== undefined) secondaryMap[identities.secondary] = state.secondary;
+  const slots = { revision: existing?.revision, color: colorMap, secondary: secondaryMap };
+  writeV4Envelope(slots, state, storage, cfg);
 }
 
 function writeV4Envelope(
@@ -3103,7 +3137,7 @@ function writeV4Envelope(
   cfg: PanelConfig,
 ): void {
   const envelope: PersistedEnvelopeV4 = {
-    revision: ENVELOPE_REVISION,
+    revision: slots.revision ?? ENVELOPE_REVISION,
     color: slots.color,
     spacing: overrides.spacing,
     typography: overrides.typography,
@@ -3160,21 +3194,44 @@ export function loadPersistedState(
   const legacy = loadLegacyPersistedState(storage, colorDefaults, cluster, cfg);
   if (legacy === null) return null;
 
-  // 3. Migrate: file the loaded color/secondary under the identity active NOW,
-  // the way 0.11.x did, so that `upgradeV4Envelope` covers this state as well.
-  const { color, secondary, ...overrides } = legacy;
-  const identity = getActiveColorIdentity(cluster, cfg);
-  const migrated = upgradeV4Envelope(
-    {
-      ...overrides,
-      color: { [identity]: color },
-      ...(secondary ? { secondary: { [identity]: secondary } } : {}),
-    },
-    cluster,
-    cfg,
-  );
-  writeV4Envelope(migrated as SavedColorSlots, overrides, storage, cfg);
+  // 3. Migrate: file the loaded color/secondary under the identity active NOW.
+  const recorded = { identity: getActiveColorIdentity(cluster, cfg) };
+  const migrated = fileRecordedState(legacy, recorded, cluster, cfg);
+  writeV4Envelope(migrated as SavedColorSlots, legacy, storage, cfg);
   return selectV4ActiveState(migrated, cluster, colorDefaults, cfg);
+}
+
+/**
+ * A state that was saved whole, as an envelope in today's terms. Without a
+ * `secondaryIdentity` it comes from 0.11.x or older.
+ */
+function fileRecordedState(
+  { color, secondary, ...overrides }: TweakState,
+  { identity, secondaryIdentity }: RecordedIdentities,
+  cluster: ColorClusterDataConfig,
+  cfg: PanelConfig,
+): PersistedEnvelopeV4Raw {
+  const envelope: PersistedEnvelopeV4Raw = {
+    ...overrides,
+    ...(secondaryIdentity === undefined ? {} : { revision: ENVELOPE_REVISION }),
+    color: { [identity]: color },
+    ...(secondary ? { secondary: { [secondaryIdentity ?? identity]: secondary } } : {}),
+  };
+  return upgradeV4Envelope(envelope, cluster, cfg);
+}
+
+/**
+ * Read the state of a snapshot the way a saved one is read. The colors of a
+ * cluster whose scheme in `recorded` isn't active are the ones it starts with.
+ */
+export function loadRecordedState(
+  state: TweakState,
+  recorded: RecordedIdentities,
+  cfg: PanelConfig,
+): TweakState {
+  const cluster = getActivePrimaryCluster(cfg);
+  const envelope = fileRecordedState(state, recorded, cluster, cfg);
+  return selectV4ActiveState(envelope, cluster, undefined, cfg);
 }
 
 /**
@@ -3244,14 +3301,17 @@ export function replacePersistedSlots(
   state: TweakState,
   storage: StorageLike = defaultStorage(),
   cfg: PanelConfig = getPanelConfig(),
-): Required<SavedColorSlots> {
+): ReplacedColorSlots {
   const envelope = readV4Envelope(storage, cfg);
+  // The primary slots are the same in both revisions.
+  const { revision } = envelope?.secondary ? envelope : slots;
   const color = { ...readColorMap(envelope) };
   const secondary = { ...readSecondaryMap(envelope) };
-  const replaced: Required<SavedColorSlots> = { color: {}, secondary: {} };
+  const replaced: ReplacedColorSlots = { revision, color: {}, secondary: {} };
+  const hasSecondary = resolveSecondaryColorCluster(cfg) !== null;
   for (const [saved, taken, identity] of [
     [color, replaced.color, identities.color],
-    [secondary, replaced.secondary, identities.secondary],
+    [secondary, replaced.secondary, hasSecondary ? identities.secondary : undefined],
   ] as const) {
     for (const key of Object.keys(saved)) {
       if (scope === 'active-scheme' && key !== identity) continue;
@@ -3266,7 +3326,7 @@ export function replacePersistedSlots(
     (part) => Object.keys(part ?? {}).length === 0,
   );
   if (isEmpty) clearPersistedState(storage, cfg);
-  else writeV4Envelope({ color, secondary }, overrides, storage, cfg);
+  else writeV4Envelope({ revision, color, secondary }, overrides, storage, cfg);
   return replaced;
 }
 

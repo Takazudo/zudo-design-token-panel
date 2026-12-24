@@ -394,8 +394,8 @@ describe('loadPersistedState — v1→v3 and v2→v3 migrations', () => {
     //
     // Pre-fix: hydrateV2OrV3Object returned null (isValidColorShape failed),
     // the spacing override was discarded, and the stale v3 key was left on disk.
-    // Post-fix: color falls back to defaults.palette; spacing/typography/size/tabs
-    // survive; v3 is rewritten to drop the stale palette.
+    // Post-fix: the palette gets its 17th color from the defaults;
+    // spacing/typography/size/tabs survive; v3 is rewritten with that palette.
     const palette16: string[] = Array.from({ length: 16 }, (_, i) =>
       `#${i.toString(16).padStart(2, '0').repeat(3)}`,
     );
@@ -439,7 +439,7 @@ describe('loadPersistedState — v1→v3 and v2→v3 migrations', () => {
     expect(result!.spacing['hsp-md']).toBe('88px');
     expect(result!.size['radius-lg']).toBe('4px');
 
-    // Color slice falls back to defaults when palette size mismatches.
+    // The saved colors are the first 16 of the defaults, and the last one is added.
     expect(result!.color.palette).toEqual(palette17);
 
     // v3 key must have been rewritten (stale 16-slot palette gone).
