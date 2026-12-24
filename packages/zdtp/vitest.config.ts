@@ -1,18 +1,8 @@
 import path from 'path';
 import { defineConfig, mergeConfig } from 'vitest/config';
 import { playwright } from '@vitest/browser-playwright';
-import viteConfig from './vite.config';
-import { demoBuildInfoPlugin } from './vitest-demo-build-info';
-
-// Node 26.15.0 exposes an experimental global `localStorage` that stays undefined
-// unless `--localstorage-file` is set. That getter is what jsdom would install
-// over, so `window.localStorage` is undefined and unit tests crash. Turn the
-// experimental API off before workers spawn; jsdom then provides Storage.
-// The workspace pins Node 26.15.0, where this flag exists.
-const nodeWebStorageFlag = '--no-experimental-webstorage';
-if (!process.env.NODE_OPTIONS?.includes(nodeWebStorageFlag)) {
-  process.env.NODE_OPTIONS = [process.env.NODE_OPTIONS, nodeWebStorageFlag].filter(Boolean).join(' ');
-}
+import viteConfig from './vite.config.ts';
+import { demoBuildInfoPlugin } from './vitest-demo-build-info.ts';
 
 /**
  * Vitest config — two projects:
@@ -36,7 +26,7 @@ export default mergeConfig(
         // `import('@takazudo/zdtp')` (loadPanelModule) to the source entry so
         // tests don't need a compiled dist/ in the worktree. The alias is
         // test-only: vitest.config.ts is not read by `vite build`.
-        '@takazudo/zdtp': path.resolve(__dirname, 'src/index.tsx'),
+        '@takazudo/zdtp': path.resolve(import.meta.dirname, 'src/index.tsx'),
       },
     },
     test: {
@@ -44,7 +34,6 @@ export default mergeConfig(
       globalSetup: ['./vitest-global-setup.ts'],
       projects: [
         {
-          extends: true,
           test: {
             name: 'node',
             // No environment override — individual test files use
@@ -59,7 +48,6 @@ export default mergeConfig(
           },
         },
         {
-          extends: true,
           test: {
             name: 'browser',
             include: ['src/**/*.browser.test.ts', 'src/**/*.browser.test.tsx'],

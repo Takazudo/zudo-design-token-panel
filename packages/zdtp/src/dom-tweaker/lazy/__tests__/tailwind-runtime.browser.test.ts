@@ -49,7 +49,7 @@ afterEach(() => {
   cleanupFixture();
 });
 
-describe.sequential('DOM Tweaker Tailwind runtime', () => {
+describe('DOM Tweaker Tailwind runtime', { concurrent: false }, () => {
   it('compiles purged utilities without preflight, preserves host styles, and bridges themeCss', async () => {
     injectStyle(`
       @layer theme, base, components, utilities;
