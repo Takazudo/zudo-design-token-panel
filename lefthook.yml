@@ -11,5 +11,10 @@ pre-commit:
     # Staged files that `fmt.ignorePatterns` in vite.config.ts excludes are left alone.
     format-code:
       glob: '*.{js,mjs,cjs,ts,tsx,json,yml,yaml}'
-      run: pnpm exec vp fmt --write --no-error-on-unmatched-pattern {staged_files}
+      # Not `pnpm exec`: it can install packages and rewrite pnpm-lock.yaml during a commit.
+      run: node_modules/.bin/vp fmt --write --no-error-on-unmatched-pattern {staged_files}
+      # Without node_modules, for example in a new worktree, the commit goes through unformatted.
+      # CI checks the format.
+      skip:
+        - run: test ! -x node_modules/.bin/vp
       stage_fixed: true
