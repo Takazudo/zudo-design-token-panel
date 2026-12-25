@@ -1,8 +1,14 @@
 {
   "compilerOptions": {
-    "target": "ES2022", "module": "NodeNext", "moduleResolution": "NodeNext",
-    "strict": true, "skipLibCheck": false, "jsx": "react-jsx",
-    "jsxImportSource": "@takazudo/zfb/zudo-react", "outDir": "compiled", "types": []
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "skipLibCheck": false,
+    "jsx": "react-jsx",
+    "jsxImportSource": "@takazudo/zfb/zudo-react",
+    "outDir": "compiled",
+    "types": []
   },
   "include": ["page.tsx", "token-data.ts"]
 }

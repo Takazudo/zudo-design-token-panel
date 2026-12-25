@@ -108,9 +108,9 @@ export default function PaletteTab(props: Reactive<PaletteTabProps, PaletteTabSt
       <div
         role="button"
         tabindex={0}
-        class={computed(() => (active.value
-          ? 'tokenpanel-palette-mode-btn is-active'
-          : 'tokenpanel-palette-mode-btn'))}
+        class={computed(() =>
+          active.value ? 'tokenpanel-palette-mode-btn is-active' : 'tokenpanel-palette-mode-btn',
+        )}
         aria-pressed={active}
         on:click={select}
         on:keydown={(e: KeyboardEvent) => {
@@ -134,29 +134,31 @@ export default function PaletteTab(props: Reactive<PaletteTabProps, PaletteTabSt
       </div>
 
       <Rebuild value={mode}>
-        {(current) => (current === 'edit' ? (
-          <PaletteEditView
-            tab={props.tab}
-            overrides={props.overrides}
-            onChange={onChange}
-            onCommitBatch={onCommitBatch}
-            searchQuery={props.searchQuery ?? ''}
-            changedOnly={props.changedOnly ?? false}
-            isChanged={props.isChanged}
-            jumpAddress={props.jumpAddress ?? null}
-            onJumpAddressHandled={onJumpAddressHandled}
-            services={services}
-          />
-        ) : (
-          <PaletteCheckView
-            tab={props.tab}
-            overrides={props.overrides}
-            onChange={onChange}
-            searchQuery={props.searchQuery ?? ''}
-            changedOnly={props.changedOnly ?? false}
-            isChanged={props.isChanged}
-          />
-        ))}
+        {(current) =>
+          current === 'edit' ? (
+            <PaletteEditView
+              tab={props.tab}
+              overrides={props.overrides}
+              onChange={onChange}
+              onCommitBatch={onCommitBatch}
+              searchQuery={props.searchQuery ?? ''}
+              changedOnly={props.changedOnly ?? false}
+              isChanged={props.isChanged}
+              jumpAddress={props.jumpAddress ?? null}
+              onJumpAddressHandled={onJumpAddressHandled}
+              services={services}
+            />
+          ) : (
+            <PaletteCheckView
+              tab={props.tab}
+              overrides={props.overrides}
+              onChange={onChange}
+              searchQuery={props.searchQuery ?? ''}
+              changedOnly={props.changedOnly ?? false}
+              isChanged={props.isChanged}
+            />
+          )
+        }
       </Rebuild>
     </div>
   );

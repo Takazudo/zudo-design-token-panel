@@ -21,7 +21,13 @@ const THEME_TAB: TabConfig = {
       id: 'raw',
       label: 'Raw',
       items: [
-        { id: 'gap', cssVar: GAP, label: 'Gap', default: '20px', type: { kind: 'length', step: 1, unit: 'px' } },
+        {
+          id: 'gap',
+          cssVar: GAP,
+          label: 'Gap',
+          default: '20px',
+          type: { kind: 'length', step: 1, unit: 'px' },
+        },
         {
           id: 'surface',
           cssVar: SURFACE,
@@ -36,7 +42,15 @@ const THEME_TAB: TabConfig = {
       id: 'alias',
       label: 'Alias',
       referencesTier: 'raw',
-      items: [{ id: 'alias', cssVar: ALIAS, label: 'Alias', default: 'gap', type: { kind: 'length', step: 1, unit: 'px' } }],
+      items: [
+        {
+          id: 'alias',
+          cssVar: ALIAS,
+          label: 'Alias',
+          default: 'gap',
+          type: { kind: 'length', step: 1, unit: 'px' },
+        },
+      ],
     },
   ],
 };
@@ -50,7 +64,15 @@ const NOTES_TAB: TabConfig = {
     {
       id: 'raw',
       label: 'Raw',
-      items: [{ id: 'note', cssVar: HOST, label: 'Note', default: '1px', type: { kind: 'length', step: 1, unit: 'px' } }],
+      items: [
+        {
+          id: 'note',
+          cssVar: HOST,
+          label: 'Note',
+          default: '1px',
+          type: { kind: 'length', step: 1, unit: 'px' },
+        },
+      ],
     },
   ],
 };

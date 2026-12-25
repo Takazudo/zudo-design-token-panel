@@ -2,7 +2,11 @@
 // A changed base role (background, foreground, …) is counted, copied and reverted like any token.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { __resetInstanceBindingsForTests } from '../index';
-import { __resetPanelConfigForTests, configurePanel, type PanelConfig } from '../config/panel-config';
+import {
+  __resetPanelConfigForTests,
+  configurePanel,
+  type PanelConfig,
+} from '../config/panel-config';
 import { getStorageKeyV4, type PersistedEnvelopeV4 } from '../state/tweak-state';
 import type { ColorClusterExtras, TabConfig } from '../tokens/tier-model';
 import { FIXTURE_PANEL_CONFIG, flushEffects, TWO_SCHEME_TABS } from './_test-helpers';
@@ -25,7 +29,11 @@ function config(baseRoles: ColorClusterExtras['baseRoles'], followers: string[])
                 label: 'Semantic',
                 referencesTier: 'palette',
                 items: [...followers, 'accent'].map((id) => ({
-                  id, cssVar: `--s-${id}`, label: id, default: id === 'accent' ? 'm6' : 'bg', type: { kind: 'color' },
+                  id,
+                  cssVar: `--s-${id}`,
+                  label: id,
+                  default: id === 'accent' ? 'm6' : 'bg',
+                  type: { kind: 'color' },
                 })),
               },
             ],
@@ -70,8 +78,11 @@ async function pick(row: string, slot: number) {
 const revert = (row: string) => press(`.tokenpanel-changed-revert[aria-label^="Revert ${row}"]`);
 const painted = (name: string) => document.documentElement.style.getPropertyValue(name);
 const saved = () =>
-  (JSON.parse(localStorage.getItem(getStorageKeyV4(FIXTURE_PANEL_CONFIG)) ?? 'null') as PersistedEnvelopeV4 | null)
-    ?.color.L;
+  (
+    JSON.parse(
+      localStorage.getItem(getStorageKeyV4(FIXTURE_PANEL_CONFIG)) ?? 'null',
+    ) as PersistedEnvelopeV4 | null
+  )?.color.L;
 const summary = () => document.querySelector('.tokenpanel-changed-summary')?.textContent;
 const badge = () =>
   document.querySelector('[data-testid="tokenpanel-changed-tab-badge-color"]')?.textContent ?? '';
@@ -79,7 +90,9 @@ const badge = () =>
 const rows = () =>
   [...document.querySelectorAll('.tokenpanel-palette-trigger-label')].map((el) => el.textContent);
 const heading = (text: string) =>
-  [...document.querySelectorAll('.tokenpanel-tab-section-heading')].some((el) => el.textContent?.endsWith(text));
+  [...document.querySelectorAll('.tokenpanel-tab-section-heading')].some((el) =>
+    el.textContent?.endsWith(text),
+  );
 
 const UNCHANGED = 'No changes — page is at manifest defaults';
 
@@ -133,22 +146,27 @@ describe('a changed base role', () => {
   it.each([
     ['a revert', () => revert('background'), 'revert'],
     ['a pick', () => pick('background', 0), 'persist'],
-  ])('is followed again once %s has taken it back to its default', async (_by, takeBack, reason) => {
-    await open();
-    await pick('background', 3);
-    await revert('--s-surface');
-    await takeBack();
-    expect(summary()).toBe(UNCHANGED);
-    await press('[aria-label="History rail"]');
-    const [last] = document.querySelectorAll('.tokenpanel-history-entry');
-    expect([...last.children].map((part) => part.textContent?.split(' · ')[0])).toEqual([
-      'color.background', reason, '3 → 0',
-    ]);
-    await press('[aria-label="History rail"]');
+  ])(
+    'is followed again once %s has taken it back to its default',
+    async (_by, takeBack, reason) => {
+      await open();
+      await pick('background', 3);
+      await revert('--s-surface');
+      await takeBack();
+      expect(summary()).toBe(UNCHANGED);
+      await press('[aria-label="History rail"]');
+      const [last] = document.querySelectorAll('.tokenpanel-history-entry');
+      expect([...last.children].map((part) => part.textContent?.split(' · ')[0])).toEqual([
+        'color.background',
+        reason,
+        '3 → 0',
+      ]);
+      await press('[aria-label="History rail"]');
 
-    await pick('background', 5);
-    expect([painted('--m-bg'), painted('--s-surface')]).toEqual(['#050505', '#050505']);
-  });
+      await pick('background', 5);
+      expect([painted('--m-bg'), painted('--s-surface')]).toEqual(['#050505', '#050505']);
+    },
+  );
 
   it('is not followed again by a token for which the user has picked the default slot', async () => {
     await open({ background: '--m-bg' }, ['surface', 'card']);
@@ -171,8 +189,17 @@ describe('a changed base role', () => {
 
   it('is followed again once Apply has taken it back to its default', async () => {
     vi.stubGlobal('fetch', (_url: string, { body }: { body: string }) => {
-      const file = { file: 'tokens.css', digest: 'd', changed: Object.keys(JSON.parse(body).tokens), hunks: [] };
-      return Promise.resolve({ ok: true, status: 200, json: async () => ({ ok: true, files: [file], updated: [file] }) });
+      const file = {
+        file: 'tokens.css',
+        digest: 'd',
+        changed: Object.keys(JSON.parse(body).tokens),
+        hunks: [],
+      };
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: async () => ({ ok: true, files: [file], updated: [file] }),
+      });
     });
     await open({ background: '--m-bg' }, ['surface', 'card']);
     await pick('background', 3);
@@ -193,7 +220,9 @@ describe('a changed base role', () => {
 
     await press('.tokenpanel-changed-only-checkbox');
     expect(rows()).toEqual(['foreground (fg)']);
-    expect(document.querySelector('.tokenpanel-changed-only-toggle')?.textContent).toBe('Changed only (1)');
+    expect(document.querySelector('.tokenpanel-changed-only-toggle')?.textContent).toBe(
+      'Changed only (1)',
+    );
 
     await revert('foreground');
     expect(rows()).toEqual([]);
@@ -204,7 +233,12 @@ describe('a changed base role', () => {
   it('has a row for every role that the cluster gives a variable', async () => {
     await open({ cursor: '--m-cursor', selectionBg: '--m-selection' });
     expect(rows()).toEqual([
-      'background (bg)', 'foreground (fg)', 'cursor', 'selection background', '--s-surface', '--s-accent',
+      'background (bg)',
+      'foreground (fg)',
+      'cursor',
+      'selection background',
+      '--s-surface',
+      '--s-accent',
     ]);
     await pick('cursor', 3);
     expect(painted('--m-cursor')).toBe('#030303');

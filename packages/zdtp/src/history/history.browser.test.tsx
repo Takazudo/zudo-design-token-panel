@@ -26,7 +26,9 @@ async function mountPanel(width = 700): Promise<void> {
   localStorage.setItem(getSizeKey(FIXTURE_PANEL_CONFIG), JSON.stringify({ width, height: 500 }));
   container = document.createElement('div');
   document.body.appendChild(container);
-  act(() => renderZr(() => <DesignTokenTweakPanel instanceConfig={FIXTURE_PANEL_CONFIG} />, container));
+  act(() =>
+    renderZr(() => <DesignTokenTweakPanel instanceConfig={FIXTURE_PANEL_CONFIG} />, container),
+  );
   await flushEffects();
 }
 
@@ -116,12 +118,16 @@ describe('history controls and snapshots', () => {
     expect(saveA).not.toBeNull();
     saveA?.click();
     await flushEffects();
-    expect(JSON.parse(localStorage.getItem('zudo-design-token-panel-snapshot-a') ?? '{}')).toMatchObject({
+    expect(
+      JSON.parse(localStorage.getItem('zudo-design-token-panel-snapshot-a') ?? '{}'),
+    ).toMatchObject({
       identity: expect.any(String),
       savedAt: expect.any(Number),
       edits: 1,
     });
-    expect(container.querySelector('.tokenpanel-history-heading-count')?.textContent).toBe('1 edit');
+    expect(container.querySelector('.tokenpanel-history-heading-count')?.textContent).toBe(
+      '1 edit',
+    );
 
     await editSpacing('52px');
     container.querySelector<HTMLElement>('[aria-label="Save snapshot B"]')?.click();
@@ -132,7 +138,9 @@ describe('history controls and snapshots', () => {
     await flushEffects();
     expect(document.documentElement.style.getPropertyValue('--zd-spacing-hgap-md')).toBe('48px');
 
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: '\\', bubbles: true, cancelable: true }));
+    document.dispatchEvent(
+      new KeyboardEvent('keydown', { key: '\\', bubbles: true, cancelable: true }),
+    );
     await flushEffects();
     expect(document.documentElement.style.getPropertyValue('--zd-spacing-hgap-md')).toBe('52px');
   });

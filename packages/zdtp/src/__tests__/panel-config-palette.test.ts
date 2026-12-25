@@ -41,7 +41,9 @@ describe('reserved palette tab validation', () => {
   });
 
   it('rejects an empty tier', () => {
-    expect(() => assertValidPanelConfig(config([]))).toThrow(/tiers\["warm"\].items must be non-empty/);
+    expect(() => assertValidPanelConfig(config([]))).toThrow(
+      /tiers\["warm"\].items must be non-empty/,
+    );
   });
 
   it('rejects non-color tiers', () => {

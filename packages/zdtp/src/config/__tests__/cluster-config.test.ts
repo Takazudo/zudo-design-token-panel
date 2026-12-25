@@ -20,30 +20,66 @@ const COLOR_EXTRAS = {
 };
 
 describe('resolveColorClusterFromTab — manifest modes', () => {
-  it.each(['color', 'text'] as const)('builds a %s palette cluster and preserves the mode pair as its slot seed', (kind) => {
-    const cluster = resolveColorClusterFromTab({
-      id: 'color', label: 'Color', colorExtras: COLOR_EXTRAS,
-      tiers: [{ id: 'palette', label: 'Palette', items: [
-        { id: 'p0', cssVar: '--pal-0', label: 'Surface', default: '#aaa',
-          type: { kind }, modes: { light: '#eee', dark: '#111' } },
-      ] }],
-    });
-    expect(cluster).toMatchObject({ paletteSize: 1, paletteCssVarTemplate: '--pal-{n}',
-      paletteModes: { 0: { light: '#eee', dark: '#111' } } });
-    expect(JSON.parse(JSON.stringify(cluster))).toEqual(cluster);
-  });
+  it.each(['color', 'text'] as const)(
+    'builds a %s palette cluster and preserves the mode pair as its slot seed',
+    (kind) => {
+      const cluster = resolveColorClusterFromTab({
+        id: 'color',
+        label: 'Color',
+        colorExtras: COLOR_EXTRAS,
+        tiers: [
+          {
+            id: 'palette',
+            label: 'Palette',
+            items: [
+              {
+                id: 'p0',
+                cssVar: '--pal-0',
+                label: 'Surface',
+                default: '#aaa',
+                type: { kind },
+                modes: { light: '#eee', dark: '#111' },
+              },
+            ],
+          },
+        ],
+      });
+      expect(cluster).toMatchObject({
+        paletteSize: 1,
+        paletteCssVarTemplate: '--pal-{n}',
+        paletteModes: { 0: { light: '#eee', dark: '#111' } },
+      });
+      expect(JSON.parse(JSON.stringify(cluster))).toEqual(cluster);
+    },
+  );
 
   it('seeds semantic modes before references and config-time semantic overrides', () => {
     const cluster = resolveColorClusterFromTab({
-      id: 'color', label: 'Color',
+      id: 'color',
+      label: 'Color',
       colorExtras: { ...COLOR_EXTRAS, semanticDefaults: { surface: { literal: '#aaa' } } },
-      tiers: [{ id: 'semantic', label: 'Semantic', semantic: true, items: [
-        { id: 'surface', cssVar: '--surface', label: 'Surface', default: '#aaa',
-          type: { kind: 'text' }, modes: { light: '#eee', dark: '#111' } },
-      ] }],
+      tiers: [
+        {
+          id: 'semantic',
+          label: 'Semantic',
+          semantic: true,
+          items: [
+            {
+              id: 'surface',
+              cssVar: '--surface',
+              label: 'Surface',
+              default: '#aaa',
+              type: { kind: 'text' },
+              modes: { light: '#eee', dark: '#111' },
+            },
+          ],
+        },
+      ],
     });
-    expect(cluster).toMatchObject({ paletteSize: 0,
-      semanticDefaults: { surface: { literal: { light: '#eee', dark: '#111' } } } });
+    expect(cluster).toMatchObject({
+      paletteSize: 0,
+      semanticDefaults: { surface: { literal: { light: '#eee', dark: '#111' } } },
+    });
   });
 });
 
@@ -415,9 +451,27 @@ describe('resolveColorClusterFromTab — cross-tab ramp ref derivation (#467)', 
         id: 'base',
         label: 'Base',
         items: [
-          { id: 'base-1', cssVar: '--palette-base-1', label: 'Base 1', default: 'oklch(0.98 0 0)', type: { kind: 'color' as const, format: 'oklch' as const } },
-          { id: 'base-2', cssVar: '--palette-base-2', label: 'Base 2', default: 'oklch(0.9 0 0)', type: { kind: 'color' as const, format: 'oklch' as const } },
-          { id: 'base-3', cssVar: '--palette-base-3', label: 'Base 3', default: 'oklch(0.8 0 0)', type: { kind: 'color' as const, format: 'oklch' as const } },
+          {
+            id: 'base-1',
+            cssVar: '--palette-base-1',
+            label: 'Base 1',
+            default: 'oklch(0.98 0 0)',
+            type: { kind: 'color' as const, format: 'oklch' as const },
+          },
+          {
+            id: 'base-2',
+            cssVar: '--palette-base-2',
+            label: 'Base 2',
+            default: 'oklch(0.9 0 0)',
+            type: { kind: 'color' as const, format: 'oklch' as const },
+          },
+          {
+            id: 'base-3',
+            cssVar: '--palette-base-3',
+            label: 'Base 3',
+            default: 'oklch(0.8 0 0)',
+            type: { kind: 'color' as const, format: 'oklch' as const },
+          },
         ],
       },
     ],
@@ -434,7 +488,13 @@ describe('resolveColorClusterFromTab — cross-tab ramp ref derivation (#467)', 
         semantic: true,
         referencesRamps: [{ tab: 'palette', tier: 'base' }],
         items: [
-          { id: 'surface', cssVar: '--zd-surface', label: 'Surface', default: 'base-3', type: { kind: 'color' as const } },
+          {
+            id: 'surface',
+            cssVar: '--zd-surface',
+            label: 'Surface',
+            default: 'base-3',
+            type: { kind: 'color' as const },
+          },
         ],
       },
     ],
@@ -679,7 +739,9 @@ describe('resolveColorClusterFromTab — named-color literal detection (#479 n2)
  */
 describe('resolveColorClusterFromTab — colorExtras.semanticDefaults override map (#499)', () => {
   it('uses the override verbatim for an item id present in the map, ignoring the derived value', () => {
-    const perModeDanger = { literal: { light: 'oklch(.505 .170 25)', dark: 'oklch(.655 .170 25)' } };
+    const perModeDanger = {
+      literal: { light: 'oklch(.505 .170 25)', dark: 'oklch(.655 .170 25)' },
+    };
     const tab: TabConfig = {
       id: 'color',
       label: 'Color',

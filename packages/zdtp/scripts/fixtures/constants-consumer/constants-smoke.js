@@ -10,13 +10,11 @@ const {
 
 // Exercise every exported value so a tree-shaker cannot hide an unreferenced
 // export from this consumer check.
-const eagerSignals = Object.entries(EAGER_LOAD_GATE_KEY_SUFFIXES).map(
-  ([suffix, signal]) => ({
-    suffix,
-    acceptedValues: [...signal.acceptedValues],
-    requiredConfig: signal.requiredConfig,
-  }),
-);
+const eagerSignals = Object.entries(EAGER_LOAD_GATE_KEY_SUFFIXES).map(([suffix, signal]) => ({
+  suffix,
+  acceptedValues: [...signal.acceptedValues],
+  requiredConfig: signal.requiredConfig,
+}));
 const stateValueRules = Object.entries(EAGER_LOAD_GATE_STATE_FAMILY.valueRules).map(
   ([name, value]) => ({ name, value }),
 );

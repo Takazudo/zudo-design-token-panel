@@ -54,12 +54,22 @@ function OverflowListbox({
     });
   });
 
-  const focusedIndex = computed(() => Math.max(0, tabs.value.findIndex((tab) => tab.id === focusedId.value)));
+  const focusedIndex = computed(() =>
+    Math.max(
+      0,
+      tabs.value.findIndex((tab) => tab.id === focusedId.value),
+    ),
+  );
 
   function handleKeyDown(event: KeyboardEvent): void {
     const list = tabs.value;
     const index = focusedIndex.value;
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Home' || event.key === 'End') {
+    if (
+      event.key === 'ArrowDown' ||
+      event.key === 'ArrowUp' ||
+      event.key === 'Home' ||
+      event.key === 'End'
+    ) {
       event.preventDefault();
       let nextIndex = index;
       if (event.key === 'ArrowDown') nextIndex = (index + 1) % list.length;
@@ -83,28 +93,35 @@ function OverflowListbox({
       tabindex={0}
       aria-label="Hidden design token categories"
       aria-activedescendant={computed(() =>
-        tabs.value[focusedIndex.value] ? `dtp-tab-overflow-${ariaIdScope}-${focusedIndex.value}` : null)}
+        tabs.value[focusedIndex.value]
+          ? `dtp-tab-overflow-${ariaIdScope}-${focusedIndex.value}`
+          : null,
+      )}
       class="tokenpanel-tab-overflow-popover"
       on:keydown={handleKeyDown}
     >
       <Rebuild value={tabs}>
-        {(list) => list.map((tab, index) => (
-          <div
-            data-tab-id={tab.id}
-            id={`dtp-tab-overflow-${ariaIdScope}-${index}`}
-            role="option"
-            aria-selected={computed(() => tab.id === activeTab.value)}
-            class={computed(() => (tab.id === focusedId.value
-              ? 'tokenpanel-tab-overflow-option is-focused'
-              : 'tokenpanel-tab-overflow-option'))}
-            on:pointermove={() => {
-              focusedRaw.value = tab.id;
-            }}
-            on:click={() => onSelect(tab.id)}
-          >
-            {tab.label}
-          </div>
-        ))}
+        {(list) =>
+          list.map((tab, index) => (
+            <div
+              data-tab-id={tab.id}
+              id={`dtp-tab-overflow-${ariaIdScope}-${index}`}
+              role="option"
+              aria-selected={computed(() => tab.id === activeTab.value)}
+              class={computed(() =>
+                tab.id === focusedId.value
+                  ? 'tokenpanel-tab-overflow-option is-focused'
+                  : 'tokenpanel-tab-overflow-option',
+              )}
+              on:pointermove={() => {
+                focusedRaw.value = tab.id;
+              }}
+              on:click={() => onSelect(tab.id)}
+            >
+              {tab.label}
+            </div>
+          ))
+        }
       </Rebuild>
     </div>
   );

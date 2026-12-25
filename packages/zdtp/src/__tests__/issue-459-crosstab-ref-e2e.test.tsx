@@ -83,28 +83,88 @@ const PALETTE_TAB: TabConfig = {
       id: 'base',
       label: 'Base',
       items: [
-        { id: 'base-0', cssVar: '--palette-base-0', label: 'Base 0', default: 'oklch(0.98 0 0)', type: { kind: 'color', format: 'oklch' } },
-        { id: 'base-1', cssVar: '--palette-base-1', label: 'Base 1', default: 'oklch(0.9 0 0)', type: { kind: 'color', format: 'oklch' } },
-        { id: 'base-2', cssVar: '--palette-base-2', label: 'Base 2', default: 'oklch(0.8 0 0)', type: { kind: 'color', format: 'oklch' } },
-        { id: 'base-3', cssVar: '--palette-base-3', label: 'Base 3', default: 'oklch(0.7 0 0)', type: { kind: 'color', format: 'oklch' } },
-        { id: 'base-4', cssVar: '--palette-base-4', label: 'Base 4', default: 'oklch(0.2 0 0)', type: { kind: 'color', format: 'oklch' } },
+        {
+          id: 'base-0',
+          cssVar: '--palette-base-0',
+          label: 'Base 0',
+          default: 'oklch(0.98 0 0)',
+          type: { kind: 'color', format: 'oklch' },
+        },
+        {
+          id: 'base-1',
+          cssVar: '--palette-base-1',
+          label: 'Base 1',
+          default: 'oklch(0.9 0 0)',
+          type: { kind: 'color', format: 'oklch' },
+        },
+        {
+          id: 'base-2',
+          cssVar: '--palette-base-2',
+          label: 'Base 2',
+          default: 'oklch(0.8 0 0)',
+          type: { kind: 'color', format: 'oklch' },
+        },
+        {
+          id: 'base-3',
+          cssVar: '--palette-base-3',
+          label: 'Base 3',
+          default: 'oklch(0.7 0 0)',
+          type: { kind: 'color', format: 'oklch' },
+        },
+        {
+          id: 'base-4',
+          cssVar: '--palette-base-4',
+          label: 'Base 4',
+          default: 'oklch(0.2 0 0)',
+          type: { kind: 'color', format: 'oklch' },
+        },
       ],
     },
     {
       id: 'accent',
       label: 'Accent',
       items: [
-        { id: 'accent-0', cssVar: '--palette-accent-0', label: 'Accent 0', default: 'oklch(0.65 0.2 250)', type: { kind: 'color', format: 'oklch' } },
-        { id: 'accent-1', cssVar: '--palette-accent-1', label: 'Accent 1', default: 'oklch(0.55 0.2 250)', type: { kind: 'color', format: 'oklch' } },
-        { id: 'accent-2', cssVar: '--palette-accent-2', label: 'Accent 2', default: 'oklch(0.45 0.2 250)', type: { kind: 'color', format: 'oklch' } },
+        {
+          id: 'accent-0',
+          cssVar: '--palette-accent-0',
+          label: 'Accent 0',
+          default: 'oklch(0.65 0.2 250)',
+          type: { kind: 'color', format: 'oklch' },
+        },
+        {
+          id: 'accent-1',
+          cssVar: '--palette-accent-1',
+          label: 'Accent 1',
+          default: 'oklch(0.55 0.2 250)',
+          type: { kind: 'color', format: 'oklch' },
+        },
+        {
+          id: 'accent-2',
+          cssVar: '--palette-accent-2',
+          label: 'Accent 2',
+          default: 'oklch(0.45 0.2 250)',
+          type: { kind: 'color', format: 'oklch' },
+        },
       ],
     },
     {
       id: 'state',
       label: 'State',
       items: [
-        { id: 'state-0', cssVar: '--palette-state-0', label: 'State 0', default: 'oklch(0.6 0.22 25)', type: { kind: 'color', format: 'oklch' } },
-        { id: 'state-1', cssVar: '--palette-state-1', label: 'State 1', default: 'oklch(0.75 0.15 140)', type: { kind: 'color', format: 'oklch' } },
+        {
+          id: 'state-0',
+          cssVar: '--palette-state-0',
+          label: 'State 0',
+          default: 'oklch(0.6 0.22 25)',
+          type: { kind: 'color', format: 'oklch' },
+        },
+        {
+          id: 'state-1',
+          cssVar: '--palette-state-1',
+          label: 'State 1',
+          default: 'oklch(0.75 0.15 140)',
+          type: { kind: 'color', format: 'oklch' },
+        },
       ],
     },
   ],
@@ -233,14 +293,20 @@ function renderColorTab(
   const { persistColor = vi.fn(), persistSecondary = vi.fn() } = opts;
   const ctx = makeCtx(makeHighlightState(), vi.fn());
   act(() => {
-    renderZr(() => <ColorTab services={createTestServices(ctx)}
-            tab={tab}
-            state={state}
-            persistColor={persistColor}
-            secondaryTab={null}
-            secondaryState={null}
-            persistSecondary={persistSecondary}
-          />, container,);
+    renderZr(
+      () => (
+        <ColorTab
+          services={createTestServices(ctx)}
+          tab={tab}
+          state={state}
+          persistColor={persistColor}
+          secondaryTab={null}
+          secondaryState={null}
+          persistSecondary={persistSecondary}
+        />
+      ),
+      container,
+    );
   });
 }
 
@@ -395,7 +461,7 @@ describe('3. cascade: --zd-surface indirects through var(--palette-base-3) to th
     probe.remove();
   });
 
-  it('changing --palette-base-3 on :root (documentElement) changes the RESOLUTION TARGET\'s value while the emitted reference form stays the same', () => {
+  it("changing --palette-base-3 on :root (documentElement) changes the RESOLUTION TARGET's value while the emitted reference form stays the same", () => {
     const cluster = getActivePrimaryCluster();
     const colorState = initColorFromScheme(cluster);
 
@@ -551,10 +617,18 @@ describe('5. validation: a bad referencesRamps source or a bad per-row ref throw
 
   it('resolveRefToCssVar throws when a per-row { ref } names an item that does not exist in the target tier', () => {
     expect(() =>
-      resolveRefToCssVar({ tab: 'palette', tier: 'base', item: 'no-such-item' }, COLOR_TAB, ALL_TABS),
+      resolveRefToCssVar(
+        { tab: 'palette', tier: 'base', item: 'no-such-item' },
+        COLOR_TAB,
+        ALL_TABS,
+      ),
     ).toThrow(TierResolverError);
     expect(() =>
-      resolveRefToCssVar({ tab: 'palette', tier: 'base', item: 'no-such-item' }, COLOR_TAB, ALL_TABS),
+      resolveRefToCssVar(
+        { tab: 'palette', tier: 'base', item: 'no-such-item' },
+        COLOR_TAB,
+        ALL_TABS,
+      ),
     ).toThrow(/item "no-such-item" not found in tier "base"/);
   });
 
@@ -624,9 +698,7 @@ describe('6. regression: pre-Wave-3 semantic mapping shapes are unaffected', () 
     expect(
       container.querySelector('[data-testid="tokenpanel-semantic-literal-info"]'),
     ).not.toBeNull();
-    expect(
-      container.querySelector('[data-testid="tokenpanel-semantic-ref-info"]'),
-    ).toBeNull();
+    expect(container.querySelector('[data-testid="tokenpanel-semantic-ref-info"]')).toBeNull();
     expect(container.querySelector('select.tokenpanel-tier-ref-select')).toBeNull();
   });
 

@@ -34,18 +34,22 @@ const EDITED_RGB = 'rgb(18, 52, 86)';
 const GENERIC_TAB: TabConfig = {
   id: 'theme',
   label: 'Theme',
-  tiers: [{
-    id: 'raw',
-    label: 'Raw',
-    items: [{
-      id: 'surface',
-      cssVar: TOKEN,
-      label: 'Surface',
-      default: '#abcdef',
-      type: { kind: 'color' },
-      modes: { light: LIGHT, dark: DARK },
-    }],
-  }],
+  tiers: [
+    {
+      id: 'raw',
+      label: 'Raw',
+      items: [
+        {
+          id: 'surface',
+          cssVar: TOKEN,
+          label: 'Surface',
+          default: '#abcdef',
+          type: { kind: 'color' },
+          modes: { light: LIGHT, dark: DARK },
+        },
+      ],
+    },
+  ],
 };
 
 const CFG: PanelConfig = {
@@ -169,8 +173,9 @@ describe('#975 — computed pair after a UI edit', () => {
       await flushEffects();
     }
 
-    const reset = Array.from(container.querySelectorAll<HTMLElement>('[data-zdtp-action="reset"]'))
-      .find((el) => el.textContent === 'Reset');
+    const reset = Array.from(
+      container.querySelectorAll<HTMLElement>('[data-zdtp-action="reset"]'),
+    ).find((el) => el.textContent === 'Reset');
     if (!reset) throw new Error('Reset action not found');
     act(() => {
       reset.click();

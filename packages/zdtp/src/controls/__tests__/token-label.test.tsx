@@ -34,13 +34,12 @@ afterEach(() => {
   document.body.removeChild(container);
 });
 
-function renderLabel(
-  cssVar: string,
-  label?: string,
-  className?: string,
-): void {
+function renderLabel(cssVar: string, label?: string, className?: string): void {
   act(() => {
-    renderZr(() => <TokenLabel cssVar={cssVar} label={label} class={className} tooltip={tooltip} />, container);
+    renderZr(
+      () => <TokenLabel cssVar={cssVar} label={label} class={className} tooltip={tooltip} />,
+      container,
+    );
   });
 }
 
@@ -71,7 +70,10 @@ describe('TokenLabel — renders cssVar text', () => {
 
   it('accepts a custom className', () => {
     act(() => {
-      renderZr(() => <TokenLabel cssVar="--my-token" class="custom-class" tooltip={tooltip} />, container);
+      renderZr(
+        () => <TokenLabel cssVar="--my-token" class="custom-class" tooltip={tooltip} />,
+        container,
+      );
     });
     const span = container.querySelector('.custom-class') as HTMLElement;
     expect(span).not.toBeNull();

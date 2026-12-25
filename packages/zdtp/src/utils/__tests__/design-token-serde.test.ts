@@ -15,7 +15,12 @@ import {
 import { applyFullState } from '../../state/tweak-state';
 import type { ColorTweakState, SemanticValue, TweakState } from '../../state/tweak-state';
 import { __resetPanelConfigForTests, type PanelConfig } from '../../config/panel-config';
-import { installFixturePanelConfig, FIXTURE_CLUSTER, FIXTURE_TABS, FIXTURE_PANEL_CONFIG } from '../../__tests__/_test-helpers';
+import {
+  installFixturePanelConfig,
+  FIXTURE_CLUSTER,
+  FIXTURE_TABS,
+  FIXTURE_PANEL_CONFIG,
+} from '../../__tests__/_test-helpers';
 import type { TabConfig } from '../../tokens/tier-model';
 import {
   SCHEMA_V1 as ROOT_SCHEMA_V1,
@@ -567,7 +572,10 @@ describe('SCHEMA_V1/V2/V3 — package-root import surface (#498)', () => {
       ).not.toThrow();
     }
     expect(() =>
-      deserialize({ $schema: 'not-a-real-schema', exportedAt: 'x' }, { colorDefaults: COLOR_BASELINE }),
+      deserialize(
+        { $schema: 'not-a-real-schema', exportedAt: 'x' },
+        { colorDefaults: COLOR_BASELINE },
+      ),
     ).toThrowError(DesignTokenSchemaError);
   });
 });
@@ -593,15 +601,33 @@ const GENERIC_TAB: TabConfig = {
       id: 'brand',
       label: 'Brand',
       items: [
-        { id: 'brand-base', cssVar: '--ui-brand', label: 'brand', default: 'rebeccapurple', type: { kind: 'text' } },
-        { id: 'brand-ink', cssVar: '--ui-brand-ink', label: 'brand ink', default: 'white', type: { kind: 'text' } },
+        {
+          id: 'brand-base',
+          cssVar: '--ui-brand',
+          label: 'brand',
+          default: 'rebeccapurple',
+          type: { kind: 'text' },
+        },
+        {
+          id: 'brand-ink',
+          cssVar: '--ui-brand-ink',
+          label: 'brand ink',
+          default: 'white',
+          type: { kind: 'text' },
+        },
       ],
     },
     {
       id: 'surface',
       label: 'Surface',
       items: [
-        { id: 'surface-base', cssVar: '--ui-surface', label: 'surface', default: 'canvas', type: { kind: 'text' } },
+        {
+          id: 'surface-base',
+          cssVar: '--ui-surface',
+          label: 'surface',
+          default: 'canvas',
+          type: { kind: 'text' },
+        },
       ],
     },
   ],
@@ -610,25 +636,30 @@ const GENERIC_TAB: TabConfig = {
 const GENERIC_MODES_TAB: TabConfig = {
   id: 'ui-modes',
   label: 'UI Modes',
-  tiers: [{
-    id: 'brand',
-    label: 'Brand',
-    items: [{
-      id: 'mode-brand',
-      cssVar: '--ui-mode-brand',
-      label: 'Mode brand',
-      default: '#222222',
-      type: { kind: 'text' },
-      modes: { light: '#ffffff', dark: '#111111' },
-    }, {
-      id: 'mode-same',
-      cssVar: '--ui-mode-same',
-      label: 'Mode same',
-      default: 'light-dark(#eeeeee, #121212)',
-      type: { kind: 'color' },
-      modes: { light: '#eeeeee', dark: '#121212' },
-    }],
-  }],
+  tiers: [
+    {
+      id: 'brand',
+      label: 'Brand',
+      items: [
+        {
+          id: 'mode-brand',
+          cssVar: '--ui-mode-brand',
+          label: 'Mode brand',
+          default: '#222222',
+          type: { kind: 'text' },
+          modes: { light: '#ffffff', dark: '#111111' },
+        },
+        {
+          id: 'mode-same',
+          cssVar: '--ui-mode-same',
+          label: 'Mode same',
+          default: 'light-dark(#eeeeee, #121212)',
+          type: { kind: 'color' },
+          modes: { light: '#eeeeee', dark: '#121212' },
+        },
+      ],
+    },
+  ],
 };
 
 const COLOR_MODES_TAB: TabConfig = {
@@ -642,24 +673,29 @@ const COLOR_MODES_TAB: TabConfig = {
     colorSchemes: {},
     panelSettings: { colorScheme: '', colorMode: false },
   },
-  tiers: [{
-    id: 'palette',
-    label: 'Palette',
-    items: [{
-      id: 'mode-p0',
-      cssVar: '--mode-p0',
-      label: 'Mode palette 0',
-      default: '#222222',
-      type: { kind: 'text' },
-      modes: { light: '#ffffff', dark: '#111111' },
-    }, {
-      id: 'mode-p1',
-      cssVar: '--mode-p1',
-      label: 'Mode palette 1',
-      default: '#333333',
-      type: { kind: 'color' },
-    }],
-  }],
+  tiers: [
+    {
+      id: 'palette',
+      label: 'Palette',
+      items: [
+        {
+          id: 'mode-p0',
+          cssVar: '--mode-p0',
+          label: 'Mode palette 0',
+          default: '#222222',
+          type: { kind: 'text' },
+          modes: { light: '#ffffff', dark: '#111111' },
+        },
+        {
+          id: 'mode-p1',
+          cssVar: '--mode-p1',
+          label: 'Mode palette 1',
+          default: '#333333',
+          type: { kind: 'color' },
+        },
+      ],
+    },
+  ],
 };
 
 /** Install the fixture config WITH the generic `ui-color` tab appended. */
@@ -760,7 +796,9 @@ describe('serialize/deserialize — generic (custom-id) tabs', () => {
     const json = serialize(makeState(), { colorDefaults: COLOR_BASELINE });
     expect(json.tabs?.['ui-color']).toBeUndefined();
 
-    const { state } = deserialize(JSON.parse(JSON.stringify(json)), { colorDefaults: COLOR_BASELINE });
+    const { state } = deserialize(JSON.parse(JSON.stringify(json)), {
+      colorDefaults: COLOR_BASELINE,
+    });
     expect(state.tabs).toBeUndefined();
   });
 });
@@ -813,7 +851,9 @@ describe('serialize/deserialize — manifest mode rows (#949)', () => {
   });
 
   it('serializes an explicit mode pair in a color palette whose first item is text-kind', () => {
-    installFixturePanelConfig({ tabs: [COLOR_MODES_TAB, ...FIXTURE_TABS.filter((tab) => tab.id !== 'color')] });
+    installFixturePanelConfig({
+      tabs: [COLOR_MODES_TAB, ...FIXTURE_TABS.filter((tab) => tab.id !== 'color')],
+    });
     const baseline: ColorTweakState = {
       palette: ['#222222', '#333333'],
       background: 0,
@@ -831,12 +871,16 @@ describe('serialize/deserialize — manifest mode rows (#949)', () => {
     expect(json.tabs?.color?.palette).toEqual({
       '--mode-p0': 'light-dark(#ffffff, #111111)',
     });
-    const result = deserialize(JSON.parse(JSON.stringify(json)), {
-      colorDefaults: baseline,
-    }, {
-      ...FIXTURE_PANEL_CONFIG,
-      tabs: [COLOR_MODES_TAB, ...FIXTURE_TABS.filter((tab) => tab.id !== 'color')],
-    });
+    const result = deserialize(
+      JSON.parse(JSON.stringify(json)),
+      {
+        colorDefaults: baseline,
+      },
+      {
+        ...FIXTURE_PANEL_CONFIG,
+        tabs: [COLOR_MODES_TAB, ...FIXTURE_TABS.filter((tab) => tab.id !== 'color')],
+      },
+    );
     expect(result.state.color.palette[0]).toBe('light-dark(#ffffff, #111111)');
     expect(result.unknownTokens).toEqual([]);
   });
@@ -997,7 +1041,9 @@ describe('SCHEMA_V3 — serialize/deserialize round-trips for every SemanticValu
   it('round-trips a { literal: string } mapping, upgrading $schema to SCHEMA_V3', () => {
     const color = cloneBaseline();
     color.semanticMappings.accent = { literal: '#ff8800' };
-    const json = serialize(makeState({ color }), { colorDefaults: COLOR_BASELINE }) as DesignTokenJsonV3;
+    const json = serialize(makeState({ color }), {
+      colorDefaults: COLOR_BASELINE,
+    }) as DesignTokenJsonV3;
     expect(json.$schema).toBe(SCHEMA_V3);
     expect(json.tabs?.['color']?.['semantic']).toEqual({
       '--fixture-semantic-accent': { literal: '#ff8800' },
@@ -1015,7 +1061,9 @@ describe('SCHEMA_V3 — serialize/deserialize round-trips for every SemanticValu
     const color = cloneBaseline();
     const perMode: SemanticValue = { literal: { light: '#111111', dark: '#eeeeee' } };
     color.semanticMappings.muted = perMode;
-    const json = serialize(makeState({ color }), { colorDefaults: COLOR_BASELINE }) as DesignTokenJsonV3;
+    const json = serialize(makeState({ color }), {
+      colorDefaults: COLOR_BASELINE,
+    }) as DesignTokenJsonV3;
     expect(json.$schema).toBe(SCHEMA_V3);
     expect(json.tabs?.['color']?.['semantic']).toEqual({
       '--fixture-semantic-muted': { literal: { light: '#111111', dark: '#eeeeee' } },
@@ -1036,7 +1084,9 @@ describe('SCHEMA_V3 — serialize/deserialize round-trips for every SemanticValu
     const color = cloneBaseline();
     const ref: SemanticValue = { ref: { tab: 'color', tier: 'palette', item: 'fixture-p3' } };
     color.semanticMappings.active = ref;
-    const json = serialize(makeState({ color }), { colorDefaults: COLOR_BASELINE }) as DesignTokenJsonV3;
+    const json = serialize(makeState({ color }), {
+      colorDefaults: COLOR_BASELINE,
+    }) as DesignTokenJsonV3;
     expect(json.$schema).toBe(SCHEMA_V3);
     expect(json.tabs?.['color']?.['semantic']).toEqual({
       '--fixture-semantic-active': { ref: { tab: 'color', tier: 'palette', item: 'fixture-p3' } },
@@ -1059,7 +1109,9 @@ describe('SCHEMA_V3 — serialize/deserialize round-trips for every SemanticValu
     const json = serialize(makeState({ color }), { colorDefaults: COLOR_BASELINE });
     expect(json.$schema).toBe(SCHEMA_V3);
 
-    const { state } = deserialize(JSON.parse(JSON.stringify(json)), { colorDefaults: COLOR_BASELINE });
+    const { state } = deserialize(JSON.parse(JSON.stringify(json)), {
+      colorDefaults: COLOR_BASELINE,
+    });
     expect(state.color.semanticMappings.active).toEqual(ref);
   });
 
@@ -1205,7 +1257,9 @@ describe('S5 — stale { ref } target produces a warning on import (#459 audit)'
     const { state, warnings } = deserialize(payload, { colorDefaults: COLOR_BASELINE });
     // The value is preserved verbatim rather than falling back to baseline —
     // the apply path already skips an unresolvable ref gracefully.
-    expect(state.color.semanticMappings.active).toEqual({ ref: { tier: 'ramp', item: 'brand-500' } });
+    expect(state.color.semanticMappings.active).toEqual({
+      ref: { tier: 'ramp', item: 'brand-500' },
+    });
     expect(
       warnings.some((w) => w.includes('active') && w.includes('ramp') && w.includes('brand-500')),
     ).toBe(true);
@@ -1224,7 +1278,9 @@ describe('S5 — stale { ref } target produces a warning on import (#459 audit)'
       },
     };
     const { state, warnings } = deserialize(payload, { colorDefaults: COLOR_BASELINE });
-    expect(state.color.semanticMappings.active).toEqual({ ref: { tier: 'palette', item: 'fixture-p3' } });
+    expect(state.color.semanticMappings.active).toEqual({
+      ref: { tier: 'palette', item: 'fixture-p3' },
+    });
     expect(warnings).toEqual([]);
   });
 });
@@ -1311,19 +1367,29 @@ describe('S5 — composed: stale-ref V3 import + applyFullState keeps the styles
 const MODE_CONFIG: PanelConfig = {
   ...FIXTURE_PANEL_CONFIG,
   tabs: [
-    ...FIXTURE_TABS.map((tab) => tab.id !== 'color' ? tab : {
-      ...tab,
-      tiers: tab.tiers.map((tier) => tier.id !== 'semantic' ? tier : {
-        ...tier,
-        semantic: true as const,
-        referencesTier: undefined,
-        items: tier.items.map((item) => ({
-          ...item,
-          default: item.id === 'active' ? 'light-dark(#dddddd, #222222)' : '#888888',
-          ...(item.id === 'accent' ? { modes: { light: '#dddddd', dark: '#222222' } } : {}),
-        })),
-      }),
-    }),
+    ...FIXTURE_TABS.map((tab) =>
+      tab.id !== 'color'
+        ? tab
+        : {
+            ...tab,
+            tiers: tab.tiers.map((tier) =>
+              tier.id !== 'semantic'
+                ? tier
+                : {
+                    ...tier,
+                    semantic: true as const,
+                    referencesTier: undefined,
+                    items: tier.items.map((item) => ({
+                      ...item,
+                      default: item.id === 'active' ? 'light-dark(#dddddd, #222222)' : '#888888',
+                      ...(item.id === 'accent'
+                        ? { modes: { light: '#dddddd', dark: '#222222' } }
+                        : {}),
+                    })),
+                  },
+            ),
+          },
+    ),
     {
       ...GENERIC_TAB,
       tiers: GENERIC_TAB.tiers.map((tier) => ({
@@ -1367,95 +1433,142 @@ describe('deserialize — scoped modes and strategy', () => {
   it.each([
     ['as-is', IMPORT_PAIR, IMPORT_CSS],
     ['swap', { light: '#0000ff', dark: 'rgb(255, 0, 0)' }, 'light-dark(#0000ff, rgb(255, 0, 0))'],
-    ['light-only', { light: 'rgb(255, 0, 0)', dark: '#111111' }, 'light-dark(rgb(255, 0, 0), #111111)'],
+    [
+      'light-only',
+      { light: 'rgb(255, 0, 0)', dark: '#111111' },
+      'light-dark(rgb(255, 0, 0), #111111)',
+    ],
     ['dark-only', { light: '#eeeeee', dark: '#0000ff' }, 'light-dark(#eeeeee, #0000ff)'],
-    ['light-to-both', { light: 'rgb(255, 0, 0)', dark: 'rgb(255, 0, 0)' }, 'light-dark(rgb(255, 0, 0), rgb(255, 0, 0))'],
-  ] as const)('%s maps pair, literal-string, palette-string, and generic-string leaves', (modeSides, pair, css) => {
-    const current = scopedCurrent();
-    const doc = {
-      $schema: SCHEMA_V3,
-      tabs: {
-        color: {
-          palette: { '--fixture-p0': IMPORT_CSS },
-          semantic: {
-            '--fixture-semantic-accent': { literal: IMPORT_PAIR },
-            '--fixture-semantic-active': { literal: IMPORT_CSS },
-            '--fixture-semantic-muted': { literal: '#abcdef' },
+    [
+      'light-to-both',
+      { light: 'rgb(255, 0, 0)', dark: 'rgb(255, 0, 0)' },
+      'light-dark(rgb(255, 0, 0), rgb(255, 0, 0))',
+    ],
+  ] as const)(
+    '%s maps pair, literal-string, palette-string, and generic-string leaves',
+    (modeSides, pair, css) => {
+      const current = scopedCurrent();
+      const doc = {
+        $schema: SCHEMA_V3,
+        tabs: {
+          color: {
+            palette: { '--fixture-p0': IMPORT_CSS },
+            semantic: {
+              '--fixture-semantic-accent': { literal: IMPORT_PAIR },
+              '--fixture-semantic-active': { literal: IMPORT_CSS },
+              '--fixture-semantic-muted': { literal: '#abcdef' },
+            },
+          },
+          'ui-color': { raw: { '--ui-brand': IMPORT_CSS, '--ui-brand-ink': 'black' } },
+          spacing: { raw: { '--zd-spacing-hgap-md': '12px' } },
+          size: { raw: { '--radius-lg': '4px' } },
+        },
+      };
+      const originalDoc = structuredClone(doc);
+      const originalCurrent = structuredClone(current);
+      const expectedColor = cloneBaseline();
+      expectedColor.palette[0] = css;
+      expectedColor.semanticMappings = {
+        accent: { literal: pair },
+        active: { literal: css },
+        muted: { literal: '#abcdef' },
+      };
+      expect(
+        deserialize(doc, { modeSides, current, colorDefaults: COLOR_BASELINE }, MODE_CONFIG),
+      ).toEqual({
+        state: makeState({
+          color: expectedColor,
+          spacing: { 'hsp-md': '12px' },
+          size: { 'radius-lg': '4px' },
+          secondary: current.secondary,
+          tabs: {
+            'ui-color': { brand: { 'brand-base': css, 'brand-ink': 'black' } },
+            'retired-tab': current.tabs!['retired-tab'],
+          },
+        }),
+        applied: [
+          { id: 'color', entries: 4 },
+          { id: 'ui-color', entries: 2 },
+          { id: 'spacing', entries: 1 },
+          { id: 'size', entries: 1 },
+        ],
+        unknownTokens: [],
+        warnings: [],
+      });
+      expect(doc).toEqual(originalDoc);
+      expect(current).toEqual(originalCurrent);
+    },
+  );
+
+  it.each(['merge', 'replace'] as const)(
+    '%s preserves all unselected tabs and ignores their diagnostics',
+    (strategy) => {
+      const current = scopedCurrent();
+      const state = deserialize(
+        {
+          $schema: SCHEMA_V3,
+          tabs: {
+            spacing: { raw: { '--zd-spacing-hgap-md': '12px' } },
+            font: { raw: { '--unknown': 42 } },
+            color: { semantic: { '--fixture-semantic-accent': { ref: {} } } },
+            'ui-color': { raw: { '--ui-brand': 'changed' } },
           },
         },
-        'ui-color': { raw: { '--ui-brand': IMPORT_CSS, '--ui-brand-ink': 'black' } },
-        spacing: { raw: { '--zd-spacing-hgap-md': '12px' } },
-        size: { raw: { '--radius-lg': '4px' } },
-      },
-    };
-    const originalDoc = structuredClone(doc);
-    const originalCurrent = structuredClone(current);
-    const expectedColor = cloneBaseline();
-    expectedColor.palette[0] = css;
-    expectedColor.semanticMappings = {
-      accent: { literal: pair }, active: { literal: css }, muted: { literal: '#abcdef' },
-    };
-    expect(deserialize(doc, { modeSides, current, colorDefaults: COLOR_BASELINE }, MODE_CONFIG)).toEqual({
-      state: makeState({
-        color: expectedColor,
-        spacing: { 'hsp-md': '12px' },
-        size: { 'radius-lg': '4px' },
-        secondary: current.secondary,
-        tabs: {
-          'ui-color': { brand: { 'brand-base': css, 'brand-ink': 'black' } },
-          'retired-tab': current.tabs!['retired-tab'],
+        { tabs: ['spacing'], strategy, current },
+        MODE_CONFIG,
+      );
+      expect(state).toEqual({
+        state: {
+          ...current,
+          spacing:
+            strategy === 'merge' ? { 'hsp-md': '12px', 'vsp-sm': '22px' } : { 'hsp-md': '12px' },
         },
-      }),
-      applied: [
-        { id: 'color', entries: 4 }, { id: 'ui-color', entries: 2 },
-        { id: 'spacing', entries: 1 }, { id: 'size', entries: 1 },
-      ],
-      unknownTokens: [], warnings: [],
-    });
-    expect(doc).toEqual(originalDoc);
-    expect(current).toEqual(originalCurrent);
-  });
+        applied: [{ id: 'spacing', entries: 1 }],
+        unknownTokens: [],
+        warnings: [],
+      });
+    },
+  );
 
-  it.each(['merge', 'replace'] as const)('%s preserves all unselected tabs and ignores their diagnostics', (strategy) => {
-    const current = scopedCurrent();
-    const state = deserialize({
-      $schema: SCHEMA_V3,
-      tabs: {
-        spacing: { raw: { '--zd-spacing-hgap-md': '12px' } },
-        font: { raw: { '--unknown': 42 } },
-        color: { semantic: { '--fixture-semantic-accent': { ref: {} } } },
-        'ui-color': { raw: { '--ui-brand': 'changed' } },
-      },
-    }, { tabs: ['spacing'], strategy, current }, MODE_CONFIG);
-    expect(state).toEqual({
-      state: { ...current, spacing: strategy === 'merge' ? { 'hsp-md': '12px', 'vsp-sm': '22px' } : { 'hsp-md': '12px' } },
-      applied: [{ id: 'spacing', entries: 1 }],
-      unknownTokens: [], warnings: [],
-    });
-  });
-
-  it.each(['merge', 'replace'] as const)('%s handles missing entries within color and across generic tiers', (strategy) => {
-    const current = scopedCurrent();
-    const expectedColor = strategy === 'merge' ? structuredClone(current.color) : cloneBaseline();
-    expectedColor.palette[1] = '#123456';
-    expectedColor.semanticMappings.muted = 3;
-    const expectedTabs = {
-      ...current.tabs,
-      'ui-color': strategy === 'merge' ? {
-        brand: { 'brand-base': 'red', 'brand-ink': 'ivory' },
-        surface: { 'surface-base': 'navy' },
-      } : { brand: { 'brand-base': 'red' } },
-    };
-    expect(deserialize({
-      $schema: SCHEMA_V3,
-      tabs: {
-        color: { palette: { '--fixture-p1': '#123456' }, semantic: { '--fixture-semantic-muted': 3 } },
-        'ui-color': { raw: { '--ui-brand': 'red' } },
-      },
-    }, { current, strategy, tabs: ['color', 'ui-color'], colorDefaults: COLOR_BASELINE }, MODE_CONFIG).state).toEqual({
-      ...current, color: expectedColor, tabs: expectedTabs,
-    });
-  });
+  it.each(['merge', 'replace'] as const)(
+    '%s handles missing entries within color and across generic tiers',
+    (strategy) => {
+      const current = scopedCurrent();
+      const expectedColor = strategy === 'merge' ? structuredClone(current.color) : cloneBaseline();
+      expectedColor.palette[1] = '#123456';
+      expectedColor.semanticMappings.muted = 3;
+      const expectedTabs = {
+        ...current.tabs,
+        'ui-color':
+          strategy === 'merge'
+            ? {
+                brand: { 'brand-base': 'red', 'brand-ink': 'ivory' },
+                surface: { 'surface-base': 'navy' },
+              }
+            : { brand: { 'brand-base': 'red' } },
+      };
+      expect(
+        deserialize(
+          {
+            $schema: SCHEMA_V3,
+            tabs: {
+              color: {
+                palette: { '--fixture-p1': '#123456' },
+                semantic: { '--fixture-semantic-muted': 3 },
+              },
+              'ui-color': { raw: { '--ui-brand': 'red' } },
+            },
+          },
+          { current, strategy, tabs: ['color', 'ui-color'], colorDefaults: COLOR_BASELINE },
+          MODE_CONFIG,
+        ).state,
+      ).toEqual({
+        ...current,
+        color: expectedColor,
+        tabs: expectedTabs,
+      });
+    },
+  );
 
   it('replace clears selected absent tabs while merge keeps them', () => {
     const current = scopedCurrent();
@@ -1463,7 +1576,10 @@ describe('deserialize — scoped modes and strategy', () => {
     const opts: DeserializeOptions = { current, tabs: ['spacing', 'font', 'ui-color'] };
     expect(deserialize(doc, { ...opts, strategy: 'merge' }, MODE_CONFIG).state).toEqual(current);
     expect(deserialize(doc, { ...opts, strategy: 'replace' }, MODE_CONFIG).state).toEqual({
-      ...current, spacing: {}, typography: {}, tabs: { 'retired-tab': current.tabs!['retired-tab'] },
+      ...current,
+      spacing: {},
+      typography: {},
+      tabs: { 'retired-tab': current.tabs!['retired-tab'] },
     });
   });
 
@@ -1471,53 +1587,92 @@ describe('deserialize — scoped modes and strategy', () => {
     const current = scopedCurrent();
     const doc = { $schema: SCHEMA_V3, tabs: { spacing: { raw: { '--unknown': 42 } } } };
     expect(deserialize(doc, { tabs: [], current }, MODE_CONFIG)).toEqual({
-      state: current, applied: [], warnings: [], unknownTokens: [],
+      state: current,
+      applied: [],
+      warnings: [],
+      unknownTokens: [],
     });
     expect(deserialize(doc, { tabs: [], current }, MODE_CONFIG).state).toBe(current);
     expect(deserialize(doc, { tabs: [], colorDefaults: COLOR_BASELINE }, MODE_CONFIG)).toEqual({
-      state: makeState(), applied: [], warnings: [], unknownTokens: [],
+      state: makeState(),
+      applied: [],
+      warnings: [],
+      unknownTokens: [],
     });
-    expect(() => deserialize({ $schema: 'bad' }, { tabs: [], current }, MODE_CONFIG)).toThrow(DesignTokenSchemaError);
-  });
-
-  it('merge without current uses the ordinary import defaults', () => {
-    const doc = { $schema: SCHEMA_V3, tabs: { spacing: { raw: { '--zd-spacing-hgap-md': '12px' } } } };
-    expect(deserialize(doc, { strategy: 'merge', colorDefaults: COLOR_BASELINE }, MODE_CONFIG).state).toEqual(
-      makeState({ spacing: { 'hsp-md': '12px' } }),
+    expect(() => deserialize({ $schema: 'bad' }, { tabs: [], current }, MODE_CONFIG)).toThrow(
+      DesignTokenSchemaError,
     );
   });
 
-  it.each([
-    ['light-only', { light: 'rgb(255, 0, 0)', dark: '#222222' }, 'light-dark(rgb(255, 0, 0), #222222)'],
-    ['dark-only', { light: '#dddddd', dark: '#0000ff' }, 'light-dark(#dddddd, #0000ff)'],
-  ] as const)('%s without current uses manifest modes and parsed defaults', (modeSides, pair, css) => {
-    const state = deserialize({
+  it('merge without current uses the ordinary import defaults', () => {
+    const doc = {
       $schema: SCHEMA_V3,
-      tabs: {
-        color: { semantic: {
-          '--fixture-semantic-accent': { literal: IMPORT_PAIR },
-          '--fixture-semantic-active': { literal: IMPORT_CSS },
-        } },
-        'ui-color': { raw: { '--ui-brand': IMPORT_CSS } },
-      },
-    }, { modeSides }, MODE_CONFIG).state;
-    expect(state.color.semanticMappings).toEqual({ accent: { literal: pair }, active: { literal: css } });
-    expect(state.tabs).toEqual({ 'ui-color': { brand: { 'brand-base': css } } });
-    expect(state.spacing).toEqual({});
-    expect(state.typography).toEqual({});
-    expect(state.size).toEqual({});
+      tabs: { spacing: { raw: { '--zd-spacing-hgap-md': '12px' } } },
+    };
+    expect(
+      deserialize(doc, { strategy: 'merge', colorDefaults: COLOR_BASELINE }, MODE_CONFIG).state,
+    ).toEqual(makeState({ spacing: { 'hsp-md': '12px' } }));
   });
+
+  it.each([
+    [
+      'light-only',
+      { light: 'rgb(255, 0, 0)', dark: '#222222' },
+      'light-dark(rgb(255, 0, 0), #222222)',
+    ],
+    ['dark-only', { light: '#dddddd', dark: '#0000ff' }, 'light-dark(#dddddd, #0000ff)'],
+  ] as const)(
+    '%s without current uses manifest modes and parsed defaults',
+    (modeSides, pair, css) => {
+      const state = deserialize(
+        {
+          $schema: SCHEMA_V3,
+          tabs: {
+            color: {
+              semantic: {
+                '--fixture-semantic-accent': { literal: IMPORT_PAIR },
+                '--fixture-semantic-active': { literal: IMPORT_CSS },
+              },
+            },
+            'ui-color': { raw: { '--ui-brand': IMPORT_CSS } },
+          },
+        },
+        { modeSides },
+        MODE_CONFIG,
+      ).state;
+      expect(state.color.semanticMappings).toEqual({
+        accent: { literal: pair },
+        active: { literal: css },
+      });
+      expect(state.tabs).toEqual({ 'ui-color': { brand: { 'brand-base': css } } });
+      expect(state.spacing).toEqual({});
+      expect(state.typography).toEqual({});
+      expect(state.size).toEqual({});
+    },
+  );
 
   it('uses colorDefaults per entry when current lacks that mapping', () => {
     const defaults = cloneBaseline();
     defaults.semanticMappings.accent = { literal: { light: '#cccccc', dark: '#333333' } };
     const current = makeState();
     delete current.color.semanticMappings.accent;
-    const doc = { $schema: SCHEMA_V3, tabs: { color: { semantic: { '--fixture-semantic-accent': { literal: IMPORT_PAIR } } } } };
+    const doc = {
+      $schema: SCHEMA_V3,
+      tabs: { color: { semantic: { '--fixture-semantic-accent': { literal: IMPORT_PAIR } } } },
+    };
     for (const live of [undefined, current]) {
-      expect(deserialize(doc, { current: live, colorDefaults: defaults, modeSides: 'light-only' }, MODE_CONFIG).state.color).toEqual({
+      expect(
+        deserialize(
+          doc,
+          { current: live, colorDefaults: defaults, modeSides: 'light-only' },
+          MODE_CONFIG,
+        ).state.color,
+      ).toEqual({
         ...defaults,
-        semanticMappings: { ...defaults.semanticMappings, accent: { literal: { light: 'rgb(255, 0, 0)', dark: '#333333' } } },
+        semanticMappings: {
+          ...defaults.semanticMappings,
+          accent: { literal: { light: 'rgb(255, 0, 0)', dark: '#333333' } },
+        },
       });
     }
   });
@@ -1526,20 +1681,34 @@ describe('deserialize — scoped modes and strategy', () => {
     const current = scopedCurrent();
     current.color.semanticMappings.accent = 2;
     current.tabs!['ui-color'] = { brand: { 'brand-base': 'purple' } };
-    const result = deserialize({
-      $schema: SCHEMA_V3,
-      tabs: {
-        color: { semantic: { '--fixture-semantic-accent': { literal: IMPORT_PAIR } } },
-        'ui-color': { raw: { '--ui-brand': IMPORT_CSS } },
+    const result = deserialize(
+      {
+        $schema: SCHEMA_V3,
+        tabs: {
+          color: { semantic: { '--fixture-semantic-accent': { literal: IMPORT_PAIR } } },
+          'ui-color': { raw: { '--ui-brand': IMPORT_CSS } },
+        },
       },
-    }, { current, modeSides: 'dark-only' }, MODE_CONFIG).state;
-    expect(result.color.semanticMappings.accent).toEqual({ literal: { light: '#020202', dark: '#0000ff' } });
-    expect(result.tabs!['ui-color']).toEqual({ brand: { 'brand-base': 'light-dark(purple, #0000ff)' } });
+      { current, modeSides: 'dark-only' },
+      MODE_CONFIG,
+    ).state;
+    expect(result.color.semanticMappings.accent).toEqual({
+      literal: { light: '#020202', dark: '#0000ff' },
+    });
+    expect(result.tabs!['ui-color']).toEqual({
+      brand: { 'brand-base': 'light-dark(purple, #0000ff)' },
+    });
   });
 
   it('retains the manifest palette value for an indexed semantic default without any state baseline', () => {
-    const doc = { $schema: SCHEMA_V3, tabs: { color: { semantic: { '--fixture-semantic-accent': { literal: IMPORT_PAIR } } } } };
-    expect(deserialize(doc, { modeSides: 'light-only' }, FIXTURE_PANEL_CONFIG).state.color.semanticMappings).toEqual({
+    const doc = {
+      $schema: SCHEMA_V3,
+      tabs: { color: { semantic: { '--fixture-semantic-accent': { literal: IMPORT_PAIR } } } },
+    };
+    expect(
+      deserialize(doc, { modeSides: 'light-only' }, FIXTURE_PANEL_CONFIG).state.color
+        .semanticMappings,
+    ).toEqual({
       accent: { literal: { light: 'rgb(255, 0, 0)', dark: '#000000' } },
     });
   });
@@ -1547,115 +1716,235 @@ describe('deserialize — scoped modes and strategy', () => {
   it('retains a manifest reference as a CSS variable when importing one side into a generic reference row', () => {
     const cfg: PanelConfig = {
       ...MODE_CONFIG,
-      tabs: [...MODE_CONFIG.tabs, {
-        id: 'reference-tab', label: 'References', tiers: [
-          { id: 'raw', label: 'Raw', items: [{ id: 'base', cssVar: '--ref-base', label: 'Base', default: CURRENT_CSS, type: { kind: 'text' } }] },
-          { id: 'semantic', label: 'Semantic', referencesTier: 'raw', items: [{ id: 'use', cssVar: '--ref-use', label: 'Use', default: 'base', type: { kind: 'text' } }] },
-        ],
-      }],
+      tabs: [
+        ...MODE_CONFIG.tabs,
+        {
+          id: 'reference-tab',
+          label: 'References',
+          tiers: [
+            {
+              id: 'raw',
+              label: 'Raw',
+              items: [
+                {
+                  id: 'base',
+                  cssVar: '--ref-base',
+                  label: 'Base',
+                  default: CURRENT_CSS,
+                  type: { kind: 'text' },
+                },
+              ],
+            },
+            {
+              id: 'semantic',
+              label: 'Semantic',
+              referencesTier: 'raw',
+              items: [
+                {
+                  id: 'use',
+                  cssVar: '--ref-use',
+                  label: 'Use',
+                  default: 'base',
+                  type: { kind: 'text' },
+                },
+              ],
+            },
+          ],
+        },
+      ],
     };
-    expect(deserialize({ $schema: SCHEMA_V3, tabs: { 'reference-tab': { raw: { '--ref-use': IMPORT_CSS } } } }, {
-      modeSides: 'dark-only',
-    }, cfg).state.tabs).toEqual({ 'reference-tab': { semantic: { use: 'light-dark(var(--ref-base), #0000ff)' } } });
-    const current = { ...scopedCurrent(), tabs: { 'reference-tab': { semantic: { use: 'base' } } } };
-    expect(deserialize({ $schema: SCHEMA_V3, tabs: { 'reference-tab': { raw: { '--ref-use': IMPORT_CSS } } } }, {
-      current, modeSides: 'dark-only',
-    }, cfg).state.tabs).toEqual({ 'reference-tab': { semantic: { use: 'light-dark(var(--ref-base), #0000ff)' } } });
+    expect(
+      deserialize(
+        { $schema: SCHEMA_V3, tabs: { 'reference-tab': { raw: { '--ref-use': IMPORT_CSS } } } },
+        {
+          modeSides: 'dark-only',
+        },
+        cfg,
+      ).state.tabs,
+    ).toEqual({ 'reference-tab': { semantic: { use: 'light-dark(var(--ref-base), #0000ff)' } } });
+    const current = {
+      ...scopedCurrent(),
+      tabs: { 'reference-tab': { semantic: { use: 'base' } } },
+    };
+    expect(
+      deserialize(
+        { $schema: SCHEMA_V3, tabs: { 'reference-tab': { raw: { '--ref-use': IMPORT_CSS } } } },
+        {
+          current,
+          modeSides: 'dark-only',
+        },
+        cfg,
+      ).state.tabs,
+    ).toEqual({ 'reference-tab': { semantic: { use: 'light-dark(var(--ref-base), #0000ff)' } } });
   });
 
   it('keeps the side that the page shows when a reference row names no target', () => {
     const item = (id: string, value: string) => ({
-      id, cssVar: `--ref-${id}`, label: id, default: value, type: { kind: 'text' as const },
+      id,
+      cssVar: `--ref-${id}`,
+      label: id,
+      default: value,
+      type: { kind: 'text' as const },
     });
     const cfg: PanelConfig = {
       ...MODE_CONFIG,
-      tabs: [...MODE_CONFIG.tabs, {
-        id: 'reference-tab', label: 'References', tiers: [
-          { id: 'raw', label: 'Raw', items: [item('first', 'red'), item('second', 'blue')] },
-          { id: 'semantic', label: 'Semantic', referencesTier: 'raw', items: [
-            item('stale-override', 'second'), item('stale-default', 'retired'),
-          ] },
-        ],
-      }],
+      tabs: [
+        ...MODE_CONFIG.tabs,
+        {
+          id: 'reference-tab',
+          label: 'References',
+          tiers: [
+            { id: 'raw', label: 'Raw', items: [item('first', 'red'), item('second', 'blue')] },
+            {
+              id: 'semantic',
+              label: 'Semantic',
+              referencesTier: 'raw',
+              items: [item('stale-override', 'second'), item('stale-default', 'retired')],
+            },
+          ],
+        },
+      ],
     };
-    const current = makeState({ tabs: { 'reference-tab': { semantic: { 'stale-override': 'retired' } } } });
-    const raw = { '--ref-stale-override': 'light-dark(red, blue)', '--ref-stale-default': 'light-dark(red, blue)' };
-    expect(deserialize({ $schema: SCHEMA_V3, tabs: { 'reference-tab': { raw } } }, {
-      current, modeSides: 'light-only',
-    }, cfg).state.tabs).toEqual({ 'reference-tab': { semantic: {
-      'stale-override': 'light-dark(red, var(--ref-second))',
-      'stale-default': 'light-dark(red, var(--ref-first))',
-    } } });
-  });
-
-  it.each([SCHEMA_V1, SCHEMA_V2, SCHEMA_V3])('applies raw side mapping and merge under %s', ($schema) => {
-    const current = scopedCurrent();
-    current.typography['text-base'] = CURRENT_CSS;
-    const doc = $schema === SCHEMA_V1
-      ? { $schema, typography: { '--zd-font-base-size': IMPORT_CSS } }
-      : { $schema, tabs: { font: { raw: { '--zd-font-base-size': IMPORT_CSS } } } };
-    expect(deserialize(doc, { tabs: ['font'], modeSides: 'light-only', strategy: 'merge', current }, MODE_CONFIG).state).toEqual({
-      ...current, typography: { 'text-base': 'light-dark(rgb(255, 0, 0), #111111)' },
+    const current = makeState({
+      tabs: { 'reference-tab': { semantic: { 'stale-override': 'retired' } } },
+    });
+    const raw = {
+      '--ref-stale-override': 'light-dark(red, blue)',
+      '--ref-stale-default': 'light-dark(red, blue)',
+    };
+    expect(
+      deserialize(
+        { $schema: SCHEMA_V3, tabs: { 'reference-tab': { raw } } },
+        {
+          current,
+          modeSides: 'light-only',
+        },
+        cfg,
+      ).state.tabs,
+    ).toEqual({
+      'reference-tab': {
+        semantic: {
+          'stale-override': 'light-dark(red, var(--ref-second))',
+          'stale-default': 'light-dark(red, var(--ref-first))',
+        },
+      },
     });
   });
 
+  it.each([SCHEMA_V1, SCHEMA_V2, SCHEMA_V3])(
+    'applies raw side mapping and merge under %s',
+    ($schema) => {
+      const current = scopedCurrent();
+      current.typography['text-base'] = CURRENT_CSS;
+      const doc =
+        $schema === SCHEMA_V1
+          ? { $schema, typography: { '--zd-font-base-size': IMPORT_CSS } }
+          : { $schema, tabs: { font: { raw: { '--zd-font-base-size': IMPORT_CSS } } } };
+      expect(
+        deserialize(
+          doc,
+          { tabs: ['font'], modeSides: 'light-only', strategy: 'merge', current },
+          MODE_CONFIG,
+        ).state,
+      ).toEqual({
+        ...current,
+        typography: { 'text-base': 'light-dark(rgb(255, 0, 0), #111111)' },
+      });
+    },
+  );
+
   it('v1 merges individual base fields and honors the external font tab id', () => {
     const current = scopedCurrent();
-    expect(deserialize({
-      $schema: SCHEMA_V1,
-      color: { base: { bg: 4 }, semantic: { muted: 3 } },
-      typography: { '--zd-font-base-size': '3rem' },
-      spacing: { '--zd-spacing-hgap-md': '100px' },
-    }, { tabs: ['color', 'font'], strategy: 'merge', current }, MODE_CONFIG).state).toEqual({
+    expect(
+      deserialize(
+        {
+          $schema: SCHEMA_V1,
+          color: { base: { bg: 4 }, semantic: { muted: 3 } },
+          typography: { '--zd-font-base-size': '3rem' },
+          spacing: { '--zd-spacing-hgap-md': '100px' },
+        },
+        { tabs: ['color', 'font'], strategy: 'merge', current },
+        MODE_CONFIG,
+      ).state,
+    ).toEqual({
       ...current,
-      color: { ...current.color, background: 4, semanticMappings: { ...current.color.semanticMappings, muted: 3 } },
+      color: {
+        ...current.color,
+        background: 4,
+        semanticMappings: { ...current.color.semanticMappings, muted: 3 },
+      },
       typography: { 'text-base': '3rem' },
     });
   });
 
   it('ignores unknown selected tab ids and preserves current tabs omitted from the config', () => {
     const current = scopedCurrent();
-    expect(deserialize({ $schema: SCHEMA_V3, tabs: { foreign: { raw: { '--x': IMPORT_CSS } } } }, {
-      current, tabs: ['foreign'], modeSides: 'swap',
-    }, MODE_CONFIG).state).toBe(current);
+    expect(
+      deserialize(
+        { $schema: SCHEMA_V3, tabs: { foreign: { raw: { '--x': IMPORT_CSS } } } },
+        {
+          current,
+          tabs: ['foreign'],
+          modeSides: 'swap',
+        },
+        MODE_CONFIG,
+      ).state,
+    ).toBe(current);
   });
 });
 
 describe('deserialize — reference tiers', () => {
   const item = (id: string, value: string) => ({
-    id, cssVar: `--${id}`, label: id, default: value, type: { kind: 'text' as const },
+    id,
+    cssVar: `--${id}`,
+    label: id,
+    default: value,
+    type: { kind: 'text' as const },
   });
   const cfg: PanelConfig = {
     ...FIXTURE_PANEL_CONFIG,
-    tabs: [...FIXTURE_TABS, {
-      id: 'easing', label: 'Easing', tiers: [
-        { id: 'raw', label: 'Raw', items: [item('ease-in', 'ease'), item('ease-out', 'linear')] },
-        { id: 'semantic', label: 'Semantic', referencesTier: 'raw', items: [
-          item('tab-open', 'ease-in'), item('tab-close', 'retired'),
-        ] },
-      ],
-    }],
+    tabs: [
+      ...FIXTURE_TABS,
+      {
+        id: 'easing',
+        label: 'Easing',
+        tiers: [
+          { id: 'raw', label: 'Raw', items: [item('ease-in', 'ease'), item('ease-out', 'linear')] },
+          {
+            id: 'semantic',
+            label: 'Semantic',
+            referencesTier: 'raw',
+            items: [item('tab-open', 'ease-in'), item('tab-close', 'retired')],
+          },
+        ],
+      },
+    ],
   };
   const load = (raw: Record<string, string>, opts?: DeserializeOptions) =>
     deserialize({ $schema: SCHEMA_V2, tabs: { easing: { raw } } }, opts, cfg);
 
-  it.each(['ease-out', 'var(--ease-out)', '  VAR( --ease-out )  '])('stores %j as the id of the item it names', (value) => {
-    expect(load({ '--tab-open': value })).toMatchObject({
-      state: { tabs: { easing: { semantic: { 'tab-open': 'ease-out' } } } },
-      applied: [{ id: 'easing', entries: 1 }],
-      warnings: [],
-    });
-  });
+  it.each(['ease-out', 'var(--ease-out)', '  VAR( --ease-out )  '])(
+    'stores %j as the id of the item it names',
+    (value) => {
+      expect(load({ '--tab-open': value })).toMatchObject({
+        state: { tabs: { easing: { semantic: { 'tab-open': 'ease-out' } } } },
+        applied: [{ id: 'easing', entries: 1 }],
+        warnings: [],
+      });
+    },
+  );
 
   it('takes the manifest default and a light-dark() pair as they are', () => {
     const semantic = { 'tab-close': 'retired', 'tab-open': IMPORT_CSS };
     expect(load({ '--tab-close': 'retired', '--tab-open': IMPORT_CSS })).toMatchObject({
-      state: { tabs: { easing: { semantic } } }, warnings: [],
+      state: { tabs: { easing: { semantic } } },
+      warnings: [],
     });
   });
 
   it.each(['--ease-out', 'var(--tab-close)', 'var(--ease-out, linear)', 'linear'])(
-    'reports %j, which names no target, and keeps the current reference in a merge', (value) => {
+    'reports %j, which names no target, and keeps the current reference in a merge',
+    (value) => {
       const current = makeState({ tabs: { easing: { semantic: { 'tab-open': 'ease-out' } } } });
       const result = load({ '--tab-open': value }, { current, strategy: 'merge' });
       expect(result.state).toEqual(current);
@@ -1672,13 +1961,17 @@ describe('analyzeDesignTokenJson', () => {
     const doc = {
       $schema: SCHEMA_V3,
       tabs: {
-        color: { semantic: {
-          '--fixture-semantic-accent': { literal: IMPORT_PAIR },
-          '--fixture-semantic-active': { literal: IMPORT_CSS },
-          '--fixture-semantic-muted': { ref: { tier: 'palette', item: 'fixture-p0' } },
-          '--unknown-color': 2,
-        } },
-        'ui-color': { raw: { '--ui-brand': IMPORT_CSS, '--ui-brand-ink': 'white', '--unknown': 'red' } },
+        color: {
+          semantic: {
+            '--fixture-semantic-accent': { literal: IMPORT_PAIR },
+            '--fixture-semantic-active': { literal: IMPORT_CSS },
+            '--fixture-semantic-muted': { ref: { tier: 'palette', item: 'fixture-p0' } },
+            '--unknown-color': 2,
+          },
+        },
+        'ui-color': {
+          raw: { '--ui-brand': IMPORT_CSS, '--ui-brand-ink': 'white', '--unknown': 'red' },
+        },
         spacing: { raw: { '--zd-spacing-hgap-md': '24px' } },
         foreign: { raw: { '--foreign': IMPORT_CSS } },
       },
@@ -1699,31 +1992,53 @@ describe('analyzeDesignTokenJson', () => {
   });
 
   it('does not infer per-mode entries from the manifest or malformed light-dark strings', () => {
-    expect(analyzeDesignTokenJson({
-      $schema: SCHEMA_V2,
-      tabs: { 'ui-color': { raw: { '--ui-brand': 'red', '--ui-brand-ink': 'light-dark(red, blue) extra' } }, spacing: null },
-    }, MODE_CONFIG)).toEqual({
+    expect(
+      analyzeDesignTokenJson(
+        {
+          $schema: SCHEMA_V2,
+          tabs: {
+            'ui-color': {
+              raw: { '--ui-brand': 'red', '--ui-brand-ink': 'light-dark(red, blue) extra' },
+            },
+            spacing: null,
+          },
+        },
+        MODE_CONFIG,
+      ),
+    ).toEqual({
       schema: SCHEMA_V2,
       tabs: [
         { id: 'ui-color', known: true, entries: 2, perModeEntries: 0 },
         { id: 'spacing', known: true, entries: 0, perModeEntries: 0 },
       ],
-      sides: [], unknownTokens: [],
+      sides: [],
+      unknownTokens: [],
     });
   });
 
   it('analyzes v1 using external font ids and counts palette entries without treating metadata as tokens', () => {
-    expect(analyzeDesignTokenJson({
-      $schema: SCHEMA_V1,
-      color: { palette: [IMPORT_CSS, '#000000'], semantic: { accent: 2 }, base: { bg: 0 }, shikiTheme: 'dracula' },
-      typography: { '--zd-font-base-size': '2rem' },
-    }, MODE_CONFIG)).toEqual({
+    expect(
+      analyzeDesignTokenJson(
+        {
+          $schema: SCHEMA_V1,
+          color: {
+            palette: [IMPORT_CSS, '#000000'],
+            semantic: { accent: 2 },
+            base: { bg: 0 },
+            shikiTheme: 'dracula',
+          },
+          typography: { '--zd-font-base-size': '2rem' },
+        },
+        MODE_CONFIG,
+      ),
+    ).toEqual({
       schema: SCHEMA_V1,
       tabs: [
         { id: 'color', known: true, entries: 4, perModeEntries: 1 },
         { id: 'font', known: true, entries: 1, perModeEntries: 0 },
       ],
-      sides: ['light', 'dark'], unknownTokens: [],
+      sides: ['light', 'dark'],
+      unknownTokens: [],
     });
   });
 
@@ -1733,15 +2048,29 @@ describe('analyzeDesignTokenJson', () => {
     expect(analyzeDesignTokenJson(doc, MODE_CONFIG).tabs[0].known).toBe(true);
   });
 
-  it.each([null, [], 4, {}, { $schema: null }, { $schema: 'custom' }])('throws exactly the deserialize schema error for %j', (doc) => {
-    const capture = (fn: () => unknown): unknown => { try { fn(); } catch (error) { return error; } return undefined; };
-    const actual = capture(() => analyzeDesignTokenJson(doc, MODE_CONFIG));
-    const expected = capture(() => deserialize(doc, {}, MODE_CONFIG));
-    expect(actual).toBeInstanceOf(DesignTokenSchemaError);
-    expect(actual).toEqual(expected);
-    expect((actual as DesignTokenSchemaError).reason).toBe((expected as DesignTokenSchemaError).reason);
-    expect((actual as DesignTokenSchemaError).actualSchema).toBe((expected as DesignTokenSchemaError).actualSchema);
-  });
+  it.each([null, [], 4, {}, { $schema: null }, { $schema: 'custom' }])(
+    'throws exactly the deserialize schema error for %j',
+    (doc) => {
+      const capture = (fn: () => unknown): unknown => {
+        try {
+          fn();
+        } catch (error) {
+          return error;
+        }
+        return undefined;
+      };
+      const actual = capture(() => analyzeDesignTokenJson(doc, MODE_CONFIG));
+      const expected = capture(() => deserialize(doc, {}, MODE_CONFIG));
+      expect(actual).toBeInstanceOf(DesignTokenSchemaError);
+      expect(actual).toEqual(expected);
+      expect((actual as DesignTokenSchemaError).reason).toBe(
+        (expected as DesignTokenSchemaError).reason,
+      );
+      expect((actual as DesignTokenSchemaError).actualSchema).toBe(
+        (expected as DesignTokenSchemaError).actualSchema,
+      );
+    },
+  );
 
   it('exports the analysis and scoped import API from the package root', () => {
     const options: RootDeserializeOptions = { tabs: [], modeSides: 'swap', strategy: 'merge' };
@@ -1750,110 +2079,170 @@ describe('analyzeDesignTokenJson', () => {
     expect(ROOT_DESERIALIZE).toBe(deserialize);
     expect(ROOT_SCHEMA_ERROR).toBe(DesignTokenSchemaError);
     expect(result).toEqual({ schema: SCHEMA_V3, tabs: [], sides: [], unknownTokens: [] });
-    expect(ROOT_DESERIALIZE({ $schema: SCHEMA_V3 }, { ...options, colorDefaults: COLOR_BASELINE }, MODE_CONFIG).state).toEqual(makeState());
+    expect(
+      ROOT_DESERIALIZE(
+        { $schema: SCHEMA_V3 },
+        { ...options, colorDefaults: COLOR_BASELINE },
+        MODE_CONFIG,
+      ).state,
+    ).toEqual(makeState());
   });
 });
 
 describe('scoped analysis/import — readonly color rows and skipped entries', () => {
   const cfg: PanelConfig = {
     ...FIXTURE_PANEL_CONFIG,
-    tabs: FIXTURE_TABS.map((tab) => tab.id !== 'color' ? tab : {
-      ...tab,
-      tiers: tab.tiers.map((tier) => ({
-        ...tier,
-        items: tier.items.map((item) => ['fixture-p0', 'accent'].includes(item.id)
-          ? { ...item, readonly: true as const } : item),
-      })),
-    }),
+    tabs: FIXTURE_TABS.map((tab) =>
+      tab.id !== 'color'
+        ? tab
+        : {
+            ...tab,
+            tiers: tab.tiers.map((tier) => ({
+              ...tier,
+              items: tier.items.map((item) =>
+                ['fixture-p0', 'accent'].includes(item.id)
+                  ? { ...item, readonly: true as const }
+                  : item,
+              ),
+            })),
+          },
+    ),
   };
 
-  it.each([SCHEMA_V1, SCHEMA_V2, SCHEMA_V3])('%s ignores the readonly palette and semantic entries identified by analysis', ($schema) => {
-    const palette = [...PALETTE_BASELINE];
-    palette[0] = '#abcdef';
-    palette[1] = '#123456';
-    const doc = $schema === SCHEMA_V1
-      ? { $schema, color: { palette, semantic: { accent: 3, muted: 4 } } }
-      : { $schema, tabs: { color: {
-        palette: { '--fixture-p0': '#abcdef', '--fixture-p1': '#123456' },
-        semantic: { '--fixture-semantic-accent': $schema === SCHEMA_V3 ? { literal: IMPORT_PAIR } : 3, '--fixture-semantic-muted': 4 },
-      } } };
-    expect(analyzeDesignTokenJson(doc, cfg).unknownTokens).toEqual([
-      '--fixture-p0', $schema === SCHEMA_V1 ? 'accent' : '--fixture-semantic-accent',
-    ]);
-    const expected = cloneBaseline();
-    expected.palette[1] = '#123456';
-    expected.semanticMappings.muted = 4;
-    expect(deserialize(doc, { tabs: ['color'], modeSides: 'swap', colorDefaults: COLOR_BASELINE }, cfg).state).toEqual(
-      makeState({ color: expected }),
-    );
-  });
+  it.each([SCHEMA_V1, SCHEMA_V2, SCHEMA_V3])(
+    '%s ignores the readonly palette and semantic entries identified by analysis',
+    ($schema) => {
+      const palette = [...PALETTE_BASELINE];
+      palette[0] = '#abcdef';
+      palette[1] = '#123456';
+      const doc =
+        $schema === SCHEMA_V1
+          ? { $schema, color: { palette, semantic: { accent: 3, muted: 4 } } }
+          : {
+              $schema,
+              tabs: {
+                color: {
+                  palette: { '--fixture-p0': '#abcdef', '--fixture-p1': '#123456' },
+                  semantic: {
+                    '--fixture-semantic-accent':
+                      $schema === SCHEMA_V3 ? { literal: IMPORT_PAIR } : 3,
+                    '--fixture-semantic-muted': 4,
+                  },
+                },
+              },
+            };
+      expect(analyzeDesignTokenJson(doc, cfg).unknownTokens).toEqual([
+        '--fixture-p0',
+        $schema === SCHEMA_V1 ? 'accent' : '--fixture-semantic-accent',
+      ]);
+      const expected = cloneBaseline();
+      expected.palette[1] = '#123456';
+      expected.semanticMappings.muted = 4;
+      expect(
+        deserialize(doc, { tabs: ['color'], modeSides: 'swap', colorDefaults: COLOR_BASELINE }, cfg)
+          .state,
+      ).toEqual(makeState({ color: expected }));
+    },
+  );
 
-  it.each([SCHEMA_V2, SCHEMA_V3])('%s counts every applied entry and names every other one', ($schema) => {
-    const result = deserialize({
-      $schema,
-      tabs: {
-        spacing: { raw: { '--zd-spacing-hgap-md': '12px', '--zd-spacing-vgap-sm': '', '--unknown': '1px' } },
-        color: {
-          raw: { '--fixture-p3': '#333333' },
-          palette: { '--fixture-p0': '#000000', '--fixture-p1': '#123456', '--fixture-p2': 2, '--unknown-p': '#fff' },
-          semantic: {
-            '--fixture-semantic-accent': 3, '--fixture-semantic-active': 'red',
-            '--fixture-semantic-muted': 4, '--unknown-semantic': 1,
+  it.each([SCHEMA_V2, SCHEMA_V3])(
+    '%s counts every applied entry and names every other one',
+    ($schema) => {
+      const result = deserialize(
+        {
+          $schema,
+          tabs: {
+            spacing: {
+              raw: {
+                '--zd-spacing-hgap-md': '12px',
+                '--zd-spacing-vgap-sm': '',
+                '--unknown': '1px',
+              },
+            },
+            color: {
+              raw: { '--fixture-p3': '#333333' },
+              palette: {
+                '--fixture-p0': '#000000',
+                '--fixture-p1': '#123456',
+                '--fixture-p2': 2,
+                '--unknown-p': '#fff',
+              },
+              semantic: {
+                '--fixture-semantic-accent': 3,
+                '--fixture-semantic-active': 'red',
+                '--fixture-semantic-muted': 4,
+                '--unknown-semantic': 1,
+              },
+            },
+            font: { semantic: { '--zd-font-base-size': '2rem' } },
+            size: [],
+            foreign: { raw: { '--foreign': '1px' } },
           },
         },
-        font: { semantic: { '--zd-font-base-size': '2rem' } },
-        size: [],
-        foreign: { raw: { '--foreign': '1px' } },
-      },
-    }, { colorDefaults: COLOR_BASELINE }, cfg);
-    const color = cloneBaseline();
-    color.palette[1] = '#123456';
-    color.semanticMappings.muted = 4;
-    expect(result).toEqual({
-      state: makeState({ color, spacing: { 'hsp-md': '12px' }, typography: { 'text-base': '2rem' } }),
-      applied: [
-        { id: 'spacing', entries: 1 }, { id: 'color', entries: 2 },
-        { id: 'font', entries: 1 }, { id: 'size', entries: 0 },
-      ],
-      unknownTokens: ['--unknown'],
-      warnings: [
-        'color.raw is neither "palette" nor "semantic"; ignored.',
-        'color.palette.--fixture-p0 is read-only; skipped.',
-        'color.palette.--fixture-p2 is not a string; kept baseline.',
-        'color.palette: unknown cssVar "--unknown-p"; skipped.',
-        'color.semantic.--fixture-semantic-accent is read-only; skipped.',
-        `color.semantic.--fixture-semantic-active has ${$schema === SCHEMA_V2 ? 'non-number' : 'unsupported'} value "red"; kept baseline.`,
-        'color.semantic: unknown cssVar "--unknown-semantic"; skipped.',
-        'spacing.raw.--zd-spacing-vgap-sm is not a non-empty string; ignored.',
-        'size is not an object; ignored.',
-      ],
-    });
-  });
+        { colorDefaults: COLOR_BASELINE },
+        cfg,
+      );
+      const color = cloneBaseline();
+      color.palette[1] = '#123456';
+      color.semanticMappings.muted = 4;
+      expect(result).toEqual({
+        state: makeState({
+          color,
+          spacing: { 'hsp-md': '12px' },
+          typography: { 'text-base': '2rem' },
+        }),
+        applied: [
+          { id: 'spacing', entries: 1 },
+          { id: 'color', entries: 2 },
+          { id: 'font', entries: 1 },
+          { id: 'size', entries: 0 },
+        ],
+        unknownTokens: ['--unknown'],
+        warnings: [
+          'color.raw is neither "palette" nor "semantic"; ignored.',
+          'color.palette.--fixture-p0 is read-only; skipped.',
+          'color.palette.--fixture-p2 is not a string; kept baseline.',
+          'color.palette: unknown cssVar "--unknown-p"; skipped.',
+          'color.semantic.--fixture-semantic-accent is read-only; skipped.',
+          `color.semantic.--fixture-semantic-active has ${$schema === SCHEMA_V2 ? 'non-number' : 'unsupported'} value "red"; kept baseline.`,
+          'color.semantic: unknown cssVar "--unknown-semantic"; skipped.',
+          'spacing.raw.--zd-spacing-vgap-sm is not a non-empty string; ignored.',
+          'size is not an object; ignored.',
+        ],
+      });
+    },
+  );
 
   it('v1 counts every applied entry and names every other one', () => {
     const palette = [...PALETTE_BASELINE];
     palette[0] = '#abcdef';
     palette[1] = '#123456';
-    const result = deserialize({
-      $schema: SCHEMA_V1,
-      color: {
-        palette,
-        base: { bg: 4, fg: 'red', border: 1 },
-        semantic: { accent: 3, active: 'red', muted: 4 },
-        shikiTheme: 'nord',
+    const result = deserialize(
+      {
+        $schema: SCHEMA_V1,
+        color: {
+          palette,
+          base: { bg: 4, fg: 'red', border: 1 },
+          semantic: { accent: 3, active: 'red', muted: 4 },
+          shikiTheme: 'nord',
+        },
+        spacing: { '--zd-spacing-hgap-md': '12px', '--unknown': '1px' },
+        typography: { '--zd-font-base-size': '' },
+        size: 'none',
       },
-      spacing: { '--zd-spacing-hgap-md': '12px', '--unknown': '1px' },
-      typography: { '--zd-font-base-size': '' },
-      size: 'none',
-    }, { colorDefaults: COLOR_BASELINE }, cfg);
+      { colorDefaults: COLOR_BASELINE },
+      cfg,
+    );
     const color = { ...cloneBaseline(), background: 4, shikiTheme: 'nord' };
     color.palette[1] = '#123456';
     color.semanticMappings.muted = 4;
     expect(result).toEqual({
       state: makeState({ color, spacing: { 'hsp-md': '12px' } }),
       applied: [
-        { id: 'color', entries: 18 }, { id: 'spacing', entries: 1 },
-        { id: 'font', entries: 0 }, { id: 'size', entries: 0 },
+        { id: 'color', entries: 18 },
+        { id: 'spacing', entries: 1 },
+        { id: 'font', entries: 0 },
+        { id: 'size', entries: 0 },
       ],
       unknownTokens: ['--unknown'],
       warnings: [
@@ -1886,6 +2275,9 @@ describe('scoped analysis/import — readonly color rows and skipped entries', (
     expect(full.tabs?.color?.palette).not.toHaveProperty('--fixture-p0');
     expect(full.tabs?.color?.semantic).not.toHaveProperty('--fixture-semantic-accent');
     expect(full.tabs?.color?.palette).toHaveProperty('--fixture-p1', PALETTE_BASELINE[1]);
-    expect(full.tabs?.color?.semantic).toHaveProperty('--fixture-semantic-muted', COLOR_BASELINE.semanticMappings.muted);
+    expect(full.tabs?.color?.semantic).toHaveProperty(
+      '--fixture-semantic-muted',
+      COLOR_BASELINE.semanticMappings.muted,
+    );
   });
 });

@@ -5,7 +5,9 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript6';
 
 const isFile = (filename) => {
-  try { return statSync(filename).isFile(); } catch (error) {
+  try {
+    return statSync(filename).isFile();
+  } catch (error) {
     if (error.code === 'ENOENT' || error.code === 'ENOTDIR') return false;
     throw error;
   }
@@ -15,15 +17,35 @@ function resolveSpecifier(specifier, filename, root) {
   const target = path.resolve(path.dirname(filename), specifier);
   // Declarations describe source modules even when Vite bundles their runtime JS.
   const candidates = /\.js$/.test(specifier)
-    ? [[target.replace(/\.js$/, '.d.ts'), specifier], [target, specifier]]
+    ? [
+        [target.replace(/\.js$/, '.d.ts'), specifier],
+        [target, specifier],
+      ]
     : /\.(mjs|cjs)$/.test(specifier)
-      ? [[target.replace(/\.(mjs|cjs)$/, (_, ext) => ext === 'mjs' ? '.d.mts' : '.d.cts'), specifier], [target, specifier]]
-      : [[`${target}.d.ts`, `${specifier}.js`], [path.join(target, 'index.d.ts'), `${specifier.replace(/\/$/, '')}/index.js`]];
+      ? [
+          [
+            target.replace(/\.(mjs|cjs)$/, (_, ext) => (ext === 'mjs' ? '.d.mts' : '.d.cts')),
+            specifier,
+          ],
+          [target, specifier],
+        ]
+      : [
+          [`${target}.d.ts`, `${specifier}.js`],
+          [path.join(target, 'index.d.ts'), `${specifier.replace(/\/$/, '')}/index.js`],
+        ];
   for (const [candidate, result] of candidates) {
     const relative = path.relative(root, candidate);
-    if (relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative) && isFile(candidate)) return result;
+    if (
+      relative !== '..' &&
+      !relative.startsWith(`..${path.sep}`) &&
+      !path.isAbsolute(relative) &&
+      isFile(candidate)
+    )
+      return result;
   }
-  throw new Error(`${filename}: unresolved relative declaration specifier ${JSON.stringify(specifier)}`);
+  throw new Error(
+    `${filename}: unresolved relative declaration specifier ${JSON.stringify(specifier)}`,
+  );
 }
 
 export function normalizeDeclarations(directory) {
@@ -47,21 +69,43 @@ export function normalizeDeclarations(directory) {
       const specifier = literal.text;
       if (!specifier.startsWith('./') && !specifier.startsWith('../')) return;
       const resolved = resolveSpecifier(specifier, filename, root);
-      if (resolved !== specifier) edits.push([literal.getStart(ast), literal.end, JSON.stringify(resolved)]);
+      if (resolved !== specifier)
+        edits.push([literal.getStart(ast), literal.end, JSON.stringify(resolved)]);
     }
     function visit(node) {
-      if (ts.isImportDeclaration(node) && !node.importClause && ts.isStringLiteral(node.moduleSpecifier) && /^(?:\.\.?\/).*\.css$/.test(node.moduleSpecifier.text)) {
+      if (
+        ts.isImportDeclaration(node) &&
+        !node.importClause &&
+        ts.isStringLiteral(node.moduleSpecifier) &&
+        /^(?:\.\.?\/).*\.css$/.test(node.moduleSpecifier.text)
+      ) {
         edits.push([node.getStart(ast), node.end, '']);
         return;
       }
-      if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) replace(node.moduleSpecifier);
-      if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument) && ts.isStringLiteral(node.argument.literal)) replace(node.argument.literal);
-      if (ts.isExternalModuleReference(node) && node.expression && ts.isStringLiteral(node.expression)) replace(node.expression);
+      if (
+        (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
+        node.moduleSpecifier &&
+        ts.isStringLiteral(node.moduleSpecifier)
+      )
+        replace(node.moduleSpecifier);
+      if (
+        ts.isImportTypeNode(node) &&
+        ts.isLiteralTypeNode(node.argument) &&
+        ts.isStringLiteral(node.argument.literal)
+      )
+        replace(node.argument.literal);
+      if (
+        ts.isExternalModuleReference(node) &&
+        node.expression &&
+        ts.isStringLiteral(node.expression)
+      )
+        replace(node.expression);
       ts.forEachChild(node, visit);
     }
     visit(ast);
     let output = source;
-    for (const [start, end, replacement] of edits.sort((a, b) => b[0] - a[0])) output = output.slice(0, start) + replacement + output.slice(end);
+    for (const [start, end, replacement] of edits.sort((a, b) => b[0] - a[0]))
+      output = output.slice(0, start) + replacement + output.slice(end);
     return [filename, output];
   });
   for (const [filename, output] of outputs) writeFileSync(filename, output);

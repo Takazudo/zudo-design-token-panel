@@ -64,7 +64,8 @@ const CONFIG: PanelConfig = {
   ...FIXTURE_PANEL_CONFIG,
   tabs: [
     ...FIXTURE_PANEL_CONFIG.tabs.map((tab) =>
-      tab.id === 'size' ? { ...tab, tiers: [...tab.tiers, READONLY_TIER] } : tab),
+      tab.id === 'size' ? { ...tab, tiers: [...tab.tiers, READONLY_TIER] } : tab,
+    ),
     PALETTE_TAB,
     NOTES_TAB,
   ],
@@ -79,12 +80,14 @@ function setInputValue(input: HTMLInputElement, value: string): void {
 }
 
 function dispatchKey(target: EventTarget, key: string, options: KeyboardEventInit = {}): void {
-  target.dispatchEvent(new KeyboardEvent('keydown', {
-    key,
-    bubbles: true,
-    cancelable: true,
-    ...options,
-  }));
+  target.dispatchEvent(
+    new KeyboardEvent('keydown', {
+      key,
+      bubbles: true,
+      cancelable: true,
+      ...options,
+    }),
+  );
 }
 
 async function mountPanel(): Promise<void> {
@@ -148,7 +151,9 @@ async function inspect(element: HTMLElement): Promise<void> {
 }
 
 function activeTabLabel(): string | null {
-  return container.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.textContent ?? null;
+  return (
+    container.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.textContent ?? null
+  );
 }
 
 beforeEach(async () => {
@@ -191,8 +196,9 @@ describe('header token filter', () => {
   it('switches to another tab through a match chip without losing the query', async () => {
     setInputValue(searchInput(), 'radius');
     await flushEffects();
-    const chip = Array.from(container.querySelectorAll<HTMLElement>('.tokenpanel-search-chip'))
-      .find((candidate) => candidate.textContent?.includes('Size'));
+    const chip = Array.from(
+      container.querySelectorAll<HTMLElement>('.tokenpanel-search-chip'),
+    ).find((candidate) => candidate.textContent?.includes('Size'));
     expect(chip).not.toBeUndefined();
     act(() => chip!.click());
     await flushEffects();
@@ -257,9 +263,15 @@ describe('command palette token navigation', () => {
     dispatchKey(commandInput(), 'Enter');
     await flushEffects();
     expect(activeTabLabel()).toBe('Palette');
-    const paletteSwatch = container.querySelector<HTMLElement>('[data-testid="palette-edit-swatch-palette-accent"]');
+    const paletteSwatch = container.querySelector<HTMLElement>(
+      '[data-testid="palette-edit-swatch-palette-accent"]',
+    );
     expect(paletteSwatch).not.toBeNull();
-    expect(container.querySelector('[data-testid="palette-edit-group-header-accent"][aria-expanded="true"]')).not.toBeNull();
+    expect(
+      container.querySelector(
+        '[data-testid="palette-edit-group-header-accent"][aria-expanded="true"]',
+      ),
+    ).not.toBeNull();
     expect(document.activeElement).toBe(paletteSwatch);
   });
 
@@ -267,7 +279,10 @@ describe('command palette token navigation', () => {
     setInputValue(container.querySelector('[aria-label="--zd-spacing-hgap-md value"]')!, '24');
     changedOnly().click();
     await flushEffects();
-    expect([firstInput('hsp-md'), firstInput('vsp-sm')]).toEqual([expect.any(HTMLInputElement), null]);
+    expect([firstInput('hsp-md'), firstInput('vsp-sm')]).toEqual([
+      expect.any(HTMLInputElement),
+      null,
+    ]);
 
     await jumpTo('hsp-md');
     expect(document.activeElement).toBe(firstInput('hsp-md'));
@@ -291,8 +306,11 @@ describe('command palette token navigation', () => {
   it('puts the focus into the row of a read-only token, too', async () => {
     await jumpTo('hairline');
     expect(activeTabLabel()).toBe('Size');
-    expect(container.querySelector('[data-testid="tier-item-hairline"]')!.contains(document.activeElement))
-      .toBe(true);
+    expect(
+      container
+        .querySelector('[data-testid="tier-item-hairline"]')!
+        .contains(document.activeElement),
+    ).toBe(true);
   });
 
   it('goes to the row in the tab of the token, also when the Inspect tab lists the token', async () => {
@@ -302,8 +320,9 @@ describe('command palette token navigation', () => {
     document.body.appendChild(element);
     await inspect(element);
     expect(activeTabLabel()).toBe('Inspect');
-    expect(container.querySelector('[data-testid="element-inspect-token-row"]')?.textContent)
-      .toContain('--zd-spacing-hgap-md');
+    expect(
+      container.querySelector('[data-testid="element-inspect-token-row"]')?.textContent,
+    ).toContain('--zd-spacing-hgap-md');
 
     await jumpTo('hsp-md');
     expect(activeTabLabel()).toBe('Spacing');
@@ -316,6 +335,12 @@ describe('command palette token navigation', () => {
     const labels = [...container.querySelectorAll('.tokenpanel-command-palette-item-label')]
       .map((label) => label.textContent)
       .filter((label) => label?.startsWith('Reset'));
-    expect(labels).toEqual(['Reset Spacing', 'Reset Font', 'Reset Size', 'Reset Color', 'Reset Palette']);
+    expect(labels).toEqual([
+      'Reset Spacing',
+      'Reset Font',
+      'Reset Size',
+      'Reset Color',
+      'Reset Palette',
+    ]);
   });
 });

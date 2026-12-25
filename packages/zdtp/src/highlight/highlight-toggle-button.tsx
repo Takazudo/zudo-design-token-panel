@@ -31,7 +31,10 @@ export function HighlightToggleButton(props: HighlightToggleButtonProps) {
     const cssVar = read(props.cssVar);
     if (!isActive.value) return `Highlight elements using ${cssVar}`;
     const count = highlight.value?.matchCounts?.[cssVar];
-    return `Stop highlighting ${cssVar}` + (count !== undefined ? ` (${count} element${count === 1 ? '' : 's'})` : '');
+    return (
+      `Stop highlighting ${cssVar}` +
+      (count !== undefined ? ` (${count} element${count === 1 ? '' : 's'})` : '')
+    );
   });
   const style = computed(() => {
     const idx = slotIdx.value;
@@ -45,7 +48,11 @@ export function HighlightToggleButton(props: HighlightToggleButtonProps) {
         <div
           role="button"
           tabindex={0}
-          class={computed(() => (isActive.value ? 'tokenpanel-highlight-toggle is-active' : 'tokenpanel-highlight-toggle'))}
+          class={computed(() =>
+            isActive.value
+              ? 'tokenpanel-highlight-toggle is-active'
+              : 'tokenpanel-highlight-toggle',
+          )}
           on:click={handleToggle}
           on:keydown={(e: KeyboardEvent) => {
             if (e.key === 'Enter' || e.key === ' ') {

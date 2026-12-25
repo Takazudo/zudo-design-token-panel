@@ -175,29 +175,62 @@ function makeState(
 
 describe('buildApplyOverrides — manifest modes', () => {
   const tab: TabConfig = {
-    id: 'palette', label: 'Palette', tiers: [{ id: 'raw', label: 'Raw', items: [
-      { id: 'surface', cssVar: '--surface', label: 'Surface', default: '#fff',
-        type: { kind: 'color' }, modes: { light: '#eee', dark: '#111' } },
-      { id: 'plain', cssVar: '--plain', label: 'Plain', default: '#000', type: { kind: 'color' } },
-      { id: 'readonly', cssVar: '--readonly', label: 'Readonly', default: '#fff',
-        type: { kind: 'text' }, readonly: true, modes: { light: '#fff', dark: '#000' } },
-    ] }],
+    id: 'palette',
+    label: 'Palette',
+    tiers: [
+      {
+        id: 'raw',
+        label: 'Raw',
+        items: [
+          {
+            id: 'surface',
+            cssVar: '--surface',
+            label: 'Surface',
+            default: '#fff',
+            type: { kind: 'color' },
+            modes: { light: '#eee', dark: '#111' },
+          },
+          {
+            id: 'plain',
+            cssVar: '--plain',
+            label: 'Plain',
+            default: '#000',
+            type: { kind: 'color' },
+          },
+          {
+            id: 'readonly',
+            cssVar: '--readonly',
+            label: 'Readonly',
+            default: '#fff',
+            type: { kind: 'text' },
+            readonly: true,
+            modes: { light: '#fff', dark: '#000' },
+          },
+        ],
+      },
+    ],
   };
 
-  it.each<TweakState['tabs']>([undefined, {}, { palette: {} }])('emits the pair with sparse state %j', (tabs) => {
-    expect(buildApplyOverrides({ ...makeState(), tabs }, EMPTY_COLOR, STUB_CLUSTER, [tab]))
-      .toEqual({ '--surface': 'light-dark(#eee, #111)' });
-  });
+  it.each<TweakState['tabs']>([undefined, {}, { palette: {} }])(
+    'emits the pair with sparse state %j',
+    (tabs) => {
+      expect(
+        buildApplyOverrides({ ...makeState(), tabs }, EMPTY_COLOR, STUB_CLUSTER, [tab]),
+      ).toEqual({ '--surface': 'light-dark(#eee, #111)' });
+    },
+  );
 
   it('emits an existing override even when it equals the non-mode fallback', () => {
     const state = { ...makeState(), tabs: { palette: { raw: { surface: '#fff' } } } };
-    expect(buildApplyOverrides(state, EMPTY_COLOR, STUB_CLUSTER, [tab]))
-      .toEqual({ '--surface': '#fff' });
+    expect(buildApplyOverrides(state, EMPTY_COLOR, STUB_CLUSTER, [tab])).toEqual({
+      '--surface': '#fff',
+    });
   });
 
   it.each(['spacing', 'font', 'size'])('also emits modes on the dedicated %s slice', (id) => {
-    expect(buildApplyOverrides(makeState(), EMPTY_COLOR, STUB_CLUSTER, [{ ...tab, id }]))
-      .toEqual({ '--surface': 'light-dark(#eee, #111)' });
+    expect(buildApplyOverrides(makeState(), EMPTY_COLOR, STUB_CLUSTER, [{ ...tab, id }])).toEqual({
+      '--surface': 'light-dark(#eee, #111)',
+    });
   });
 });
 
@@ -315,7 +348,11 @@ describe('buildApplyOverrides — reference tier resolution', () => {
 
 describe('buildApplyOverrides — mixed color + non-color payloads', () => {
   it('emits non-color tokens alongside an empty color diff', () => {
-    const state = makeState({ 'hsp-md': '32px' }, { 'text-base': '1.5rem' }, { 'radius-lg': '10px' });
+    const state = makeState(
+      { 'hsp-md': '32px' },
+      { 'text-base': '1.5rem' },
+      { 'radius-lg': '10px' },
+    );
     const result = buildApplyOverrides(state, EMPTY_COLOR, STUB_CLUSTER, FIXTURE_TABS);
     expect(result['--zd-spacing-hgap-md']).toBe('32px');
     expect(result['--zd-font-base-size']).toBe('1.5rem');
@@ -422,7 +459,9 @@ describe('buildApplyOverrides — color-only regression', () => {
   it('omits role aliases and numeric mappings that resolve to the same slot', () => {
     const state: TweakState = {
       color: { ...BASE_COLOR, semanticMappings: { accent: 'bg' } },
-      spacing: {}, typography: {}, size: {},
+      spacing: {},
+      typography: {},
+      size: {},
     };
     const baseline = { ...BASE_COLOR, semanticMappings: { accent: 0 } };
     expect(buildApplyOverrides(state, baseline, FIXTURE_CLUSTER, [])).toEqual({});

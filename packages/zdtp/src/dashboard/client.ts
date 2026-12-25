@@ -35,7 +35,10 @@ function createWrapper(host: HTMLElement): HTMLElement {
 const mounts = new WeakMap<HTMLElement, TokenDashboardHandle>();
 
 /** Mount the dashboard into a dedicated host owned by the caller. */
-export function mountTokenDashboard(host: HTMLElement, props: TokenDashboardProps): TokenDashboardHandle {
+export function mountTokenDashboard(
+  host: HTMLElement,
+  props: TokenDashboardProps,
+): TokenDashboardHandle {
   const previous = mounts.get(host);
   if (previous) {
     previous.dispose();
@@ -62,7 +65,9 @@ export function mountTokenDashboard(host: HTMLElement, props: TokenDashboardProp
     root = mount(h(TokenDashboardRoot, { ...props }), wrapper, {
       identity,
       report(diagnostic) {
-        failure ??= new Error(`mountTokenDashboard failed (${diagnostic.code}): ${diagnostic.actual}`);
+        failure ??= new Error(
+          `mountTokenDashboard failed (${diagnostic.code}): ${diagnostic.actual}`,
+        );
       },
     });
   } catch (error) {

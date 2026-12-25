@@ -21,11 +21,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
-import {
-  panelRootId,
-  storageKey_visible,
-  getPanelConfig,
-} from '../config/panel-config';
+import { panelRootId, storageKey_visible, getPanelConfig } from '../config/panel-config';
 import { flushEffects } from './_test-helpers';
 
 const PANEL_ROOT_ID = panelRootId(getPanelConfig());

@@ -2,7 +2,13 @@
 
 import type { PanelConfig } from '../config/panel-config';
 import type { ColorTweakState, SemanticValue, TweakState } from '../state/tweak-state';
-import { isIndexMapping, isLiteralMapping, isPerModeLiteral, isRefMapping, safeIndex } from '../state/tweak-state';
+import {
+  isIndexMapping,
+  isLiteralMapping,
+  isPerModeLiteral,
+  isRefMapping,
+  safeIndex,
+} from '../state/tweak-state';
 import { oklchaToHex, staticCssColorToOklcha } from './color-oklch';
 import { splitLightDark } from '../tokens/mode-dependence';
 import { currentTokenValue, type ColorBaseline } from './token-diff';
@@ -25,7 +31,11 @@ export interface TokenGraph {
 }
 
 function colorSlice(state: TweakState, tabId: string): ColorTweakState | undefined {
-  return tabId === 'color' ? state.color : tabId === 'color-secondary' ? state.secondary : undefined;
+  return tabId === 'color'
+    ? state.color
+    : tabId === 'color-secondary'
+      ? state.secondary
+      : undefined;
 }
 
 function baselineSlice(baseline: ColorBaseline, tabId: string): ColorTweakState | undefined {
@@ -69,7 +79,8 @@ function literalFor(
   if (entry.source === 'semantic') {
     const mapping = semanticValue(entry, state, baseline);
     if (!mapping) return undefined;
-    if (isPerModeLiteral(mapping)) return `light-dark(${mapping.literal.light}, ${mapping.literal.dark})`;
+    if (isPerModeLiteral(mapping))
+      return `light-dark(${mapping.literal.light}, ${mapping.literal.dark})`;
     if (isLiteralMapping(mapping)) return mapping.literal as string;
     return undefined;
   }
@@ -107,22 +118,21 @@ export function buildTokenGraph(
       if (isRefMapping(mapping)) {
         addEdge(
           entry.address,
-          findAddress(
-            index.entries,
-            mapping.ref.tab ?? tab.id,
-            mapping.ref.tier,
-            mapping.ref.item,
-          ),
+          findAddress(index.entries, mapping.ref.tab ?? tab.id, mapping.ref.tier, mapping.ref.item),
         );
       } else if (isIndexMapping(mapping)) {
         const color = colorSlice(state, tab.id) ?? baselineSlice(baseline, tab.id);
-        const paletteTier = tab.tiers.find(
-          (candidate) => index.entries.some(
-            (indexed) => indexed.source === 'palette-slot' && indexed.address.tabId === tab.id && indexed.address.tierId === candidate.id,
+        const paletteTier = tab.tiers.find((candidate) =>
+          index.entries.some(
+            (indexed) =>
+              indexed.source === 'palette-slot' &&
+              indexed.address.tabId === tab.id &&
+              indexed.address.tierId === candidate.id,
           ),
         );
         if (!color || !paletteTier || paletteTier.items.length === 0) continue;
-        const rawIndex = mapping === 'bg' ? color.background : mapping === 'fg' ? color.foreground : mapping;
+        const rawIndex =
+          mapping === 'bg' ? color.background : mapping === 'fg' ? color.foreground : mapping;
         const item = paletteTier.items[safeIndex(rawIndex, paletteTier.items.length)];
         addEdge(entry.address, findAddress(index.entries, tab.id, paletteTier.id, item.id));
       }
@@ -130,13 +140,14 @@ export function buildTokenGraph(
     }
 
     if (tier.referencesTier) {
-      const override = entry.address.tabId === 'spacing'
-        ? state.spacing[entry.address.itemId]
-        : entry.address.tabId === 'font'
-          ? state.typography[entry.address.itemId]
-          : entry.address.tabId === 'size'
-            ? state.size[entry.address.itemId]
-            : state.tabs?.[tab.id]?.[tier.id]?.[entry.address.itemId];
+      const override =
+        entry.address.tabId === 'spacing'
+          ? state.spacing[entry.address.itemId]
+          : entry.address.tabId === 'font'
+            ? state.typography[entry.address.itemId]
+            : entry.address.tabId === 'size'
+              ? state.size[entry.address.itemId]
+              : state.tabs?.[tab.id]?.[tier.id]?.[entry.address.itemId];
       const targetTier = tab.tiers.find((candidate) => candidate.id === tier.referencesTier);
       if (!targetTier || targetTier.items.length === 0) continue;
       if (override !== undefined && splitLightDark(override)) continue;

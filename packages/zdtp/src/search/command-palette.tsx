@@ -36,7 +36,12 @@ type PaletteResult =
   | { kind: 'action'; action: CommandPaletteAction };
 
 function isCommandKey(event: KeyboardEvent): boolean {
-  return (event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'k';
+  return (
+    (event.metaKey || event.ctrlKey) &&
+    !event.altKey &&
+    !event.shiftKey &&
+    event.key.toLowerCase() === 'k'
+  );
 }
 
 /** In-shell command palette with dismiss-layer Escape arbitration. */
@@ -55,11 +60,7 @@ export function CommandPalette(props: CommandPaletteProps) {
     computed(() => !open.value && !layers.active.value),
   );
 
-  return (
-    <Show when={open}>
-      {() => <CommandPaletteDialog {...props} />}
-    </Show>
-  );
+  return <Show when={open}>{() => <CommandPaletteDialog {...props} />}</Show>;
 }
 
 function CommandPaletteDialog({
@@ -107,7 +108,9 @@ function CommandPaletteDialog({
 
   const scope = getScope();
   scope.onActivate(() => {
-    dialogRef.current?.querySelector<HTMLInputElement>('.tokenpanel-command-palette-input')?.focus();
+    dialogRef.current
+      ?.querySelector<HTMLInputElement>('.tokenpanel-command-palette-input')
+      ?.focus();
     return pushDismissLayer({
       onEscape: onClose,
       getElement: () => dialogRef.current,
@@ -117,7 +120,9 @@ function CommandPaletteDialog({
     void selected.value;
     void results.value;
     queueMicrotask(() => {
-      listRef.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
+      listRef.current
+        ?.querySelector<HTMLElement>('[aria-selected="true"]')
+        ?.scrollIntoView({ block: 'nearest' });
     });
   });
 
@@ -173,25 +178,26 @@ function CommandPaletteDialog({
         aria-modal="true"
         aria-label="Command palette"
       >
-          <TextInput
-            value={query}
-            class="tokenpanel-command-palette-input"
-            attrs={{
-              role: 'combobox',
-              placeholder: 'Jump to a token or run an action…',
-              'aria-label': 'Jump to a token or run an action',
-              'aria-controls': 'tokenpanel-command-palette-results',
-              'aria-expanded': 'true',
-              'aria-autocomplete': 'list',
-              'aria-activedescendant': computed(() =>
-                results.value[selected.value] ? `tokenpanel-command-result-${selected.value}` : null),
-            }}
-            onInput={(value) => {
-              query.value = value;
-              selectedIndex.value = 0;
-            }}
-            onKeyDown={handleKeyDown}
-          />
+        <TextInput
+          value={query}
+          class="tokenpanel-command-palette-input"
+          attrs={{
+            role: 'combobox',
+            placeholder: 'Jump to a token or run an action…',
+            'aria-label': 'Jump to a token or run an action',
+            'aria-controls': 'tokenpanel-command-palette-results',
+            'aria-expanded': 'true',
+            'aria-autocomplete': 'list',
+            'aria-activedescendant': computed(() =>
+              results.value[selected.value] ? `tokenpanel-command-result-${selected.value}` : null,
+            ),
+          }}
+          onInput={(value) => {
+            query.value = value;
+            selectedIndex.value = 0;
+          }}
+          onKeyDown={handleKeyDown}
+        />
         <div
           ref={listRef}
           id="tokenpanel-command-palette-results"
@@ -205,11 +211,12 @@ function CommandPaletteDialog({
               let previousKind: PaletteResult['kind'] | null = null;
               const items = list.flatMap((result, index) => {
                 const group = result.kind === 'token' ? 'Tokens' : 'Actions';
-                const heading = result.kind !== previousKind ? (
-                  <div class="tokenpanel-command-palette-group" role="presentation">
-                    {group}
-                  </div>
-                ) : null;
+                const heading =
+                  result.kind !== previousKind ? (
+                    <div class="tokenpanel-command-palette-group" role="presentation">
+                      {group}
+                    </div>
+                  ) : null;
                 previousKind = result.kind;
                 const isSelected = computed(() => index === selected.value);
                 if (result.kind === 'token') {
@@ -219,12 +226,16 @@ function CommandPaletteDialog({
                       id={`tokenpanel-command-result-${index}`}
                       role="option"
                       aria-selected={isSelected}
-                      class={computed(() => (isSelected.value
-                        ? 'tokenpanel-command-palette-item is-selected'
-                        : 'tokenpanel-command-palette-item'))}
+                      class={computed(() =>
+                        isSelected.value
+                          ? 'tokenpanel-command-palette-item is-selected'
+                          : 'tokenpanel-command-palette-item',
+                      )}
                       on:click={() => selectResult(result)}
                     >
-                      <span class="tokenpanel-command-palette-item-label">{result.token.cssVar}</span>
+                      <span class="tokenpanel-command-palette-item-label">
+                        {result.token.cssVar}
+                      </span>
                       <span class="tokenpanel-command-palette-item-detail">
                         {`${result.token.tabLabel} › ${result.token.tierLabel} · ${result.token.value}`}
                       </span>
@@ -240,8 +251,10 @@ function CommandPaletteDialog({
                     aria-selected={isSelected}
                     aria-disabled={disabled ? true : null}
                     title={result.action.disabledReason ?? null}
-                    class={computed(() =>
-                      `tokenpanel-command-palette-item${isSelected.value ? ' is-selected' : ''}${disabled ? ' is-disabled' : ''}`)}
+                    class={computed(
+                      () =>
+                        `tokenpanel-command-palette-item${isSelected.value ? ' is-selected' : ''}${disabled ? ' is-disabled' : ''}`,
+                    )}
                     on:click={() => selectResult(result)}
                   >
                     <span class="tokenpanel-command-palette-item-label">{result.action.label}</span>
@@ -251,15 +264,21 @@ function CommandPaletteDialog({
                   </div>,
                 ];
               });
-              return list.length === 0
-                ? <div class="tokenpanel-command-palette-empty">No matches</div>
-                : items;
+              return list.length === 0 ? (
+                <div class="tokenpanel-command-palette-empty">No matches</div>
+              ) : (
+                items
+              );
             }}
           </Rebuild>
         </div>
         <div class="tokenpanel-command-palette-footer">
-          <span>↑↓ navigate</span><span>↵ go</span><span>Esc close</span>
-          <span class="tokenpanel-command-palette-footer-hint">fuzzy matching across every tab</span>
+          <span>↑↓ navigate</span>
+          <span>↵ go</span>
+          <span>Esc close</span>
+          <span class="tokenpanel-command-palette-footer-hint">
+            fuzzy matching across every tab
+          </span>
         </div>
       </div>
     </div>

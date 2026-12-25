@@ -13,14 +13,24 @@ const packageRoot = fileURLToPath(new URL('../..', import.meta.url));
 describe('Wind demo panel config', () => {
   it('passes the built public validator with a fresh storage namespace', () => {
     if (!existsSync(join(packageRoot, 'dist/index.js'))) {
-      throw new Error('This test validates the built @takazudo/zdtp export: run `pnpm --filter @takazudo/zdtp build` first.');
+      throw new Error(
+        'This test validates the built @takazudo/zdtp export: run `pnpm --filter @takazudo/zdtp build` first.',
+      );
     }
     // Bypass Vitest's source alias: this consumer checks the actual public export.
-    const output = execFileSync(process.execPath, ['--input-type=module', '--eval', `
+    const output = execFileSync(
+      process.execPath,
+      [
+        '--input-type=module',
+        '--eval',
+        `
       import { assertValidPanelConfig } from '@takazudo/zdtp';
       assertValidPanelConfig(${JSON.stringify(panelConfig)});
       console.log('validated');
-    `], { cwd: packageRoot, encoding: 'utf8' });
+    `,
+      ],
+      { cwd: packageRoot, encoding: 'utf8' },
+    );
     expect(output.trim()).toBe('validated');
     expect(panelConfig.storagePrefix).toBe('zdtp-demo-zudowind-tokens-v1');
   });
@@ -30,28 +40,42 @@ describe('Wind demo panel config', () => {
     const color = panelConfig.tabs.find((tab) => tab.id === 'color')!;
     expect(palette.colorExtras).toBeUndefined();
     expect(palette.tiers.map((tier) => [tier.id, tier.items.length])).toEqual([
-      ['base', 7], ['brand', 5], ['accent', 4], ['state', 4],
+      ['base', 7],
+      ['brand', 5],
+      ['accent', 4],
+      ['state', 4],
     ]);
     expect(color.tiers).toHaveLength(1);
     const semantic = color.tiers[0];
     expect(semantic.semantic).toBe(true);
     expect(semantic.referencesTier).toBeUndefined();
-    expect(semantic.referencesRamps).toEqual(palette.tiers.map((tier) => ({ tab: 'palette', tier: tier.id })));
-    const tokensByRef = new Map<string, string>(palette.tiers.flatMap((tier) => tier.items.map((item) => {
-      expect(item.type).toEqual({ kind: 'color', format: 'oklch' });
-      return [`${tier.id}:${item.id}`, item.cssVar] as const;
-    })));
+    expect(semantic.referencesRamps).toEqual(
+      palette.tiers.map((tier) => ({ tab: 'palette', tier: tier.id })),
+    );
+    const tokensByRef = new Map<string, string>(
+      palette.tiers.flatMap((tier) =>
+        tier.items.map((item) => {
+          expect(item.type).toEqual({ kind: 'color', format: 'oklch' });
+          return [`${tier.id}:${item.id}`, item.cssVar] as const;
+        }),
+      ),
+    );
     const rampVars = new Set(tokensByRef.values());
     const overrides = color.colorExtras!.semanticDefaults!;
     expect(Object.keys(overrides)).toHaveLength(11);
-    expect(semantic.items.filter((item) => !(item.id in overrides)).map((item) => item.id))
-      .toEqual(['success', 'danger', 'warning', 'info']);
+    expect(semantic.items.filter((item) => !(item.id in overrides)).map((item) => item.id)).toEqual(
+      ['success', 'danger', 'warning', 'info'],
+    );
     for (const item of semantic.items) {
       expect(tokensByRef.has(item.default)).toBe(true);
       const override = overrides[item.id];
       if (!override) continue;
       expect(override).toHaveProperty('literal');
-      if (typeof override !== 'object' || !('literal' in override) || typeof override.literal === 'string') {
+      if (
+        typeof override !== 'object' ||
+        !('literal' in override) ||
+        typeof override.literal === 'string'
+      ) {
         throw new Error(`${item.id} must have per-mode defaults`);
       }
       expect(override.literal.light).toBe(`var(${tokensByRef.get(item.default)})`);
@@ -79,8 +103,14 @@ describe('Wind demo panel config', () => {
     }
 
     const windConfig = readFileSync(join(windRoot, 'zfb.config.ts'), 'utf8');
-    const manifestVars = new Set(panelConfig.tabs.flatMap((tab) => tab.tiers.flatMap((tier) => tier.items.map((item) => item.cssVar))));
-    const references = [...windConfig.matchAll(/var\((--demo-[a-z0-9-]+)\)/g)].map((match) => match[1]);
+    const manifestVars = new Set(
+      panelConfig.tabs.flatMap((tab) =>
+        tab.tiers.flatMap((tier) => tier.items.map((item) => item.cssVar)),
+      ),
+    );
+    const references = [...windConfig.matchAll(/var\((--demo-[a-z0-9-]+)\)/g)].map(
+      (match) => match[1],
+    );
     expect(references).toEqual([
       '--demo-space-card',
       '--demo-radius-card',

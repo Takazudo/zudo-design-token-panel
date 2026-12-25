@@ -31,11 +31,22 @@ const color = (id: string, cssVar: string, label: string, value: string): TierIt
   type: { kind: 'color', format: 'oklch' },
 });
 
-const ramp = (group: string, label: string, values: readonly string[], labels?: readonly string[]) => ({
+const ramp = (
+  group: string,
+  label: string,
+  values: readonly string[],
+  labels?: readonly string[],
+) => ({
   id: group,
   label,
   items: values.map((value, index) =>
-    color(`${group}-${index}`, `--demo-palette-${group}-${index}`, labels?.[index] ?? `${label} ${index}`, value)),
+    color(
+      `${group}-${index}`,
+      `--demo-palette-${group}-${index}`,
+      labels?.[index] ?? `${label} ${index}`,
+      value,
+    ),
+  ),
 });
 
 const semantic = (id: string, label: string, ref: string, cssVar = `--demo-color-${id}`) =>
@@ -55,9 +66,7 @@ export const defaultTabs: readonly TabConfig[] = [
         id: 'card-space',
         label: 'Card spacing',
         preview: 'bar',
-        items: [
-          length('demo-space-card', '--demo-space-card', 'Card padding', '1.25rem'),
-        ],
+        items: [length('demo-space-card', '--demo-space-card', 'Card padding', '1.25rem')],
       },
       {
         id: 'hsp-scale',
@@ -112,8 +121,18 @@ export const defaultTabs: readonly TabConfig[] = [
         referencesTier: 'font-scale',
         items: [
           text('zfb-text-page-title', '--demo-text-page-title', 'Page title', 'zfb-scale-xl'),
-          text('zfb-text-section-title', '--demo-text-section-title', 'Section title', 'zfb-scale-lg'),
-          text('zfb-text-subsection-title', '--demo-text-subsection-title', 'Subsection title', 'zfb-scale-md'),
+          text(
+            'zfb-text-section-title',
+            '--demo-text-section-title',
+            'Section title',
+            'zfb-scale-lg',
+          ),
+          text(
+            'zfb-text-subsection-title',
+            '--demo-text-subsection-title',
+            'Subsection title',
+            'zfb-scale-md',
+          ),
           text('zfb-text-body', '--demo-text-body', 'Body', 'zfb-scale-base'),
           text('zfb-text-helper', '--demo-text-helper', 'Helper', 'zfb-scale-sm'),
           text('zfb-text-annotation', '--demo-text-annotation', 'Annotation', 'zfb-scale-xs'),
@@ -125,9 +144,27 @@ export const defaultTabs: readonly TabConfig[] = [
         preview: 'line-height',
         previewBase: '--demo-scale-base',
         items: [
-          { id: 'zfb-leading-tight', cssVar: '--demo-leading-tight', label: 'Tight', default: '1.2', type: { kind: 'number', step: 0.05 } },
-          { id: 'zfb-leading-body', cssVar: '--demo-leading-body', label: 'Body', default: '1.6', type: { kind: 'number', step: 0.05 } },
-          { id: 'zfb-leading-relaxed', cssVar: '--demo-leading-relaxed', label: 'Relaxed', default: '1.8', type: { kind: 'number', step: 0.05 } },
+          {
+            id: 'zfb-leading-tight',
+            cssVar: '--demo-leading-tight',
+            label: 'Tight',
+            default: '1.2',
+            type: { kind: 'number', step: 0.05 },
+          },
+          {
+            id: 'zfb-leading-body',
+            cssVar: '--demo-leading-body',
+            label: 'Body',
+            default: '1.6',
+            type: { kind: 'number', step: 0.05 },
+          },
+          {
+            id: 'zfb-leading-relaxed',
+            cssVar: '--demo-leading-relaxed',
+            label: 'Relaxed',
+            default: '1.8',
+            type: { kind: 'number', step: 0.05 },
+          },
         ],
       },
       {
@@ -135,8 +172,20 @@ export const defaultTabs: readonly TabConfig[] = [
         label: 'Font weight',
         preview: 'weight',
         items: [
-          { id: 'zfb-weight-body', cssVar: '--demo-weight-body', label: 'Body', default: '400', type: { kind: 'select', options: ['300', '400', '500', '600', '700'] } },
-          { id: 'zfb-weight-heading', cssVar: '--demo-weight-heading', label: 'Heading', default: '700', type: { kind: 'select', options: ['400', '500', '600', '700', '800'] } },
+          {
+            id: 'zfb-weight-body',
+            cssVar: '--demo-weight-body',
+            label: 'Body',
+            default: '400',
+            type: { kind: 'select', options: ['300', '400', '500', '600', '700'] },
+          },
+          {
+            id: 'zfb-weight-heading',
+            cssVar: '--demo-weight-heading',
+            label: 'Heading',
+            default: '700',
+            type: { kind: 'select', options: ['400', '500', '600', '700', '800'] },
+          },
         ],
       },
       {
@@ -181,20 +230,33 @@ export const defaultTabs: readonly TabConfig[] = [
     label: 'Palette',
     tiers: [
       ramp('base', 'Base', [
-        'oklch(98.5% .003 264)', 'oklch(95% .004 264)', 'oklch(88% .006 264)',
-        'oklch(62% .010 264)', 'oklch(38% .012 264)', 'oklch(22% .014 264)',
+        'oklch(98.5% .003 264)',
+        'oklch(95% .004 264)',
+        'oklch(88% .006 264)',
+        'oklch(62% .010 264)',
+        'oklch(38% .012 264)',
+        'oklch(22% .014 264)',
         'oklch(13% .012 264)',
       ]),
       ramp('brand', 'Brand', [
-        'oklch(95% .03 250)', 'oklch(80% .10 250)', 'oklch(58% .19 250)',
-        'oklch(45% .16 250)', 'oklch(32% .11 250)',
+        'oklch(95% .03 250)',
+        'oklch(80% .10 250)',
+        'oklch(58% .19 250)',
+        'oklch(45% .16 250)',
+        'oklch(32% .11 250)',
       ]),
       ramp('accent', 'Accent', [
-        'oklch(95% .035 50)', 'oklch(78% .12 50)', 'oklch(62% .15 50)', 'oklch(45% .12 50)',
+        'oklch(95% .035 50)',
+        'oklch(78% .12 50)',
+        'oklch(62% .15 50)',
+        'oklch(45% .12 50)',
       ]),
-      ramp('state', 'State', [
-        'oklch(64% .15 150)', 'oklch(62% .19 25)', 'oklch(76% .14 82)', 'oklch(64% .14 245)',
-      ], ['Success', 'Danger', 'Warning', 'Info']),
+      ramp(
+        'state',
+        'State',
+        ['oklch(64% .15 150)', 'oklch(62% .19 25)', 'oklch(76% .14 82)', 'oklch(64% .14 245)'],
+        ['Success', 'Danger', 'Warning', 'Info'],
+      ),
     ],
   },
   {
@@ -262,7 +324,12 @@ export const defaultTabs: readonly TabConfig[] = [
         id: 'easing',
         label: 'Easing',
         items: [
-          text('zfb-easing-standard', '--demo-easing-standard', 'Standard', 'cubic-bezier(0.2, 0, 0, 1)'),
+          text(
+            'zfb-easing-standard',
+            '--demo-easing-standard',
+            'Standard',
+            'cubic-bezier(0.2, 0, 0, 1)',
+          ),
           text('zfb-easing-linear', '--demo-easing-linear', 'Linear', 'linear'),
         ],
       },

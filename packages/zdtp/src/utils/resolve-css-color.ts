@@ -3,8 +3,10 @@ import { staticCssColorToOklcha } from './color-oklch';
 /** Whether a color needs browser evaluation instead of static parsing. */
 export function isCssExpression(value: string): boolean {
   const trimmed = value.trim();
-  return /^(?:var|light-dark|color-mix|env|calc)\(/i.test(trimmed)
-    || (trimmed.includes('(') && staticCssColorToOklcha(trimmed) === null);
+  return (
+    /^(?:var|light-dark|color-mix|env|calc)\(/i.test(trimmed) ||
+    (trimmed.includes('(') && staticCssColorToOklcha(trimmed) === null)
+  );
 }
 
 const SENTINEL = 'rgb(1, 2, 3)';
@@ -34,11 +36,9 @@ function createHiddenDiv(): HTMLDivElement {
  * could shadow host tokens. Sinks targeting a root other than document are
  * outside this resolver's scope.
  */
-export function resolveCssColorInHost(
-  value: string,
-  mode?: 'light' | 'dark',
-): string | null {
-  if (typeof document === 'undefined' || !document.body || !document.defaultView || !value.trim()) return null;
+export function resolveCssColorInHost(value: string, mode?: 'light' | 'dark'): string | null {
+  if (typeof document === 'undefined' || !document.body || !document.defaultView || !value.trim())
+    return null;
 
   if (!wrapper || !probe || wrapper.ownerDocument !== document) {
     wrapper = createHiddenDiv();

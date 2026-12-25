@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { getScope } from "@takazudo/zfb/zudo-react";
-import { runDesignTokenPanelBootstrapOnce } from "@takazudo/zudo-doc/design-token-panel-bootstrap";
-import { buildDesignTokenPanelConfig } from "@takazudo/zudo-doc/design-token-panel-config";
+import { getScope } from '@takazudo/zfb/zudo-react';
+import { runDesignTokenPanelBootstrapOnce } from '@takazudo/zudo-doc/design-token-panel-bootstrap';
+import { buildDesignTokenPanelConfig } from '@takazudo/zudo-doc/design-token-panel-config';
 
 // zudo-doc's initial-load shim is one-shot. Preserve clicks on the incoming
 // header between the native DOM swap and bootstrap activation too. Clicks while
@@ -12,8 +12,8 @@ let installed = false;
 let navigating = false;
 let pendingToggle = false;
 let activeSignal: AbortSignal | undefined;
-const toggleEvent = "toggle-design-token-panel";
-const hostToggleEvent = "toggle-zdtp-doc-host";
+const toggleEvent = 'toggle-design-token-panel';
+const hostToggleEvent = 'toggle-zdtp-doc-host';
 let frame: number | undefined;
 let task: ReturnType<typeof setTimeout> | undefined;
 
@@ -53,18 +53,22 @@ function releaseClicks() {
 function installNavigationQueue() {
   if (installed) return;
   installed = true;
-  window.addEventListener(toggleEvent, (event) => {
-    // The lazily imported package also binds a generic reserved-event listener.
-    // Isolate this host from it, including when an aborted import finishes late.
-    event.stopImmediatePropagation();
-    if (navigating) pendingToggle = !pendingToggle;
-    else window.dispatchEvent(new CustomEvent(hostToggleEvent));
-  }, { capture: true });
-  document.addEventListener("zfb:before-swap", () => {
+  window.addEventListener(
+    toggleEvent,
+    (event) => {
+      // The lazily imported package also binds a generic reserved-event listener.
+      // Isolate this host from it, including when an aborted import finishes late.
+      event.stopImmediatePropagation();
+      if (navigating) pendingToggle = !pendingToggle;
+      else window.dispatchEvent(new CustomEvent(hostToggleEvent));
+    },
+    { capture: true },
+  );
+  document.addEventListener('zfb:before-swap', () => {
     cancelRelease();
     navigating = true;
   });
-  document.addEventListener("zfb:navigation-aborted", () => {
+  document.addEventListener('zfb:navigation-aborted', () => {
     // Rejected navigation before disposal can safely resume the outgoing host.
     // Once disposed, only activation of a live incoming scope may replay.
     if (activeSignal && !activeSignal.aborted) releaseClicks();
@@ -76,10 +80,14 @@ export function DocPanelBootstrap() {
   scope.onActivate(() => {
     installNavigationQueue();
     activeSignal = scope.abortSignal;
-    scope.abortSignal.addEventListener("abort", () => {
-      if (activeSignal === scope.abortSignal) cancelRelease();
-    }, { once: true });
-    runDesignTokenPanelBootstrapOnce(buildDocPanelConfig, "default", scope.abortSignal);
+    scope.abortSignal.addEventListener(
+      'abort',
+      () => {
+        if (activeSignal === scope.abortSignal) cancelRelease();
+      },
+      { once: true },
+    );
+    runDesignTokenPanelBootstrapOnce(buildDocPanelConfig, 'default', scope.abortSignal);
     if (navigating) releaseAfterPaint(scope.abortSignal);
     else releaseClicks();
   });

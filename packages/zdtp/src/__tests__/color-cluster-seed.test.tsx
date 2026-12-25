@@ -252,7 +252,11 @@ describe('a palette tier with more items than its scheme has entries', () => {
   it('takes the palette of a v1 JSON file', () => {
     const cfg = config(tier(18));
     const file = { $schema: SCHEMA_V1, color: { palette: oldState.color.palette } };
-    const { state, warnings } = deserialize(file, { colorDefaults: freshTweakState(cfg).color }, cfg);
+    const { state, warnings } = deserialize(
+      file,
+      { colorDefaults: freshTweakState(cfg).color },
+      cfg,
+    );
     expect(warnings).toEqual([]);
     expect(state.color.palette).toEqual([...oldState.color.palette, '#000026', '#000027']);
   });
@@ -274,7 +278,12 @@ describe('a secondary cluster with fewer slots than its scheme has entries', () 
     ];
     await open(...tabs);
     await editColor('s1', '#abcdef');
-    expect(saved()?.secondary?.Accent.palette).toEqual(['#a00000', '#abcdef', '#777777', '#777777']);
+    expect(saved()?.secondary?.Accent.palette).toEqual([
+      '#a00000',
+      '#abcdef',
+      '#777777',
+      '#777777',
+    ]);
 
     await open(...tabs);
     expect(painted('s0', 's1')).toEqual(['#a00000', '#abcdef']);

@@ -23,7 +23,9 @@ const COMPONENT_STYLES = [
 const neutralRoles = ['bg', 'surface', 'code-bg', 'border', 'muted', 'fg', 'code-fg'] as const;
 
 function declaration(name: string): string {
-  const match = PANEL_TOKENS.match(new RegExp(`${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*:\\s*([^;]+)`));
+  const match = PANEL_TOKENS.match(
+    new RegExp(`${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*:\\s*([^;]+)`),
+  );
   if (!match) throw new Error(`Missing ${name} declaration`);
   return match[1].trim();
 }

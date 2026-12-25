@@ -5,12 +5,24 @@ import { act, renderZr, unmountZrIn } from '../zr/test-utils';
 import DesignTokenTweakPanel from '../panel';
 import { __resetInstanceBindingsForTests, reapplyPersistedOverrides } from '../index';
 import {
-  __resetPanelConfigForTests, configurePanel, ownsColorScheme, type PanelConfig,
+  __resetPanelConfigForTests,
+  configurePanel,
+  ownsColorScheme,
+  type PanelConfig,
 } from '../config/panel-config';
 import {
-  applyColorSlices, applyFullState, applyManifestModeDefaults, applyRestoredState,
-  clearAppliedColorStyles, clearAppliedStyles, getActivePrimaryCluster, getOpenKey,
-  initColorFromScheme, initColorFromSchemeData, loadPersistedState, savePersistedState,
+  applyColorSlices,
+  applyFullState,
+  applyManifestModeDefaults,
+  applyRestoredState,
+  clearAppliedColorStyles,
+  clearAppliedStyles,
+  getActivePrimaryCluster,
+  getOpenKey,
+  initColorFromScheme,
+  initColorFromSchemeData,
+  loadPersistedState,
+  savePersistedState,
   type TweakState,
 } from '../state/tweak-state';
 import { buildApplyOverrides } from '../apply/build-apply-overrides';
@@ -22,18 +34,40 @@ import { FIXTURE_PANEL_CONFIG } from './_test-helpers';
 const PAIR = { light: 'rgb(10, 20, 30)', dark: 'oklch(0.8 0.1 240)' };
 const CSS_PAIR = 'light-dark(rgb(10, 20, 30), oklch(0.8 0.1 240))';
 const MODE_ITEM: TierItem = {
-  id: 'surface', cssVar: '--mode-surface', label: 'Surface', default: '#abcdef',
-  type: { kind: 'color' }, modes: PAIR,
+  id: 'surface',
+  cssVar: '--mode-surface',
+  label: 'Surface',
+  default: '#abcdef',
+  type: { kind: 'color' },
+  modes: PAIR,
 };
 const GENERIC_TAB: TabConfig = {
-  id: 'theme', label: 'Theme', tiers: [{ id: 'raw', label: 'Raw', items: [
-    MODE_ITEM,
-    { id: 'plain', cssVar: '--mode-plain', label: 'Plain', default: '#fff', type: { kind: 'color' } },
-  ] }],
+  id: 'theme',
+  label: 'Theme',
+  tiers: [
+    {
+      id: 'raw',
+      label: 'Raw',
+      items: [
+        MODE_ITEM,
+        {
+          id: 'plain',
+          cssVar: '--mode-plain',
+          label: 'Plain',
+          default: '#fff',
+          type: { kind: 'color' },
+        },
+      ],
+    },
+  ],
 };
 const COLOR_EXTRAS = {
-  id: 'mode-cluster', baseRoles: {}, baseDefaults: {}, defaultShikiTheme: '',
-  colorSchemes: {}, panelSettings: { colorScheme: '', colorMode: false as const },
+  id: 'mode-cluster',
+  baseRoles: {},
+  baseDefaults: {},
+  defaultShikiTheme: '',
+  colorSchemes: {},
+  panelSettings: { colorScheme: '', colorMode: false as const },
 };
 
 function config(tabs: readonly TabConfig[] = [GENERIC_TAB]): PanelConfig {
@@ -41,8 +75,12 @@ function config(tabs: readonly TabConfig[] = [GENERIC_TAB]): PanelConfig {
 }
 
 function freshState(cfg: PanelConfig): TweakState {
-  return { color: initColorFromScheme(getActivePrimaryCluster(cfg), cfg),
-    spacing: {}, typography: {}, size: {} };
+  return {
+    color: initColorFromScheme(getActivePrimaryCluster(cfg), cfg),
+    spacing: {},
+    typography: {},
+    size: {},
+  };
 }
 
 const read = (name: string) => document.documentElement.style.getPropertyValue(name);
@@ -130,12 +168,17 @@ describe('#946 — mode rows on the apply target', () => {
 
   it('routes cold/default/full apply and clear to the instance sink', () => {
     const values = new Map<string, string>();
-    const cfg = { ...config(), applySink: {
-      apply: vi.fn((pairs: ReadonlyArray<readonly [string, string]>) => {
-        for (const [name, value] of pairs) values.set(name, value);
-      }),
-      clear: vi.fn((names: readonly string[]) => { for (const name of names) values.delete(name); }),
-    } };
+    const cfg = {
+      ...config(),
+      applySink: {
+        apply: vi.fn((pairs: ReadonlyArray<readonly [string, string]>) => {
+          for (const [name, value] of pairs) values.set(name, value);
+        }),
+        clear: vi.fn((names: readonly string[]) => {
+          for (const name of names) values.delete(name);
+        }),
+      },
+    };
     configurePanel(cfg);
     applyManifestModeDefaults(cfg);
     expect(values.get('--mode-surface')).toBe(CSS_PAIR);
@@ -162,8 +205,12 @@ describe('#946 — mode rows on the apply target', () => {
   });
 
   it('does not write readonly modes', () => {
-    const cfg = config([{ ...GENERIC_TAB, tiers: [{ id: 'raw', label: 'Raw',
-      items: [{ ...MODE_ITEM, readonly: true }] }] }]);
+    const cfg = config([
+      {
+        ...GENERIC_TAB,
+        tiers: [{ id: 'raw', label: 'Raw', items: [{ ...MODE_ITEM, readonly: true }] }],
+      },
+    ]);
     configurePanel(cfg);
     applyManifestModeDefaults(cfg);
     applyFullState(freshState(cfg), cfg);
@@ -174,7 +221,10 @@ describe('#946 — mode rows on the apply target', () => {
 
 describe('#946 — color cluster mode defaults and real overrides', () => {
   const colorTab: TabConfig = {
-    id: 'color', label: 'Color', colorExtras: COLOR_EXTRAS, tiers: [
+    id: 'color',
+    label: 'Color',
+    colorExtras: COLOR_EXTRAS,
+    tiers: [
       { id: 'palette', label: 'Palette', items: [{ ...MODE_ITEM, id: 'p0', cssVar: '--mode-p0' }] },
       { id: 'semantic', label: 'Semantic', semantic: true, items: [MODE_ITEM] },
     ],
@@ -194,10 +244,17 @@ describe('#946 — color cluster mode defaults and real overrides', () => {
     expect(read('--mode-p0')).toBe(disk['--mode-p0']);
     expect(read('--mode-surface')).toBe(disk['--mode-surface']);
     expect(read('color-scheme')).toBe('light dark');
-    const seeded = initColorFromSchemeData({
-      background: 0, foreground: 15, cursor: 7, selectionBg: 0, selectionFg: 15,
-      palette: Array.from({ length: 16 }, () => '#ffffff') as ColorScheme['palette'],
-    }, cluster);
+    const seeded = initColorFromSchemeData(
+      {
+        background: 0,
+        foreground: 15,
+        cursor: 7,
+        selectionBg: 0,
+        selectionFg: 15,
+        palette: Array.from({ length: 16 }, () => '#ffffff') as ColorScheme['palette'],
+      },
+      cluster,
+    );
     expect(seeded.palette[0]).toBe(CSS_PAIR);
   });
 
@@ -205,13 +262,27 @@ describe('#946 — color cluster mode defaults and real overrides', () => {
     const cfg = config([colorTab]);
     configurePanel(cfg);
     const baseline = freshState(cfg).color;
-    const imported = deserialize({ $schema: SCHEMA_V3, tabs: { color: {
-      palette: { '--mode-p0': '#123456' },
-      semantic: { '--mode-surface': { literal: '#654321' } },
-    } } }, { colorDefaults: baseline }, cfg);
+    const imported = deserialize(
+      {
+        $schema: SCHEMA_V3,
+        tabs: {
+          color: {
+            palette: { '--mode-p0': '#123456' },
+            semantic: { '--mode-surface': { literal: '#654321' } },
+          },
+        },
+      },
+      { colorDefaults: baseline },
+      cfg,
+    );
     expect(imported.warnings).toEqual([]);
     savePersistedState(imported.state, localStorage, cfg);
-    const restored = loadPersistedState(localStorage, undefined, getActivePrimaryCluster(cfg), cfg)!;
+    const restored = loadPersistedState(
+      localStorage,
+      undefined,
+      getActivePrimaryCluster(cfg),
+      cfg,
+    )!;
     applyFullState(restored, cfg);
     expect(read('--mode-p0')).toBe('#123456');
     expect(read('--mode-surface')).toBe('#654321');
@@ -220,18 +291,34 @@ describe('#946 — color cluster mode defaults and real overrides', () => {
     expect(disk['--mode-p0']).toBe('#123456');
     expect(disk['--mode-surface']).toBe('#654321');
 
-    const modeImport = deserialize({ $schema: SCHEMA_V3, tabs: { color: {
-      palette: { '--mode-p0': CSS_PAIR },
-    } } }, { colorDefaults: baseline }, cfg);
+    const modeImport = deserialize(
+      {
+        $schema: SCHEMA_V3,
+        tabs: {
+          color: {
+            palette: { '--mode-p0': CSS_PAIR },
+          },
+        },
+      },
+      { colorDefaults: baseline },
+      cfg,
+    );
     expect(modeImport.state.color.palette).toEqual([CSS_PAIR]);
     savePersistedState(modeImport.state, localStorage, cfg);
-    const modeRestored = loadPersistedState(localStorage, undefined, getActivePrimaryCluster(cfg), cfg)!;
+    const modeRestored = loadPersistedState(
+      localStorage,
+      undefined,
+      getActivePrimaryCluster(cfg),
+      cfg,
+    )!;
     expect(modeRestored.color.palette).toEqual([CSS_PAIR]);
   });
 
   it('the missing-color-slot reapply paints only modes and independent overrides', () => {
-    const generic: TabConfig = { ...GENERIC_TAB, tiers: [{ id: 'raw', label: 'Raw',
-      items: [{ ...MODE_ITEM, cssVar: '--generic-surface' }] }] };
+    const generic: TabConfig = {
+      ...GENERIC_TAB,
+      tiers: [{ id: 'raw', label: 'Raw', items: [{ ...MODE_ITEM, cssVar: '--generic-surface' }] }],
+    };
     const cfg = config([colorTab, generic]);
     configurePanel(cfg);
     const state = freshState(cfg);
@@ -244,15 +331,28 @@ describe('#946 — color cluster mode defaults and real overrides', () => {
   });
 
   it('applies and clears explicit modes outside the first palette and semantic tiers', () => {
-    const cfg = config([{ ...colorTab, tiers: [...colorTab.tiers, {
-      id: 'extra', label: 'Extra', items: [{ ...MODE_ITEM, id: 'extra', cssVar: '--mode-extra' }],
-    }] }]);
+    const cfg = config([
+      {
+        ...colorTab,
+        tiers: [
+          ...colorTab.tiers,
+          {
+            id: 'extra',
+            label: 'Extra',
+            items: [{ ...MODE_ITEM, id: 'extra', cssVar: '--mode-extra' }],
+          },
+        ],
+      },
+    ]);
     configurePanel(cfg);
     const state = freshState(cfg);
     applyFullState(state, cfg);
     expect(read('--mode-extra')).toBe(CSS_PAIR);
-    expect(buildApplyOverrides(state, state.color, getActivePrimaryCluster(cfg), cfg.tabs)['--mode-extra'])
-      .toBe(CSS_PAIR);
+    expect(
+      buildApplyOverrides(state, state.color, getActivePrimaryCluster(cfg), cfg.tabs)[
+        '--mode-extra'
+      ],
+    ).toBe(CSS_PAIR);
     clearAppliedStyles(undefined, cfg);
     expect(read('--mode-extra')).toBe('');
   });
@@ -274,10 +374,13 @@ describe('#946 — panel lifecycle', () => {
     configurePanel(cfg);
     localStorage.setItem(getOpenKey(cfg), '1');
     document.documentElement.style.setProperty('--host', 'keep');
-    await act(async () => renderZr(() => <DesignTokenTweakPanel instanceConfig={cfg} />, container));
+    await act(async () =>
+      renderZr(() => <DesignTokenTweakPanel instanceConfig={cfg} />, container),
+    );
     expect(read('--mode-surface')).toBe(CSS_PAIR);
-    const reset = Array.from(container.querySelectorAll<HTMLElement>('[role="button"]'))
-      .find((element) => element.textContent === 'Reset');
+    const reset = Array.from(container.querySelectorAll<HTMLElement>('[role="button"]')).find(
+      (element) => element.textContent === 'Reset',
+    );
     expect(reset).toBeDefined();
     document.documentElement.style.setProperty('--mode-surface', '#123456');
     await act(async () => reset!.click());

@@ -32,7 +32,9 @@ globalThis.requestAnimationFrame = (cb: (time: number) => void): number => {
   setTimeout(() => cb(0), 0);
   return 0;
 };
-globalThis.cancelAnimationFrame = (): void => { /* no-op safety net */ };
+globalThis.cancelAnimationFrame = (): void => {
+  /* no-op safety net */
+};
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { getScope, Show, signal, type ReadonlySignal } from '@takazudo/zfb/zudo-react';
@@ -114,7 +116,9 @@ afterEach(async () => {
   vi.restoreAllMocks();
   // Re-arm the safety net after vi.restoreAllMocks() in case any per-test code
   // clobbered globalThis.cancelAnimationFrame with a spy.
-  globalThis.cancelAnimationFrame = (): void => { /* no-op safety net */ };
+  globalThis.cancelAnimationFrame = (): void => {
+    /* no-op safety net */
+  };
   globalThis.requestAnimationFrame = (cb: (time: number) => void): number => {
     setTimeout(() => cb(0), 0);
     return 0;
@@ -173,39 +177,45 @@ function renderOrchestrator(
   root: HTMLElement = container,
 ): void {
   act(() => {
-    renderZr(() => (
-      <HighlightOrchestrator instanceConfig={instanceConfig}>
-        {(highlight) => <ContextCapture highlight={highlight} onCtx={onCtx} />}
-      </HighlightOrchestrator>
-    ), root);
+    renderZr(
+      () => (
+        <HighlightOrchestrator instanceConfig={instanceConfig}>
+          {(highlight) => <ContextCapture highlight={highlight} onCtx={onCtx} />}
+        </HighlightOrchestrator>
+      ),
+      root,
+    );
   });
 }
 
-function makeProbeConfig(
-  storagePrefix: string,
-  kind: 'color' | 'text' = 'color',
-): PanelConfig {
+function makeProbeConfig(storagePrefix: string, kind: 'color' | 'text' = 'color'): PanelConfig {
   return {
     storagePrefix,
     consoleNamespace: `probe-${storagePrefix}`,
     modalClassPrefix: `probe-${storagePrefix}-modal`,
     schemaId: 'zudo-design-tokens/v1',
     exportFilenameBase: `probe-${storagePrefix}`,
-    tabs: [{
-      id: 'probe',
-      label: 'Probe',
-      tiers: [{
-        id: 'raw',
-        label: 'Raw',
-        items: [{
-          id: 'token',
-          cssVar: '--probe-shared',
-          label: 'Probe token',
-          default: kind === 'text' ? 'sans-serif' : '#ff0000',
-          type: kind === 'text' ? { kind: 'text' } : { kind: 'color' },
-        }],
-      }],
-    }],
+    tabs: [
+      {
+        id: 'probe',
+        label: 'Probe',
+        tiers: [
+          {
+            id: 'raw',
+            label: 'Raw',
+            items: [
+              {
+                id: 'token',
+                cssVar: '--probe-shared',
+                label: 'Probe token',
+                default: kind === 'text' ? 'sans-serif' : '#ff0000',
+                type: kind === 'text' ? { kind: 'text' } : { kind: 'color' },
+              },
+            ],
+          },
+        ],
+      },
+    ],
   };
 }
 
@@ -219,10 +229,16 @@ describe('toggle adds overlay', () => {
     mockFindElements.mockReturnValue({ elements: [el], warnings: [] });
 
     let ctx: HighlightContextValue | null = null;
-    renderOrchestrator((c) => { ctx = c; });
+    renderOrchestrator((c) => {
+      ctx = c;
+    });
 
-    act(() => { ctx!.toggle('--brand'); });
-    act(() => { flushRaf(); });
+    act(() => {
+      ctx!.toggle('--brand');
+    });
+    act(() => {
+      flushRaf();
+    });
 
     const mount = document.getElementById('tokenpanel-highlight-mount');
     expect(mount).not.toBeNull();
@@ -243,20 +259,34 @@ describe('toggle off removes overlay', () => {
     mockFindElements.mockReturnValue({ elements: [el], warnings: [] });
 
     let ctx: HighlightContextValue | null = null;
-    renderOrchestrator((c) => { ctx = c; });
+    renderOrchestrator((c) => {
+      ctx = c;
+    });
 
     // Toggle on
-    act(() => { ctx!.toggle('--brand'); });
+    act(() => {
+      ctx!.toggle('--brand');
+    });
     // Flush RAF to let the RAF loop render overlay positions
-    act(() => { flushRaf(); flushRaf(); });
+    act(() => {
+      flushRaf();
+      flushRaf();
+    });
 
     const mount = document.getElementById('tokenpanel-highlight-mount');
-    expect(mount!.querySelectorAll('.tokenpanel-highlight-overlay').length).toBeGreaterThanOrEqual(1);
+    expect(mount!.querySelectorAll('.tokenpanel-highlight-overlay').length).toBeGreaterThanOrEqual(
+      1,
+    );
 
     // Toggle off
     mockFindElements.mockReturnValue({ elements: [], warnings: [] });
-    act(() => { ctx!.toggle('--brand'); });
-    act(() => { flushRaf(); flushRaf(); });
+    act(() => {
+      ctx!.toggle('--brand');
+    });
+    act(() => {
+      flushRaf();
+      flushRaf();
+    });
 
     expect(mount!.querySelectorAll('.tokenpanel-highlight-overlay').length).toBe(0);
 
@@ -280,11 +310,19 @@ describe('multiple tokens get distinct slot colors', () => {
     });
 
     let ctx: HighlightContextValue | null = null;
-    renderOrchestrator((c) => { ctx = c; });
+    renderOrchestrator((c) => {
+      ctx = c;
+    });
 
-    act(() => { ctx!.toggle('--brand'); });
-    act(() => { ctx!.toggle('--secondary'); });
-    act(() => { flushRaf(); });
+    act(() => {
+      ctx!.toggle('--brand');
+    });
+    act(() => {
+      ctx!.toggle('--secondary');
+    });
+    act(() => {
+      flushRaf();
+    });
 
     // Verify context has both tokens active in distinct slots
     const state = ctx!.state;
@@ -312,14 +350,20 @@ describe('setSlot recolors overlays', () => {
     mockFindElements.mockReturnValue({ elements: [el], warnings: [] });
 
     let ctx: HighlightContextValue | null = null;
-    renderOrchestrator((c) => { ctx = c; });
+    renderOrchestrator((c) => {
+      ctx = c;
+    });
 
-    act(() => { ctx!.toggle('--brand'); });
+    act(() => {
+      ctx!.toggle('--brand');
+    });
 
     const slotIdx = ctx!.state.active['--brand'];
     expect(slotIdx).toBe(0); // first slot
 
-    act(() => { ctx!.setSlot!(0, { color: '#00ff00' }); });
+    act(() => {
+      ctx!.setSlot!(0, { color: '#00ff00' });
+    });
 
     expect(ctx!.state.slots[0].color).toBe('#00ff00');
 
@@ -340,9 +384,13 @@ describe('stylesheet observer', () => {
     mockFindElements.mockReturnValue({ elements: [el1], warnings: [] });
 
     let ctx: HighlightContextValue | null = null;
-    renderOrchestrator((c) => { ctx = c; });
+    renderOrchestrator((c) => {
+      ctx = c;
+    });
 
-    act(() => { ctx!.toggle('--brand'); });
+    act(() => {
+      ctx!.toggle('--brand');
+    });
 
     // matchCounts should reflect 1 element now
     expect(ctx!.matchCounts?.['--brand']).toBe(1);
@@ -382,26 +430,46 @@ describe('panel closed keeps overlays', () => {
 
     const show = signal(true);
     act(() => {
-      renderZr(() => (
-        <HighlightOrchestrator>
-          {(highlight) => (
-            <Show when={show}>
-              {() => <ContextCapture highlight={highlight} onCtx={(c) => { ctx = c; }} />}
-            </Show>
-          )}
-        </HighlightOrchestrator>
-      ), container);
+      renderZr(
+        () => (
+          <HighlightOrchestrator>
+            {(highlight) => (
+              <Show when={show}>
+                {() => (
+                  <ContextCapture
+                    highlight={highlight}
+                    onCtx={(c) => {
+                      ctx = c;
+                    }}
+                  />
+                )}
+              </Show>
+            )}
+          </HighlightOrchestrator>
+        ),
+        container,
+      );
     });
 
-    act(() => { ctx!.toggle('--brand'); });
-    act(() => { flushRaf(); });
+    act(() => {
+      ctx!.toggle('--brand');
+    });
+    act(() => {
+      flushRaf();
+    });
 
     const mount = document.getElementById('tokenpanel-highlight-mount');
-    expect(mount!.querySelectorAll('.tokenpanel-highlight-overlay').length).toBeGreaterThanOrEqual(1);
+    expect(mount!.querySelectorAll('.tokenpanel-highlight-overlay').length).toBeGreaterThanOrEqual(
+      1,
+    );
 
     // Simulate panel close — no longer rendering children inside orchestrator
-    act(() => { show.value = false; });
-    act(() => { flushRaf(); });
+    act(() => {
+      show.value = false;
+    });
+    act(() => {
+      flushRaf();
+    });
 
     // The orchestrator itself still renders the OverlayPortal
     // Overlay content depends on state being preserved — the mount should still exist
@@ -418,7 +486,9 @@ describe('panel closed keeps overlays', () => {
 describe('astro:after-swap', () => {
   it('recreates the portal mount node when it was removed from DOM', async () => {
     let ctx: HighlightContextValue | null = null;
-    renderOrchestrator((c) => { ctx = c; });
+    renderOrchestrator((c) => {
+      ctx = c;
+    });
 
     // Ensure mount exists
     expect(document.getElementById('tokenpanel-highlight-mount')).not.toBeNull();
@@ -457,9 +527,13 @@ describe('matchCounts', () => {
     });
 
     let ctx: HighlightContextValue | null = null;
-    renderOrchestrator((c) => { ctx = c; });
+    renderOrchestrator((c) => {
+      ctx = c;
+    });
 
-    act(() => { ctx!.toggle('--brand'); });
+    act(() => {
+      ctx!.toggle('--brand');
+    });
 
     expect(ctx!.matchCounts?.['--brand']).toBe(3);
 
@@ -472,16 +546,22 @@ describe('matchCounts', () => {
     mockFindElements.mockReturnValue({ elements: [], warnings: [] });
 
     let ctx: HighlightContextValue | null = null;
-    renderOrchestrator((c) => { ctx = c; });
+    renderOrchestrator((c) => {
+      ctx = c;
+    });
 
-    act(() => { ctx!.toggle('--noop'); });
+    act(() => {
+      ctx!.toggle('--noop');
+    });
 
     expect(ctx!.matchCounts?.['--noop']).toBe(0);
   });
 
   it('matchCounts is absent for inactive tokens', () => {
     let ctx: HighlightContextValue | null = null;
-    renderOrchestrator((c) => { ctx = c; });
+    renderOrchestrator((c) => {
+      ctx = c;
+    });
 
     expect(ctx!.matchCounts?.['--not-active']).toBeUndefined();
   });
@@ -496,7 +576,9 @@ describe('lazy per-token match counts', () => {
     const address = { tabId: 'probe', tierId: 'raw', itemId: 'token' };
 
     let ctx: HighlightContextValue | null = null;
-    renderOrchestrator((value) => { ctx = value; }, config);
+    renderOrchestrator((value) => {
+      ctx = value;
+    }, config);
 
     expect(mockFindElements).not.toHaveBeenCalled();
     expect(ctx!.state.active).toEqual({});
@@ -530,11 +612,11 @@ describe('lazy per-token match counts', () => {
     __resetPanelConfigForTests();
     configurePanel(textConfig);
     mockFindElements.mockClear();
-    mockFindElements.mockImplementation((_cssVar: string, options?: { mode?: string }) => (
+    mockFindElements.mockImplementation((_cssVar: string, options?: { mode?: string }) =>
       options?.mode === 'differential'
         ? { elements: [colorElement], warnings: [] }
-        : { elements: [textElement1, textElement2], warnings: [] }
-    ));
+        : { elements: [textElement1, textElement2], warnings: [] },
+    );
 
     try {
       const firstRoot = document.createElement('div');
@@ -542,8 +624,20 @@ describe('lazy per-token match counts', () => {
       container.append(firstRoot, secondRoot);
       let firstCtx: HighlightContextValue | null = null;
       let secondCtx: HighlightContextValue | null = null;
-      renderOrchestrator((value) => { firstCtx = value; }, colorConfig, firstRoot);
-      renderOrchestrator((value) => { secondCtx = value; }, textConfig, secondRoot);
+      renderOrchestrator(
+        (value) => {
+          firstCtx = value;
+        },
+        colorConfig,
+        firstRoot,
+      );
+      renderOrchestrator(
+        (value) => {
+          secondCtx = value;
+        },
+        textConfig,
+        secondRoot,
+      );
 
       expect(mockFindElements).not.toHaveBeenCalled();
       act(() => {
@@ -556,7 +650,10 @@ describe('lazy per-token match counts', () => {
       expect(firstCtx!.matchCounts?.[tokenAddressKey(address)]).toBe(1);
       expect(secondCtx!.matchCounts?.[tokenAddressKey(address)]).toBe(2);
       expect(mockFindElements).toHaveBeenCalledTimes(2);
-      expect(mockFindElements.mock.calls[0]?.[1]).toMatchObject({ mode: 'differential', kind: 'color' });
+      expect(mockFindElements.mock.calls[0]?.[1]).toMatchObject({
+        mode: 'differential',
+        kind: 'color',
+      });
       expect(mockFindElements.mock.calls[1]?.[1]).toEqual({});
     } finally {
       colorElement.remove();
@@ -574,17 +671,27 @@ describe('lazy per-token match counts', () => {
 describe('disableAll', () => {
   it('clears the active map and preserves slots', () => {
     let ctx: HighlightContextValue | null = null;
-    renderOrchestrator((c) => { ctx = c; });
+    renderOrchestrator((c) => {
+      ctx = c;
+    });
 
     // Activate 3 tokens
-    act(() => { ctx!.toggle('--brand'); });
-    act(() => { ctx!.toggle('--secondary'); });
-    act(() => { ctx!.toggle('--accent'); });
+    act(() => {
+      ctx!.toggle('--brand');
+    });
+    act(() => {
+      ctx!.toggle('--secondary');
+    });
+    act(() => {
+      ctx!.toggle('--accent');
+    });
     expect(Object.keys(ctx!.state.active)).toHaveLength(3);
 
     const slotsBefore = ctx!.state.slots.map((s) => ({ ...s }));
 
-    act(() => { ctx!.disableAll!(); });
+    act(() => {
+      ctx!.disableAll!();
+    });
 
     expect(ctx!.state.active).toEqual({});
     expect(ctx!.state.slots).toEqual(slotsBefore);
@@ -592,15 +699,23 @@ describe('disableAll', () => {
 
   it('persists empty active to sessionStorage after disableAll so reload does not resurrect highlights', () => {
     let ctx: HighlightContextValue | null = null;
-    renderOrchestrator((c) => { ctx = c; });
+    renderOrchestrator((c) => {
+      ctx = c;
+    });
 
-    act(() => { ctx!.toggle('--brand'); });
-    act(() => { ctx!.toggle('--secondary'); });
+    act(() => {
+      ctx!.toggle('--brand');
+    });
+    act(() => {
+      ctx!.toggle('--secondary');
+    });
 
     // Confirm active map has entries before disable
     expect(Object.keys(ctx!.state.active)).toHaveLength(2);
 
-    act(() => { ctx!.disableAll!(); });
+    act(() => {
+      ctx!.disableAll!();
+    });
 
     // After disableAll, sessionStorage must contain empty active map so a reload
     // does not resurrect previously-active highlights.
@@ -613,7 +728,9 @@ describe('disableAll', () => {
 
   it('provides disableAll in context', () => {
     let ctx: HighlightContextValue | null = null;
-    renderOrchestrator((c) => { ctx = c; });
+    renderOrchestrator((c) => {
+      ctx = c;
+    });
 
     expect(typeof ctx!.disableAll).toBe('function');
   });
@@ -632,9 +749,13 @@ describe('theme observer', () => {
     mockFindElements.mockReturnValue({ elements: [el1], warnings: [] });
 
     let ctx: HighlightContextValue | null = null;
-    renderOrchestrator((c) => { ctx = c; });
+    renderOrchestrator((c) => {
+      ctx = c;
+    });
 
-    act(() => { ctx!.toggle('--brand'); });
+    act(() => {
+      ctx!.toggle('--brand');
+    });
 
     // matchCounts reflects 1 element after equality probe hit
     expect(ctx!.matchCounts?.['--brand']).toBe(1);
@@ -667,15 +788,21 @@ describe('match cache', () => {
     mockFindElements.mockReturnValue({ elements: [el], warnings: [] });
 
     let ctx: HighlightContextValue | null = null;
-    renderOrchestrator((c) => { ctx = c; });
+    renderOrchestrator((c) => {
+      ctx = c;
+    });
 
-    act(() => { ctx!.toggle('--brand'); });
+    act(() => {
+      ctx!.toggle('--brand');
+    });
 
     const callCountAfterToggle = mockFindElements.mock.calls.length;
     expect(callCountAfterToggle).toBeGreaterThanOrEqual(1);
 
     // Now edit the slot color — active tokens and versions unchanged
-    act(() => { ctx!.setSlot!(0, { color: '#0000ff' }); });
+    act(() => {
+      ctx!.setSlot!(0, { color: '#0000ff' });
+    });
 
     // findElementsUsingToken should NOT have been called again (cache hit)
     expect(mockFindElements.mock.calls.length).toBe(callCountAfterToggle);
@@ -692,9 +819,13 @@ describe('match cache', () => {
     mockFindElements.mockReturnValue({ elements: [el1], warnings: [] });
 
     let ctx: HighlightContextValue | null = null;
-    renderOrchestrator((c) => { ctx = c; });
+    renderOrchestrator((c) => {
+      ctx = c;
+    });
 
-    act(() => { ctx!.toggle('--brand'); });
+    act(() => {
+      ctx!.toggle('--brand');
+    });
     expect(ctx!.matchCounts?.['--brand']).toBe(1);
 
     const callCountAfterToggle = mockFindElements.mock.calls.length;
@@ -709,7 +840,9 @@ describe('match cache', () => {
     mockFindElements.mockReturnValue({ elements: [el2], warnings: [] });
 
     // Trigger useMemo re-run by changing slot color (no version bump).
-    act(() => { ctx!.setSlot!(0, { color: '#0000ff' }); });
+    act(() => {
+      ctx!.setSlot!(0, { color: '#0000ff' });
+    });
 
     // The isConnected guard must have evicted the stale entry → re-probe happened.
     expect(mockFindElements.mock.calls.length).toBeGreaterThan(callCountAfterToggle);
@@ -732,9 +865,13 @@ describe('cache clear on stylesheet version bump (F26)', () => {
     mockFindElements.mockReturnValue({ elements: [el1], warnings: [] });
 
     let ctx: HighlightContextValue | null = null;
-    renderOrchestrator((c) => { ctx = c; });
+    renderOrchestrator((c) => {
+      ctx = c;
+    });
 
-    act(() => { ctx!.toggle('--brand'); });
+    act(() => {
+      ctx!.toggle('--brand');
+    });
     expect(ctx!.matchCounts?.['--brand']).toBe(1);
 
     // After style injection, probe should use the new mock (fresh probe, not old cache entry).
@@ -763,9 +900,13 @@ describe('cache clear on stylesheet version bump (F26)', () => {
     mockFindElements.mockReturnValue({ elements: [el1], warnings: [] });
 
     let ctx: HighlightContextValue | null = null;
-    renderOrchestrator((c) => { ctx = c; });
+    renderOrchestrator((c) => {
+      ctx = c;
+    });
 
-    act(() => { ctx!.toggle('--brand'); });
+    act(() => {
+      ctx!.toggle('--brand');
+    });
     expect(ctx!.matchCounts?.['--brand']).toBe(1);
 
     // After swap, probe should use the new mock (cache cleared + version bumped).
@@ -790,7 +931,9 @@ describe('cache clear on stylesheet version bump (F26)', () => {
 describe('context value shape', () => {
   it('provides state, toggle, setSlot, reset, disableAll, matchCounts in context', () => {
     let ctx: HighlightContextValue | null = null;
-    renderOrchestrator((c) => { ctx = c; });
+    renderOrchestrator((c) => {
+      ctx = c;
+    });
 
     expect(ctx).not.toBeNull();
     expect(typeof ctx!.state).toBe('object');
@@ -803,7 +946,9 @@ describe('context value shape', () => {
 
   it('initial state has 10 slots and empty active map', () => {
     let ctx: HighlightContextValue | null = null;
-    renderOrchestrator((c) => { ctx = c; });
+    renderOrchestrator((c) => {
+      ctx = c;
+    });
 
     expect(ctx!.state.slots).toHaveLength(10);
     expect(Object.keys(ctx!.state.active)).toHaveLength(0);
@@ -811,12 +956,18 @@ describe('context value shape', () => {
 
   it('reset restores default slot colors', () => {
     let ctx: HighlightContextValue | null = null;
-    renderOrchestrator((c) => { ctx = c; });
+    renderOrchestrator((c) => {
+      ctx = c;
+    });
 
-    act(() => { ctx!.setSlot!(0, { color: '#123456' }); });
+    act(() => {
+      ctx!.setSlot!(0, { color: '#123456' });
+    });
     expect(ctx!.state.slots[0].color).toBe('#123456');
 
-    act(() => { ctx!.reset!(); });
+    act(() => {
+      ctx!.reset!();
+    });
     // Default slot 0 color
     expect(ctx!.state.slots[0].color).toBe('#ff2d2d');
   });
@@ -833,10 +984,14 @@ describe('differential-only probe (F31)', () => {
     mockFindElements.mockReturnValue({ elements: [el], warnings: [] });
 
     let ctx: HighlightContextValue | null = null;
-    renderOrchestrator((c) => { ctx = c; });
+    renderOrchestrator((c) => {
+      ctx = c;
+    });
 
     mockFindElements.mockClear();
-    act(() => { ctx!.toggle('--f31-test'); });
+    act(() => {
+      ctx!.toggle('--f31-test');
+    });
 
     // F31 acceptance: exactly one findElementsUsingToken call (differential only),
     // not two calls (equality + differential).
@@ -861,10 +1016,16 @@ describe('differential-only probe (F31)', () => {
     });
 
     let ctx: HighlightContextValue | null = null;
-    renderOrchestrator((c) => { ctx = c; });
+    renderOrchestrator((c) => {
+      ctx = c;
+    });
 
-    act(() => { ctx!.toggle('--probe-test'); });
-    act(() => { flushRaf(); });
+    act(() => {
+      ctx!.toggle('--probe-test');
+    });
+    act(() => {
+      flushRaf();
+    });
 
     // matchCounts reflects the differential result
     expect(ctx!.matchCounts?.['--probe-test']).toBe(2);
@@ -885,9 +1046,13 @@ describe('differential-only probe (F31)', () => {
     mockFindElements.mockReturnValue({ elements: [], warnings: [warning] });
 
     let ctx: HighlightContextValue | null = null;
-    renderOrchestrator((c) => { ctx = c; });
+    renderOrchestrator((c) => {
+      ctx = c;
+    });
 
-    act(() => { ctx!.toggle('--warn-test'); });
+    act(() => {
+      ctx!.toggle('--warn-test');
+    });
 
     const warnCalls = warnSpy.mock.calls.filter((args) =>
       args.some((a) => typeof a === 'string' && a.includes(warning)),
@@ -907,31 +1072,41 @@ describe('differential-only probe (F31)', () => {
       modalClassPrefix: 'zudo-design-token-panel-modal',
       schemaId: 'zudo-design-tokens/v1',
       exportFilenameBase: 'zudo-design-tokens',
-      tabs: [{
-        id: 'generic',
-        label: 'Generic',
-        tiers: [{
-          id: 'fonts',
-          label: 'Fonts',
-          items: [{
-            id: 'font-token',
-            cssVar: '--font-family-text',
-            label: 'Font Family',
-            default: 'sans-serif',
-            type: { kind: 'text' },
-          }],
-        }],
-      }],
+      tabs: [
+        {
+          id: 'generic',
+          label: 'Generic',
+          tiers: [
+            {
+              id: 'fonts',
+              label: 'Fonts',
+              items: [
+                {
+                  id: 'font-token',
+                  cssVar: '--font-family-text',
+                  label: 'Font Family',
+                  default: 'sans-serif',
+                  type: { kind: 'text' },
+                },
+              ],
+            },
+          ],
+        },
+      ],
     });
 
     try {
       mockFindElements.mockReturnValue({ elements: [], warnings: [] });
 
       let ctx: HighlightContextValue | null = null;
-      renderOrchestrator((c) => { ctx = c; });
+      renderOrchestrator((c) => {
+        ctx = c;
+      });
 
       mockFindElements.mockClear();
-      act(() => { ctx!.toggle('--font-family-text'); });
+      act(() => {
+        ctx!.toggle('--font-family-text');
+      });
 
       // For a text-kind token, only equality is called (differential skipped).
       expect(mockFindElements).toHaveBeenCalledTimes(1);

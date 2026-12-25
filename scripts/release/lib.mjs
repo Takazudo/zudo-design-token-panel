@@ -113,14 +113,17 @@ export function selectCiRun(runs, sha) {
       r.event === 'push' &&
       r.head_branch === MAIN_BRANCH,
   );
-  const byNewest = [...matching].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  const byNewest = [...matching].sort((a, b) =>
+    String(b.created_at).localeCompare(String(a.created_at)),
+  );
   const ok = byNewest.find((r) => r.status === 'completed' && r.conclusion === 'success');
   if (ok) return { state: 'success', run: ok };
   const active = byNewest.find((r) => r.status !== 'completed');
   if (active) return { state: 'pending', run: active };
   // ci.yml cancels in-progress runs per ref, so a quick follow-up merge on main
   // cancels the candidate's run; it must be re-run, not replaced by a new commit.
-  if (byNewest.length && byNewest[0].conclusion === 'cancelled') return { state: 'cancelled', run: byNewest[0] };
+  if (byNewest.length && byNewest[0].conclusion === 'cancelled')
+    return { state: 'cancelled', run: byNewest[0] };
   if (byNewest.length) return { state: 'failed', run: byNewest[0] };
   return { state: 'missing', run: null };
 }
@@ -130,9 +133,13 @@ export function selectCiRun(runs, sha) {
  * time for a dispatch the caller just made). Never "whatever --limit 1 says".
  * Returns { run, candidates } and throws when the correlation is ambiguous.
  */
-export function selectWorkflowRun(runs, { workflowPath = RELEASE_WORKFLOW_PATH, ref, sha, event, since }) {
+export function selectWorkflowRun(
+  runs,
+  { workflowPath = RELEASE_WORKFLOW_PATH, ref, sha, event, since },
+) {
   const sinceMs = since ? Date.parse(since) : null;
-  if (since && Number.isNaN(sinceMs)) throw new ReleaseError(`Invalid --since timestamp: ${since}`, { code: 'USAGE' });
+  if (since && Number.isNaN(sinceMs))
+    throw new ReleaseError(`Invalid --since timestamp: ${since}`, { code: 'USAGE' });
   const candidates = (runs ?? [])
     .filter(
       (r) =>
@@ -165,7 +172,10 @@ export function decidePublish({ version, distTag, registry }) {
   const versions = registry?.versions ?? [];
   const tags = registry?.distTags ?? {};
   if (versions.includes(version)) {
-    return { action: 'skip-publish', reason: `${PKG}@${version} is already on the registry; publication is skipped.` };
+    return {
+      action: 'skip-publish',
+      reason: `${PKG}@${version} is already on the registry; publication is skipped.`,
+    };
   }
   const current = tags[distTag];
   if (current && comparePrecedence(version, current) < 0) {
@@ -180,7 +190,10 @@ export function decidePublish({ version, distTag, registry }) {
       { code: 'DIST_TAG_REGRESSION' },
     );
   }
-  return { action: 'publish', reason: `${PKG}@${version} is not on the registry yet; publish to "${distTag}".` };
+  return {
+    action: 'publish',
+    reason: `${PKG}@${version} is not on the registry yet; publish to "${distTag}".`,
+  };
 }
 
 /**
@@ -190,7 +203,12 @@ export function decidePublish({ version, distTag, registry }) {
  */
 export function assertNoLongLivedNpmToken(env) {
   const offenders = [];
-  for (const name of ['NPM_TOKEN', 'NPM_AUTH_TOKEN', 'npm_config__authToken', 'NPM_CONFIG__AUTHTOKEN']) {
+  for (const name of [
+    'NPM_TOKEN',
+    'NPM_AUTH_TOKEN',
+    'npm_config__authToken',
+    'NPM_CONFIG__AUTHTOKEN',
+  ]) {
     if (env[name]) offenders.push(name);
   }
   const nat = env.NODE_AUTH_TOKEN;
@@ -240,13 +258,26 @@ export function analyzeProvenance(attestationsDoc, { version, sha, integrity }) 
   const provenance = (attestationsDoc?.attestations ?? []).find((a) =>
     String(a.predicateType).startsWith('https://slsa.dev/provenance/'),
   );
-  if (!provenance) return { ok: false, problems: ['no SLSA provenance attestation found'], invocationId: null, runId: null };
+  if (!provenance)
+    return {
+      ok: false,
+      problems: ['no SLSA provenance attestation found'],
+      invocationId: null,
+      runId: null,
+    };
 
   let statement;
   try {
-    statement = JSON.parse(Buffer.from(provenance.bundle.dsseEnvelope.payload, 'base64').toString('utf8'));
+    statement = JSON.parse(
+      Buffer.from(provenance.bundle.dsseEnvelope.payload, 'base64').toString('utf8'),
+    );
   } catch {
-    return { ok: false, problems: ['provenance payload is not decodable'], invocationId: null, runId: null };
+    return {
+      ok: false,
+      problems: ['provenance payload is not decodable'],
+      invocationId: null,
+      runId: null,
+    };
   }
   const expectedName = `pkg:npm/${PKG.replace('@', '%40')}@${version}`;
   const subject = (statement.subject ?? []).find((s) => s.name === expectedName);
@@ -257,10 +288,12 @@ export function analyzeProvenance(attestationsDoc, { version, sha, integrity }) 
 
   const bd = statement.predicate?.buildDefinition ?? {};
   const wf = bd.externalParameters?.workflow ?? {};
-  if (wf.repository !== `https://github.com/${REPO}`) problems.push(`provenance repository is ${wf.repository}`);
+  if (wf.repository !== `https://github.com/${REPO}`)
+    problems.push(`provenance repository is ${wf.repository}`);
   if (wf.path !== RELEASE_WORKFLOW_PATH) problems.push(`provenance workflow is ${wf.path}`);
   if (wf.ref !== `refs/tags/v${version}`) problems.push(`provenance ref is ${wf.ref}`);
-  const commit = (bd.resolvedDependencies ?? []).find((d) => d.digest?.gitCommit)?.digest?.gitCommit;
+  const commit = (bd.resolvedDependencies ?? []).find((d) => d.digest?.gitCommit)?.digest
+    ?.gitCommit;
   if (commit !== sha) problems.push(`provenance source commit is ${commit}, expected ${sha}`);
 
   const invocationId = statement.predicate?.runDetails?.metadata?.invocationId ?? null;
@@ -271,7 +304,11 @@ export function analyzeProvenance(attestationsDoc, { version, sha, integrity }) 
 /** Registry-side evidence that the version was published through trusted publishing. */
 export function analyzePublisher(npmUser) {
   const tp = npmUser && typeof npmUser === 'object' ? npmUser.trustedPublisher : null;
-  return { oidc: Boolean(tp && tp.id === 'github'), publisher: tp ?? null, user: npmUser?.name ?? null };
+  return {
+    oidc: Boolean(tp && tp.id === 'github'),
+    publisher: tp ?? null,
+    user: npmUser?.name ?? null,
+  };
 }
 
 /**
@@ -283,7 +320,10 @@ export function analyzePublisher(npmUser) {
 export function decideGithubRelease(existing, { prerelease }) {
   if (!existing) return { action: 'create' };
   if (existing.isDraft) {
-    return { action: 'conflict', reason: `A draft Release already exists for ${existing.tagName}; publish or delete it manually.` };
+    return {
+      action: 'conflict',
+      reason: `A draft Release already exists for ${existing.tagName}; publish or delete it manually.`,
+    };
   }
   if (Boolean(existing.isPrerelease) !== Boolean(prerelease)) {
     return {
@@ -339,7 +379,10 @@ export function decideResume({ version, candidateSha, tagSha, published, release
     };
   }
   if (!tagSha) {
-    return { state: 'untagged', next: 'Freeze the candidate SHA, pass the candidate gate, then create the tag.' };
+    return {
+      state: 'untagged',
+      next: 'Freeze the candidate SHA, pass the candidate gate, then create the tag.',
+    };
   }
   if (!published) {
     return {

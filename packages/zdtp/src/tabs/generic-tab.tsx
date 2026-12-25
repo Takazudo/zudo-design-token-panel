@@ -21,16 +21,24 @@ export interface GenericTabProps {
   services: PanelServices;
 }
 
-export default function GenericTab(props: Reactive<GenericTabProps, 'tab' | 'onChange' | 'onBulkApply' | 'services'>) {
+export default function GenericTab(
+  props: Reactive<GenericTabProps, 'tab' | 'onChange' | 'onBulkApply' | 'services'>,
+) {
   const { tab, onChange, onBulkApply, services } = props;
   const overrides = computed(() => read(props.overrides));
   const getValue = computed(() => {
     const current = overrides.value;
-    return (address: TokenAddress, item: TierItem) => current[address.tierId]?.[address.itemId] ?? item.default;
+    return (address: TokenAddress, item: TierItem) =>
+      current[address.tierId]?.[address.itemId] ?? item.default;
   });
-  const setValue = (address: TokenAddress, next: string) => onChange(address.tierId, address.itemId, next);
-  const deleteValue = (address: TokenAddress) => onChange(address.tierId, address.itemId, undefined);
-  const contributions = [previewGlyphContribution(), changedContribution(computed(() => read(props.changed)))];
+  const setValue = (address: TokenAddress, next: string) =>
+    onChange(address.tierId, address.itemId, next);
+  const deleteValue = (address: TokenAddress) =>
+    onChange(address.tierId, address.itemId, undefined);
+  const contributions = [
+    previewGlyphContribution(),
+    changedContribution(computed(() => read(props.changed))),
+  ];
 
   return (
     <FlatTab

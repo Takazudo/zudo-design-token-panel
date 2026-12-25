@@ -171,33 +171,39 @@ const MIXED_KINDS_TAB: TabConfig = {
 const MODES_TAB: TabConfig = {
   id: 'modes',
   label: 'Modes',
-  tiers: [{
-    id: 'values',
-    label: 'Mode values',
-    items: [{
-      id: 'mode-color',
-      cssVar: '--test-mode-color',
-      label: 'Mode color',
-      default: '#222222',
-      type: { kind: 'color' },
-      modes: { light: '#ffffff', dark: '#111111' },
-    }, {
-      id: 'mode-text',
-      cssVar: '--test-mode-text',
-      label: 'Mode text',
-      default: 'transparent',
-      type: { kind: 'text' },
-      modes: { light: '#111111', dark: '#eeeeee' },
-    }, {
-      id: 'mode-readonly',
-      cssVar: '--test-mode-readonly',
-      label: 'Mode readonly',
-      default: '#333333',
-      type: { kind: 'color' },
-      modes: { light: '#cccccc', dark: '#222222' },
-      readonly: true,
-    }],
-  }],
+  tiers: [
+    {
+      id: 'values',
+      label: 'Mode values',
+      items: [
+        {
+          id: 'mode-color',
+          cssVar: '--test-mode-color',
+          label: 'Mode color',
+          default: '#222222',
+          type: { kind: 'color' },
+          modes: { light: '#ffffff', dark: '#111111' },
+        },
+        {
+          id: 'mode-text',
+          cssVar: '--test-mode-text',
+          label: 'Mode text',
+          default: 'transparent',
+          type: { kind: 'text' },
+          modes: { light: '#111111', dark: '#eeeeee' },
+        },
+        {
+          id: 'mode-readonly',
+          cssVar: '--test-mode-readonly',
+          label: 'Mode readonly',
+          default: '#333333',
+          type: { kind: 'color' },
+          modes: { light: '#cccccc', dark: '#222222' },
+          readonly: true,
+        },
+      ],
+    },
+  ],
 };
 
 /** A tab exercising the click-to-cycle unit suffix (#519). */
@@ -322,7 +328,11 @@ async function renderItemEditor(
   override: string | undefined,
   onChange: (itemId: string, next: string) => void = () => undefined,
 ): Promise<void> {
-  const tab: TabConfig = { id: 'editor', label: 'Editor', tiers: [{ id: 'editor', label: 'Editor', items: [item] }] };
+  const tab: TabConfig = {
+    id: 'editor',
+    label: 'Editor',
+    tiers: [{ id: 'editor', label: 'Editor', items: [item] }],
+  };
   await renderGenericTab(
     tab,
     override === undefined ? {} : { editor: { [item.id]: override } },
@@ -489,11 +499,17 @@ describe('GenericTab — manifest mode rows', () => {
       expect(colorFieldProps.get(colorFieldKey(cssVar, 'dark'))).toBeDefined();
     }
 
-    const readonlyRow = container.querySelector<HTMLElement>('[data-testid="tier-item-mode-readonly"]');
+    const readonlyRow = container.querySelector<HTMLElement>(
+      '[data-testid="tier-item-mode-readonly"]',
+    );
     expect(readonlyRow).not.toBeNull();
     expect(readonlyRow?.classList.contains('tokenpanel-row--editor-disabled')).toBe(true);
-    expect(readonlyRow?.querySelector('[data-mode="light"]')?.getAttribute('data-value')).toBe('#cccccc');
-    expect(readonlyRow?.querySelector('[data-mode="dark"]')?.getAttribute('data-value')).toBe('#222222');
+    expect(readonlyRow?.querySelector('[data-mode="light"]')?.getAttribute('data-value')).toBe(
+      '#cccccc',
+    );
+    expect(readonlyRow?.querySelector('[data-mode="dark"]')?.getAttribute('data-value')).toBe(
+      '#222222',
+    );
     expect(readonlyRow?.querySelectorAll('.tokenpanel-modes-chip')).toHaveLength(2);
     expect(readonlyRow?.querySelector('[data-testid="color-field-swatch"]')).toBeNull();
   });
@@ -1040,7 +1056,9 @@ describe('GenericTab — click-to-cycle unit suffix (#519)', () => {
   it('non-opted length item (no `units`) renders a plain, non-interactive span', async () => {
     await renderGenericTab(MIXED_KINDS_TAB);
 
-    const unitEl = container.querySelector('[data-testid="tier-item-length-item"] .tokenpanel-row-unit');
+    const unitEl = container.querySelector(
+      '[data-testid="tier-item-length-item"] .tokenpanel-row-unit',
+    );
     expect(unitEl).not.toBeNull();
     expect(unitEl!.tagName).toBe('SPAN');
     expect(unitEl!.getAttribute('role')).toBeNull();
@@ -1050,7 +1068,9 @@ describe('GenericTab — click-to-cycle unit suffix (#519)', () => {
   it('ms-duration length item (no `units`) stays a static span', async () => {
     await renderGenericTab(CYCLABLE_UNIT_TAB);
 
-    const unitEl = container.querySelector('[data-testid="tier-item-duration-item"] .tokenpanel-row-unit');
+    const unitEl = container.querySelector(
+      '[data-testid="tier-item-duration-item"] .tokenpanel-row-unit',
+    );
     expect(unitEl!.tagName).toBe('SPAN');
     expect(unitEl!.getAttribute('role')).toBeNull();
     expect(unitEl!.textContent).toBe('ms');

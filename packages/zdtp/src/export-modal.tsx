@@ -198,8 +198,8 @@ export function ExportModal(props: Reactive<ExportModalProps, 'onClose' | 'insta
       </div>
 
       <div class={modalClass(cfg, '__hint')}>
-        Save as <span class="tokenpanel-code">{exportFilenameHint}</span> to feed this blob
-        back into the panel (or hand to an AI assistant).
+        Save as <span class="tokenpanel-code">{exportFilenameHint}</span> to feed this blob back
+        into the panel (or hand to an AI assistant).
       </div>
 
       <label class={modalClass(cfg, '__toggle')}>
@@ -207,7 +207,9 @@ export function ExportModal(props: Reactive<ExportModalProps, 'onClose' | 'insta
         Show defaults too
       </label>
 
-      <div role="none" class={modalClass(cfg, '__json')}>{code}</div>
+      <div role="none" class={modalClass(cfg, '__json')}>
+        {code}
+      </div>
 
       <div class={modalClass(cfg, '__actions')}>
         <RoleButton

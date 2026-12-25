@@ -1,5 +1,4 @@
-# lefthook manages pre-commit hooks here. Add commands under
-# `pre-commit.commands` when this repo needs them, e.g. lint-staged.
+# lefthook manages pre-commit hooks here.
 #
 # The pre-push worktree guard is intentionally NOT managed by lefthook —
 # it lives in scripts/hooks/pre-push and is installed directly to
@@ -8,4 +7,14 @@
 # rationale.
 
 pre-commit:
-  commands: {}
+  commands:
+    # Staged files that `fmt.ignorePatterns` in vite.config.ts excludes are left alone.
+    format-code:
+      glob: '*.{js,mjs,cjs,ts,tsx,json,yml,yaml}'
+      # Not `pnpm exec`: it can install packages and rewrite pnpm-lock.yaml during a commit.
+      run: node_modules/.bin/vp fmt --write --no-error-on-unmatched-pattern {staged_files}
+      # Without node_modules, for example in a new worktree, the commit goes through unformatted.
+      # CI checks the format.
+      skip:
+        - run: test ! -x node_modules/.bin/vp
+      stage_fixed: true

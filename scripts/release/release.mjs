@@ -66,7 +66,15 @@ async function main() {
     case 'gate': {
       try {
         const g = await cmd.gateCandidate(io, { sha: values.sha, requireCi: true });
-        print({ ok: true, version: g.version, tag: g.tag, distTag: g.distTag, tagState: g.tagState, ciRun: g.ci.run.html_url ?? g.ci.run.id, decision: g.decision });
+        print({
+          ok: true,
+          version: g.version,
+          tag: g.tag,
+          distTag: g.distTag,
+          tagState: g.tagState,
+          ciRun: g.ci.run.html_url ?? g.ci.run.id,
+          decision: g.decision,
+        });
         return 0;
       } catch (e) {
         if (e.code === 'CI_PENDING') {
@@ -80,13 +88,31 @@ async function main() {
       print(await cmd.createTag(io, { sha: values.sha, via: values.via ?? 'git' }));
       return 0;
     case 'find-run': {
-      const run = await cmd.findRun(io, { ref: values.ref, sha: values.sha, since: values.since, event: values.event, waitAttempts: values.wait ? 18 : 1 });
-      print({ id: run.id, event: run.event, sha: run.head_sha, status: run.status, conclusion: run.conclusion, url: run.html_url });
+      const run = await cmd.findRun(io, {
+        ref: values.ref,
+        sha: values.sha,
+        since: values.since,
+        event: values.event,
+        waitAttempts: values.wait ? 18 : 1,
+      });
+      print({
+        id: run.id,
+        event: run.event,
+        sha: run.head_sha,
+        status: run.status,
+        conclusion: run.conclusion,
+        url: run.html_url,
+      });
       return 0;
     }
     case 'dispatch': {
       const run = await cmd.dispatch(io, { ref: values.ref, dryRun: Boolean(values['dry-run']) });
-      print({ id: run.id, sha: run.head_sha, url: run.html_url, watch: `gh run watch ${run.id} --exit-status` });
+      print({
+        id: run.id,
+        sha: run.head_sha,
+        url: run.html_url,
+        watch: `gh run watch ${run.id} --exit-status`,
+      });
       return 0;
     }
     case 'actions-gate':
@@ -107,7 +133,9 @@ async function main() {
         return 3;
       }
       print(r);
-      io.summary(`### Registry read-back\n\`\`\`json\n${JSON.stringify(r.evidence, null, 2)}\n\`\`\``);
+      io.summary(
+        `### Registry read-back\n\`\`\`json\n${JSON.stringify(r.evidence, null, 2)}\n\`\`\``,
+      );
       return 0;
     }
     case 'finalize':
@@ -133,7 +161,18 @@ async function main() {
             ...g.warnings.map((w) => `- ⚠️ ${w}`),
           ].join('\n'),
         );
-        print({ ok: true, mode: g.mode, version: g.version, tag: g.tag, tagState: g.tagState, distTag: g.distTag, ciRun: g.ci.run.html_url ?? g.ci.run.id, candidate: g.candidate, warnings: g.warnings, decision: g.decision });
+        print({
+          ok: true,
+          mode: g.mode,
+          version: g.version,
+          tag: g.tag,
+          tagState: g.tagState,
+          distTag: g.distTag,
+          ciRun: g.ci.run.html_url ?? g.ci.run.id,
+          candidate: g.candidate,
+          warnings: g.warnings,
+          decision: g.decision,
+        });
         return 0;
       } catch (e) {
         if (e.code === 'CI_PENDING') {
@@ -145,16 +184,22 @@ async function main() {
     }
     case 'coordinate-tag': {
       const r = await cmd.coordinateTag(io, { version: values.version, sha: values.sha });
-      io.summary(`### Tag\n- \`${r.tag}\` ${r.created ? 'created' : 'already present'} at \`${values.sha}\``);
+      io.summary(
+        `### Tag\n- \`${r.tag}\` ${r.created ? 'created' : 'already present'} at \`${values.sha}\``,
+      );
       print(r);
       return 0;
     }
     case 'coordinate-dispatch': {
       const r = await cmd.coordinateDispatch(io, { version: values.version, sha: values.sha });
-      const run = r.run ? `${r.run.url ?? r.run.id} (run ${r.run.id}, attempt ${r.run.attempt}, \`${r.run.sha}\`)` : 'none';
+      const run = r.run
+        ? `${r.run.url ?? r.run.id} (run ${r.run.id}, attempt ${r.run.attempt}, \`${r.run.sha}\`)`
+        : 'none';
       io.summary(
         `### Release run\n- ${r.reason}\n- release.yml run: ${run}\n- registry/Release state when checked: \`${r.state}\`` +
-          (r.state === 'complete' ? '' : '\n- This coordinator only started or found the run. The release is complete when that run is green and `release.mjs status` reports `complete`.'),
+          (r.state === 'complete'
+            ? ''
+            : '\n- This coordinator only started or found the run. The release is complete when that run is green and `release.mjs status` reports `complete`.'),
       );
       print(r);
       return 0;
@@ -170,7 +215,9 @@ main().then(
   (e) => {
     if (e instanceof ReleaseError) {
       // Workflow-command annotations end at a newline; encode it so multi-line diagnostics stay in the annotation.
-      console.error(`::error::[${e.code}] ${e.message.replace(/%/g, '%25').replace(/\r?\n/g, '%0A')}`);
+      console.error(
+        `::error::[${e.code}] ${e.message.replace(/%/g, '%25').replace(/\r?\n/g, '%0A')}`,
+      );
       if (e.message.includes('\n')) console.error(e.message);
       if (e.details) console.error(JSON.stringify(e.details, null, 2));
       process.exit(e.code === 'USAGE' ? 2 : e.inconclusive ? 3 : 1);

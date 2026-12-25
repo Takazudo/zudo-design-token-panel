@@ -9,7 +9,12 @@ import { oklchaToHex, staticCssColorToOklcha, type Oklcha } from '../../utils/co
 import { matchesSearchFields } from '../../search/token-search';
 import type { TokenAddress } from '../flat/types';
 import { tokenAddressKey } from '../flat/types';
-import { ModesEditorFields, ModesValuePair, resolveModeRowSides, type ModeSides } from '../modes-row';
+import {
+  ModesEditorFields,
+  ModesValuePair,
+  resolveModeRowSides,
+  type ModeSides,
+} from '../modes-row';
 import { Checkbox } from '../../zr/form-controls';
 import { read, type Reactive } from '../../zr/live';
 import { Rebuild } from '../../zr/rebuild';
@@ -40,11 +45,14 @@ interface PaletteEntry {
   modes: ModeSides | null;
 }
 
-function resolveEntry(tabId: string, item: TierItem, tierId: string, overrides: TabOverrides): PaletteEntry {
+function resolveEntry(
+  tabId: string,
+  item: TierItem,
+  tierId: string,
+  overrides: TabOverrides,
+): PaletteEntry {
   const override = overrides[tierId]?.[item.id];
-  const modes = item.modes
-    ? resolveModeRowSides(item, override, override !== undefined)
-    : null;
+  const modes = item.modes ? resolveModeRowSides(item, override, override !== undefined) : null;
   const value = override ?? (modes ? `light-dark(${modes.light}, ${modes.dark})` : item.default);
   const color = modes ? null : staticCssColorToOklcha(value);
   return {
@@ -117,14 +125,20 @@ function ModesBaseRow({
   );
 }
 
-function BaseRow({ entry, isSelected, onSelect }: {
+function BaseRow({
+  entry,
+  isSelected,
+  onSelect,
+}: {
   entry: EntrySignal;
   isSelected: ReadonlySignal<boolean>;
   onSelect: (entry: PaletteEntry) => void;
 }) {
   const { item, address } = entry.value;
   const disabled = computed(() => !entry.value.opaque);
-  const reason = computed(() => (entry.value.color ? 'transparent colors need compositing' : 'unsupported color'));
+  const reason = computed(() =>
+    entry.value.color ? 'transparent colors need compositing' : 'unsupported color',
+  );
   const select = () => {
     if (!disabled.value) onSelect(entry.value);
   };
@@ -139,12 +153,16 @@ function BaseRow({ entry, isSelected, onSelect }: {
     <div
       role="button"
       tabindex={computed(() => (disabled.value ? -1 : 0))}
-      class={computed(() =>
-        `tokenpanel-palette-check-base-row${isSelected.value ? ' is-selected' : ''}${disabled.value ? ' is-disabled' : ''}`)}
+      class={computed(
+        () =>
+          `tokenpanel-palette-check-base-row${isSelected.value ? ' is-selected' : ''}${disabled.value ? ' is-disabled' : ''}`,
+      )}
       aria-pressed={computed(() => (disabled.value ? null : isSelected.value))}
       aria-disabled={computed(() => (disabled.value ? true : null))}
-      aria-label={computed(() =>
-        `${item.label}: ${entry.value.value}${disabled.value ? ` (N/A: ${reason.value})` : ''}`)}
+      aria-label={computed(
+        () =>
+          `${item.label}: ${entry.value.value}${disabled.value ? ` (N/A: ${reason.value})` : ''}`,
+      )}
       on:click={select}
       on:keydown={handleKeyDown}
       data-testid={`palette-check-base-row-${item.id}`}
@@ -152,19 +170,23 @@ function BaseRow({ entry, isSelected, onSelect }: {
       data-na-reason={computed(() => (disabled.value ? reason.value : null))}
     >
       <div
-        class={computed(() => `tokenpanel-palette-check-swatch${entry.value.color ? '' : ' is-invalid'}`)}
+        class={computed(
+          () => `tokenpanel-palette-check-swatch${entry.value.color ? '' : ' is-invalid'}`,
+        )}
         style={computed(() => (entry.value.hex ? { background: entry.value.hex } : {}))}
         aria-hidden="true"
       />
       <EntryName entry={entry} />
-      <Show when={disabled}>
-        {() => <div class="tokenpanel-palette-check-na">N/A</div>}
-      </Show>
+      <Show when={disabled}>{() => <div class="tokenpanel-palette-check-na">N/A</div>}</Show>
     </div>
   );
 }
 
-function CandidateRow({ entry, base, isLarge }: {
+function CandidateRow({
+  entry,
+  base,
+  isLarge,
+}: {
   entry: EntrySignal;
   base: ReadonlySignal<PaletteEntry | null>;
   isLarge: ReadonlySignal<boolean>;
@@ -177,14 +199,24 @@ function CandidateRow({ entry, base, isLarge }: {
     const computable = Boolean(baseEntry?.opaque && baseEntry.hex && current.opaque && current.hex);
     const ratio = computable ? contrastRatio(baseEntry!.hex!, current.hex!) : null;
     const score = ratio === null ? null : contrastScore(ratio, { large: isLarge.value });
-    const reason = current.modes ? 'mode-dependent colors' : !baseEntry ? 'no valid opaque base' : !current.color ? 'unsupported color' : !current.opaque ? 'transparent color needs compositing' : null;
+    const reason = current.modes
+      ? 'mode-dependent colors'
+      : !baseEntry
+        ? 'no valid opaque base'
+        : !current.color
+          ? 'unsupported color'
+          : !current.opaque
+            ? 'transparent color needs compositing'
+            : null;
     return { computable, ratio, score, reason };
   });
   const score = computed(() => contrast.value.score);
   return (
     <div
-      class={computed(() =>
-        `tokenpanel-palette-check-candidate-row${contrast.value.computable ? '' : ' is-na'}${isModes ? ' tokenpanel-palette-check-row--modes' : ''}`)}
+      class={computed(
+        () =>
+          `tokenpanel-palette-check-candidate-row${contrast.value.computable ? '' : ' is-na'}${isModes ? ' tokenpanel-palette-check-row--modes' : ''}`,
+      )}
       data-testid={`palette-check-candidate-row-${item.id}`}
       data-address={tokenAddressKey(address)}
       data-na-reason={computed(() => contrast.value.reason)}
@@ -196,7 +228,9 @@ function CandidateRow({ entry, base, isLarge }: {
         />
       ) : (
         <div
-          class={computed(() => `tokenpanel-palette-check-aa-sample${entry.value.color ? '' : ' is-invalid'}`)}
+          class={computed(
+            () => `tokenpanel-palette-check-aa-sample${entry.value.color ? '' : ' is-invalid'}`,
+          )}
           style={computed(() => {
             const hex = entry.value.hex;
             const baseHex = base.value?.hex;
@@ -238,7 +272,11 @@ function EntrySection(props: EntrySectionProps) {
   const { tier, entries, side, showHeading } = props;
   return (
     <div class="tokenpanel-tab-section" data-testid={`palette-check-${side}-tier-${tier.id}`}>
-      {showHeading ? <div role="heading" aria-level={3} class="tokenpanel-tab-section-heading">{tier.label}</div> : null}
+      {showHeading ? (
+        <div role="heading" aria-level={3} class="tokenpanel-tab-section-heading">
+          {tier.label}
+        </div>
+      ) : null}
       <For each={entries} by={entryKey}>
         {(entry) => {
           if (side !== 'left') {
@@ -279,50 +317,74 @@ export default function PaletteCheckView(
     const only = changedOnly.value;
     const isChanged = changedFor.value;
     const id = tabId.value;
-    const hasChanged = (tier: TierConfig) => tier.items.some((item) => isChanged({
-      tabId: id,
-      tierId: tier.id,
-      itemId: item.id,
-    }));
-    return tiers.value.filter((tier) => (!query || matchesSearchFields({
-      cssVar: '',
-      id: tier.id,
-      label: tier.label,
-      value: '',
-      tierLabel: tier.label,
-    }, query)) && (!only || hasChanged(tier)));
+    const hasChanged = (tier: TierConfig) =>
+      tier.items.some((item) =>
+        isChanged({
+          tabId: id,
+          tierId: tier.id,
+          itemId: item.id,
+        }),
+      );
+    return tiers.value.filter(
+      (tier) =>
+        (!query ||
+          matchesSearchFields(
+            {
+              cssVar: '',
+              id: tier.id,
+              label: tier.label,
+              value: '',
+              tierLabel: tier.label,
+            },
+            query,
+          )) &&
+        (!only || hasChanged(tier)),
+    );
   });
   const entriesByTier = computed(() => {
     const overrides = read(props.overrides);
     const only = changedOnly.value;
     const isChanged = changedFor.value;
     const id = tabId.value;
-    return new Map(visibleTiers.value.map((tier) => [tier.id, tier.items
-      .filter((item) => !only || isChanged({ tabId: id, tierId: tier.id, itemId: item.id }))
-      .map((item) => resolveEntry(id, item, tier.id, overrides))]));
+    return new Map(
+      visibleTiers.value.map((tier) => [
+        tier.id,
+        tier.items
+          .filter((item) => !only || isChanged({ tabId: id, tierId: tier.id, itemId: item.id }))
+          .map((item) => resolveEntry(id, item, tier.id, overrides)),
+      ]),
+    );
   });
   const allEntries = computed(() =>
-    visibleTiers.value.flatMap((tier) => entriesByTier.value.get(tier.id) ?? []));
+    visibleTiers.value.flatMap((tier) => entriesByTier.value.get(tier.id) ?? []),
+  );
   const firstOpaque = computed(() => allEntries.value.find((entry) => entry.opaque) ?? null);
   const initialBase = firstOpaque.value;
   const selectedKey = signal(initialBase ? entryKey(initialBase) : '');
   const isGrouped = signal(true);
   const isLarge = signal(false);
-  const selectedBase = computed(() =>
-    allEntries.value.find((entry) => entry.opaque && entryKey(entry) === selectedKey.value) ?? firstOpaque.value);
-  const effectiveSelectedKey = computed(() => (selectedBase.value ? entryKey(selectedBase.value) : ''));
+  const selectedBase = computed(
+    () =>
+      allEntries.value.find((entry) => entry.opaque && entryKey(entry) === selectedKey.value) ??
+      firstOpaque.value,
+  );
+  const effectiveSelectedKey = computed(() =>
+    selectedBase.value ? entryKey(selectedBase.value) : '',
+  );
 
   const handleSelect = (entry: PaletteEntry) => {
     if (entry.opaque) selectedKey.value = entryKey(entry);
   };
 
-  const computableEntries = computed(() => (selectedBase.value
-    ? allEntries.value.filter((entry) => entry.opaque && entry.hex)
-    : []));
+  const computableEntries = computed(() =>
+    selectedBase.value ? allEntries.value.filter((entry) => entry.opaque && entry.hex) : [],
+  );
   const passCount = computed(() => {
     const base = selectedBase.value;
     const threshold = isLarge.value ? 3 : 4.5;
-    return computableEntries.value.filter((entry) => contrastRatio(base!.hex!, entry.hex!) >= threshold).length;
+    return computableEntries.value.filter(
+      (entry) => contrastRatio(base!.hex!, entry.hex!) >= threshold,
+    ).length;
   });
 
   const renderSections = (side: 'left' | 'right') => {
@@ -336,24 +398,26 @@ export default function PaletteCheckView(
     };
     return (
       <Rebuild value={isGrouped}>
-        {(grouped) => (grouped ? (
-          <For each={visibleTiers} by={(tier) => tier.id}>
-            {(entry) => (
-              <Rebuild value={entry}>
-                {(tier) => (
-                  <EntrySection
-                    {...shared}
-                    tier={tier}
-                    entries={computed(() => entriesByTier.value.get(tier.id) ?? [])}
-                    showHeading={true}
-                  />
-                )}
-              </Rebuild>
-            )}
-          </For>
-        ) : (
-          <EntrySection {...shared} tier={FLAT_TIER} entries={allEntries} showHeading={false} />
-        ))}
+        {(grouped) =>
+          grouped ? (
+            <For each={visibleTiers} by={(tier) => tier.id}>
+              {(entry) => (
+                <Rebuild value={entry}>
+                  {(tier) => (
+                    <EntrySection
+                      {...shared}
+                      tier={tier}
+                      entries={computed(() => entriesByTier.value.get(tier.id) ?? [])}
+                      showHeading={true}
+                    />
+                  )}
+                </Rebuild>
+              )}
+            </For>
+          ) : (
+            <EntrySection {...shared} tier={FLAT_TIER} entries={allEntries} showHeading={false} />
+          )
+        }
       </Rebuild>
     );
   };
@@ -403,13 +467,21 @@ export default function PaletteCheckView(
         <Show
           when={computed(() => computableEntries.value.length === 0)}
           fallback={() => [
-            <span class="tokenpanel-palette-check-tally-count">{computed(() => String(passCount.value))}</span>,
+            <span class="tokenpanel-palette-check-tally-count">
+              {computed(() => String(passCount.value))}
+            </span>,
             ' of ',
-            <span class="tokenpanel-palette-check-tally-total">{computed(() => String(computableEntries.value.length))}</span>,
+            <span class="tokenpanel-palette-check-tally-total">
+              {computed(() => String(computableEntries.value.length))}
+            </span>,
             ' computable palette colors pass AA as ',
-            <span class="tokenpanel-palette-check-tally-mode">{computed(() => (isLarge.value ? 'large' : 'normal'))}</span>,
+            <span class="tokenpanel-palette-check-tally-mode">
+              {computed(() => (isLarge.value ? 'large' : 'normal'))}
+            </span>,
             ' text on ',
-            <span class="tokenpanel-palette-check-tally-base">{computed(() => selectedBase.value?.item.label ?? '')}</span>,
+            <span class="tokenpanel-palette-check-tally-base">
+              {computed(() => selectedBase.value?.item.label ?? '')}
+            </span>,
           ]}
         >
           {() => (

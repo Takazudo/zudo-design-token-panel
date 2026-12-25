@@ -39,14 +39,18 @@ export function ElementInspectToggleButton({
 
   return (
     <RoleButton
-      class={computed(() => (armed.value
-        ? 'tokenpanel-element-inspect-toggle is-active'
-        : 'tokenpanel-element-inspect-toggle'))}
+      class={computed(() =>
+        armed.value
+          ? 'tokenpanel-element-inspect-toggle is-active'
+          : 'tokenpanel-element-inspect-toggle',
+      )}
       aria-label="Inspect an element to see its tokens"
       ariaProps={{ 'aria-pressed': armed }}
-      title={computed(() => (armed.value
-        ? 'Element inspect: ON — click a page element to list its tokens. Press I to turn off.'
-        : 'Inspect an element to see its tokens (I)'))}
+      title={computed(() =>
+        armed.value
+          ? 'Element inspect: ON — click a page element to list its tokens. Press I to turn off.'
+          : 'Inspect an element to see its tokens (I)',
+      )}
       onClick={toggle}
     >
       <svg

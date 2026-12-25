@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { computed, getScope, signal } from '@takazudo/zfb/zudo-react';
 import type { PanelInstanceHandle } from '@takazudo/zdtp';
@@ -54,7 +54,9 @@ export default function PlaygroundControls() {
     mode.value = readMode();
     manifest.value = selected;
 
-    const delayMs = Number(new URLSearchParams(window.location.search).get('panelImportDelay') ?? '0');
+    const delayMs = Number(
+      new URLSearchParams(window.location.search).get('panelImportDelay') ?? '0',
+    );
     const pendingImport = (async () => {
       if (Number.isFinite(delayMs) && delayMs > 0) {
         await new Promise((resolveDelay) => setTimeout(resolveDelay, delayMs));
@@ -62,57 +64,63 @@ export default function PlaygroundControls() {
       if (disposed) return;
       return import('@takazudo/zdtp');
     })();
-    void pendingImport.then((zdtp) => {
-      if (disposed || !zdtp) return;
-      let activeConfig = selected === 'zudo-doc' ? zudoDocConfigs[readMode()] : panelConfig;
-      handle = zdtp.configurePanel(activeConfig);
-      if (disposed) {
-        handle.destroy();
-        handle = undefined;
-        return;
-      }
-      zdtp.reapplyPersistedOverrides();
-
-      api = {
-        version: PANEL_VERSION,
-        manifest: selected,
-        ...(selected === 'zudo-doc' ? { manifestSourceVersion: ZUDO_DOC_SOURCE_VERSION } : {}),
-        showDesignPanel: () => handle?.open(),
-        hideDesignPanel: () => handle?.close(),
-        toggleDesignPanel: () => handle?.toggle(),
-      };
-      if (disposed) {
-        handle.destroy();
-        handle = undefined;
-        return;
-      }
-      window.zdtpZudowind = api;
-      if (pendingToggle) {
-        pendingToggle = false;
-        handle.toggle();
-      }
-
-      const alias = (window as unknown as {
-        zdtp?: { show(): void; hide(): void; toggle(): void; version?: string };
-      }).zdtp;
-      if (alias) alias.version = PANEL_VERSION;
-
-      const onSchemeChange = () => {
-        const nextMode = readMode();
-        mode.value = nextMode;
-        if (selected !== 'zudo-doc') return;
-        const shouldReopen = localStorage.getItem(`${activeConfig.storagePrefix}:visible`) === '1';
-        handle?.destroy();
-        activeConfig = zudoDocConfigs[nextMode];
+    void pendingImport
+      .then((zdtp) => {
+        if (disposed || !zdtp) return;
+        let activeConfig = selected === 'zudo-doc' ? zudoDocConfigs[readMode()] : panelConfig;
         handle = zdtp.configurePanel(activeConfig);
+        if (disposed) {
+          handle.destroy();
+          handle = undefined;
+          return;
+        }
         zdtp.reapplyPersistedOverrides();
-        if (shouldReopen) handle.open();
-      };
-      window.addEventListener('color-scheme-changed', onSchemeChange);
-      removeSchemeListener = () => window.removeEventListener('color-scheme-changed', onSchemeChange);
-    }).catch((error) => {
-      if (!disposed) console.error('Unable to initialize the token panel', error);
-    });
+
+        api = {
+          version: PANEL_VERSION,
+          manifest: selected,
+          ...(selected === 'zudo-doc' ? { manifestSourceVersion: ZUDO_DOC_SOURCE_VERSION } : {}),
+          showDesignPanel: () => handle?.open(),
+          hideDesignPanel: () => handle?.close(),
+          toggleDesignPanel: () => handle?.toggle(),
+        };
+        if (disposed) {
+          handle.destroy();
+          handle = undefined;
+          return;
+        }
+        window.zdtpZudowind = api;
+        if (pendingToggle) {
+          pendingToggle = false;
+          handle.toggle();
+        }
+
+        const alias = (
+          window as unknown as {
+            zdtp?: { show(): void; hide(): void; toggle(): void; version?: string };
+          }
+        ).zdtp;
+        if (alias) alias.version = PANEL_VERSION;
+
+        const onSchemeChange = () => {
+          const nextMode = readMode();
+          mode.value = nextMode;
+          if (selected !== 'zudo-doc') return;
+          const shouldReopen =
+            localStorage.getItem(`${activeConfig.storagePrefix}:visible`) === '1';
+          handle?.destroy();
+          activeConfig = zudoDocConfigs[nextMode];
+          handle = zdtp.configurePanel(activeConfig);
+          zdtp.reapplyPersistedOverrides();
+          if (shouldReopen) handle.open();
+        };
+        window.addEventListener('color-scheme-changed', onSchemeChange);
+        removeSchemeListener = () =>
+          window.removeEventListener('color-scheme-changed', onSchemeChange);
+      })
+      .catch((error) => {
+        if (!disposed) console.error('Unable to initialize the token panel', error);
+      });
 
     return () => {
       disposed = true;
@@ -134,10 +142,13 @@ export default function PlaygroundControls() {
   return (
     <div class="zfb-controls">
       <span class="zfb-meta" data-build-meta>
-        {computed(() => manifest.value === 'zudo-doc' ? `zudo-doc ${ZUDO_DOC_SOURCE_VERSION}` : 'wind manifest')} · <span>{buildProvenanceLabel()}</span>
+        {computed(() =>
+          manifest.value === 'zudo-doc' ? `zudo-doc ${ZUDO_DOC_SOURCE_VERSION}` : 'wind manifest',
+        )}{' '}
+        · <span>{buildProvenanceLabel()}</span>
       </span>
       <button type="button" class="zfb-button zfb-button--quiet" on:click={toggleTheme}>
-        {computed(() => mode.value === 'dark' ? 'Light mode' : 'Dark mode')}
+        {computed(() => (mode.value === 'dark' ? 'Light mode' : 'Dark mode'))}
       </button>
       <button type="button" class="zfb-button" on:click={togglePanel}>
         Open token panel

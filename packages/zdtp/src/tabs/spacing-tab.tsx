@@ -23,7 +23,9 @@ export interface SpacingTabProps {
   services: PanelServices;
 }
 
-export default function SpacingTab(props: Reactive<SpacingTabProps, 'tab' | 'persistSpacing' | 'onBulkApply' | 'services'>) {
+export default function SpacingTab(
+  props: Reactive<SpacingTabProps, 'tab' | 'persistSpacing' | 'onBulkApply' | 'services'>,
+) {
   const { tab, persistSpacing, onBulkApply, services } = props;
   const state = computed(() => read(props.state));
   const getValue = computed(() => {
@@ -34,11 +36,20 @@ export default function SpacingTab(props: Reactive<SpacingTabProps, 'tab' | 'per
     persistSpacing((prev) => ({ ...prev, [address.itemId]: next }));
   };
   const deleteValue = (address: TokenAddress) => {
-    persistSpacing((prev) => { const next = { ...prev }; delete next[address.itemId]; return next; });
+    persistSpacing((prev) => {
+      const next = { ...prev };
+      delete next[address.itemId];
+      return next;
+    });
   };
   const resetAll = () => persistSpacing(() => ({}));
-  const overrides = computed(() => Object.fromEntries(tab.tiers.map((tier) => [tier.id, state.value])));
-  const contributions = [previewGlyphContribution(), changedContribution(computed(() => read(props.changed)))];
+  const overrides = computed(() =>
+    Object.fromEntries(tab.tiers.map((tier) => [tier.id, state.value])),
+  );
+  const contributions = [
+    previewGlyphContribution(),
+    changedContribution(computed(() => read(props.changed))),
+  ];
 
   return (
     <FlatTab
@@ -53,13 +64,13 @@ export default function SpacingTab(props: Reactive<SpacingTabProps, 'tab' | 'per
       sectionTestId={(tier) => `spacing-tier-${tier.id}`}
       onBulkApply={onBulkApply}
       services={services}
-      actions={(
+      actions={
         <div class="tokenpanel-tab-actions">
           <RoleButton class="tokenpanel-action-link" onClick={resetAll}>
             Reset Spacing
           </RoleButton>
         </div>
-      )}
+      }
     />
   );
 }

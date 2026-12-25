@@ -19,17 +19,34 @@ import { FIXTURE_PANEL_CONFIG, flushEffects } from './_test-helpers';
 const MOTION_TAB: TabConfig = {
   id: 'motion',
   label: 'Motion',
-  tiers: [{
-    id: 'dur',
-    label: 'Durations',
-    preview: 'duration',
-    items: [
-      { id: 'fast', cssVar: '--m-fast', label: 'Fast', default: '150ms', type: { kind: 'length', step: 1, unit: 'ms', units: ['ms', 's'] } },
-      { id: 'slow', cssVar: '--m-slow', label: 'Slow', default: '400ms', type: { kind: 'length', step: 1, unit: 'ms' } },
-    ],
-  }],
+  tiers: [
+    {
+      id: 'dur',
+      label: 'Durations',
+      preview: 'duration',
+      items: [
+        {
+          id: 'fast',
+          cssVar: '--m-fast',
+          label: 'Fast',
+          default: '150ms',
+          type: { kind: 'length', step: 1, unit: 'ms', units: ['ms', 's'] },
+        },
+        {
+          id: 'slow',
+          cssVar: '--m-slow',
+          label: 'Slow',
+          default: '400ms',
+          type: { kind: 'length', step: 1, unit: 'ms' },
+        },
+      ],
+    },
+  ],
 };
-const CONFIG: PanelConfig = { ...FIXTURE_PANEL_CONFIG, tabs: [...FIXTURE_PANEL_CONFIG.tabs, MOTION_TAB] };
+const CONFIG: PanelConfig = {
+  ...FIXTURE_PANEL_CONFIG,
+  tabs: [...FIXTURE_PANEL_CONFIG.tabs, MOTION_TAB],
+};
 
 let container: HTMLDivElement;
 let hostStyle: HTMLStyleElement;
@@ -43,9 +60,16 @@ async function openMotionTab(savedDurations: Record<string, string> = {}): Promi
   localStorage.setItem(getOpenKey(CONFIG), '1');
   localStorage.setItem(getPositionKey(CONFIG), JSON.stringify({ top: 20, left: 20 }));
   localStorage.setItem(getSizeKey(CONFIG), JSON.stringify({ width: 760, height: 560 }));
-  localStorage.setItem(getStorageKeyV4(CONFIG), JSON.stringify({
-    color: {}, spacing: {}, typography: {}, size: {}, tabs: { motion: { dur: savedDurations } },
-  }));
+  localStorage.setItem(
+    getStorageKeyV4(CONFIG),
+    JSON.stringify({
+      color: {},
+      spacing: {},
+      typography: {},
+      size: {},
+      tabs: { motion: { dur: savedDurations } },
+    }),
+  );
   document.body.appendChild(container);
   act(() => {
     renderZr(() => <DesignTokenTweakPanel instanceConfig={CONFIG} />, container);
@@ -57,7 +81,8 @@ async function openMotionTab(savedDurations: Record<string, string> = {}): Promi
   await flushEffects();
 }
 
-const row = (itemId: string) => container.querySelector<HTMLElement>(`[data-testid="tier-item-${itemId}"]`)!;
+const row = (itemId: string) =>
+  container.querySelector<HTMLElement>(`[data-testid="tier-item-${itemId}"]`)!;
 
 beforeEach(() => {
   localStorage.clear();
@@ -84,21 +109,64 @@ describe('used on page', () => {
       '<div class="u" id="u">x</div>',
     );
     const kind = tierKindToProbeKind({ kind: 'length', step: 10, unit: 'ms' });
-    const viaManifest = findElementsUsingToken('--dur', { ...(kind ? { kind } : {}), mode: 'differential' }).elements.map((e) => e.id);
-    const viaTime = findElementsUsingToken('--dur', { kind: 'time', mode: 'differential' }).elements.map((e) => e.id);
-    expect({ kind, viaManifest, viaTime }).toEqual({ kind: 'time', viaManifest: ['u'], viaTime: ['u'] });
+    const viaManifest = findElementsUsingToken('--dur', {
+      ...(kind ? { kind } : {}),
+      mode: 'differential',
+    }).elements.map((e) => e.id);
+    const viaTime = findElementsUsingToken('--dur', {
+      kind: 'time',
+      mode: 'differential',
+    }).elements.map((e) => e.id);
+    expect({ kind, viaManifest, viaTime }).toEqual({
+      kind: 'time',
+      viaManifest: ['u'],
+      viaTime: ['u'],
+    });
   });
 
   it.each<[string, TierValueKind, string, string]>([
-    ['a number token in seconds', { kind: 'number', step: 0.1, unit: 's' }, '0.2s', 'animation: spin var(--t) linear'],
-    ['a number token with a length unit', { kind: 'number', step: 1, unit: 'px' }, '12px', 'padding: var(--t)'],
-    ['a number token with a container unit', { kind: 'number', step: 1, unit: 'cqi' }, '12cqi', 'width: var(--t)'],
-    ['a unitless number token', { kind: 'number', step: 0.1, unit: '' }, '0.5', 'opacity: var(--t)'],
-    ['a number token in percent', { kind: 'number', step: 1, unit: '%' }, '50%', 'opacity: var(--t)'],
-    ['a length token without a unit', { kind: 'length', step: 1, unit: '' }, '0', 'margin-top: var(--t)'],
+    [
+      'a number token in seconds',
+      { kind: 'number', step: 0.1, unit: 's' },
+      '0.2s',
+      'animation: spin var(--t) linear',
+    ],
+    [
+      'a number token with a length unit',
+      { kind: 'number', step: 1, unit: 'px' },
+      '12px',
+      'padding: var(--t)',
+    ],
+    [
+      'a number token with a container unit',
+      { kind: 'number', step: 1, unit: 'cqi' },
+      '12cqi',
+      'width: var(--t)',
+    ],
+    [
+      'a unitless number token',
+      { kind: 'number', step: 0.1, unit: '' },
+      '0.5',
+      'opacity: var(--t)',
+    ],
+    [
+      'a number token in percent',
+      { kind: 'number', step: 1, unit: '%' },
+      '50%',
+      'opacity: var(--t)',
+    ],
+    [
+      'a length token without a unit',
+      { kind: 'length', step: 1, unit: '' },
+      '0',
+      'margin-top: var(--t)',
+    ],
   ])('finds the element that uses %s', (_name, type, value, declaration) => {
     installHost(`:root { --t: ${value}; } .u { ${declaration}; }`, '<div class="u" id="u">x</div>');
-    const { elements } = findElementsUsingToken('--t', { kind: tierKindToProbeKind(type), mode: 'differential' });
+    const { elements } = findElementsUsingToken('--t', {
+      kind: tierKindToProbeKind(type),
+      mode: 'differential',
+    });
     expect(elements.map((e) => e.id)).toEqual(['u']);
   });
 
@@ -110,7 +178,9 @@ describe('used on page', () => {
     await openMotionTab();
     row('fast').querySelector<HTMLElement>('.tokenpanel-chain-button')!.click();
     await flushEffects();
-    expect(document.querySelector('.tokenpanel-chain-used-row .tokenpanel-chain-row-value')?.textContent).toBe('2 elements');
+    expect(
+      document.querySelector('.tokenpanel-chain-used-row .tokenpanel-chain-row-value')?.textContent,
+    ).toBe('2 elements');
   });
 });
 
@@ -122,8 +192,13 @@ describe('Inspect tab', () => {
     );
     const index = buildTokenIndex(CONFIG);
     const matches = ['.t', '.a'].flatMap((selector) =>
-      findTokensForElement(document.querySelector(selector)!, index).own.flatMap((group) => group.matches));
-    expect(matches.map(({ property, cssVar, confirmed }) => ({ property, cssVar, confirmed }))).toEqual([
+      findTokensForElement(document.querySelector(selector)!, index).own.flatMap(
+        (group) => group.matches,
+      ),
+    );
+    expect(
+      matches.map(({ property, cssVar, confirmed }) => ({ property, cssVar, confirmed })),
+    ).toEqual([
       { property: 'transition', cssVar: '--m-fast', confirmed: true },
       { property: 'animation', cssVar: '--m-fast', confirmed: true },
     ]);
@@ -132,7 +207,8 @@ describe('Inspect tab', () => {
 
 describe('duration preview', () => {
   const previewDuration = (itemId: string) =>
-    row(itemId).querySelector<HTMLElement>('.tokenpanel-preview-glyph-dot')?.style.transitionDuration;
+    row(itemId).querySelector<HTMLElement>('.tokenpanel-preview-glyph-dot')?.style
+      .transitionDuration;
 
   it('uses the unit of the stored value', async () => {
     await openMotionTab({ fast: '0.3s' });

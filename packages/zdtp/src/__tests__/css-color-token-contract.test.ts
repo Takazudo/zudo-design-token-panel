@@ -117,9 +117,7 @@ describe('Invariant M4 — palette-edit-view.css swatch borders use token-relati
     const stripped = stripCssComments(paletteEditView);
     // Find every `border[^;]*` property value and check for white-rgba
     const borderProps = stripped.match(/border[^;]*;/g) ?? [];
-    const offending = borderProps.filter((b) =>
-      /rgba\(\s*255\s*,\s*255\s*,\s*255\s*,/.test(b),
-    );
+    const offending = borderProps.filter((b) => /rgba\(\s*255\s*,\s*255\s*,\s*255\s*,/.test(b));
     expect(offending).toHaveLength(0);
   });
 });

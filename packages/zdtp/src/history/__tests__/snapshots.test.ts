@@ -110,7 +110,11 @@ describe('history snapshots', () => {
     it.each([
       ['both schemes', { color: 'main', secondary: 'accent' }, ['#saved', '#saved-accent']],
       ['the primary scheme only', { color: 'main', secondary: 'x' }, ['#saved', '#current-accent']],
-      ['the secondary scheme only', { color: 'x', secondary: 'accent' }, ['#current', '#saved-accent']],
+      [
+        'the secondary scheme only',
+        { color: 'x', secondary: 'accent' },
+        ['#current', '#saved-accent'],
+      ],
       ['no scheme', { color: 'x', secondary: 'x' }, ['#current', '#current-accent']],
     ])('restores the colors of %s that it shares with the page', (_name, active, expected) => {
       const taken = { ...saved, secondaryIdentity: 'accent' };
@@ -119,7 +123,10 @@ describe('history snapshots', () => {
 
     it('names the scheme that it skipped', () => {
       const taken = { ...saved, secondaryIdentity: 'accent' };
-      const { skippedReason } = restoreSnapshotState(taken, current, { color: 'main', secondary: 'x' });
+      const { skippedReason } = restoreSnapshotState(taken, current, {
+        color: 'main',
+        secondary: 'x',
+      });
       expect(skippedReason).toContain('"accent"; color state was kept from "x"');
     });
 

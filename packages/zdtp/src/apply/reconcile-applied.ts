@@ -6,7 +6,11 @@ import { buildTokenIndex } from '../utils/token-index';
 type DerivedRole = 'bg' | 'fg';
 
 function colorSlice(state: TweakState, tabId: string): ColorTweakState | undefined {
-  return tabId === 'color' ? state.color : tabId === 'color-secondary' ? state.secondary : undefined;
+  return tabId === 'color'
+    ? state.color
+    : tabId === 'color-secondary'
+      ? state.secondary
+      : undefined;
 }
 
 function withColorSlice(state: TweakState, tabId: string, color: ColorTweakState): TweakState {
@@ -52,7 +56,8 @@ export function reconcileApplied(
     if (!current || !original) continue;
     const currentMapping = current.semanticMappings[entry.address.itemId];
     const originalMapping = original.semanticMappings[entry.address.itemId];
-    if ((currentMapping !== 'bg' && currentMapping !== 'fg') || originalMapping !== currentMapping) continue;
+    if ((currentMapping !== 'bg' && currentMapping !== 'fg') || originalMapping !== currentMapping)
+      continue;
     if (roleIndex(current, currentMapping) === roleIndex(original, currentMapping)) continue;
     const roles = dependencyRoles.get(entry.address.tabId) ?? new Set<DerivedRole>();
     roles.add(currentMapping);
@@ -70,7 +75,12 @@ export function reconcileApplied(
       const resolvedIndex = roleIndex(before, role);
       const semanticMappings: Record<string, SemanticValue> = { ...reconciled.semanticMappings };
       for (const entry of index.entries) {
-        if (entry.source !== 'semantic' || entry.address.tabId !== tabId || written.has(entry.cssVar)) continue;
+        if (
+          entry.source !== 'semantic' ||
+          entry.address.tabId !== tabId ||
+          written.has(entry.cssVar)
+        )
+          continue;
         if (before.semanticMappings[entry.address.itemId] === role) {
           semanticMappings[entry.address.itemId] = resolvedIndex;
         }
@@ -89,7 +99,5 @@ export function reconcileApplied(
 export function writtenCssVarsFromResponse(response: {
   updated?: readonly { changed?: readonly string[] }[];
 }): string[] {
-  return Array.from(
-    new Set((response.updated ?? []).flatMap((file) => file.changed ?? [])),
-  );
+  return Array.from(new Set((response.updated ?? []).flatMap((file) => file.changed ?? [])));
 }

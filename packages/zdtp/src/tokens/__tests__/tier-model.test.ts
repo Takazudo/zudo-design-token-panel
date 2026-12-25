@@ -134,10 +134,7 @@ describe('isCursorKind', () => {
   });
 
   it('returns false for non-cursor kinds', () => {
-    const cases: TierValueKind[] = [
-      { kind: 'text' },
-      { kind: 'color' },
-    ];
+    const cases: TierValueKind[] = [{ kind: 'text' }, { kind: 'color' }];
     for (const v of cases) {
       expect(isCursorKind(v)).toBe(false);
     }
@@ -151,10 +148,7 @@ describe('isContentKind', () => {
   });
 
   it('returns false for non-content kinds', () => {
-    const cases: TierValueKind[] = [
-      { kind: 'text' },
-      { kind: 'color' },
-    ];
+    const cases: TierValueKind[] = [{ kind: 'text' }, { kind: 'color' }];
     for (const v of cases) {
       expect(isContentKind(v)).toBe(false);
     }
@@ -168,10 +162,7 @@ describe('isMaskImageKind', () => {
   });
 
   it('returns false for non-mask-image kinds', () => {
-    const cases: TierValueKind[] = [
-      { kind: 'text' },
-      { kind: 'color' },
-    ];
+    const cases: TierValueKind[] = [{ kind: 'text' }, { kind: 'color' }];
     for (const v of cases) {
       expect(isMaskImageKind(v)).toBe(false);
     }

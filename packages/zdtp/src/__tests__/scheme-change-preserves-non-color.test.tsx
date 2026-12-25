@@ -25,7 +25,11 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
-import { __resetPanelConfigForTests, getPanelConfig, storageKey_visible } from '../config/panel-config';
+import {
+  __resetPanelConfigForTests,
+  getPanelConfig,
+  storageKey_visible,
+} from '../config/panel-config';
 import {
   getActivePrimaryCluster,
   getStorageKeyV3,
@@ -38,7 +42,12 @@ import {
 } from '../state/tweak-state';
 import type { ColorScheme } from '../config/color-schemes';
 import type { TabConfig } from '../tokens/tier-model';
-import { FIXTURE_PANEL_CONFIG, FIXTURE_TABS, installFixturePanelConfig, flushEffects } from './_test-helpers';
+import {
+  FIXTURE_PANEL_CONFIG,
+  FIXTURE_TABS,
+  installFixturePanelConfig,
+  flushEffects,
+} from './_test-helpers';
 
 /** A valid 16-slot color slice for the fixture cluster (paletteSize = 16). */
 const palette16 = Array.from(
@@ -192,7 +201,9 @@ function setTheme(mode: 'light' | 'dark'): void {
 
 /** Build a full runtime TweakState whose primary palette[0] is `p0`. */
 function modeState(p0: string, spacing: Record<string, string> = {}): TweakState {
-  const palette = Array.from({ length: 16 }, (_, i) => (i === 0 ? p0 : `#${i.toString(16).padStart(2, '0').repeat(3)}`));
+  const palette = Array.from({ length: 16 }, (_, i) =>
+    i === 0 ? p0 : `#${i.toString(16).padStart(2, '0').repeat(3)}`,
+  );
   const color: ColorTweakState = {
     palette,
     background: 0,
@@ -230,7 +241,7 @@ describe('per-scheme color persistence — scheme change (#500/#509)', () => {
     return JSON.parse(localStorage.getItem(getStorageKeyV4())!) as PersistedEnvelopeV4;
   }
 
-  it('contract a: an edit while scheme A is active never modifies scheme B\'s stored slice', () => {
+  it("contract a: an edit while scheme A is active never modifies scheme B's stored slice", () => {
     const cfg = getPanelConfig();
 
     // 1. Persist DARK overrides (custom dark palette[0]).

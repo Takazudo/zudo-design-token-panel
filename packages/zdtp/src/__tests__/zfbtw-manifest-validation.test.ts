@@ -13,10 +13,7 @@
 
 import { describe, expect, it } from 'vite-plus/test';
 
-import {
-  emitTierItemCssValue,
-  resolveTierItemValue,
-} from '../apply/tier-resolver';
+import { emitTierItemCssValue, resolveTierItemValue } from '../apply/tier-resolver';
 import type { TabConfig } from '../tokens/tier-model';
 
 // ---------------------------------------------------------------------------

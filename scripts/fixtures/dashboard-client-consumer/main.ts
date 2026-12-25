@@ -3,15 +3,40 @@ import type { TokenDashboardHandle, TokenDashboardProps } from '@takazudo/zdtp/d
 
 const host = document.querySelector<HTMLElement>('#dashboard-host')!;
 const props: TokenDashboardProps = {
-  tabs: [{ id: 'colors', label: 'Colors', tiers: [{
-    id: 'palette', label: 'Palette', items: [{
-      id: 'blue', label: 'Blue token', cssVar: '--blue', default: '#2563eb', type: { kind: 'color' },
-    }],
-  }, {
-    id: 'sizes', label: 'Sizes', items: [{
-      id: 'gap', label: 'Gap token', cssVar: '--gap', default: '16px', type: { kind: 'length', step: 1, unit: 'px' },
-    }],
-  }] }],
+  tabs: [
+    {
+      id: 'colors',
+      label: 'Colors',
+      tiers: [
+        {
+          id: 'palette',
+          label: 'Palette',
+          items: [
+            {
+              id: 'blue',
+              label: 'Blue token',
+              cssVar: '--blue',
+              default: '#2563eb',
+              type: { kind: 'color' },
+            },
+          ],
+        },
+        {
+          id: 'sizes',
+          label: 'Sizes',
+          items: [
+            {
+              id: 'gap',
+              label: 'Gap token',
+              cssVar: '--gap',
+              default: '16px',
+              type: { kind: 'length', step: 1, unit: 'px' },
+            },
+          ],
+        },
+      ],
+    },
+  ],
 };
 let handle: TokenDashboardHandle | undefined;
 
@@ -43,6 +68,9 @@ Object.assign(window, {
   dashboardDemo: {
     mount,
     abandonImport,
-    dispose: () => { handle?.dispose(); handle = undefined; },
+    dispose: () => {
+      handle?.dispose();
+      handle = undefined;
+    },
   },
 });

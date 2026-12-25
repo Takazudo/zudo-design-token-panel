@@ -248,21 +248,26 @@ function TierRefSelector(props: TierRefSelectorProps) {
   // to some other option, which would misrepresent a broken reference.
   const selectedOption = computed(() => {
     const current = value.value;
-    return isLiteralValue(current) ? undefined : allOptions.find((o) => refsEqual(o.ref, current.ref));
+    return isLiteralValue(current)
+      ? undefined
+      : allOptions.find((o) => refsEqual(o.ref, current.ref));
   });
   const unresolvedRef = computed<TierRefTarget | null>(() => {
     const current = value.value;
     return !isLiteralValue(current) && !selectedOption.value ? current.ref : null;
   });
-  const selectedKey = computed(() => isLiteralValue(value.value)
-    ? LITERAL_OPTION_VALUE
-    : (selectedOption.value?.key ?? UNRESOLVED_OPTION_VALUE));
+  const selectedKey = computed(() =>
+    isLiteralValue(value.value)
+      ? LITERAL_OPTION_VALUE
+      : (selectedOption.value?.key ?? UNRESOLVED_OPTION_VALUE),
+  );
 
-  const literalSeed = (current: TierRefSelectorValue): string => isLiteralValue(current)
-    ? typeof current.literal === 'string'
-      ? current.literal
-      : resolvePerModeLiteral({ literal: current.literal }, defaultMode)
-    : '';
+  const literalSeed = (current: TierRefSelectorValue): string =>
+    isLiteralValue(current)
+      ? typeof current.literal === 'string'
+        ? current.literal
+        : resolvePerModeLiteral({ literal: current.literal }, defaultMode)
+      : '';
 
   const resolvedPreview = computed(() => {
     const current = value.value;
@@ -317,7 +322,9 @@ function TierRefSelector(props: TierRefSelectorProps) {
 
   const perModeLiteral = computed(() => {
     const current = value.value;
-    return isLiteralValue(current) && typeof current.literal === 'object' && current.literal !== null
+    return isLiteralValue(current) &&
+      typeof current.literal === 'object' &&
+      current.literal !== null
       ? current.literal
       : null;
   });
@@ -349,9 +356,11 @@ function TierRefSelector(props: TierRefSelectorProps) {
 
   return (
     <div
-      class={isGrouped
-        ? 'tokenpanel-tier-ref-selector tokenpanel-tier-ref-selector--grouped'
-        : 'tokenpanel-tier-ref-selector'}
+      class={
+        isGrouped
+          ? 'tokenpanel-tier-ref-selector tokenpanel-tier-ref-selector--grouped'
+          : 'tokenpanel-tier-ref-selector'
+      }
     >
       {isGrouped && (
         <div
@@ -387,9 +396,7 @@ function TierRefSelector(props: TierRefSelectorProps) {
                   ]}
               {isGrouped
                 ? groups.map((group) => (
-                    <optgroup label={group.label}>
-                      {group.options.map(renderOption)}
-                    </optgroup>
+                    <optgroup label={group.label}>{group.options.map(renderOption)}</optgroup>
                   ))
                 : allOptions.map(renderOption)}
               <option value={LITERAL_OPTION_VALUE}>Literal…</option>

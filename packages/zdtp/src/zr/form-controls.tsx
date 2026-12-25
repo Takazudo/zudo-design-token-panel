@@ -99,7 +99,8 @@ export function TextInput(props: TextInputProps) {
   const input: { current: HTMLInputElement | null } = { current: null };
   const scope = getScope();
   scope.onActivate(() => {
-    for (const [name, value] of Object.entries(props.rawAttrs ?? {})) input.current?.setAttribute(name, value);
+    for (const [name, value] of Object.entries(props.rawAttrs ?? {}))
+      input.current?.setAttribute(name, value);
   });
   scope.effect(() => {
     const value = read(props.value);
@@ -114,9 +115,13 @@ export function TextInput(props: TextInputProps) {
       disabled={props.disabled ?? false}
       {...(props.attrs as Record<string, string>)}
       {...(props.onInput ? { 'on:input': (event: Event) => props.onInput!(valueOf(event)) } : {})}
-      {...(props.onChange ? { 'on:change': (event: Event) => props.onChange!(valueOf(event)) } : {})}
+      {...(props.onChange
+        ? { 'on:change': (event: Event) => props.onChange!(valueOf(event)) }
+        : {})}
       {...(props.onBlur ? { 'on:blur': () => props.onBlur!() } : {})}
-      {...(props.onKeyDown ? { 'on:keydown': (event: KeyboardEvent) => props.onKeyDown!(event) } : {})}
+      {...(props.onKeyDown
+        ? { 'on:keydown': (event: KeyboardEvent) => props.onKeyDown!(event) }
+        : {})}
     />
   );
 }

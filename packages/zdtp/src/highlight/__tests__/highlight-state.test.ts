@@ -12,10 +12,7 @@ import {
   saveHighlightState,
   type HighlightState,
 } from '../highlight-state';
-import {
-  __resetPanelConfigForTests,
-  getPanelConfig,
-} from '../../config/panel-config';
+import { __resetPanelConfigForTests, getPanelConfig } from '../../config/panel-config';
 import { installFixturePanelConfig } from '../../__tests__/_test-helpers';
 
 // ---------------------------------------------------------------------------
@@ -370,9 +367,7 @@ describe('loadHighlightState — default (empty storage)', () => {
 describe('saveHighlightState / loadHighlightState — round-trip', () => {
   it('round-trips slots, outlineWidth, and active correctly', () => {
     const original: HighlightState = {
-      slots: DEFAULT_HIGHLIGHT_SLOTS.map((s, i) =>
-        i === 0 ? { color: '#112233' } : { ...s },
-      ),
+      slots: DEFAULT_HIGHLIGHT_SLOTS.map((s, i) => (i === 0 ? { color: '#112233' } : { ...s })),
       outlineWidth: 4,
       active: { '--token-a': 0, '--token-b': 5 },
     };
@@ -463,7 +458,11 @@ describe('loadHighlightState — corrupt storage degrades gracefully', () => {
   it('returns empty active when sessionStorage contains invalid JSON', () => {
     const prefix = getPanelConfig().storagePrefix;
     // Put valid slots so we can verify active independently
-    saveHighlightState({ slots: DEFAULT_HIGHLIGHT_SLOTS.map((s) => ({ ...s })), outlineWidth: 2, active: {} });
+    saveHighlightState({
+      slots: DEFAULT_HIGHLIGHT_SLOTS.map((s) => ({ ...s })),
+      outlineWidth: 2,
+      active: {},
+    });
     sessionStorage.setItem(`${prefix}-highlight-active`, 'not-json{{{');
     const state = loadHighlightState();
     expect(state.active).toEqual({});

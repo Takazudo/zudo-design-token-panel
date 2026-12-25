@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { comparePrecedence, decidePrune, unfinishedReleaseRuns } from './prune-stale-next-dist-tag.mjs';
+import {
+  comparePrecedence,
+  decidePrune,
+  unfinishedReleaseRuns,
+} from './prune-stale-next-dist-tag.mjs';
 
 test('comparePrecedence follows semver §11', () => {
   assert.ok(comparePrecedence('0.9.4', '0.9.5') < 0);

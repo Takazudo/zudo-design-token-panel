@@ -150,25 +150,19 @@ function fireKey(el: Element, key: string, shift = false) {
 
 function firePointerDown(el: Element, clientX = 0) {
   act(() => {
-    el.dispatchEvent(
-      new PointerEvent('pointerdown', { bubbles: true, clientX, pointerId: 1 }),
-    );
+    el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX, pointerId: 1 }));
   });
 }
 
 function firePointerMove(el: Element, clientX = 0) {
   act(() => {
-    el.dispatchEvent(
-      new PointerEvent('pointermove', { bubbles: true, clientX, pointerId: 1 }),
-    );
+    el.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX, pointerId: 1 }));
   });
 }
 
 function firePointerUp(el: Element) {
   act(() => {
-    el.dispatchEvent(
-      new PointerEvent('pointerup', { bubbles: true, pointerId: 1 }),
-    );
+    el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 }));
   });
 }
 
@@ -513,14 +507,14 @@ describe('CustomSlider — aria-valuetext', () => {
   });
 });
 
-
 it('disabled blocks pointer and keyboard edits and drag callbacks', () => {
   const callbacks = renderSlider(INTEGER_CONFIG, 50, { disabled: true });
   const slider = getSliderHost();
   expect(slider.getAttribute('aria-disabled')).toBe('true');
   expect(slider.tabIndex).toBe(-1);
   vi.spyOn(slider, 'getBoundingClientRect').mockReturnValue({ left: 0, width: 100 } as DOMRect);
-  for (const key of ['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'Home', 'End']) fireKey(slider, key);
+  for (const key of ['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'Home', 'End'])
+    fireKey(slider, key);
   act(() => {
     for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) {
       slider.dispatchEvent(new PointerEvent(type, { clientX: 80, pointerId: 1, bubbles: true }));
@@ -531,20 +525,23 @@ it('disabled blocks pointer and keyboard edits and drag callbacks', () => {
   expect(callbacks.onDragEnd).not.toHaveBeenCalled();
 });
 
-
 it('ends an active drag when disabled and does not resume it on re-enable', async () => {
   const onChange = vi.fn();
   const onDragEnd = vi.fn();
   renderSlider(INTEGER_CONFIG, 50, { onChange, onDragEnd });
   const slider = getSliderHost();
   vi.spyOn(slider, 'getBoundingClientRect').mockReturnValue({ left: 0, width: 100 } as DOMRect);
-  act(() => { slider.dispatchEvent(new PointerEvent('pointerdown', { clientX: 50, pointerId: 1 })); });
+  act(() => {
+    slider.dispatchEvent(new PointerEvent('pointerdown', { clientX: 50, pointerId: 1 }));
+  });
   onChange.mockClear();
   renderSlider(INTEGER_CONFIG, 50, { disabled: true, onChange, onDragEnd });
   await settle();
   expect(onDragEnd).toHaveBeenCalledOnce();
   renderSlider(INTEGER_CONFIG, 50, { onChange, onDragEnd });
   await settle();
-  act(() => { slider.dispatchEvent(new PointerEvent('pointermove', { clientX: 80, pointerId: 1 })); });
+  act(() => {
+    slider.dispatchEvent(new PointerEvent('pointermove', { clientX: 80, pointerId: 1 }));
+  });
   expect(onChange).not.toHaveBeenCalled();
 });

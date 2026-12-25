@@ -161,14 +161,16 @@ export function cssEscapeIdent(value: string): string {
 function stableClasses(el: Element): string[] {
   const raw = (el.getAttribute('class') ?? '').trim();
   if (!raw) return [];
-  return raw
-    .split(/\s+/)
-    .filter((c) => c.length > 0)
-    // Drop machine-generated class fragments that make selectors/breadcrumbs
-    // noisy: CSS-module (`Button__root`), styled-components (`sc-xxxx`), emotion
-    // (`css-1a2b3c`), and bare hashes (6+ chars mixing letters and digits).
-    .filter((c) => !/__|^sc-|^css-[a-z0-9]{4,}/i.test(c))
-    .filter((c) => !(/[a-z][0-9]|[0-9][a-z]/i.test(c) && c.length >= 6));
+  return (
+    raw
+      .split(/\s+/)
+      .filter((c) => c.length > 0)
+      // Drop machine-generated class fragments that make selectors/breadcrumbs
+      // noisy: CSS-module (`Button__root`), styled-components (`sc-xxxx`), emotion
+      // (`css-1a2b3c`), and bare hashes (6+ chars mixing letters and digits).
+      .filter((c) => !/__|^sc-|^css-[a-z0-9]{4,}/i.test(c))
+      .filter((c) => !(/[a-z][0-9]|[0-9][a-z]/i.test(c) && c.length >= 6))
+  );
 }
 
 // ---------------------------------------------------------------------------

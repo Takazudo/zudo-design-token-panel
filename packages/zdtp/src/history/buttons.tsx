@@ -68,7 +68,13 @@ export function HistoryUndoButton({ canUndo, onUndo }: HistoryButtonProps) {
   );
 }
 
-function HistoryRedoButton({ canRedo, onRedo }: { canRedo: MaybeSignal<boolean>; onRedo: () => void }) {
+function HistoryRedoButton({
+  canRedo,
+  onRedo,
+}: {
+  canRedo: MaybeSignal<boolean>;
+  onRedo: () => void;
+}) {
   return (
     <RoleButton
       class={computed(() => `tokenpanel-history-button${read(canRedo) ? '' : ' is-disabled'}`)}
@@ -109,12 +115,20 @@ export function historyRegionItem({
       };
       return (
         <div class="tokenpanel-history-controls" role="group" aria-label="History controls">
-          <HistoryUndoButton canUndo={computed(() => history.value.canUndo)} onUndo={afterCompact(onUndo)} />
-          <HistoryRedoButton canRedo={computed(() => history.value.canRedo)} onRedo={afterCompact(onRedo)} />
+          <HistoryUndoButton
+            canUndo={computed(() => history.value.canUndo)}
+            onUndo={afterCompact(onUndo)}
+          />
+          <HistoryRedoButton
+            canRedo={computed(() => history.value.canRedo)}
+            onRedo={afterCompact(onRedo)}
+          />
           <span class="tokenpanel-history-count" aria-label="History position">
-            {computed(() => (history.value.entries.length > 0
-              ? `${history.value.cursor}/${history.value.entries.length}`
-              : '0/0'))}
+            {computed(() =>
+              history.value.entries.length > 0
+                ? `${history.value.cursor}/${history.value.entries.length}`
+                : '0/0',
+            )}
           </span>
           <RoleButton
             class={computed(() => `tokenpanel-history-toggle${railOpen.value ? ' is-active' : ''}`)}
@@ -133,10 +147,13 @@ export function historyRegionItem({
 
 function isEditableTarget(event: KeyboardEvent): boolean {
   const target = event.target;
-  return target instanceof Element && Boolean(
-    target.closest(
-      'input, textarea, select, [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"]',
-    ),
+  return (
+    target instanceof Element &&
+    Boolean(
+      target.closest(
+        'input, textarea, select, [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"]',
+      ),
+    )
   );
 }
 
@@ -160,10 +177,7 @@ export function useHistoryShortcuts({
     shortcuts,
     {
       key: ['z', 'Z'],
-      when: (event) =>
-        !event.altKey &&
-        !event.shiftKey &&
-        (event.metaKey || event.ctrlKey),
+      when: (event) => !event.altKey && !event.shiftKey && (event.metaKey || event.ctrlKey),
     },
     (event) => {
       event.preventDefault();
@@ -175,10 +189,7 @@ export function useHistoryShortcuts({
     shortcuts,
     {
       key: ['z', 'Z'],
-      when: (event) =>
-        !event.altKey &&
-        event.shiftKey &&
-        (event.metaKey || event.ctrlKey),
+      when: (event) => !event.altKey && event.shiftKey && (event.metaKey || event.ctrlKey),
     },
     (event) => {
       event.preventDefault();
@@ -190,11 +201,7 @@ export function useHistoryShortcuts({
     shortcuts,
     {
       key: ['y', 'Y'],
-      when: (event) =>
-        !event.altKey &&
-        !event.metaKey &&
-        !event.shiftKey &&
-        event.ctrlKey,
+      when: (event) => !event.altKey && !event.metaKey && !event.shiftKey && event.ctrlKey,
     },
     (event) => {
       event.preventDefault();

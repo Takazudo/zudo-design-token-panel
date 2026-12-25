@@ -106,11 +106,7 @@ export const SEMANTIC_CSS_NAMES: Record<string, string> = {
  * - `string`     → used as-is (treated as a literal CSS color)
  * - `undefined`  → `fallback`
  */
-function resolveColor(
-  value: ColorRef | undefined,
-  palette: string[],
-  fallback: string,
-): string {
+function resolveColor(value: ColorRef | undefined, palette: string[], fallback: string): string {
   if (value === undefined) return fallback;
   if (typeof value === 'number') return palette[value] ?? fallback;
   return value;

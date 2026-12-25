@@ -162,7 +162,9 @@ describe('Astro persisted spawn identity (#596)', () => {
     expect(shellPosition(cfgB)).toEqual(expected);
     for (let cycle = 1; cycle <= 3; cycle += 1) {
       await navigate();
-      expect(shellPosition(cfgB), `stored position wins after navigation ${cycle}`).toEqual(expected);
+      expect(shellPosition(cfgB), `stored position wins after navigation ${cycle}`).toEqual(
+        expected,
+      );
     }
   });
 

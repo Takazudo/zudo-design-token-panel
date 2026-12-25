@@ -23,37 +23,43 @@ const FONT_TAB: TabConfig = {
     {
       id: 'family',
       label: 'Family',
-      items: [{
-        id: 'body',
-        cssVar: '--on-page-font-family',
-        label: 'Body',
-        default: 'inherit',
-        type: { kind: 'text' },
-      }],
+      items: [
+        {
+          id: 'body',
+          cssVar: '--on-page-font-family',
+          label: 'Body',
+          default: 'inherit',
+          type: { kind: 'text' },
+        },
+      ],
     },
     {
       id: 'size',
       label: 'Scale',
       preview: 'size',
-      items: [{
-        id: 'body-md',
-        cssVar: '--on-page-font-size',
-        label: 'Body',
-        default: '18px',
-        type: { kind: 'length', step: 1, unit: 'px' },
-      }],
+      items: [
+        {
+          id: 'body-md',
+          cssVar: '--on-page-font-size',
+          label: 'Body',
+          default: '18px',
+          type: { kind: 'length', step: 1, unit: 'px' },
+        },
+      ],
     },
     {
       id: 'leading',
       label: 'Leading',
       preview: 'line-height',
-      items: [{
-        id: 'body-normal',
-        cssVar: '--on-page-line-height',
-        label: 'Body',
-        default: '1.5',
-        type: { kind: 'number', step: 0.1 },
-      }],
+      items: [
+        {
+          id: 'body-normal',
+          cssVar: '--on-page-line-height',
+          label: 'Body',
+          default: '1.5',
+          type: { kind: 'number', step: 0.1 },
+        },
+      ],
     },
   ],
 };
@@ -120,7 +126,9 @@ describe('Render on page specimen', () => {
 
     const compactRow = document.querySelector('.tokenpanel-row--specimen-compact');
     expect(compactRow).not.toBeNull();
-    expect(getComputedStyle(compactRow!.querySelector('.tokenpanel-specimen-size-text')!).display).toBe('none');
+    expect(
+      getComputedStyle(compactRow!.querySelector('.tokenpanel-specimen-size-text')!).display,
+    ).toBe('none');
 
     const probeStyle = document.createElement('style');
     probeStyle.textContent = '.on-page-probe { color: var(--on-page-probe); }';
@@ -157,7 +165,9 @@ describe('Render on page specimen', () => {
 
     handle.open();
     await flushEffects();
-    const reopenedCheckbox = document.querySelector<HTMLInputElement>('[aria-label="Render on page"]')!;
+    const reopenedCheckbox = document.querySelector<HTMLInputElement>(
+      '[aria-label="Render on page"]',
+    )!;
     expect(localStorage.getItem(getDockKey(CFG))).toBe('bottom');
 
     await act(() => reopenedCheckbox.click());

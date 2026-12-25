@@ -3,7 +3,7 @@ set -euo pipefail
 
 # Before-push comprehensive check script for zudo-design-token-panel.
 # Runs a local subset of the checks in .github/workflows/ci.yml (install,
-# markdown format, build, demo deploy builds, test, typecheck, lint) so common
+# formatting, build, demo deploy builds, test, typecheck, lint) so common
 # failures are caught before pushing. VRT, E2E and consumer-smoke checks run in CI only.
 
 START_TIME=$(date +%s)
@@ -45,12 +45,12 @@ else
   fail "Install dependencies"
 fi
 
-# ── Step 2: Markdown format ─────────────────────
-step "Step 2/8: Markdown format (pnpm format:md:check)"
-if (cd "$ROOT_DIR" && pnpm format:md:check); then
-  pass "Markdown format passed"
+# ── Step 2: Formatting ──────────────────────────
+step "Step 2/8: Formatting (pnpm format:md:check, pnpm format:code:check)"
+if (cd "$ROOT_DIR" && pnpm format:md:check && pnpm format:code:check); then
+  pass "Formatting passed"
 else
-  fail "Markdown format"
+  fail "Formatting"
 fi
 
 # ── Step 3: Build ───────────────────────────────

@@ -57,18 +57,18 @@ jobs:
         id: consumer-node
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
-          node-version: "${{ steps.resolve.outputs.node-range }}"
+          node-version: '${{ steps.resolve.outputs.node-range }}'
 
       - name: Record the consumer Node runtime
         id: consumer-runtime
         shell: bash
         env:
-          NODE_RANGE: "${{ steps.resolve.outputs.node-range }}"
-          ZUDO_DOC_VERSION: "${{ steps.resolve.outputs.zudo-doc-version }}"
-          ZUDO_DOC_RANGE: "${{ steps.resolve.outputs.zudo-doc-range }}"
-          HISTORY_VERSION: "${{ steps.resolve.outputs.history-version }}"
-          HISTORY_SOURCE: "${{ steps.resolve.outputs.history-source }}"
-          HISTORY_RANGE: "${{ steps.resolve.outputs.history-range }}"
+          NODE_RANGE: '${{ steps.resolve.outputs.node-range }}'
+          ZUDO_DOC_VERSION: '${{ steps.resolve.outputs.zudo-doc-version }}'
+          ZUDO_DOC_RANGE: '${{ steps.resolve.outputs.zudo-doc-range }}'
+          HISTORY_VERSION: '${{ steps.resolve.outputs.history-version }}'
+          HISTORY_SOURCE: '${{ steps.resolve.outputs.history-source }}'
+          HISTORY_RANGE: '${{ steps.resolve.outputs.history-range }}'
         run: |
           set -euo pipefail
           echo "version=$(node -v)" >> "$GITHUB_OUTPUT"
@@ -92,9 +92,9 @@ jobs:
         id: consumer-install
         shell: bash
         env:
-          ZUDO_DOC_VERSION: "${{ steps.resolve.outputs.zudo-doc-version }}"
-          HISTORY_VERSION: "${{ steps.resolve.outputs.history-version }}"
-          HISTORY_SOURCE: "${{ steps.resolve.outputs.history-source }}"
+          ZUDO_DOC_VERSION: '${{ steps.resolve.outputs.zudo-doc-version }}'
+          HISTORY_VERSION: '${{ steps.resolve.outputs.history-version }}'
+          HISTORY_SOURCE: '${{ steps.resolve.outputs.history-source }}'
         run: |
           set -euo pipefail
           consumer="$RUNNER_TEMP/zudo-doc-manifest-consumer"
@@ -127,8 +127,8 @@ jobs:
         id: extract
         shell: bash
         env:
-          CONSUMER_DIR: "${{ steps.consumer-install.outputs.dir }}"
-          ZUDO_DOC_VERSION: "${{ steps.resolve.outputs.zudo-doc-version }}"
+          CONSUMER_DIR: '${{ steps.consumer-install.outputs.dir }}'
+          ZUDO_DOC_VERSION: '${{ steps.resolve.outputs.zudo-doc-version }}'
         run: |
           set -euo pipefail
           manifest="demos/zudowind/config/zudo-doc-manifest.generated.ts"
@@ -144,7 +144,7 @@ jobs:
         id: verify-manifest
         shell: bash
         env:
-          ZUDO_DOC_VERSION: "${{ steps.resolve.outputs.zudo-doc-version }}"
+          ZUDO_DOC_VERSION: '${{ steps.resolve.outputs.zudo-doc-version }}'
         run: |
           set -euo pipefail
           node scripts/consumer-manifest-toolchain.mjs verify-manifest \
@@ -160,7 +160,7 @@ jobs:
         id: workspace-runtime
         shell: bash
         env:
-          WORKSPACE_PIN: "${{ steps.pnpm-pin.outputs.workspace-node }}"
+          WORKSPACE_PIN: '${{ steps.pnpm-pin.outputs.workspace-node }}'
         run: |
           set -euo pipefail
           echo "version=$(node -v)" >> "$GITHUB_OUTPUT"
@@ -212,18 +212,18 @@ jobs:
         if: failure()
         env:
           DRIFT_MARKER: '<!-- consumer-drift:zudo-doc-manifest -->'
-          PROBE_STAGE: "${{ steps.failure-stage.outputs.stage }}"
-          PROBE_RUN_URL: "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          PROBE_COMMIT: "${{ github.sha }}"
-          ZUDO_DOC_VERSION: "${{ steps.resolve.outputs.zudo-doc-version }}"
-          ZUDO_DOC_RANGE: "${{ steps.resolve.outputs.zudo-doc-range }}"
-          HISTORY_VERSION: "${{ steps.resolve.outputs.history-version }}"
-          HISTORY_SOURCE: "${{ steps.resolve.outputs.history-source }}"
-          HISTORY_RANGE: "${{ steps.resolve.outputs.history-range }}"
-          NODE_RANGE: "${{ steps.resolve.outputs.node-range }}"
-          CONSUMER_NODE: "${{ steps.consumer-runtime.outputs.version }}"
-          WORKSPACE_PIN: "${{ steps.pnpm-pin.outputs.workspace-node }}"
-          WORKSPACE_NODE: "${{ steps.workspace-runtime.outputs.version }}"
+          PROBE_STAGE: '${{ steps.failure-stage.outputs.stage }}'
+          PROBE_RUN_URL: '${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}'
+          PROBE_COMMIT: '${{ github.sha }}'
+          ZUDO_DOC_VERSION: '${{ steps.resolve.outputs.zudo-doc-version }}'
+          ZUDO_DOC_RANGE: '${{ steps.resolve.outputs.zudo-doc-range }}'
+          HISTORY_VERSION: '${{ steps.resolve.outputs.history-version }}'
+          HISTORY_SOURCE: '${{ steps.resolve.outputs.history-source }}'
+          HISTORY_RANGE: '${{ steps.resolve.outputs.history-range }}'
+          NODE_RANGE: '${{ steps.resolve.outputs.node-range }}'
+          CONSUMER_NODE: '${{ steps.consumer-runtime.outputs.version }}'
+          WORKSPACE_PIN: '${{ steps.pnpm-pin.outputs.workspace-node }}'
+          WORKSPACE_NODE: '${{ steps.workspace-runtime.outputs.version }}'
         run: node scripts/consumer-manifest-toolchain.mjs render-issue > "$RUNNER_TEMP/manifest-drift-body.md"
 
       - name: Open or update the manifest drift issue

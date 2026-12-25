@@ -80,14 +80,18 @@ describe('F17 — box-sizing reset survives hostile content-box host', () => {
     // Real deployment order: host CSS first, panel CSS injected at runtime after.
     // The panel's :where() at specificity 0 beats the host's * at specificity 0
     // when the panel CSS comes LATER in the cascade.
-    injectStyle('html { box-sizing: content-box; } *, *::before, *::after { box-sizing: inherit; }');
+    injectStyle(
+      'html { box-sizing: content-box; } *, *::before, *::after { box-sizing: inherit; }',
+    );
     await injectPanelCss();
     const shell = createElement('tokenpanel-shell');
     expect(getComputedStyle(shell).boxSizing).toBe('border-box');
   });
 
   it('.tokenpanel-shell descendant computes border-box when host uses inherit chain', async () => {
-    injectStyle('html { box-sizing: content-box; } *, *::before, *::after { box-sizing: inherit; }');
+    injectStyle(
+      'html { box-sizing: content-box; } *, *::before, *::after { box-sizing: inherit; }',
+    );
     await injectPanelCss();
     const shell = createElement('tokenpanel-shell');
     const inner = createElement('tokenpanel-body', shell);
@@ -95,7 +99,9 @@ describe('F17 — box-sizing reset survives hostile content-box host', () => {
   });
 
   it('[data-design-token-panel-modal] computes border-box', async () => {
-    injectStyle('html { box-sizing: content-box; } *, *::before, *::after { box-sizing: inherit; }');
+    injectStyle(
+      'html { box-sizing: content-box; } *, *::before, *::after { box-sizing: inherit; }',
+    );
     await injectPanelCss();
     const modal = document.createElement('dialog');
     modal.setAttribute('data-design-token-panel-modal', '');

@@ -3,7 +3,11 @@ import { computed, getScope, type Ref } from '@takazudo/zfb/zudo-react';
 import { Z } from '../styles/z-index-tokens';
 import { buildSummary } from '../element-path/build-element-path';
 import { PANEL_EXCLUSION_SELECTOR } from '../highlight/find-elements';
-import { AltClickPicker, ELEMENT_INSPECT_PICKER_FEATURE_ID, type AltClickPickerHandle } from '../picker';
+import {
+  AltClickPicker,
+  ELEMENT_INSPECT_PICKER_FEATURE_ID,
+  type AltClickPickerHandle,
+} from '../picker';
 import { read, type Reactive } from '../zr/live';
 import { Rebuild } from '../zr/rebuild';
 
@@ -57,9 +61,10 @@ function PinnedOverlay({ element, onDetached }: PinnedOverlayProps) {
       const labelEl = label.current;
       if (labelEl) {
         labelEl.style.removeProperty('display');
-        const labelTop = rect.top - labelEl.offsetHeight - 2 < 0
-          ? rect.top + 2
-          : rect.top - labelEl.offsetHeight - 2;
+        const labelTop =
+          rect.top - labelEl.offsetHeight - 2 < 0
+            ? rect.top + 2
+            : rect.top - labelEl.offsetHeight - 2;
         labelEl.style.left = `${Math.max(0, rect.left)}px`;
         labelEl.style.top = `${labelTop}px`;
       }
@@ -120,9 +125,9 @@ function ElementInspectOverlay(props: Reactive<ElementInspectOverlayProps, 'onPi
   const pinned = computed(() => read(props.pinned));
   return (
     <Rebuild value={pinned}>
-      {(element) => (element
-        ? <PinnedOverlay element={element} onDetached={props.onPinnedDetached} />
-        : null)}
+      {(element) =>
+        element ? <PinnedOverlay element={element} onDetached={props.onPinnedDetached} /> : null
+      }
     </Rebuild>
   );
 }
@@ -143,7 +148,9 @@ export type ElementInspectLayerStaticKeys =
   | 'onArmingRevoked';
 
 /** The hover picker plus the pinned marker, rendered in the inspect portal. */
-export function ElementInspectLayer(props: Reactive<ElementInspectLayerProps, ElementInspectLayerStaticKeys>) {
+export function ElementInspectLayer(
+  props: Reactive<ElementInspectLayerProps, ElementInspectLayerStaticKeys>,
+) {
   return [
     <AltClickPicker
       handle={props.pickerHandle}

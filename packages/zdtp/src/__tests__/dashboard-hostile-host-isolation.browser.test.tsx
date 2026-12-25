@@ -35,58 +35,68 @@ const HOSTILE_CSS = `
   :root { color-scheme: dark; }
 `;
 
-const FIXTURE_TABS: readonly TabConfig[] = [{
-  id: 'hostile-fixture',
-  label: 'Hostile fixture',
-  tiers: [
-    {
-      id: 'colors',
-      label: 'Colors',
-      items: [{
-        id: 'surface',
-        label: 'Surface color',
-        cssVar: '--dashboard-hostile-color',
-        default: '#2f6caa',
-        type: { kind: 'color', format: 'hex' },
-      }],
-    },
-    {
-      id: 'lengths',
-      label: 'Lengths',
-      preview: 'bar',
-      items: [{
-        id: 'space',
-        label: 'Content spacing',
-        cssVar: '--dashboard-hostile-length',
-        default: '32px',
-        type: { kind: 'length', step: 1, unit: 'px' },
-      }],
-    },
-    {
-      id: 'text',
-      label: 'Text',
-      items: [{
-        id: 'copy',
-        label: 'Body copy',
-        cssVar: '--dashboard-hostile-text',
-        default: 'Body copy',
-        type: { kind: 'text' },
-      }],
-    },
-    {
-      id: 'font',
-      label: 'Font',
-      preview: 'family',
-      items: [{
-        id: 'body',
-        label: 'Body font',
-        cssVar: '--dashboard-hostile-font',
-        default: 'Arial, sans-serif',
-        type: { kind: 'text' },
-      }],
-    },
-  ],
-}];
+const FIXTURE_TABS: readonly TabConfig[] = [
+  {
+    id: 'hostile-fixture',
+    label: 'Hostile fixture',
+    tiers: [
+      {
+        id: 'colors',
+        label: 'Colors',
+        items: [
+          {
+            id: 'surface',
+            label: 'Surface color',
+            cssVar: '--dashboard-hostile-color',
+            default: '#2f6caa',
+            type: { kind: 'color', format: 'hex' },
+          },
+        ],
+      },
+      {
+        id: 'lengths',
+        label: 'Lengths',
+        preview: 'bar',
+        items: [
+          {
+            id: 'space',
+            label: 'Content spacing',
+            cssVar: '--dashboard-hostile-length',
+            default: '32px',
+            type: { kind: 'length', step: 1, unit: 'px' },
+          },
+        ],
+      },
+      {
+        id: 'text',
+        label: 'Text',
+        items: [
+          {
+            id: 'copy',
+            label: 'Body copy',
+            cssVar: '--dashboard-hostile-text',
+            default: 'Body copy',
+            type: { kind: 'text' },
+          },
+        ],
+      },
+      {
+        id: 'font',
+        label: 'Font',
+        preview: 'family',
+        items: [
+          {
+            id: 'body',
+            label: 'Body font',
+            cssVar: '--dashboard-hostile-font',
+            default: 'Arial, sans-serif',
+            type: { kind: 'text' },
+          },
+        ],
+      },
+    ],
+  },
+];
 
 const PROPERTIES = [
   'font-family',
@@ -150,7 +160,12 @@ function snapshot(root: ParentNode): Snapshot {
   return Object.fromEntries(
     Object.entries(TARGETS).map(([name, selector]) => {
       const style = getComputedStyle(required(root, selector));
-      return [name, Object.fromEntries(PROPERTIES.map((property) => [property, style.getPropertyValue(property).trim()]))];
+      return [
+        name,
+        Object.fromEntries(
+          PROPERTIES.map((property) => [property, style.getPropertyValue(property).trim()]),
+        ),
+      ];
     }),
   ) as Snapshot;
 }
@@ -172,28 +187,31 @@ afterEach(() => {
 });
 
 describe('dashboard hostile-host CSS isolation', () => {
-  it.each(['light', 'dark'] as const)('keeps dashboard metrics and surfaces stable in %s chrome', (chrome) => {
-    // Capture a genuinely clean render before adding any hostile selectors.
-    const clean = snapshot(mountDashboard(chrome, false));
+  it.each(['light', 'dark'] as const)(
+    'keeps dashboard metrics and surfaces stable in %s chrome',
+    (chrome) => {
+      // Capture a genuinely clean render before adding any hostile selectors.
+      const clean = snapshot(mountDashboard(chrome, false));
 
-    // Remove the clean document and stylesheet before constructing the second
-    // render, so the two snapshots cannot accidentally share hostile styling.
-    for (const host of mountedHosts) host.remove();
-    for (const style of mountedStyles) style.remove();
-    mountedHosts = [];
-    mountedStyles = [];
+      // Remove the clean document and stylesheet before constructing the second
+      // render, so the two snapshots cannot accidentally share hostile styling.
+      for (const host of mountedHosts) host.remove();
+      for (const style of mountedStyles) style.remove();
+      mountedHosts = [];
+      mountedStyles = [];
 
-    const hostile = snapshot(mountDashboard(chrome, true));
+      const hostile = snapshot(mountDashboard(chrome, true));
 
-    // Guard against a vacuous comparison if the fixture or its CSS stops
-    // rendering the intended surfaces.
-    expect(clean.title['font-size']).toBe('22px');
-    expect(clean.tokenValue['font-size']).toBe('12px');
-    expect(clean.specimen['font-size']).toBe('18px');
-    expect(clean.specimen['font-family']).toContain('Arial');
-    expect(clean.title['box-sizing']).toBe('border-box');
-    expect(clean.specimenSurface['box-sizing']).toBe('border-box');
+      // Guard against a vacuous comparison if the fixture or its CSS stops
+      // rendering the intended surfaces.
+      expect(clean.title['font-size']).toBe('22px');
+      expect(clean.tokenValue['font-size']).toBe('12px');
+      expect(clean.specimen['font-size']).toBe('18px');
+      expect(clean.specimen['font-family']).toContain('Arial');
+      expect(clean.title['box-sizing']).toBe('border-box');
+      expect(clean.specimenSurface['box-sizing']).toBe('border-box');
 
-    expect(hostile).toEqual(clean);
-  });
+      expect(hostile).toEqual(clean);
+    },
+  );
 });

@@ -38,7 +38,7 @@ import { ColorField } from '../color-field';
 import { resolveCssColorInHost } from '../../../utils/resolve-css-color';
 
 vi.mock('../../../utils/resolve-css-color', async (importOriginal) => ({
-  ...await importOriginal<typeof import('../../../utils/resolve-css-color')>(),
+  ...(await importOriginal<typeof import('../../../utils/resolve-css-color')>()),
   resolveCssColorInHost: vi.fn(),
 }));
 
@@ -105,11 +105,17 @@ function mountPicker(props: PickerProps): void {
   renderZr(() => <PickerHost />, container);
 }
 
-function renderPicker(
-  partial: Partial<ColorPickerProps> & { onClose?: () => void } = {},
-): void {
+function renderPicker(partial: Partial<ColorPickerProps> & { onClose?: () => void } = {}): void {
   act(() => {
-    mountPicker({ color: partial.color ?? '#ff0000', onChange: partial.onChange ?? vi.fn(), valueFormat: partial.valueFormat, resolveMode: partial.resolveMode, label: partial.label, defaultMode: partial.defaultMode, onClose: partial.onClose ?? (() => {}) });
+    mountPicker({
+      color: partial.color ?? '#ff0000',
+      onChange: partial.onChange ?? vi.fn(),
+      valueFormat: partial.valueFormat,
+      resolveMode: partial.resolveMode,
+      label: partial.label,
+      defaultMode: partial.defaultMode,
+      onClose: partial.onClose ?? (() => {}),
+    });
   });
 }
 
@@ -129,17 +135,13 @@ function fireKey(el: Element, key: string): void {
 // outside-click close behavior. The el parameter is unused in that case.
 function firePointerDownOutside(): void {
   act(() => {
-    document.body.dispatchEvent(
-      new PointerEvent('pointerdown', { bubbles: true, pointerId: 1 }),
-    );
+    document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1 }));
   });
 }
 
 function firePointerDownInside(el: Element): void {
   act(() => {
-    el.dispatchEvent(
-      new PointerEvent('pointerdown', { bubbles: true, pointerId: 1 }),
-    );
+    el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1 }));
   });
 }
 
@@ -187,9 +189,7 @@ describe('ColorPicker — rendering', () => {
 
   it('renders an accessible close button', () => {
     renderPicker();
-    const btn = getDialog().querySelector<HTMLElement>(
-      '.tokenpanel-color-picker-close-btn',
-    );
+    const btn = getDialog().querySelector<HTMLElement>('.tokenpanel-color-picker-close-btn');
     expect(btn).not.toBeNull();
     expect(btn!.getAttribute('role')).toBe('button');
     expect(btn!.tabIndex).toBe(0);
@@ -203,24 +203,16 @@ describe('ColorPicker — rendering', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it.each(['Enter', ' '])(
-    'calls onClose once when the close button receives %j',
-    (key) => {
-      const onClose = vi.fn();
-      renderPicker({ onClose });
-      fireKey(
-        getDialog().querySelector('.tokenpanel-color-picker-close-btn')!,
-        key,
-      );
-      expect(onClose).toHaveBeenCalledTimes(1);
-    },
-  );
+  it.each(['Enter', ' '])('calls onClose once when the close button receives %j', (key) => {
+    const onClose = vi.fn();
+    renderPicker({ onClose });
+    fireKey(getDialog().querySelector('.tokenpanel-color-picker-close-btn')!, key);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
 
   it('renders the hex input with the initial color', () => {
     renderPicker({ color: '#aabbcc' });
-    const input = container.querySelector<HTMLInputElement>(
-      '.tokenpanel-color-picker-hex-input',
-    );
+    const input = container.querySelector<HTMLInputElement>('.tokenpanel-color-picker-hex-input');
     expect(input).not.toBeNull();
     expect(input!.value).toBe('#aabbcc');
   });
@@ -350,9 +342,7 @@ describe('ColorPicker — mode toggle', () => {
     const dialog = getDialog();
     const hslBtn = dialog.querySelectorAll('[role="group"] [role="button"]')[1] as HTMLElement;
     act(() => {
-      hslBtn.dispatchEvent(
-        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
-      );
+      hslBtn.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     });
     expect(hslBtn.getAttribute('aria-pressed')).toBe('true');
   });
@@ -370,9 +360,7 @@ describe('ColorPicker — shell toggle', () => {
 
   it('switches to expanded mode and shows 72 cells (6×12) on expand click', () => {
     renderPicker();
-    const expandBtn = container.querySelector<HTMLElement>(
-      '.tokenpanel-color-picker-expand-btn',
-    )!;
+    const expandBtn = container.querySelector<HTMLElement>('.tokenpanel-color-picker-expand-btn')!;
     fireClick(expandBtn);
     expect(container.querySelectorAll('[role="gridcell"]').length).toBe(72);
     expect(getDialog().getAttribute('data-mode-shell')).toBe('expanded');
@@ -380,9 +368,7 @@ describe('ColorPicker — shell toggle', () => {
 
   it('shows readout in expanded mode', () => {
     renderPicker();
-    const expandBtn = container.querySelector<HTMLElement>(
-      '.tokenpanel-color-picker-expand-btn',
-    )!;
+    const expandBtn = container.querySelector<HTMLElement>('.tokenpanel-color-picker-expand-btn')!;
     fireClick(expandBtn);
     const readout = container.querySelector('.tokenpanel-color-picker-readout');
     expect(readout).not.toBeNull();
@@ -390,9 +376,7 @@ describe('ColorPicker — shell toggle', () => {
 
   it('collapses back to mini mode on second expand click', () => {
     renderPicker();
-    const expandBtn = container.querySelector<HTMLElement>(
-      '.tokenpanel-color-picker-expand-btn',
-    )!;
+    const expandBtn = container.querySelector<HTMLElement>('.tokenpanel-color-picker-expand-btn')!;
     fireClick(expandBtn);
     fireClick(expandBtn);
     expect(container.querySelectorAll('[role="gridcell"]').length).toBe(36);
@@ -401,9 +385,7 @@ describe('ColorPicker — shell toggle', () => {
 
   it('expand button toggles aria-expanded attribute', () => {
     renderPicker();
-    const expandBtn = container.querySelector<HTMLElement>(
-      '.tokenpanel-color-picker-expand-btn',
-    )!;
+    const expandBtn = container.querySelector<HTMLElement>('.tokenpanel-color-picker-expand-btn')!;
     expect(expandBtn.getAttribute('aria-expanded')).toBe('false');
     fireClick(expandBtn);
     expect(expandBtn.getAttribute('aria-expanded')).toBe('true');
@@ -418,9 +400,7 @@ describe('ColorPicker — hex input', () => {
   it('calls onChange with a valid 6-digit hex on input', () => {
     const onChange = vi.fn();
     renderPicker({ color: '#ff0000', onChange });
-    const input = container.querySelector<HTMLInputElement>(
-      '.tokenpanel-color-picker-hex-input',
-    )!;
+    const input = container.querySelector<HTMLInputElement>('.tokenpanel-color-picker-hex-input')!;
     act(() => {
       // Controlled text inputs listen for the native "input" event.
       Object.defineProperty(input, 'value', {
@@ -436,9 +416,7 @@ describe('ColorPicker — hex input', () => {
   it('calls onChange with a valid 8-digit hex on input', () => {
     const onChange = vi.fn();
     renderPicker({ color: '#ff000080', onChange });
-    const input = container.querySelector<HTMLInputElement>(
-      '.tokenpanel-color-picker-hex-input',
-    )!;
+    const input = container.querySelector<HTMLInputElement>('.tokenpanel-color-picker-hex-input')!;
     act(() => {
       // Controlled text inputs listen for the native "input" event.
       // Set via Object.defineProperty so the getter reports the new value,
@@ -456,9 +434,7 @@ describe('ColorPicker — hex input', () => {
   it('does NOT call onChange for a partial hex string', () => {
     const onChange = vi.fn();
     renderPicker({ onChange });
-    const input = container.querySelector<HTMLInputElement>(
-      '.tokenpanel-color-picker-hex-input',
-    )!;
+    const input = container.querySelector<HTMLInputElement>('.tokenpanel-color-picker-hex-input')!;
     act(() => {
       Object.defineProperty(input, 'value', {
         value: '#ff',
@@ -475,11 +451,9 @@ describe('ColorPicker — hex input', () => {
     renderPicker({ color: '#ff0000' });
     // Re-render with a new color
     act(() => {
-      mountPicker({ color: "#0000ff", onChange: vi.fn() });
+      mountPicker({ color: '#0000ff', onChange: vi.fn() });
     });
-    const input = container.querySelector<HTMLInputElement>(
-      '.tokenpanel-color-picker-hex-input',
-    );
+    const input = container.querySelector<HTMLInputElement>('.tokenpanel-color-picker-hex-input');
     expect(input!.value).toBe('#0000ff');
   });
 });
@@ -531,9 +505,7 @@ describe('ColorPicker — preset grid', () => {
     renderPicker({ onChange });
     const cell = container.querySelector<HTMLElement>('[role="gridcell"]')!;
     act(() => {
-      cell.dispatchEvent(
-        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
-      );
+      cell.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     });
     expect(onChange).toHaveBeenCalledOnce();
   });
@@ -585,11 +557,9 @@ describe('ColorPicker — useSyncedHex', () => {
   it('syncs internal hex when the color prop changes while not dragging', () => {
     renderPicker({ color: '#ff0000' });
     act(() => {
-      mountPicker({ color: "#00ff00", onChange: vi.fn() });
+      mountPicker({ color: '#00ff00', onChange: vi.fn() });
     });
-    const input = container.querySelector<HTMLInputElement>(
-      '.tokenpanel-color-picker-hex-input',
-    );
+    const input = container.querySelector<HTMLInputElement>('.tokenpanel-color-picker-hex-input');
     expect(input!.value).toBe('#00ff00');
   });
 
@@ -601,20 +571,16 @@ describe('ColorPicker — useSyncedHex', () => {
     // isDraggingRef.current = true via CustomSlider's addEventListener handler.
     const sliderTrack = container.querySelector<HTMLElement>('[role="slider"]')!;
     act(() => {
-      sliderTrack.dispatchEvent(
-        new PointerEvent('pointerdown', { bubbles: true, pointerId: 1 }),
-      );
+      sliderTrack.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1 }));
     });
 
     // Re-render with a new external color — the drag gate should suppress sync.
     act(() => {
-      mountPicker({ color: "#00ff00", onChange: vi.fn() });
+      mountPicker({ color: '#00ff00', onChange: vi.fn() });
     });
 
     // Hex input must still show the original value — drag is still in flight.
-    const input = container.querySelector<HTMLInputElement>(
-      '.tokenpanel-color-picker-hex-input',
-    )!;
+    const input = container.querySelector<HTMLInputElement>('.tokenpanel-color-picker-hex-input')!;
     expect(input.value).toBe('#ff0000');
   });
 });
@@ -707,9 +673,7 @@ describe('ColorPicker — hue circular-distance (H1 regression)', () => {
   it('selects H=0° col at row 3 for a color with hue near 0° (h=2°)', () => {
     renderPicker({ color: nearZeroHex });
     // Row 3 = PRESET_L_ROWS[3] = 44. Col 0 = H=0°.
-    const cell = container.querySelector<HTMLElement>(
-      '[data-grid-row="3"][data-grid-col="0"]',
-    );
+    const cell = container.querySelector<HTMLElement>('[data-grid-row="3"][data-grid-col="0"]');
     expect(cell).not.toBeNull();
     expect(cell!.getAttribute('aria-selected')).toBe('true');
   });
@@ -718,9 +682,7 @@ describe('ColorPicker — hue circular-distance (H1 regression)', () => {
     renderPicker({ color: near359Hex });
     // 358° is only 2° away from 0° via the short arc. The old (h1-h2+360)%360
     // formula would compute 358, not 2, and the cell would NOT be selected.
-    const cell = container.querySelector<HTMLElement>(
-      '[data-grid-row="3"][data-grid-col="0"]',
-    );
+    const cell = container.querySelector<HTMLElement>('[data-grid-row="3"][data-grid-col="0"]');
     expect(cell).not.toBeNull();
     expect(cell!.getAttribute('aria-selected')).toBe('true');
   });
@@ -734,9 +696,7 @@ describe('ColorPicker — hex input not clobbered mid-typing (H2 regression)', (
   it('does NOT overwrite a partial hex input when the color prop changes externally', () => {
     renderPicker({ color: '#3366cc' });
 
-    const input = container.querySelector<HTMLInputElement>(
-      '.tokenpanel-color-picker-hex-input',
-    )!;
+    const input = container.querySelector<HTMLInputElement>('.tokenpanel-color-picker-hex-input')!;
 
     // Simulate user clearing the field and typing a partial value.
     act(() => {
@@ -751,7 +711,7 @@ describe('ColorPicker — hex input not clobbered mid-typing (H2 regression)', (
     // Sanity: partial input should not have called onChange.
     // Now re-render with a different external color.
     act(() => {
-      mountPicker({ color: "#999999", onChange: vi.fn() });
+      mountPicker({ color: '#999999', onChange: vi.fn() });
     });
 
     // The input field must still show the in-progress value.
@@ -784,9 +744,7 @@ describe('ColorPicker — role=row wrappers in preset grid (M2)', () => {
 
   it('renders 6 role=row containers in expanded mode, each with 12 cells', () => {
     renderPicker();
-    const expandBtn = container.querySelector<HTMLElement>(
-      '.tokenpanel-color-picker-expand-btn',
-    )!;
+    const expandBtn = container.querySelector<HTMLElement>('.tokenpanel-color-picker-expand-btn')!;
     fireClick(expandBtn);
     const rows = container.querySelectorAll('[role="grid"] [role="row"]');
     expect(rows.length).toBe(6);
@@ -804,18 +762,14 @@ describe('ColorPicker — role=row wrappers in preset grid (M2)', () => {
       '[data-grid-row="0"][data-grid-col="0"]',
     )!;
     act(() => {
-      firstCell.dispatchEvent(
-        new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }),
-      );
+      firstCell.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
     });
     // After ArrowRight the second cell [0,1] gets focus. Press Enter.
     const secondCell = container.querySelector<HTMLElement>(
       '[data-grid-row="0"][data-grid-col="1"]',
     )!;
     act(() => {
-      secondCell.dispatchEvent(
-        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
-      );
+      secondCell.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     });
     expect(onChange).toHaveBeenCalledOnce();
   });
@@ -829,9 +783,7 @@ describe('ColorPicker — commit normalizes hex to lowercase (M3)', () => {
   it('calls onChange with lowercase hex when user types uppercase', () => {
     const onChange = vi.fn();
     renderPicker({ onChange });
-    const input = container.querySelector<HTMLInputElement>(
-      '.tokenpanel-color-picker-hex-input',
-    )!;
+    const input = container.querySelector<HTMLInputElement>('.tokenpanel-color-picker-hex-input')!;
     act(() => {
       Object.defineProperty(input, 'value', {
         value: '#ABCDEF',
@@ -852,9 +804,7 @@ describe('ColorPicker — partial hex does NOT call onChange (M5 regression)', (
   it('does NOT call onChange for a partial hex string dispatched via input event', () => {
     const onChange = vi.fn();
     renderPicker({ onChange });
-    const input = container.querySelector<HTMLInputElement>(
-      '.tokenpanel-color-picker-hex-input',
-    )!;
+    const input = container.querySelector<HTMLInputElement>('.tokenpanel-color-picker-hex-input')!;
     act(() => {
       Object.defineProperty(input, 'value', {
         value: '#33',
@@ -878,17 +828,13 @@ describe('ColorPicker — defaultMode is initial-only', () => {
 
     // Re-render with a different defaultMode.
     act(() => {
-      mountPicker({ color: "#ff0000", onChange: vi.fn(), defaultMode: "hsl" });
+      mountPicker({ color: '#ff0000', onChange: vi.fn(), defaultMode: 'hsl' });
     });
 
     // Mode should still be OKLCH — defaultMode is initial-only.
     const dialog = getDialog();
-    const oklchBtn = dialog.querySelectorAll(
-      '[role="group"] [role="button"]',
-    )[0] as HTMLElement;
-    const hslBtn = dialog.querySelectorAll(
-      '[role="group"] [role="button"]',
-    )[1] as HTMLElement;
+    const oklchBtn = dialog.querySelectorAll('[role="group"] [role="button"]')[0] as HTMLElement;
+    const hslBtn = dialog.querySelectorAll('[role="group"] [role="button"]')[1] as HTMLElement;
     expect(oklchBtn.getAttribute('aria-pressed')).toBe('true');
     expect(hslBtn.getAttribute('aria-pressed')).toBe('false');
   });
@@ -900,9 +846,7 @@ describe('ColorPicker — defaultMode is initial-only', () => {
 
 /** Find a slider host by its aria-label (Lightness / Chroma / Hue / Alpha). */
 function getSliderByLabel(ariaLabel: string): HTMLElement {
-  const el = container.querySelector<HTMLElement>(
-    `[role="slider"][aria-label="${ariaLabel}"]`,
-  );
+  const el = container.querySelector<HTMLElement>(`[role="slider"][aria-label="${ariaLabel}"]`);
   if (!el) throw new Error(`slider "${ariaLabel}" not found`);
   return el;
 }
@@ -954,10 +898,8 @@ describe('ColorPicker — valueFormat=oklch (S3a)', () => {
     );
     const cIdx = labels.indexOf('C');
     const aIdx = labels.indexOf('A');
-    const cVal = rows[cIdx].querySelector('.tokenpanel-color-picker-slider-value')!
-      .textContent;
-    const aVal = rows[aIdx].querySelector('.tokenpanel-color-picker-slider-value')!
-      .textContent;
+    const cVal = rows[cIdx].querySelector('.tokenpanel-color-picker-slider-value')!.textContent;
+    const aVal = rows[aIdx].querySelector('.tokenpanel-color-picker-slider-value')!.textContent;
     expect(cVal).toBe('0.250'); // chroma preserved, not gamut-clamped
     expect(aVal).toBe('50%'); // alpha ≈ 50 on the 0–100 scale
   });
@@ -1009,9 +951,7 @@ describe('ColorPicker — valueFormat=oklch (S3a)', () => {
     // Click a cell. Preset C is fixed at 0.18; the emitted chroma must match the
     // unclamped preset chroma (clampToSrgbGamut would reduce it for dark/light
     // out-of-gamut rows).
-    const cell = container.querySelector<HTMLElement>(
-      '[data-grid-row="0"][data-grid-col="0"]',
-    )!;
+    const cell = container.querySelector<HTMLElement>('[data-grid-row="0"][data-grid-col="0"]')!;
     fireClick(cell);
     const emitted = onChange.mock.calls[0][0] as string;
     expect(emitted).toMatch(/^oklch\(/);
@@ -1025,9 +965,7 @@ describe('ColorPicker — valueFormat=oklch (S3a)', () => {
       valueFormat: 'oklch',
       defaultMode: 'oklch',
     });
-    const preview = container.querySelector<HTMLElement>(
-      '.tokenpanel-color-picker-preview-color',
-    )!;
+    const preview = container.querySelector<HTMLElement>('.tokenpanel-color-picker-preview-color')!;
     expect(preview.style.backgroundColor).toMatch(/^oklch\(/);
   });
 
@@ -1039,9 +977,7 @@ describe('ColorPicker — valueFormat=oklch (S3a)', () => {
       onChange,
       defaultMode: 'oklch',
     });
-    const input = container.querySelector<HTMLInputElement>(
-      '.tokenpanel-color-picker-hex-input',
-    )!;
+    const input = container.querySelector<HTMLInputElement>('.tokenpanel-color-picker-hex-input')!;
     act(() => {
       Object.defineProperty(input, 'value', {
         value: '#00ff00',
@@ -1063,9 +999,7 @@ describe('ColorPicker — valueFormat=oklch (S3a)', () => {
       valueFormat: 'oklch',
       defaultMode: 'oklch',
     });
-    const input = container.querySelector<HTMLInputElement>(
-      '.tokenpanel-color-picker-hex-input',
-    )!;
+    const input = container.querySelector<HTMLInputElement>('.tokenpanel-color-picker-hex-input')!;
     expect(/^#[0-9a-fA-F]{6}$/.test(input.value)).toBe(true);
   });
 
@@ -1080,13 +1014,11 @@ describe('ColorPicker — valueFormat=oklch (S3a)', () => {
     // Start a drag on the L slider track (flips isDraggingRef via pointerdown).
     const sliderTrack = getSliderByLabel('Lightness');
     act(() => {
-      sliderTrack.dispatchEvent(
-        new PointerEvent('pointerdown', { bubbles: true, pointerId: 1 }),
-      );
+      sliderTrack.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1 }));
     });
     // External prop change mid-drag — must be ignored.
     act(() => {
-      mountPicker({ color: "oklch(0.2 0.05 30 / 1)", valueFormat: "oklch", onChange: onChange });
+      mountPicker({ color: 'oklch(0.2 0.05 30 / 1)', valueFormat: 'oklch', onChange: onChange });
     });
     // Chroma slider must still reflect the original 0.25, not the new 0.05.
     const rows = container.querySelectorAll('.tokenpanel-color-picker-slider-row');
@@ -1094,8 +1026,7 @@ describe('ColorPicker — valueFormat=oklch (S3a)', () => {
       (r) => r.querySelector('.tokenpanel-color-picker-slider-label')?.textContent,
     );
     const cIdx = labels.indexOf('C');
-    const cVal = rows[cIdx].querySelector('.tokenpanel-color-picker-slider-value')!
-      .textContent;
+    const cVal = rows[cIdx].querySelector('.tokenpanel-color-picker-slider-value')!.textContent;
     expect(cVal).toBe('0.250');
   });
 
@@ -1106,9 +1037,7 @@ describe('ColorPicker — valueFormat=oklch (S3a)', () => {
       defaultMode: 'oklch',
     });
     // No throw; the picker renders and the hex-input shows the projection.
-    const input = container.querySelector<HTMLInputElement>(
-      '.tokenpanel-color-picker-hex-input',
-    )!;
+    const input = container.querySelector<HTMLInputElement>('.tokenpanel-color-picker-hex-input')!;
     expect(input.value).toBe('#00ff00');
   });
 });
@@ -1170,8 +1099,7 @@ describe('ColorPicker — S3b HSL-in-oklch toggle is emit-free and non-clamping'
       (r) => r.querySelector('.tokenpanel-color-picker-slider-label')?.textContent,
     );
     const cIdx = labels.indexOf('C');
-    const cVal = rows[cIdx].querySelector('.tokenpanel-color-picker-slider-value')!
-      .textContent;
+    const cVal = rows[cIdx].querySelector('.tokenpanel-color-picker-slider-value')!.textContent;
     expect(cVal).toBe('0.250');
   });
 
@@ -1309,9 +1237,7 @@ describe('ColorPicker — S3b alpha handling in oklch format', () => {
       valueFormat: 'oklch',
       defaultMode: 'oklch',
     });
-    const checker = container.querySelector(
-      '.tokenpanel-color-picker-preview-checkerboard',
-    );
+    const checker = container.querySelector('.tokenpanel-color-picker-preview-checkerboard');
     expect(checker).not.toBeNull();
   });
 
@@ -1340,9 +1266,7 @@ describe('ColorPicker — S3b alpha handling in oklch format', () => {
       defaultMode: 'oklch',
     });
     expect(getSliderValueByLabel('Alpha')).toBe('100%');
-    const checker = container.querySelector(
-      '.tokenpanel-color-picker-preview-checkerboard',
-    );
+    const checker = container.querySelector('.tokenpanel-color-picker-preview-checkerboard');
     expect(checker).toBeNull();
     // Editing L at full alpha emits an oklch() with NO "/ a" component.
     fireSliderArrow('Lightness', 'ArrowUp');
@@ -1376,9 +1300,7 @@ describe('ColorPicker — S3b alpha handling in oklch format', () => {
       onChange,
       defaultMode: 'oklch',
     });
-    const input = container.querySelector<HTMLInputElement>(
-      '.tokenpanel-color-picker-hex-input',
-    )!;
+    const input = container.querySelector<HTMLInputElement>('.tokenpanel-color-picker-hex-input')!;
     act(() => {
       Object.defineProperty(input, 'value', {
         value: '#00ff0080',
@@ -1426,9 +1348,7 @@ describe('ColorPicker — S3b preset unclamped commit in both shells', () => {
     expect(container.querySelectorAll('[role="gridcell"]').length).toBe(36);
     // Click the darkest row (row 5, L=10) where C=0.18 is well out of gamut —
     // clampToSrgbGamut would shrink it, so an unclamped emit must keep 0.18.
-    const cell = container.querySelector<HTMLElement>(
-      '[data-grid-row="5"][data-grid-col="3"]',
-    )!;
+    const cell = container.querySelector<HTMLElement>('[data-grid-row="5"][data-grid-col="3"]')!;
     fireClick(cell);
     const emitted = onChange.mock.calls[0][0] as string;
     expect(emitted).toMatch(/^oklch\(/);
@@ -1445,15 +1365,11 @@ describe('ColorPicker — S3b preset unclamped commit in both shells', () => {
       defaultMode: 'oklch',
     });
     // Expand to the 12-col shell (the expanded hue columns differ from mini).
-    const expandBtn = container.querySelector<HTMLElement>(
-      '.tokenpanel-color-picker-expand-btn',
-    )!;
+    const expandBtn = container.querySelector<HTMLElement>('.tokenpanel-color-picker-expand-btn')!;
     fireClick(expandBtn);
     expect(container.querySelectorAll('[role="gridcell"]').length).toBe(72);
     // Pick an expanded-only hue column (col 11 → H=330°, absent in mini).
-    const cell = container.querySelector<HTMLElement>(
-      '[data-grid-row="5"][data-grid-col="11"]',
-    )!;
+    const cell = container.querySelector<HTMLElement>('[data-grid-row="5"][data-grid-col="11"]')!;
     fireClick(cell);
     const emitted = onChange.mock.calls[0][0] as string;
     expect(emitted).toMatch(/^oklch\(/);
@@ -1472,13 +1388,9 @@ describe('ColorPicker — S3b preset unclamped commit in both shells', () => {
       onChange,
       defaultMode: 'oklch',
     });
-    const expandBtn = container.querySelector<HTMLElement>(
-      '.tokenpanel-color-picker-expand-btn',
-    )!;
+    const expandBtn = container.querySelector<HTMLElement>('.tokenpanel-color-picker-expand-btn')!;
     fireClick(expandBtn);
-    const cell = container.querySelector<HTMLElement>(
-      '[data-grid-row="2"][data-grid-col="6"]',
-    )!;
+    const cell = container.querySelector<HTMLElement>('[data-grid-row="2"][data-grid-col="6"]')!;
     fireClick(cell);
     const emitted = onChange.mock.calls[0][0] as string;
     const parsed = cssToOklcha(emitted)!;
@@ -1487,11 +1399,11 @@ describe('ColorPicker — S3b preset unclamped commit in both shells', () => {
   });
 });
 
-
 describe('ColorPicker — expression conversion', () => {
   const source = 'var(--brand)';
   const resolved = 'oklch(62% 0.17 231 / 0.4)';
-  const slider = () => container.querySelector<HTMLElement>('[role="slider"][aria-label="Lightness"]')!;
+  const slider = () =>
+    container.querySelector<HTMLElement>('[role="slider"][aria-label="Lightness"]')!;
   const convert = () => container.querySelector<HTMLElement>('.tokenpanel-color-picker__convert')!;
   const hexInput = () => container.querySelector<HTMLInputElement>('input')!;
   beforeEach(() => vi.mocked(resolveCssColorInHost).mockReturnValue(resolved));
@@ -1501,43 +1413,53 @@ describe('ColorPicker — expression conversion', () => {
     const onClose = vi.fn();
     renderPicker({ color: source, valueFormat: 'oklch', onChange, onClose });
     expect(slider().getAttribute('aria-valuenow')).toBe('62');
-    expect(container.querySelector('[aria-label="Chroma"]')?.getAttribute('aria-valuenow')).toBe('0.17');
-    expect(container.querySelector('[aria-label="Alpha"]')?.getAttribute('aria-valuenow')).toBe('40');
+    expect(container.querySelector('[aria-label="Chroma"]')?.getAttribute('aria-valuenow')).toBe(
+      '0.17',
+    );
+    expect(container.querySelector('[aria-label="Alpha"]')?.getAttribute('aria-valuenow')).toBe(
+      '40',
+    );
     fireKey(getDialog(), 'Escape');
     expect(onClose).toHaveBeenCalledOnce();
     expect(onChange).not.toHaveBeenCalled();
   });
 
-  it.each(['oklch', 'hsl'] as const)('blocks every interaction in %s view before conversion', (defaultMode) => {
-    const onChange = vi.fn();
-    renderPicker({ color: source, valueFormat: 'oklch', defaultMode, onChange });
-    const before = slider().getAttribute('aria-valuenow');
-    expect(hexInput().disabled).toBe(true);
-    for (const el of container.querySelectorAll<HTMLElement>('[role="slider"]')) {
-      expect(el.getAttribute('aria-disabled')).toBe('true');
-      for (const key of ['ArrowUp', 'ArrowDown', 'Home', 'End']) fireKey(el, key);
-      firePointerDownInside(el);
-    }
-    const preset = container.querySelector<HTMLElement>('[role="gridcell"]')!;
-    fireClick(preset);
-    fireKey(preset, 'Enter');
-    fireKey(preset, 'ArrowRight');
-    act(() => {
-      hexInput().value = '#ffffff';
-      hexInput().dispatchEvent(new Event('input', { bubbles: true }));
-    });
-    expect(slider().getAttribute('aria-valuenow')).toBe(before);
-    expect(onChange).not.toHaveBeenCalled();
-    fireClick(convert());
-    expect(onChange).not.toHaveBeenCalled();
-    fireKey(slider(), 'ArrowUp');
-    expect(onChange).toHaveBeenCalledOnce();
-    expect(onChange.mock.calls[0][0]).toMatch(/^oklch\(/);
-  });
+  it.each(['oklch', 'hsl'] as const)(
+    'blocks every interaction in %s view before conversion',
+    (defaultMode) => {
+      const onChange = vi.fn();
+      renderPicker({ color: source, valueFormat: 'oklch', defaultMode, onChange });
+      const before = slider().getAttribute('aria-valuenow');
+      expect(hexInput().disabled).toBe(true);
+      for (const el of container.querySelectorAll<HTMLElement>('[role="slider"]')) {
+        expect(el.getAttribute('aria-disabled')).toBe('true');
+        for (const key of ['ArrowUp', 'ArrowDown', 'Home', 'End']) fireKey(el, key);
+        firePointerDownInside(el);
+      }
+      const preset = container.querySelector<HTMLElement>('[role="gridcell"]')!;
+      fireClick(preset);
+      fireKey(preset, 'Enter');
+      fireKey(preset, 'ArrowRight');
+      act(() => {
+        hexInput().value = '#ffffff';
+        hexInput().dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      expect(slider().getAttribute('aria-valuenow')).toBe(before);
+      expect(onChange).not.toHaveBeenCalled();
+      fireClick(convert());
+      expect(onChange).not.toHaveBeenCalled();
+      fireKey(slider(), 'ArrowUp');
+      expect(onChange).toHaveBeenCalledOnce();
+      expect(onChange.mock.calls[0][0]).toMatch(/^oklch\(/);
+    },
+  );
 
   it.each([
-    ['hex', 'slider'], ['hex', 'hex'], ['hex', 'preset'],
-    ['oklch', 'hex'], ['oklch', 'preset'],
+    ['hex', 'slider'],
+    ['hex', 'hex'],
+    ['hex', 'preset'],
+    ['oklch', 'hex'],
+    ['oklch', 'preset'],
   ] as const)('emits one %s literal via %s after conversion', (valueFormat, path) => {
     const onChange = vi.fn();
     renderPicker({ color: source, valueFormat, onChange });
@@ -1545,19 +1467,24 @@ describe('ColorPicker — expression conversion', () => {
     fireKey(convert(), 'Enter');
     if (path === 'slider') fireKey(slider(), 'ArrowUp');
     if (path === 'preset') fireClick(container.querySelector('[role="gridcell"]')!);
-    if (path === 'hex') act(() => {
-      hexInput().value = '#abcdef';
-      hexInput().dispatchEvent(new Event('input', { bubbles: true }));
-    });
+    if (path === 'hex')
+      act(() => {
+        hexInput().value = '#abcdef';
+        hexInput().dispatchEvent(new Event('input', { bubbles: true }));
+      });
     expect(onChange).toHaveBeenCalledOnce();
-    expect(onChange.mock.calls[0][0]).toMatch(valueFormat === 'hex' ? /^#[0-9a-f]{6}([0-9a-f]{2})?$/ : /^oklch\(/);
+    expect(onChange.mock.calls[0][0]).toMatch(
+      valueFormat === 'hex' ? /^#[0-9a-f]{6}([0-9a-f]{2})?$/ : /^oklch\(/,
+    );
   });
 
   it('shows unresolved sources with a convertible black fallback', () => {
     vi.mocked(resolveCssColorInHost).mockReturnValue(null);
     const onChange = vi.fn();
     renderPicker({ color: source, valueFormat: 'oklch', onChange });
-    expect(container.textContent).toContain(`Reference ${source} could not be resolved in the host.`);
+    expect(container.textContent).toContain(
+      `Reference ${source} could not be resolved in the host.`,
+    );
     expect(slider().getAttribute('aria-valuenow')).toBe('0');
     fireClick(convert());
     fireKey(slider(), 'ArrowUp');
@@ -1566,7 +1493,20 @@ describe('ColorPicker — expression conversion', () => {
 
   it('re-arms after convert without editing, close and reopen through ColorField', () => {
     const onChange = vi.fn();
-    act(() => renderZr(() => <ColorField value={source} resolveMode="dark" valueFormat="oklch" label="Brand" onChange={onChange} />, container));
+    act(() =>
+      renderZr(
+        () => (
+          <ColorField
+            value={source}
+            resolveMode="dark"
+            valueFormat="oklch"
+            label="Brand"
+            onChange={onChange}
+          />
+        ),
+        container,
+      ),
+    );
     const swatch = container.querySelector('[data-testid="color-field-swatch"]')!;
     fireClick(swatch);
     expect(resolveCssColorInHost).toHaveBeenLastCalledWith(source, 'dark');
@@ -1617,12 +1557,13 @@ describe('ColorPicker — expression conversion', () => {
   it('allows the format toggle while gated without replacing the expression', () => {
     const onChange = vi.fn();
     renderPicker({ color: source, valueFormat: 'oklch', onChange });
-    const hsl = [...container.querySelectorAll('[role="button"]')].find((el) => el.textContent === 'HSL')!;
+    const hsl = [...container.querySelectorAll('[role="button"]')].find(
+      (el) => el.textContent === 'HSL',
+    )!;
     fireClick(hsl);
     expect(container.querySelector('[aria-label="Saturation"]')).not.toBeNull();
     expect(slider().getAttribute('aria-disabled')).toBe('true');
     expect(convert()).not.toBeNull();
     expect(onChange).not.toHaveBeenCalled();
   });
-
 });

@@ -72,10 +72,7 @@ function makeCtx(
   return { state, toggle, ...extra };
 }
 
-function renderWithCtx(
-  cssVar: string,
-  ctx: HighlightContextValue,
-): void {
+function renderWithCtx(cssVar: string, ctx: HighlightContextValue): void {
   act(() => {
     renderZr(() => <HighlightToggleButton cssVar={cssVar} highlight={signal(ctx)} />, container);
   });
@@ -88,7 +85,10 @@ function renderWithCtx(
 describe('HighlightToggleButton — null context', () => {
   it('renders nothing when the highlight context is null', () => {
     act(() => {
-      renderZr(() => <HighlightToggleButton cssVar="--my-token" highlight={signal(null)} />, container);
+      renderZr(
+        () => <HighlightToggleButton cssVar="--my-token" highlight={signal(null)} />,
+        container,
+      );
     });
     expect(container.children).toHaveLength(0);
     expect(container.textContent).toBe('');
@@ -208,10 +208,7 @@ describe('HighlightToggleButton — active', () => {
   it('title includes count when matchCounts provided for active token', () => {
     const state = makeState({ active: { '--my-token': 0 } });
     const toggle = vi.fn();
-    renderWithCtx(
-      '--my-token',
-      makeCtx(state, toggle, { matchCounts: { '--my-token': 7 } }),
-    );
+    renderWithCtx('--my-token', makeCtx(state, toggle, { matchCounts: { '--my-token': 7 } }));
 
     const btn = container.querySelector('.tokenpanel-highlight-toggle') as HTMLElement;
     expect(btn.title).toBe('Stop highlighting --my-token (7 elements)');
@@ -220,10 +217,7 @@ describe('HighlightToggleButton — active', () => {
   it('uses singular wording for one matched element', () => {
     const state = makeState({ active: { '--my-token': 0 } });
     const toggle = vi.fn();
-    renderWithCtx(
-      '--my-token',
-      makeCtx(state, toggle, { matchCounts: { '--my-token': 1 } }),
-    );
+    renderWithCtx('--my-token', makeCtx(state, toggle, { matchCounts: { '--my-token': 1 } }));
 
     const btn = container.querySelector('.tokenpanel-highlight-toggle') as HTMLElement;
     expect(btn.title).toBe('Stop highlighting --my-token (1 element)');
@@ -356,14 +350,17 @@ function noop() {}
 describe('GenericTab — eye button present on all row types', () => {
   function renderGenericTab(ctx: HighlightContextValue): void {
     act(() => {
-      renderZr(() => (
-        <GenericTab
-          tab={GENERIC_TAB_CONFIG}
-          overrides={{}}
-          onChange={noop}
-          services={createPanelServices({ highlight: signal(ctx) })}
-        />
-      ), container);
+      renderZr(
+        () => (
+          <GenericTab
+            tab={GENERIC_TAB_CONFIG}
+            overrides={{}}
+            onChange={noop}
+            services={createPanelServices({ highlight: signal(ctx) })}
+          />
+        ),
+        container,
+      );
     });
   }
 
@@ -455,12 +452,18 @@ const SIZE_ITEM: TierItem = {
 
 describe('Spacing/Font/Size tab rows — eye button present', () => {
   function renderEditor(item: TierItem, ctx: HighlightContextValue): void {
-    const tab: TabConfig = { id: 'editor', label: 'Editor', tiers: [{ id: 'values', label: 'Values', items: [item] }] };
+    const tab: TabConfig = {
+      id: 'editor',
+      label: 'Editor',
+      tiers: [{ id: 'values', label: 'Values', items: [item] }],
+    };
     const services = createPanelServices({ highlight: signal(ctx) });
     act(() => {
       renderZr(() => {
-        if (item === FONT_ITEM) return <FontTab tab={tab} state={{}} persistFont={noop} services={services} />;
-        if (item === SIZE_ITEM) return <SizeTab tab={tab} state={{}} persistSize={noop} services={services} />;
+        if (item === FONT_ITEM)
+          return <FontTab tab={tab} state={{}} persistFont={noop} services={services} />;
+        if (item === SIZE_ITEM)
+          return <SizeTab tab={tab} state={{}} persistSize={noop} services={services} />;
         return <SpacingTab tab={tab} state={{}} persistSpacing={noop} services={services} />;
       }, container);
     });

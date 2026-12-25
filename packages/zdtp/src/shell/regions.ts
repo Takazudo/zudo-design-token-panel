@@ -1,4 +1,10 @@
-import { computed, getScope, signal, type Child, type ReadonlySignal } from '@takazudo/zfb/zudo-react';
+import {
+  computed,
+  getScope,
+  signal,
+  type Child,
+  type ReadonlySignal,
+} from '@takazudo/zfb/zudo-react';
 import type { ActionsMenuAction } from '../controls/actions-menu-popover';
 import { read, type MaybeSignal } from '../zr/live';
 
@@ -32,7 +38,12 @@ const EMPTY_ITEMS: RegionItems = {
   footer: [],
 };
 
-const REGIONS: readonly ShellRegion[] = ['header-actions', 'header-right', 'tabbar-extras', 'footer'];
+const REGIONS: readonly ShellRegion[] = [
+  'header-actions',
+  'header-right',
+  'tabbar-extras',
+  'footer',
+];
 
 function sortItems(items: readonly ShellRegionItem[]): readonly ShellRegionItem[] {
   return [...items].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
@@ -64,7 +75,10 @@ export function createShellRegions(
     register(region, item) {
       registered.value = {
         ...registered.value,
-        [region]: [...registered.value[region].filter((candidate) => candidate.id !== item.id), item],
+        [region]: [
+          ...registered.value[region].filter((candidate) => candidate.id !== item.id),
+          item,
+        ],
       };
       return () => {
         registered.value = {

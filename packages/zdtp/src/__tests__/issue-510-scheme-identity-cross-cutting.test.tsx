@@ -59,15 +59,16 @@ const scheme16 = (p0: string): ColorScheme => ({
   cursor: 6,
   selectionBg: 0,
   selectionFg: 15,
-  palette: Array.from(
-    { length: 16 },
-    (_, i) => (i === 0 ? p0 : `#${i.toString(16).padStart(2, '0').repeat(3)}`),
+  palette: Array.from({ length: 16 }, (_, i) =>
+    i === 0 ? p0 : `#${i.toString(16).padStart(2, '0').repeat(3)}`,
   ) as unknown as ColorScheme['palette'],
   shikiTheme: 'dracula',
 });
 
 const slot = (p0: string): ColorTweakState => ({
-  palette: Array.from({ length: 16 }, (_, i) => (i === 0 ? p0 : `#${i.toString(16).padStart(2, '0').repeat(3)}`)),
+  palette: Array.from({ length: 16 }, (_, i) =>
+    i === 0 ? p0 : `#${i.toString(16).padStart(2, '0').repeat(3)}`,
+  ),
   background: 0,
   foreground: 15,
   cursor: 6,
@@ -252,8 +253,20 @@ const SEMANTIC_DEFAULTS_TAB: TabConfig = {
       id: 'palette',
       label: 'Palette',
       items: [
-        { id: 'p0', cssVar: '--sd-p0', label: 'P0', default: '#000000', type: { kind: 'color' as const } },
-        { id: 'p1', cssVar: '--sd-p1', label: 'P1', default: '#ffffff', type: { kind: 'color' as const } },
+        {
+          id: 'p0',
+          cssVar: '--sd-p0',
+          label: 'P0',
+          default: '#000000',
+          type: { kind: 'color' as const },
+        },
+        {
+          id: 'p1',
+          cssVar: '--sd-p1',
+          label: 'P1',
+          default: '#ffffff',
+          type: { kind: 'color' as const },
+        },
       ],
     },
     {

@@ -170,7 +170,7 @@ afterEach(() => {
 // ---------------------------------------------------------------------------
 
 describe('state path — createPersist scoped to a non-default instance writes to A only', () => {
-  it('persistSpacing on A routes its CSS-var writes to A\'s sink and persists to A\'s storage key, never B', () => {
+  it("persistSpacing on A routes its CSS-var writes to A's sink and persists to A's storage key, never B", () => {
     const sinkA = makeSinkSpy();
     const sinkB = makeSinkSpy();
     const cfgA = makeConfig('inst-alpha', { applySink: sinkA });
@@ -207,7 +207,7 @@ describe('state path — createPersist scoped to a non-default instance writes t
 // ---------------------------------------------------------------------------
 
 describe('state path — apply/save/load/clear scoped to A do not touch B', () => {
-  it('savePersistedState + loadPersistedState round-trip on A\'s key, with B configured as default', () => {
+  it("savePersistedState + loadPersistedState round-trip on A's key, with B configured as default", () => {
     const cfgA = makeConfig('inst-alpha');
     const cfgB = makeConfig('inst-beta');
     configurePanel(cfgA);
@@ -222,21 +222,11 @@ describe('state path — apply/save/load/clear scoped to A do not touch B', () =
     expect(localStorage.getItem(storageKey_stateV4(cfgB))).toBeNull();
 
     // Load scoped to A reads A's key back; load scoped to B finds nothing.
-    const loadedA = loadPersistedState(
-      undefined,
-      undefined,
-      getActivePrimaryCluster(cfgA),
-      cfgA,
-    );
+    const loadedA = loadPersistedState(undefined, undefined, getActivePrimaryCluster(cfgA), cfgA);
     expect(loadedA).not.toBeNull();
     expect(loadedA?.spacing['hsp-md']).toBe('20px');
 
-    const loadedB = loadPersistedState(
-      undefined,
-      undefined,
-      getActivePrimaryCluster(cfgB),
-      cfgB,
-    );
+    const loadedB = loadPersistedState(undefined, undefined, getActivePrimaryCluster(cfgB), cfgB);
     expect(loadedB).toBeNull();
   });
 
@@ -260,7 +250,7 @@ describe('state path — apply/save/load/clear scoped to A do not touch B', () =
 // ---------------------------------------------------------------------------
 
 describe('state path — reset (handleResetAll) on a non-default instance clears only that instance', () => {
-  it('clearPersistedState + clearAppliedStyles scoped to A clear A\'s storage + A\'s sink, leaving B intact', () => {
+  it("clearPersistedState + clearAppliedStyles scoped to A clear A's storage + A's sink, leaving B intact", () => {
     const sinkA = makeSinkSpy();
     const sinkB = makeSinkSpy();
     const cfgA = makeConfig('inst-alpha', { applySink: sinkA });
@@ -294,8 +284,8 @@ describe('state path — reset (handleResetAll) on a non-default instance clears
 // 3b. Apply payload (buildApplyOverrides) reads A's cluster + tabs, not default
 // ---------------------------------------------------------------------------
 
-describe('apply payload — buildApplyOverrides scoped to A emits A\'s cssVars, not the default instance\'s', () => {
-  it('non-color tab override resolves through A\'s tab manifest, not B\'s, while B is the default', () => {
+describe("apply payload — buildApplyOverrides scoped to A emits A's cssVars, not the default instance's", () => {
+  it("non-color tab override resolves through A's tab manifest, not B's, while B is the default", () => {
     // A and B both define an `hsp-md` spacing item, but under DIFFERENT cssVars.
     // The apply POST payload must use the cssVar from the instance that's
     // applying (A) — the codex finding was that buildApplyOverrides fell back to
@@ -337,7 +327,7 @@ describe('apply payload — buildApplyOverrides scoped to A emits A\'s cssVars, 
 // ---------------------------------------------------------------------------
 
 describe('console handler binding (P2) — handle targets its own instance after another is configured', () => {
-  it('instance A\'s handle (what the console handler now binds to) drives A even when B is the default', async () => {
+  it("instance A's handle (what the console handler now binds to) drives A even when B is the default", async () => {
     await import('../index');
 
     const cfgA = makeConfig('inst-alpha');

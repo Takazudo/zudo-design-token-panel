@@ -80,12 +80,21 @@ export function decidePrune(tags) {
   const { next, latest } = tags;
   if (!next) return { action: 'noop', message: `No 'next' dist-tag on ${PKG} — nothing to prune.` };
   if (!latest) {
-    return { action: 'noop', message: `No 'latest' dist-tag on ${PKG} — refusing to prune 'next' (${next}).` };
+    return {
+      action: 'noop',
+      message: `No 'latest' dist-tag on ${PKG} — refusing to prune 'next' (${next}).`,
+    };
   }
   if (next !== latest && comparePrecedence(next, latest) < 0) {
-    return { action: 'drop', message: `Dropping stale '${PKG}@next' (${next} < latest ${latest})…` };
+    return {
+      action: 'drop',
+      message: `Dropping stale '${PKG}@next' (${next} < latest ${latest})…`,
+    };
   }
-  return { action: 'keep', message: `Keeping '${PKG}@next' (${next}) — not behind latest (${latest}).` };
+  return {
+    action: 'keep',
+    message: `Keeping '${PKG}@next' (${next}) — not behind latest (${latest}).`,
+  };
 }
 
 /**
@@ -94,13 +103,20 @@ export function decidePrune(tags) {
  * displace a queued release). Instead it refuses to mutate while one is live.
  */
 export function unfinishedReleaseRuns(runs) {
-  return (runs ?? []).filter((r) => r.path === '.github/workflows/release.yml' && r.status !== 'completed');
+  return (runs ?? []).filter(
+    (r) => r.path === '.github/workflows/release.yml' && r.status !== 'completed',
+  );
 }
 
 function readReleaseRuns() {
   const out = execFileSync(
     'gh',
-    ['api', 'repos/Takazudo/zudo-design-token-panel/actions/workflows/release.yml/runs?per_page=30', '--jq', '.workflow_runs'],
+    [
+      'api',
+      'repos/Takazudo/zudo-design-token-panel/actions/workflows/release.yml/runs?per_page=30',
+      '--jq',
+      '.workflow_runs',
+    ],
     { encoding: 'utf8' },
   );
   return JSON.parse(out || '[]');
@@ -116,7 +132,9 @@ function main() {
   }
   const live = unfinishedReleaseRuns(readReleaseRuns());
   if (live.length) {
-    console.error(`Refusing to change dist-tags while release.yml runs are unfinished: ${live.map((r) => r.html_url).join(', ')}. Re-run after they complete.`);
+    console.error(
+      `Refusing to change dist-tags while release.yml runs are unfinished: ${live.map((r) => r.html_url).join(', ')}. Re-run after they complete.`,
+    );
     process.exitCode = 1;
     return;
   }

@@ -17,7 +17,9 @@ const UNITLESS = new Set([
  * Convert a React-style style object (camelCase keys, bare numbers as
  * px) into zudo-react's form (kebab-case keys, explicit units).
  */
-export function toZrStyle(style: Readonly<Record<string, string | number | null | undefined>>): CSSProperties {
+export function toZrStyle(
+  style: Readonly<Record<string, string | number | null | undefined>>,
+): CSSProperties {
   const out: Record<string, string> = {};
   for (const [key, value] of Object.entries(style)) {
     if (value === null || value === undefined || value === '') continue;

@@ -67,8 +67,7 @@ export function claimHostDock(
   if (occupied && occupied.owner !== owner) return false;
 
   const bodyProperty = edge === 'right' ? 'margin-right' : 'margin-bottom';
-  const insetProperty =
-    edge === 'right' ? '--zdtp-dock-inset-right' : '--zdtp-dock-inset-bottom';
+  const insetProperty = edge === 'right' ? '--zdtp-dock-inset-right' : '--zdtp-dock-inset-bottom';
   const claim =
     occupied ??
     ({

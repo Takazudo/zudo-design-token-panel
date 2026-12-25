@@ -57,16 +57,18 @@ function createFixedElement(opts: {
 
 function renderPicker(onElementPicked = vi.fn(), enabled = true): ReturnType<typeof vi.fn> {
   act(() => {
-    renderZr(() => 
-      <AltClickPicker
-        enabled={enabled}
-        featureId="test-picker"
-        onElementPicked={onElementPicked}
-        getLabelText={(el) => el.id || el.tagName.toLowerCase()}
-        classNames={PICKER_CLASS_NAMES}
-        zIndex={2147483000}
-      />,
-      container
+    renderZr(
+      () => (
+        <AltClickPicker
+          enabled={enabled}
+          featureId="test-picker"
+          onElementPicked={onElementPicked}
+          getLabelText={(el) => el.id || el.tagName.toLowerCase()}
+          classNames={PICKER_CLASS_NAMES}
+          zIndex={2147483000}
+        />
+      ),
+      container,
     );
   });
   return onElementPicked;
@@ -148,15 +150,17 @@ describe('AltClickPicker', () => {
     createFixedElement({ id: 'programmatic-target' });
     const pickerRef: { current: AltClickPickerHandle | null } = { current: null };
     act(() => {
-      renderZr(() => 
-        <AltClickPicker
-          handle={pickerRef}
-          enabled
-          featureId="test-picker"
-          onElementPicked={vi.fn()}
-          classNames={PICKER_CLASS_NAMES}
-        />,
-        container
+      renderZr(
+        () => (
+          <AltClickPicker
+            handle={pickerRef}
+            enabled
+            featureId="test-picker"
+            onElementPicked={vi.fn()}
+            classNames={PICKER_CLASS_NAMES}
+          />
+        ),
+        container,
       );
     });
     await flushEffects();
@@ -193,7 +197,9 @@ describe('AltClickPicker', () => {
     expect(box?.style.top).toBe('50px');
     expect(box?.style.width).toBe('120px');
     expect(box?.style.height).toBe('60px');
-    expect(document.documentElement.classList.contains(PICKER_CLASS_NAMES.inspectingRoot)).toBe(true);
+    expect(document.documentElement.classList.contains(PICKER_CLASS_NAMES.inspectingRoot)).toBe(
+      true,
+    );
   });
 
   it('Alt-click fires onElementPicked with the host element', async () => {
@@ -252,24 +258,32 @@ describe('AltClickPicker', () => {
       pressAlt();
     });
     expect(document.querySelector('.test-picker-box')).not.toBeNull();
-    expect(document.documentElement.classList.contains(PICKER_CLASS_NAMES.inspectingRoot)).toBe(true);
+    expect(document.documentElement.classList.contains(PICKER_CLASS_NAMES.inspectingRoot)).toBe(
+      true,
+    );
 
     act(() => {
       releaseAlt();
     });
     expect(document.querySelector('.test-picker-box')).toBeNull();
-    expect(document.documentElement.classList.contains(PICKER_CLASS_NAMES.inspectingRoot)).toBe(false);
+    expect(document.documentElement.classList.contains(PICKER_CLASS_NAMES.inspectingRoot)).toBe(
+      false,
+    );
 
     act(() => {
       pressAlt();
     });
     expect(document.querySelector('.test-picker-box')).not.toBeNull();
-    expect(document.documentElement.classList.contains(PICKER_CLASS_NAMES.inspectingRoot)).toBe(true);
+    expect(document.documentElement.classList.contains(PICKER_CLASS_NAMES.inspectingRoot)).toBe(
+      true,
+    );
 
     act(() => {
       window.dispatchEvent(new Event('blur'));
     });
     expect(document.querySelector('.test-picker-box')).toBeNull();
-    expect(document.documentElement.classList.contains(PICKER_CLASS_NAMES.inspectingRoot)).toBe(false);
+    expect(document.documentElement.classList.contains(PICKER_CLASS_NAMES.inspectingRoot)).toBe(
+      false,
+    );
   });
 });

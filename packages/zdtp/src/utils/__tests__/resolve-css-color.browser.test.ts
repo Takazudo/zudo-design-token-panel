@@ -36,8 +36,7 @@ function literalColor(value: string): string {
 
 describe('resolveCssColorInHost in a browser', () => {
   it('returns the browser serialization of a root token', () => {
-    expect(resolveCssColorInHost('var(--probe-a)'))
-      .toBe(literalColor('oklch(0.6 0.1 30)'));
+    expect(resolveCssColorInHost('var(--probe-a)')).toBe(literalColor('oklch(0.6 0.1 30)'));
   });
 
   it('honors explicit modes and clears the previous mode when omitted', () => {

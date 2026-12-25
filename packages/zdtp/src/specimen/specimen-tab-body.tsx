@@ -21,28 +21,35 @@ function displayPx(px: number | null): string {
 }
 
 /** Use instance values: host CSS variables may belong to a different panel. */
-export function specimenFontStyle(
-  tab: TabConfig,
-  valueFor: ValueFor,
-): Record<string, string> {
+export function specimenFontStyle(tab: TabConfig, valueFor: ValueFor): Record<string, string> {
   const familyTier = tab.tiers.find((tier) => tier.preview === 'family');
   const family = familyTier?.items[0];
   const weightTier = tab.tiers.find((tier) => tier.preview === 'weight');
   const weight = weightTier?.items[0];
   return {
-    ...(familyTier && family ? { 'font-family': resolvePreviewValue(tab, familyTier, family, valueFor) } : {}),
-    ...(weightTier && weight ? { 'font-weight': resolvePreviewValue(tab, weightTier, weight, valueFor) } : {}),
+    ...(familyTier && family
+      ? { 'font-family': resolvePreviewValue(tab, familyTier, family, valueFor) }
+      : {}),
+    ...(weightTier && weight
+      ? { 'font-weight': resolvePreviewValue(tab, weightTier, weight, valueFor) }
+      : {}),
   };
 }
 
-export function createSpecimenContribution({ tab, state, valueFor, onPage = false }: SpecimenRendererOptions): RowContribution {
+export function createSpecimenContribution({
+  tab,
+  state,
+  valueFor,
+  onPage = false,
+}: SpecimenRendererOptions): RowContribution {
   const fontStyle = computed(() => specimenFontStyle(tab, read(valueFor)));
   return {
     id: 'font-specimen',
     className: ({ tier }) => {
-      const classes = tier.preview === 'size' || tier.preview === 'line-height'
-        ? [`tokenpanel-row--specimen-${tier.preview}`]
-        : [];
+      const classes =
+        tier.preview === 'size' || tier.preview === 'line-height'
+          ? [`tokenpanel-row--specimen-${tier.preview}`]
+          : [];
       if (read(onPage) && (tier.preview === 'size' || tier.preview === 'line-height')) {
         classes.push('tokenpanel-row--specimen-compact');
       }
@@ -60,7 +67,12 @@ export function createSpecimenContribution({ tab, state, valueFor, onPage = fals
           <span class="tokenpanel-specimen-size-leading">
             <span class="tokenpanel-specimen-meta">
               <span>{item.cssVar}</span>
-              <span>{computed(() => `${item.id} · ${displayPx(resolved.value.px)}${resolved.value.px === null ? ' ◇' : ''}`)}</span>
+              <span>
+                {computed(
+                  () =>
+                    `${item.id} · ${displayPx(resolved.value.px)}${resolved.value.px === null ? ' ◇' : ''}`,
+                )}
+              </span>
             </span>
             <span
               class="tokenpanel-specimen-size-text"
@@ -84,7 +96,12 @@ export function createSpecimenContribution({ tab, state, valueFor, onPage = fals
           <span class="tokenpanel-specimen-line-height-leading">
             <span class="tokenpanel-specimen-meta">
               <span>{item.cssVar}</span>
-              <span>{computed(() => `${item.id} · ${Number(metrics.value.linePx.toFixed(1))}px line at ${Number(metrics.value.basePx.toFixed(1))}px`)}</span>
+              <span>
+                {computed(
+                  () =>
+                    `${item.id} · ${Number(metrics.value.linePx.toFixed(1))}px line at ${Number(metrics.value.basePx.toFixed(1))}px`,
+                )}
+              </span>
             </span>
             <span
               class="tokenpanel-specimen-line-height-text"

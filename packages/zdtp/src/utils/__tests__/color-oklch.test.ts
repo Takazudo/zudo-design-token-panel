@@ -20,7 +20,16 @@ import {
   type Oklcha,
   type Hsla,
 } from '../color-oklch';
-import { converter, inGamut, useMode, modeOklch, modeOklab, modeRgb, modeHsl, differenceEuclidean } from 'culori/fn';
+import {
+  converter,
+  inGamut,
+  useMode,
+  modeOklch,
+  modeOklab,
+  modeRgb,
+  modeHsl,
+  differenceEuclidean,
+} from 'culori/fn';
 
 useMode(modeOklch);
 useMode(modeOklab);
@@ -331,7 +340,7 @@ describe('staticCssColorToOklcha — supported static CSS colors', () => {
     expect(result!.a).toBeCloseTo(50, 4);
   });
 
-  it('normalizes an achromatic color with Culori\'s missing hue to zero', () => {
+  it("normalizes an achromatic color with Culori's missing hue to zero", () => {
     const result = staticCssColorToOklcha('hsl(0 0% 50%)');
     expect(result).not.toBeNull();
     expect(result!.c).toBeCloseTo(0, 8);
@@ -359,7 +368,7 @@ describe('staticCssColorToOklcha — invalid or context-dependent syntax', () =>
     expect(staticCssColorToOklcha(css)).toBeNull();
   });
 
-  it('does not change cssToOklcha\'s strict oklch-only contract', () => {
+  it("does not change cssToOklcha's strict oklch-only contract", () => {
     expect(cssToOklcha('#ff0000')).toBeNull();
     expect(cssToOklcha('rgb(255 0 0)')).toBeNull();
     expect(cssToOklcha('hsl(0 100% 50%)')).toBeNull();

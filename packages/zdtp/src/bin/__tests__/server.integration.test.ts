@@ -495,45 +495,49 @@ describe.skipIf(!BIN_EXISTS)('zdtp-server bin (integration)', () => {
     ['a "#"', 'zdtp #bin-'],
     ['a "%"', 'zdtp %25bin-'],
     ['a space', 'zdtp bin space-'],
-  ])('starts when its install path contains %s', async (_label, prefix) => {
-    const fix = makeTmpFixture();
-    cleanupTasks.push(() => rmSync(fix.dir, { recursive: true, force: true }));
-    const installRoot = mkdtempSync(join(tmpdir(), prefix));
-    cleanupTasks.push(() => rmSync(installRoot, { recursive: true, force: true }));
-    const packageDist = join(installRoot, 'pkg', 'dist');
-    cpSync(DIST_DIR, packageDist, { recursive: true });
-    const binDir = join(installRoot, 'node_modules', '.bin');
-    mkdirSync(binDir, { recursive: true });
-    const linkPath = join(binDir, 'zdtp-server');
-    symlinkSync(join(packageDist, 'bin', 'server.js'), linkPath);
+  ])(
+    'starts when its install path contains %s',
+    async (_label, prefix) => {
+      const fix = makeTmpFixture();
+      cleanupTasks.push(() => rmSync(fix.dir, { recursive: true, force: true }));
+      const installRoot = mkdtempSync(join(tmpdir(), prefix));
+      cleanupTasks.push(() => rmSync(installRoot, { recursive: true, force: true }));
+      const packageDist = join(installRoot, 'pkg', 'dist');
+      cpSync(DIST_DIR, packageDist, { recursive: true });
+      const binDir = join(installRoot, 'node_modules', '.bin');
+      mkdirSync(binDir, { recursive: true });
+      const linkPath = join(binDir, 'zdtp-server');
+      symlinkSync(join(packageDist, 'bin', 'server.js'), linkPath);
 
-    for (const binPath of [join(packageDist, 'bin', 'server.js'), linkPath]) {
-      const bin = await spawnBin(
-        [
-          '--root',
-          fix.dir,
-          '--write-root',
-          fix.dir,
-          '--routing',
-          fix.routingPath,
-          '--port',
-          '0',
-          '--allow-origin',
-          'http://localhost:9999',
-        ],
-        binPath,
-      );
-      cleanupTasks.push(() => killBin(bin.child));
-      expect(
-        bin.child.exitCode,
-        `bin at ${binPath} exited. stdout: ${bin.stdout.join('')} stderr: ${bin.stderr.join('')}`,
-      ).toBeNull();
-      expect(bin.port).toBeGreaterThan(0);
-      const response = await fetch(`http://127.0.0.1:${bin.port}/healthz`);
-      expect(response.status).toBe(200);
-      await killBin(bin.child);
-    }
-  }, 20_000);
+      for (const binPath of [join(packageDist, 'bin', 'server.js'), linkPath]) {
+        const bin = await spawnBin(
+          [
+            '--root',
+            fix.dir,
+            '--write-root',
+            fix.dir,
+            '--routing',
+            fix.routingPath,
+            '--port',
+            '0',
+            '--allow-origin',
+            'http://localhost:9999',
+          ],
+          binPath,
+        );
+        cleanupTasks.push(() => killBin(bin.child));
+        expect(
+          bin.child.exitCode,
+          `bin at ${binPath} exited. stdout: ${bin.stdout.join('')} stderr: ${bin.stderr.join('')}`,
+        ).toBeNull();
+        expect(bin.port).toBeGreaterThan(0);
+        const response = await fetch(`http://127.0.0.1:${bin.port}/healthz`);
+        expect(response.status).toBe(200);
+        await killBin(bin.child);
+      }
+    },
+    20_000,
+  );
 
   it('POST /apply over the 1 MiB limit answers 413 with the JSON error and closes the connection', async () => {
     const fix = makeTmpFixture();

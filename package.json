@@ -13,6 +13,8 @@
     "lint": "pnpm -r --if-present lint",
     "format:md": "mdx-formatter --write --config .mdx-formatter.json \"**/*.{md,mdx}\"",
     "format:md:check": "mdx-formatter --check --config .mdx-formatter.json \"**/*.{md,mdx}\"",
+    "format:code": "vp fmt",
+    "format:code:check": "vp fmt --check",
     "b4push": "bash scripts/run-b4push.sh",
     "check:deploy-paths": "bash scripts/check-deploy-paths.sh",
     "prepare": "lefthook install && bash scripts/install-git-hooks.sh",

@@ -16,7 +16,10 @@ export interface DomTweakerToggleButtonProps {
   compact?: boolean;
 }
 
-export function DomTweakerToggleButton({ controller, compact = false }: DomTweakerToggleButtonProps) {
+export function DomTweakerToggleButton({
+  controller,
+  compact = false,
+}: DomTweakerToggleButtonProps) {
   if (controller === null) return null;
 
   const { enabled, openDiffExport, runtimeStatus, toggle } = controller;
@@ -30,15 +33,19 @@ export function DomTweakerToggleButton({ controller, compact = false }: DomTweak
           ? 'runtime failed'
           : 'runtime not loaded';
   });
-  const title = computed(() => (enabled.value
-    ? `DOM Tweaker: ON (${runtimeLabel.value}) — click to turn off.`
-    : `DOM Tweaker: OFF (${runtimeLabel.value}) — click to enable.`));
+  const title = computed(() =>
+    enabled.value
+      ? `DOM Tweaker: ON (${runtimeLabel.value}) — click to turn off.`
+      : `DOM Tweaker: OFF (${runtimeLabel.value}) — click to enable.`,
+  );
 
   return [
     <RoleButton
-      class={computed(() => (enabled.value
-        ? `tokenpanel-tweaker-toggle tokenpanel-domtweaker-toggle is-active is-${runtimeStatus.value}`
-        : `tokenpanel-tweaker-toggle tokenpanel-domtweaker-toggle is-${runtimeStatus.value}`))}
+      class={computed(() =>
+        enabled.value
+          ? `tokenpanel-tweaker-toggle tokenpanel-domtweaker-toggle is-active is-${runtimeStatus.value}`
+          : `tokenpanel-tweaker-toggle tokenpanel-domtweaker-toggle is-${runtimeStatus.value}`,
+      )}
       aria-label={computed(() => `Toggle DOM Tweaker (${runtimeLabel.value})`)}
       ariaProps={{
         'aria-pressed': enabled,

@@ -1,9 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach } from 'vite-plus/test';
-import {
-  loadElementPathEnabled,
-  saveElementPathEnabled,
-} from '../element-path-state';
+import { loadElementPathEnabled, saveElementPathEnabled } from '../element-path-state';
 import { __resetPanelConfigForTests } from '../../config/panel-config';
 import { installFixturePanelConfig } from '../../__tests__/_test-helpers';
 

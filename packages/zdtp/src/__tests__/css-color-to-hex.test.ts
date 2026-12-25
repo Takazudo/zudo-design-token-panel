@@ -143,11 +143,7 @@ describe('cssColorToHex', () => {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         function (this: HTMLCanvasElement, type: string, ...args: unknown[]): any {
           if (type !== '2d') {
-            return (originalGetContext as (...a: unknown[]) => unknown).call(
-              this,
-              type,
-              ...args,
-            );
+            return (originalGetContext as (...a: unknown[]) => unknown).call(this, type, ...args);
           }
           // Return a proxy whose fillStyle setter is a no-op.
           const ctx = originalGetContext.call(this, '2d') as CanvasRenderingContext2D | null;

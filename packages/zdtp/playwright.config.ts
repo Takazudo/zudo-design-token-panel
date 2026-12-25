@@ -30,8 +30,7 @@ export default defineConfig({
   // Baselines stored next to the test file, keyed by test name + project.
   // No {platform} token — baselines are linux-only (CI runner = ubuntu-latest;
   // WSL2 kernel = linux, same rendering).
-  snapshotPathTemplate:
-    '{testDir}/__snapshots__/{testFilePath}/{arg}-{projectName}{ext}',
+  snapshotPathTemplate: '{testDir}/__snapshots__/{testFilePath}/{arg}-{projectName}{ext}',
 
   expect: {
     toHaveScreenshot: {

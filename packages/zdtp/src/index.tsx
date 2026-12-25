@@ -561,11 +561,15 @@ function ensureMounted(cfg: PanelConfig): boolean {
   // `spawnOrdinal` cascades this shell's fresh-open position away from any
   // sibling already mounted. Flows mount layer -> panel -> geometry helper;
   // `tweak-state.ts` never reaches back into this module (epic #582).
-  (root as unknown as Record<symbol, RootHandle>)[ROOT_HANDLE] = mountOwnedRoot(root, DesignTokenTweakPanel, {
-    instanceConfig: cfg,
-    spawnOrdinal,
-    onCloseIntent: () => cancelOpenVerification(cfg),
-  });
+  (root as unknown as Record<symbol, RootHandle>)[ROOT_HANDLE] = mountOwnedRoot(
+    root,
+    DesignTokenTweakPanel,
+    {
+      instanceConfig: cfg,
+      spawnOrdinal,
+      onCloseIntent: () => cancelOpenVerification(cfg),
+    },
+  );
   mountedRoots.set(cfg.storagePrefix, root);
   return true;
 }
@@ -588,9 +592,8 @@ function unmountInstance(cfg: PanelConfig): void {
   // registry still retains the exact elements and priorities it mutated.
   releaseHostMutations(cfg.storagePrefix);
   releaseHostMutations(onPageSpecimenMutationOwner(cfg));
-  const ownedRoot = typeof window !== 'undefined'
-    ? getMountedRoots().get(cfg.storagePrefix)
-    : undefined;
+  const ownedRoot =
+    typeof window !== 'undefined' ? getMountedRoots().get(cfg.storagePrefix) : undefined;
   if (ownedRoot) {
     if (isDocumentUsable()) unmountRoot(ownedRoot);
     getMountedRoots().delete(cfg.storagePrefix);
@@ -621,7 +624,11 @@ function unmountInstance(cfg: PanelConfig): void {
 // Re-exports for non-Astro consumers. The Astro
 // adapter calls configurePanel internally, but a Vite-only host needs to
 // reach it from the package root per PORTABLE-CONTRACT.md §1.
-export { assertValidPanelConfig, configurePanel, setPanelColorPresets } from './config/panel-config';
+export {
+  assertValidPanelConfig,
+  configurePanel,
+  setPanelColorPresets,
+} from './config/panel-config';
 export type { PanelConfig, PanelInstanceHandle, ApplySink } from './config/panel-config';
 
 /**
@@ -702,7 +709,11 @@ export {
   deserialize,
   DesignTokenSchemaError,
 } from './utils/design-token-serde';
-export type { ImportAnalysis, DeserializeOptions, DeserializeResult } from './utils/design-token-serde';
+export type {
+  ImportAnalysis,
+  DeserializeOptions,
+  DeserializeResult,
+} from './utils/design-token-serde';
 // Per-mode literal helpers (#472). `getClusterDefaultMode` reads the cluster's
 // `colorMode.defaultMode`; `resolvePerModeLiteral` / `resolveSemanticPreviewColor`
 // collapse a `{ literal: { light, dark } }` value to a single concrete color for
@@ -1404,17 +1415,13 @@ function bindAdapter(state: AdapterLifecycleState, adapter: LifecycleAdapter): v
     state.cleanups.push(adapter.onBeforeSwap(unmountForSwap));
   } else {
     document.addEventListener('astro:before-swap', unmountForSwap);
-    state.cleanups.push(() =>
-      document.removeEventListener('astro:before-swap', unmountForSwap),
-    );
+    state.cleanups.push(() => document.removeEventListener('astro:before-swap', unmountForSwap));
   }
   if (adapter.onPageLoad) {
     state.cleanups.push(adapter.onPageLoad(reapplyFromStorage));
   } else {
     document.addEventListener('astro:page-load', reapplyFromStorage);
-    state.cleanups.push(() =>
-      document.removeEventListener('astro:page-load', reapplyFromStorage),
-    );
+    state.cleanups.push(() => document.removeEventListener('astro:page-load', reapplyFromStorage));
   }
   if (!adapter.onBeforeSwap || !adapter.onPageLoad) {
     const missing = [

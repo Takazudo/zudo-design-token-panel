@@ -343,10 +343,7 @@ describe('applySink error handling', () => {
     const state = initColorFromScheme(FIXTURE_CLUSTER);
     applyColorState(state, FIXTURE_CLUSTER, throwingSink);
 
-    expect(warnSpy).toHaveBeenCalledWith(
-      expect.stringContaining('applySink'),
-      expect.anything(),
-    );
+    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('applySink'), expect.anything());
     warnSpy.mockRestore();
   });
 });
@@ -501,9 +498,26 @@ describe('initColorFromScheme — sink instance ignores host data-theme (F3 regr
       selectionBg: 0,
       selectionFg: 1,
       // Use distinct palette[0] so we can verify which scheme was picked.
-      palette: [`#${label.slice(0, 2).padEnd(2, '0')}0000`, ...Array.from({ length: 15 }, () => '#000000')] as [
-        string, string, string, string, string, string, string, string,
-        string, string, string, string, string, string, string, string,
+      palette: [
+        `#${label.slice(0, 2).padEnd(2, '0')}0000`,
+        ...Array.from({ length: 15 }, () => '#000000'),
+      ] as [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
       ],
       shikiTheme: 'dracula',
     });

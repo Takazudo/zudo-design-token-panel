@@ -13,8 +13,20 @@ const TAB: TabConfig = {
       label: 'Scale',
       preview: 'size',
       items: [
-        { id: 'small', cssVar: '--small', label: 'Small', default: '0.75rem', type: { kind: 'length', step: 0.1, unit: 'rem' } },
-        { id: 'base', cssVar: '--base', label: 'Base', default: '1rem', type: { kind: 'length', step: 0.1, unit: 'rem' } },
+        {
+          id: 'small',
+          cssVar: '--small',
+          label: 'Small',
+          default: '0.75rem',
+          type: { kind: 'length', step: 0.1, unit: 'rem' },
+        },
+        {
+          id: 'base',
+          cssVar: '--base',
+          label: 'Base',
+          default: '1rem',
+          type: { kind: 'length', step: 0.1, unit: 'rem' },
+        },
       ],
     },
     {
@@ -31,7 +43,13 @@ const TAB: TabConfig = {
       label: 'Leading',
       preview: 'line-height',
       items: [
-        { id: 'normal', cssVar: '--leading', label: 'Normal', default: '1.5', type: { kind: 'number', step: 0.05 } },
+        {
+          id: 'normal',
+          cssVar: '--leading',
+          label: 'Normal',
+          default: '1.5',
+          type: { kind: 'number', step: 0.05 },
+        },
       ],
     },
   ],
@@ -50,7 +68,9 @@ describe('specimen values', () => {
   it('resolves reference-tier values through the selected target item', () => {
     const tier = TAB.tiers[1];
     const values: Record<string, string> = { body: 'small', small: '10px' };
-    expect(resolvePreviewLength(TAB, tier, tier.items[0], (item) => values[item.id] ?? item.default)).toEqual({
+    expect(
+      resolvePreviewLength(TAB, tier, tier.items[0], (item) => values[item.id] ?? item.default),
+    ).toEqual({
       value: '10px',
       px: 10,
     });

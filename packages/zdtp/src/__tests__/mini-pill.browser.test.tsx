@@ -19,10 +19,7 @@ import {
   getPositionKey,
   getSizeKey,
 } from '../state/tweak-state';
-import {
-  FIXTURE_PANEL_CONFIG,
-  flushEffects,
-} from './_test-helpers';
+import { FIXTURE_PANEL_CONFIG, flushEffects } from './_test-helpers';
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore — ?inline is a Vite-specific query not typed in tsconfig
@@ -44,7 +41,10 @@ async function injectPanelCss(): Promise<void> {
 async function mountPanel(options: { width?: number; dock?: string } = {}): Promise<void> {
   localStorage.setItem(getOpenKey(CFG), '1');
   localStorage.setItem(getPositionKey(CFG), JSON.stringify({ top: 20, left: 20 }));
-  localStorage.setItem(getSizeKey(CFG), JSON.stringify({ width: options.width ?? 700, height: 400 }));
+  localStorage.setItem(
+    getSizeKey(CFG),
+    JSON.stringify({ width: options.width ?? 700, height: 400 }),
+  );
   if (options.dock) localStorage.setItem(getDockKey(CFG), options.dock);
   localStorage.setItem(getDockSizeKey(CFG), JSON.stringify({ right: 440, bottom: 340 }));
 
@@ -128,11 +128,16 @@ describe('mini pill', () => {
 
     const renderCount = (changedCount: number | undefined): void => {
       act(() => {
-        renderZr(() => <MiniPill
-            changedCount={changedCount}
-            onApply={() => undefined}
-            onExpand={() => undefined}
-          />, container,);
+        renderZr(
+          () => (
+            <MiniPill
+              changedCount={changedCount}
+              onApply={() => undefined}
+              onExpand={() => undefined}
+            />
+          ),
+          container,
+        );
       });
     };
 
@@ -140,7 +145,9 @@ describe('mini pill', () => {
     expect(container.querySelector('.tokenpanel-mini-pill')?.textContent).toContain('0 changes');
     renderCount(1);
     expect(container.querySelector('.tokenpanel-mini-pill')?.textContent).toContain('1 change');
-    expect(container.querySelector('.tokenpanel-mini-pill')?.textContent).not.toContain('1 changes');
+    expect(container.querySelector('.tokenpanel-mini-pill')?.textContent).not.toContain(
+      '1 changes',
+    );
     renderCount(3);
     expect(container.querySelector('.tokenpanel-mini-pill')?.textContent).toContain('3 changes');
   });
@@ -150,12 +157,17 @@ describe('mini pill', () => {
     document.body.appendChild(container);
     const onApply = vi.fn();
     act(() => {
-      renderZr(() => <MiniPill
-          onApply={onApply}
-          applyDisabled
-          applyDisabledReason="Apply unavailable: configure an apply endpoint and a non-empty routing map."
-          onExpand={() => undefined}
-        />, container,);
+      renderZr(
+        () => (
+          <MiniPill
+            onApply={onApply}
+            applyDisabled
+            applyDisabledReason="Apply unavailable: configure an apply endpoint and a non-empty routing map."
+            onExpand={() => undefined}
+          />
+        ),
+        container,
+      );
     });
 
     const apply = container.querySelector<HTMLElement>('[aria-label="Apply changes"]');
@@ -202,7 +214,9 @@ describe('mini pill', () => {
   it('persists the ghost toggle in the tabbar and exposes it in the narrow kebab', async () => {
     await mountPanel({ width: 700 });
 
-    const tabbarToggle = container.querySelector<HTMLInputElement>('.tokenpanel-ghost-idle-checkbox');
+    const tabbarToggle = container.querySelector<HTMLInputElement>(
+      '.tokenpanel-ghost-idle-checkbox',
+    );
     if (!tabbarToggle) throw new Error('tabbar ghost toggle not found');
     expect(tabbarToggle.checked).toBe(false);
     tabbarToggle.click();
@@ -212,9 +226,9 @@ describe('mini pill', () => {
     act(() => unmountZrIn(container));
     container.remove();
     await mountPanel({ width: 400 });
-    expect(container.querySelector<HTMLInputElement>('.tokenpanel-ghost-idle-checkbox')?.checked).toBe(
-      true,
-    );
+    expect(
+      container.querySelector<HTMLInputElement>('.tokenpanel-ghost-idle-checkbox')?.checked,
+    ).toBe(true);
     const kebab = container.querySelector<HTMLElement>('.tokenpanel-actions-menu-btn');
     if (!kebab) throw new Error('kebab control not found');
     kebab.click();

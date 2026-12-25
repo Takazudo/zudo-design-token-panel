@@ -49,9 +49,7 @@ function getTextAnchorRect(
   trigger: HTMLElement,
   triggerRect: DOMRect,
 ): { left: number; right: number } | null {
-  const textNode = Array.from(trigger.childNodes).find(
-    (node): node is Text => node.nodeType === 3,
-  );
+  const textNode = Array.from(trigger.childNodes).find((node): node is Text => node.nodeType === 3);
   if (!textNode) return null;
 
   const range = trigger.ownerDocument.createRange();

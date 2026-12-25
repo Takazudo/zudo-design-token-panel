@@ -196,9 +196,7 @@ describe('zdtp#266 — mount with empty typography (vite-react shape)', () => {
   it('writes var(--vr-scale-md) for --vr-text-subsection-title (#262 fix verifies)', () => {
     const state = makeFreshState();
     applyFullState(state);
-    const written = document.documentElement.style.getPropertyValue(
-      '--vr-text-subsection-title',
-    );
+    const written = document.documentElement.style.getPropertyValue('--vr-text-subsection-title');
     expect(written).toBe('var(--vr-scale-md)');
   });
 

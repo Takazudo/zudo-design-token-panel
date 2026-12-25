@@ -27,20 +27,17 @@
 // docHistory note: same as the default-locale stub — when docHistory is
 // selected, the generator patches this file too.
 
-import type { PageContext, PathsContext, StaticPropsContext } from "@takazudo/zfb/content";
-import type { JSX } from "@takazudo/zfb/zudo-react/jsx-runtime";
-import { routeContext } from "virtual:zudo-doc-route-context";
-import {
-  getDocPageStaticProps,
-  type RouteContextPayload,
-} from "@takazudo/zudo-doc/route-context";
-import { createChromeLoader } from "@takazudo/zudo-doc/chrome";
-import { DocHistoryBoundary as DocHistory } from "@takazudo/zudo-doc/doc-history-area";
-import { defineChromeBindings } from "@takazudo/zudo-doc/chrome-bindings";
-import { chromeBindings } from "virtual:zudo-doc-chrome-bindings";
-import type { DocPageBaseProps, DocRouteProps } from "@takazudo/zudo-doc/doc-page-props";
+import type { PageContext, PathsContext, StaticPropsContext } from '@takazudo/zfb/content';
+import type { JSX } from '@takazudo/zfb/zudo-react/jsx-runtime';
+import { routeContext } from 'virtual:zudo-doc-route-context';
+import { getDocPageStaticProps, type RouteContextPayload } from '@takazudo/zudo-doc/route-context';
+import { createChromeLoader } from '@takazudo/zudo-doc/chrome';
+import { DocHistoryBoundary as DocHistory } from '@takazudo/zudo-doc/doc-history-area';
+import { defineChromeBindings } from '@takazudo/zudo-doc/chrome-bindings';
+import { chromeBindings } from 'virtual:zudo-doc-chrome-bindings';
+import type { DocPageBaseProps, DocRouteProps } from '@takazudo/zudo-doc/doc-page-props';
 // A direct import keeps the host client island in the static scanner graph.
-import { chromeBindings as localChromeBindings } from "../../../src/chrome-bindings";
+import { chromeBindings as localChromeBindings } from '../../../src/chrome-bindings';
 
 const payload = routeContext as unknown as RouteContextPayload;
 const { settings } = payload;
@@ -50,7 +47,7 @@ const loadPage = createChromeLoader(payload, {
   ...defineChromeBindings({ DocHistory }),
 });
 
-export const frontmatter = { title: "Docs" };
+export const frontmatter = { title: 'Docs' };
 
 interface LocaleDocPageExtra {
   contentDir: string;
@@ -70,8 +67,7 @@ export async function paths({ content }: PathsContext): Promise<
   }> = [];
 
   for (const locale of Object.keys(routeCtx.settings.locales)) {
-    const contentDir =
-      routeCtx.getLocaleConfig(locale)?.dir ?? routeCtx.settings.docsDir;
+    const contentDir = routeCtx.getLocaleConfig(locale)?.dir ?? routeCtx.settings.docsDir;
     const source = routeCtx.resolveNavSource(locale, undefined, {
       applyDefaultLocaleOnlyFilter: true,
       keepUnlisted: true,

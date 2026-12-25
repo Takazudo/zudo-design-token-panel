@@ -36,8 +36,6 @@ export function getTokenController(
     kind: entry.kind,
     entry,
     readonly: isColorTab,
-    ...(isColorTab && registry.jumpTo
-      ? { jumpTo: () => registry.jumpTo?.(address) }
-      : {}),
+    ...(isColorTab && registry.jumpTo ? { jumpTo: () => registry.jumpTo?.(address) } : {}),
   };
 }

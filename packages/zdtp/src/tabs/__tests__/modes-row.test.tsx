@@ -102,20 +102,24 @@ function fireColorFieldChange(resolveMode: 'light' | 'dark', next: string): void
 
 describe('commitModePair', () => {
   it('replaces the edited side and preserves the other side bytes', () => {
-    expect(commitModePair({ light: '#ffffff', dark: '#111111' }, 'light', '#00ff00'))
-      .toBe('light-dark(#00ff00, #111111)');
-    expect(commitModePair({ light: '#ffffff', dark: '#111111' }, 'dark', '#0000ff'))
-      .toBe('light-dark(#ffffff, #0000ff)');
+    expect(commitModePair({ light: '#ffffff', dark: '#111111' }, 'light', '#00ff00')).toBe(
+      'light-dark(#00ff00, #111111)',
+    );
+    expect(commitModePair({ light: '#ffffff', dark: '#111111' }, 'dark', '#0000ff')).toBe(
+      'light-dark(#ffffff, #0000ff)',
+    );
   });
 
   it('keeps the #946 mixed-format dark bytes when editing light', () => {
-    expect(commitModePair(MIXED_SIDES, 'light', '#ff0000'))
-      .toBe('light-dark(#ff0000, oklch(0.8 0.1 240))');
+    expect(commitModePair(MIXED_SIDES, 'light', '#ff0000')).toBe(
+      'light-dark(#ff0000, oklch(0.8 0.1 240))',
+    );
   });
 
   it('keeps the #946 mixed-format light bytes when editing dark', () => {
-    expect(commitModePair(MIXED_SIDES, 'dark', '#00ff00'))
-      .toBe('light-dark(rgb(10, 20, 30), #00ff00)');
+    expect(commitModePair(MIXED_SIDES, 'dark', '#00ff00')).toBe(
+      'light-dark(rgb(10, 20, 30), #00ff00)',
+    );
   });
 
   it('writes light-dark(new, oldPlain) after a both-sides-equal flat override', () => {
@@ -126,8 +130,9 @@ describe('commitModePair', () => {
   });
 
   it('still emits a pair when both sides become equal', () => {
-    expect(commitModePair({ light: '#ffffff', dark: '#111111' }, 'light', '#111111'))
-      .toBe('light-dark(#111111, #111111)');
+    expect(commitModePair({ light: '#ffffff', dark: '#111111' }, 'light', '#111111')).toBe(
+      'light-dark(#111111, #111111)',
+    );
   });
 });
 
@@ -139,9 +144,13 @@ describe('ModesEditorFields', () => {
     expect(container.querySelector('.tokenpanel-per-mode-toggle')).toBeNull();
     expect(container.querySelectorAll('.tokenpanel-per-mode-field')).toHaveLength(2);
     expect(
-      Array.from(container.querySelectorAll('.tokenpanel-per-mode-label')).map((el) => el.textContent),
+      Array.from(container.querySelectorAll('.tokenpanel-per-mode-label')).map(
+        (el) => el.textContent,
+      ),
     ).toEqual(['Light', 'Dark']);
-    expect(container.querySelector('[aria-label="Surface (Light): --mode-surface"]')).not.toBeNull();
+    expect(
+      container.querySelector('[aria-label="Surface (Light): --mode-surface"]'),
+    ).not.toBeNull();
     expect(container.querySelector('[aria-label="Surface (Dark): --mode-surface"]')).not.toBeNull();
     expect(swatches()).toHaveLength(2);
     expect(colorFieldProps.get('light')?.valueFormat).toBe('hex');

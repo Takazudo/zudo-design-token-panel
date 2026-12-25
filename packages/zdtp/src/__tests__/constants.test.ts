@@ -23,9 +23,7 @@ describe('constants', () => {
   });
 
   it('derives an event for a custom prefix when no override is supplied', () => {
-    expect(resolveToggleEventName({ storagePrefix: 'custom-panel' })).toBe(
-      'toggle-custom-panel',
-    );
+    expect(resolveToggleEventName({ storagePrefix: 'custom-panel' })).toBe('toggle-custom-panel');
   });
 
   it('honors an explicit custom event, including an empty string', () => {

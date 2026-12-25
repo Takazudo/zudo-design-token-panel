@@ -91,9 +91,7 @@ describe('panel-config — ref-tier item kind compatibility (issue #245)', () =>
         },
       ],
     };
-    expect(() =>
-      assertValidPanelConfig({ ...baseHostFields, tabs: [fontTab] }),
-    ).not.toThrow();
+    expect(() => assertValidPanelConfig({ ...baseHostFields, tabs: [fontTab] })).not.toThrow();
   });
 
   it('accepts color(kind:color) referencesTier palette(kind:color) — the color-tab pattern', () => {
@@ -130,9 +128,7 @@ describe('panel-config — ref-tier item kind compatibility (issue #245)', () =>
         },
       ],
     };
-    expect(() =>
-      assertValidPanelConfig({ ...baseHostFields, tabs: [colorTab] }),
-    ).not.toThrow();
+    expect(() => assertValidPanelConfig({ ...baseHostFields, tabs: [colorTab] })).not.toThrow();
   });
 
   it('still rejects a ref to a non-existent tier (referenced-tier-exists rule preserved)', () => {
@@ -156,9 +152,9 @@ describe('panel-config — ref-tier item kind compatibility (issue #245)', () =>
         },
       ],
     };
-    expect(() =>
-      assertValidPanelConfig({ ...baseHostFields, tabs: [badRefTab] }),
-    ).toThrow(/tier "nonexistent" does not exist/);
+    expect(() => assertValidPanelConfig({ ...baseHostFields, tabs: [badRefTab] })).toThrow(
+      /tier "nonexistent" does not exist/,
+    );
   });
 
   it('still rejects mixed item kinds within a single tier (intra-tier rule preserved)', () => {
@@ -189,9 +185,9 @@ describe('panel-config — ref-tier item kind compatibility (issue #245)', () =>
         },
       ],
     };
-    expect(() =>
-      assertValidPanelConfig({ ...baseHostFields, tabs: [mixedTab] }),
-    ).toThrow(/mixed item kinds/);
+    expect(() => assertValidPanelConfig({ ...baseHostFields, tabs: [mixedTab] })).toThrow(
+      /mixed item kinds/,
+    );
   });
 });
 
@@ -234,9 +230,7 @@ describe('panel-config — Option 2-a cross-kind ref guard (issue #282)', () => 
         },
       ],
     };
-    expect(() =>
-      assertValidPanelConfig({ ...baseHostFields, tabs: [badTab] }),
-    ).toThrow(
+    expect(() => assertValidPanelConfig({ ...baseHostFields, tabs: [badTab] })).toThrow(
       /referencing tier has kind "color" but referenced tier "raw-length" has kind "length" \(cross-kind reference is only allowed when the referencing tier has kind "text"\)/,
     );
   });
@@ -277,9 +271,7 @@ describe('panel-config — Option 2-a cross-kind ref guard (issue #282)', () => 
         },
       ],
     };
-    expect(() =>
-      assertValidPanelConfig({ ...baseHostFields, tabs: [badTab] }),
-    ).toThrow(
+    expect(() => assertValidPanelConfig({ ...baseHostFields, tabs: [badTab] })).toThrow(
       /referencing tier has kind "length" but referenced tier "raw-number" has kind "number" \(cross-kind reference is only allowed when the referencing tier has kind "text"\)/,
     );
   });
@@ -320,9 +312,7 @@ describe('panel-config — Option 2-a cross-kind ref guard (issue #282)', () => 
         },
       ],
     };
-    expect(() =>
-      assertValidPanelConfig({ ...baseHostFields, tabs: [badTab] }),
-    ).toThrow(
+    expect(() => assertValidPanelConfig({ ...baseHostFields, tabs: [badTab] })).toThrow(
       /referencing tier has kind "number" but referenced tier "raw-length" has kind "length" \(cross-kind reference is only allowed when the referencing tier has kind "text"\)/,
     );
   });

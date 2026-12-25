@@ -18,10 +18,7 @@ export interface NumericValue {
 export type NumericTransform = (value: NumericValue) => NumericValue;
 
 /** Parse a stored token value, retaining its actual suffix when present. */
-export function parseNumericTransformValue(
-  value: string,
-  fallbackUnit = '',
-): NumericValue | null {
+export function parseNumericTransformValue(value: string, fallbackUnit = ''): NumericValue | null {
   const parsed = splitLengthValue(value);
   if (parsed === null) return null;
   return {
@@ -34,7 +31,6 @@ export function parseNumericTransformValue(
 export function formatNumericTransformValue(value: NumericValue): string {
   return formatValue(value.magnitude, value.unit);
 }
-
 
 function finiteOr(value: number, fallback: number): number {
   return Number.isFinite(value) ? value : fallback;
@@ -56,10 +52,8 @@ export function multiply(
   }
   return {
     ...valueOrFactor,
-    magnitude: valueOrFactor.magnitude * finiteOr(
-      typeof factorOrValue === 'number' ? factorOrValue : 1,
-      1,
-    ),
+    magnitude:
+      valueOrFactor.magnitude * finiteOr(typeof factorOrValue === 'number' ? factorOrValue : 1, 1),
   };
 }
 
@@ -79,10 +73,8 @@ export function add(
   }
   return {
     ...valueOrAmount,
-    magnitude: valueOrAmount.magnitude + finiteOr(
-      typeof amountOrValue === 'number' ? amountOrValue : 0,
-      0,
-    ),
+    magnitude:
+      valueOrAmount.magnitude + finiteOr(typeof amountOrValue === 'number' ? amountOrValue : 0, 0),
   };
 }
 

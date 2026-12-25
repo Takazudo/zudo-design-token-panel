@@ -75,7 +75,12 @@ export function deriveCyclableUnit(
 ): CyclableUnitState {
   const isCyclableUnit = units !== undefined && units.length >= 2;
   if (!isCyclableUnit) {
-    return { cyclableUnits: undefined, isCyclableUnit: false, effectiveUnit: unit, parsedMagnitude: null };
+    return {
+      cyclableUnits: undefined,
+      isCyclableUnit: false,
+      effectiveUnit: unit,
+      parsedMagnitude: null,
+    };
   }
   const parsed = splitLengthValue(value);
   // A non-empty parsed suffix is shown verbatim, even when it diverges from

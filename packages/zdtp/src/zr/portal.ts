@@ -15,7 +15,13 @@ export function usePortal(render: () => Child, className = 'tokenpanel-zr-portal
     host.className = className;
     host.style.display = 'contents';
     document.body.append(host);
-    let root: RootHandle | null = mountOwnedRoot(host, function PortalRoot() { return render(); }, {});
+    let root: RootHandle | null = mountOwnedRoot(
+      host,
+      function PortalRoot() {
+        return render();
+      },
+      {},
+    );
     return () => {
       root?.unmount();
       root = null;
@@ -52,7 +58,13 @@ export function useMountPortal(mountId: string, render: () => Child): void {
       host = document.createElement('div');
       host.style.display = 'contents';
       mount.append(host);
-      root = mountOwnedRoot(host, function MountPortalRoot() { return render(); }, {});
+      root = mountOwnedRoot(
+        host,
+        function MountPortalRoot() {
+          return render();
+        },
+        {},
+      );
     };
     attach();
     window.addEventListener('astro:after-swap', attach);

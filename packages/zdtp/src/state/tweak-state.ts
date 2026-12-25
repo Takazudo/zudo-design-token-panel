@@ -289,11 +289,7 @@ export function defaultPosition(spawnOrdinal = 0, size?: PanelSize): PanelPositi
  * would otherwise be centered as if it were the default width and spawn
  * partly off-screen.
  */
-export function loadPosition(
-  cfg?: PanelConfig,
-  spawnOrdinal = 0,
-  size?: PanelSize,
-): PanelPosition {
+export function loadPosition(cfg?: PanelConfig, spawnOrdinal = 0, size?: PanelSize): PanelPosition {
   try {
     const saved = localStorage.getItem(getPositionKey(cfg));
     if (saved) {
@@ -438,10 +434,7 @@ export function defaultGeometry(spawnOrdinal = 0, sizeOverride?: PanelSize): Pan
   // function exists to eliminate, so an override wins when supplied.
   const { width, height } = sizeOverride
     ? clampSize(sizeOverride.width, sizeOverride.height)
-    : clampSize(
-        Math.min(1200, 0.8 * window.innerWidth),
-        Math.min(800, 0.8 * window.innerHeight),
-      );
+    : clampSize(Math.min(1200, 0.8 * window.innerWidth), Math.min(800, 0.8 * window.innerHeight));
   const centeredTop = Math.max(0, Math.round((window.innerHeight - height) / 2));
   const centeredLeft = Math.max(0, Math.round((window.innerWidth - width) / 2));
   const cascade = SPAWN_CASCADE_STEP * spawnSteps(spawnOrdinal);
@@ -837,9 +830,7 @@ const STUB_CLUSTER: ColorClusterDataConfig = {
  * Resolve the active primary color cluster from the panel config's tabs.
  * Returns the stub cluster when no color tab is configured.
  */
-export function getActivePrimaryCluster(
-  cfg = getPanelConfig(),
-): ColorClusterDataConfig {
+export function getActivePrimaryCluster(cfg = getPanelConfig()): ColorClusterDataConfig {
   return resolvePrimaryColorCluster(cfg.tabs) ?? STUB_CLUSTER;
 }
 
@@ -954,7 +945,9 @@ function _rgbStringToHex(color: string): string | null {
   if (match[4] !== undefined) {
     const a = parseFloat(match[4]);
     if (a < 1) {
-      const aa = Math.round(a * 255).toString(16).padStart(2, '0');
+      const aa = Math.round(a * 255)
+        .toString(16)
+        .padStart(2, '0');
       return `${base6}${aa}`;
     }
   }
@@ -1114,7 +1107,7 @@ function hexToRgb(hex: string): { r: number; g: number; b: number; aa: number } 
     r: parseInt(h.substring(0, 2), 16) || 0,
     g: parseInt(h.substring(2, 4), 16) || 0,
     b: parseInt(h.substring(4, 6), 16) || 0,
-    aa: h.length >= 8 ? (parseInt(h.substring(6, 8), 16) || 0) : 255,
+    aa: h.length >= 8 ? parseInt(h.substring(6, 8), 16) || 0 : 255,
   };
 }
 
@@ -1226,7 +1219,8 @@ export function getActiveColorIdentities(
   const secondary = resolveSecondaryColorCluster(cfg);
   return {
     color,
-    secondary: secondary && hasOwnScheme(secondary) ? getActiveColorIdentity(secondary, cfg) : color,
+    secondary:
+      secondary && hasOwnScheme(secondary) ? getActiveColorIdentity(secondary, cfg) : color,
   };
 }
 
@@ -1322,7 +1316,10 @@ export function initColorFromSchemeData(
  * exactly one entry per palette slot, because loading rejects a saved secondary
  * slot of another length, while a scheme always has 16 entries.
  */
-function initSecondaryForScheme(cluster: ColorClusterDataConfig, schemeName: string): ColorTweakState {
+function initSecondaryForScheme(
+  cluster: ColorClusterDataConfig,
+  schemeName: string,
+): ColorTweakState {
   const scheme = findScheme(cluster, schemeName);
   if (!scheme) return initColorFromDefaults(cluster);
   return seedFromScheme(scheme, scheme.palette.slice(0, cluster.paletteSize), cluster);
@@ -1504,9 +1501,7 @@ function resolveSemanticCssValue(
  * it selects which side of a per-mode `{ literal: { light, dark } }` pair is the
  * fallback when `light-dark()` cannot resolve.
  */
-export function getClusterDefaultMode(
-  cluster: ColorClusterDataConfig,
-): 'light' | 'dark' {
+export function getClusterDefaultMode(cluster: ColorClusterDataConfig): 'light' | 'dark' {
   const cm = cluster.panelSettings.colorMode;
   return cm ? cm.defaultMode : 'light';
 }
@@ -1584,9 +1579,7 @@ function ensureDocumentColorScheme(ownerPrefix?: string): void {
 
 function hasManifestModes(tabs: readonly TabConfig[]): boolean {
   return tabs.some((tab) =>
-    tab.tiers.some((tier) =>
-      tier.items.some((item) => !item.readonly && item.modes !== undefined),
-    ),
+    tab.tiers.some((tier) => tier.items.some((item) => !item.readonly && item.modes !== undefined)),
   );
 }
 
@@ -1629,10 +1622,7 @@ export function applyManifestModeDefaults(
  * palette or semantic value — i.e. the applied root needs
  * `color-scheme: light dark` for those values to resolve.
  */
-function hasPerModeColorValues(
-  state: ColorTweakState,
-  cluster: ColorClusterDataConfig,
-): boolean {
+function hasPerModeColorValues(state: ColorTweakState, cluster: ColorClusterDataConfig): boolean {
   if (state.palette.some((value) => splitLightDark(value) !== null)) return true;
   for (const key of Object.keys(cluster.semanticCssNames)) {
     const mapping = state.semanticMappings[key] ?? cluster.semanticDefaults[key];
@@ -1825,9 +1815,11 @@ export function applyColorSlices(
   // cluster needs it. When either does, that cluster's own pass already set it
   // above (see the docstring above for why this can't be a per-cluster
   // decision).
-  const nonColorNeedsScheme = preserveNonColorModes && hasManifestModes(
-    config.tabs.filter((tab) => tab.id !== 'color' && tab.id !== 'color-secondary'),
-  );
+  const nonColorNeedsScheme =
+    preserveNonColorModes &&
+    hasManifestModes(
+      config.tabs.filter((tab) => tab.id !== 'color' && tab.id !== 'color-secondary'),
+    );
   if (!primaryNeedsScheme && !secondaryNeedsScheme && !nonColorNeedsScheme) {
     if (sink) {
       // Sink targets (shadow root / iframe) are panel-owned, so the sink clear
@@ -1884,8 +1876,7 @@ export function colorEdits(
   const seed = freshTweakState(cfg);
   return {
     color: !structuralEqual(state.color, seed.color),
-    secondary:
-      state.secondary !== undefined && !structuralEqual(state.secondary, seed.secondary),
+    secondary: state.secondary !== undefined && !structuralEqual(state.secondary, seed.secondary),
   };
 }
 
@@ -1938,7 +1929,14 @@ function applyNonColorSlicesImpl(state: TweakState, config: PanelConfig) {
         flatOverrides[itemId] = value;
       }
     }
-    applyTabOverridesFlat(config.tabs, tab.id, flatOverrides, sink, config.storagePrefix, modesOnly);
+    applyTabOverridesFlat(
+      config.tabs,
+      tab.id,
+      flatOverrides,
+      sink,
+      config.storagePrefix,
+      modesOnly,
+    );
   }
 }
 
@@ -2212,7 +2210,10 @@ export function clearAppliedColorStyles(
     config.tabs.filter((tab) => tab.id !== 'color' && tab.id !== 'color-secondary'),
   );
   return clearAppliedColorStylesImpl(
-    resolvedClusters, resolvedSink, config.storagePrefix, preserveColorScheme,
+    resolvedClusters,
+    resolvedSink,
+    config.storagePrefix,
+    preserveColorScheme,
   );
 }
 
@@ -2241,7 +2242,8 @@ function clearAppliedColorStylesImpl(
         console.warn('[design-token-panel] applySink.clear threw; falling back silently.', err);
       }
     }
-    if (ownerPrefix && clusters.length > 0 && !preserveColorScheme) clearColorSchemeOwnership(ownerPrefix);
+    if (ownerPrefix && clusters.length > 0 && !preserveColorScheme)
+      clearColorSchemeOwnership(ownerPrefix);
     return;
   }
   const root = document.documentElement;
@@ -2260,7 +2262,8 @@ function clearAppliedColorStylesImpl(
   // for a per-mode literal, but #501-gated: only when THIS instance wrote it
   // and the host hasn't overwritten it since (never wipe a host-owned
   // `<html style="color-scheme">`).
-  if (clusters.length > 0 && ownerPrefix && !preserveColorScheme) clearOwnedColorSchemeFromDocument(ownerPrefix);
+  if (clusters.length > 0 && ownerPrefix && !preserveColorScheme)
+    clearOwnedColorSchemeFromDocument(ownerPrefix);
 }
 
 /**
@@ -2372,10 +2375,7 @@ function isValidColorShape(s: unknown, paletteSize: number): s is Partial<ColorT
  * and index a palette that no longer has that slot — see #497. In
  * particular, ANY number is rejected when `paletteSize === 0`.
  */
-function parsePersistedSemanticValue(
-  val: unknown,
-  paletteSize: number,
-): SemanticValue | undefined {
+function parsePersistedSemanticValue(val: unknown, paletteSize: number): SemanticValue | undefined {
   if (typeof val === 'number') {
     return Number.isInteger(val) && val >= 0 && val < paletteSize ? val : undefined;
   }
@@ -3369,7 +3369,10 @@ function safeParse(raw: string): unknown {
  * `initColorFromScheme` wrapper that survives JSDOM / node environments where
  * `document` may not be fully scheme-aware. Used as a last-resort default.
  */
-function tryInitColorFromScheme(cluster: ColorClusterDataConfig, cfg?: PanelConfig): ColorTweakState {
+function tryInitColorFromScheme(
+  cluster: ColorClusterDataConfig,
+  cfg?: PanelConfig,
+): ColorTweakState {
   try {
     return initColorFromScheme(cluster, cfg);
   } catch {
