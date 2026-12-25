@@ -51,7 +51,9 @@ export function createDialogBackdropClose(
       const began = startedInside;
       startedInside = false;
       const dialog = dialogRef.current;
-      if (!dialog) return;
+      // The backdrop belongs to the dialog itself. Chromium reports a click by
+      // keyboard on a control in the dialog at 0, 0, which is outside of it.
+      if (!dialog || e.target !== dialog) return;
       // Gesture began inside the dialog (text selection etc.) — never dismiss,
       // regardless of where it ended.
       if (began) return;

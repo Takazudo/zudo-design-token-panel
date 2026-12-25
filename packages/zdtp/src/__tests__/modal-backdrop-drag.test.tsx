@@ -120,6 +120,13 @@ describe('ExportModal — gesture-aware backdrop close (F14)', () => {
     clickAt(dialogEl(), 200, 200);
     expect(onClose).not.toHaveBeenCalled();
   });
+
+  it('a click by keyboard on a checkbox does NOT close', () => {
+    const onClose = vi.fn();
+    renderZr(() => <ExportModal onClose={onClose} state={fullState()} colorDefaults={colorState()} />, container);
+    dialogEl().querySelector<HTMLInputElement>('input[type="checkbox"]')!.click();
+    expect(onClose).not.toHaveBeenCalled();
+  });
 });
 
 describe('ImportModal — gesture-aware backdrop close (F14)', () => {
