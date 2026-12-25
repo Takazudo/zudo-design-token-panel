@@ -140,8 +140,7 @@ export interface TierConfig {
    * Marks this tier as a SEMANTIC tier (its items hold `SemanticValue`
    * mappings, not raw palette entries) so the panel never mistakes it for
    * the palette tier. Optional and additive — omitting it preserves today's
-   * behavior (palette-tier detection stays structural, via
-   * `resolveColorClusterFromTab`'s `kind: 'color'` check).
+   * behavior (palette-tier detection stays structural, see `findPaletteTier`).
    */
   semantic?: true;
   /**
@@ -226,3 +225,23 @@ export interface TabConfig {
   colorExtras?: ColorClusterExtras;
   notesExtras?: NotesExtras;
 }
+
+/**
+ * The palette tier of a color tab: its first tier of literal colors, whose items the other tiers
+ * select by slot. The items of a tier share one kind, so the first one decides. Only colors take
+ * `modes`, so a tier of `text` items with light/dark pairs is a palette too. A `semantic: true`
+ * tier never is one, although its items are often color-kind (#461).
+ */
+export function findPaletteTier(tab: Pick<TabConfig, 'tiers'>): TierConfig | undefined {
+  return tab.tiers.find((tier) => {
+    const [first] = tier.items;
+    // The config validator asks before anything has made sure that `type` is there.
+    return Boolean(first) && !tier.referencesTier && !tier.semantic &&
+      (first.type?.kind === 'color' || first.modes !== undefined);
+  });
+}
+
+/** Every base role, in the order in which they are listed. */
+export const BASE_ROLES: readonly BaseRoleKey[] = [
+  'background', 'foreground', 'cursor', 'selectionBg', 'selectionFg',
+];

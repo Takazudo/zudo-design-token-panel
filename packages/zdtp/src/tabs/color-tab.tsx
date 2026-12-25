@@ -65,8 +65,14 @@ import {
 } from '../state/tweak-state';
 import type { TabOverrides } from '../apply/tier-resolver';
 import { getPanelConfig, type PanelConfig } from '../config/panel-config';
-import { resolveColorClusterFromTab, type ColorClusterDataConfig } from '../config/cluster-config';
-import type { TabConfig, TierConfig, TierItem } from '../tokens/tier-model';
+import {
+  BASE_ROLE_TIER_ID,
+  resolveColorClusterFromTab,
+  shownBaseRoles,
+  type BaseRoleKey,
+  type ColorClusterDataConfig,
+} from '../config/cluster-config';
+import { findPaletteTier, type TabConfig, type TierConfig, type TierItem } from '../tokens/tier-model';
 import type { PersistColor, PersistSecondary } from '../state/persist';
 import { HighlightToggleButton } from '../highlight/highlight-toggle-button';
 import { RoleButton } from '../controls/role-button';
@@ -104,17 +110,13 @@ function findSemanticTier(tab: TabConfig, itemId: string): TierConfig | undefine
   return tab.tiers.find((t) => t.semantic === true && t.items.some((i) => i.id === itemId));
 }
 
-/** Legacy color manifests mark semantic rows with referencesTier rather than
- * `semantic: true`; retain a stable address for both shapes. */
+/** The tier of a semantic token. One with a light/dark pair can be in any tier but the palette. */
 function findColorSemanticTier(
   tab: TabConfig,
   itemId: string,
   paletteTier: TierConfig | undefined,
 ): TierConfig | undefined {
-  return tab.tiers.find((tier) =>
-    tier.items.some((item) => item.id === itemId) &&
-    (tier.semantic === true || (paletteTier !== undefined && tier.referencesTier === paletteTier.id)),
-  );
+  return tab.tiers.find((tier) => tier !== paletteTier && tier.items.some((item) => item.id === itemId));
 }
 
 function colorSearchMatch(
@@ -206,25 +208,6 @@ function getFixedPopoverStyle(
 }
 
 // --- Palette format resolution ---
-
-/**
- * Find the palette tier in a color tab: the first non-reference, non-semantic
- * tier whose items are color-kind or whose first row declares a mode pair.
- * Mirrors the palette-tier detection in
- * `resolveColorClusterFromTab`, so the format lookup keys off the SAME tier the
- * cluster was flattened from. `resolveColorClusterFromTab` drops the per-item
- * `type.format`, so the swatch grid must recover it from the tier here. A tier
- * marked `semantic: true` is excluded (#461) even if its items are color-kind.
- */
-function findPaletteTier(tab: TabConfig): TierConfig | undefined {
-  return tab.tiers.find(
-    (t) =>
-      !t.referencesTier &&
-      !t.semantic &&
-      t.items.length > 0 &&
-      (t.items[0].type.kind === 'color' || t.items[0].modes !== undefined),
-  );
-}
 
 /**
  * Resolve the ColorPicker value format for the palette slot at `index`.
@@ -1333,6 +1316,7 @@ export default function ColorTab(props: Reactive<
   const state = computed(() => read(props.state));
   const secondaryState = computed(() => read(props.secondaryState));
   const palette = computed((): readonly string[] => state.value.palette);
+  const hasPalette = computed(() => palette.value.length > 0);
   const secondaryPalette = computed((): readonly string[] => secondaryState.value?.palette ?? EMPTY_PALETTE);
   const query = computed(() => (read(props.searchQuery) ?? '').trim());
   const changedOnly = computed(() => read(props.changedOnly) ?? false);
@@ -1380,9 +1364,16 @@ export default function ColorTab(props: Reactive<
         changedFor,
       )
     : null;
+  const baseRows = shownBaseRoles(safeCluster).map((row) => {
+    const address: TokenAddress = { tabId: tab.id, tierId: BASE_ROLE_TIER_ID, itemId: row.role };
+    return { ...row, address, changed: computed(() => changedFor.value(address)) };
+  });
+  const visibleBaseRows = computed(() =>
+    hasPalette.value ? baseRows.filter((row) => !changedOnly.value || row.changed.value) : []);
   const hasSecondary = computed(() => secondarySemantic !== null && secondaryState.value !== null);
   const hasChangedColorRows = computed(() =>
     primaryPalette.hasChanged.value ||
+    baseRows.some((row) => row.changed.value) ||
     primarySemantic.hasChanged.value ||
     (hasSecondary.value && (secondaryPaletteModel.hasChanged.value || secondarySemantic!.hasChanged.value)));
 
@@ -1422,20 +1413,8 @@ export default function ColorTab(props: Reactive<
   // `SemanticValue`'s two distinct `{ literal }` members.
   const refOrLiteral = (next: TierRefSelectorValue): SemanticValue => ('ref' in next ? { ref: next.ref } : next);
 
-  // The runtime guard pins the actual write to the known base-role keys
-  // ColorTweakState declares.
-  const handleBaseIndexChange = (key: string, val: PaletteIndexValue) => {
-    if (typeof val !== 'number') return;
-    if (
-      key !== 'background' &&
-      key !== 'foreground' &&
-      key !== 'cursor' &&
-      key !== 'selectionBg' &&
-      key !== 'selectionFg'
-    ) {
-      return;
-    }
-    persistColor((prev) => ({ ...prev, [key]: val }));
+  const writeBaseRole = (role: BaseRoleKey, slot: PaletteIndexValue) => {
+    if (typeof slot === 'number') persistColor((prev) => ({ ...prev, [role]: slot }));
   };
 
   // Preview-text resolvers for the grouped picker's ramp options — one bound
@@ -1458,7 +1437,6 @@ export default function ColorTab(props: Reactive<
     applyShikiTheme(newState.shikiTheme);
   };
 
-  const hasPalette = computed(() => palette.value.length > 0);
   const semanticHeading = (label: string): Child => (
     <div
       role="heading"
@@ -1548,47 +1526,40 @@ export default function ColorTab(props: Reactive<
 
       {/* Base + Semantic wrapper */}
       <div class="tokenpanel-tab-content">
-        <Show when={computed(() => hasPalette.value && !changedOnly.value)}>
+        <Show when={computed(() => visibleBaseRows.value.length > 0)}>
           {() => (
             <div class="tokenpanel-tab-section">
               <div role="heading" aria-level={3} class="tokenpanel-tab-section-heading tokenpanel-tab-section-heading--color">
                 {primaryLabel} — Base
               </div>
               {/*
-               * `background (bg)` and `foreground (fg)` are palette-index
-               * knobs: the value picks which palette slot seeds that base
-               * role. The eye toggle wires to the cluster's declared
-               * base-role cssVar — a real token written to the DOM by
-               * `applyColorState`. When a cluster declares no cssVar for a
-               * base role, the eye is omitted. The `cursor`, `sel-bg`,
-               * `sel-fg` upstream rows are dropped here because nothing in
-               * this package references them.
+               * A base role is a palette-index knob: the value picks which
+               * palette slot seeds that role. The eye toggle wires to the
+               * cluster's declared base-role cssVar — a real token written
+               * to the DOM by `applyColorState`. When a cluster declares no
+               * cssVar for a base role, the eye is omitted.
                */}
               <div class="tokenpanel-color-base-grid">
-                <PaletteSelector
-                  label="background (bg)"
-                  idKey="background"
-                  value={computed(() => state.value.background)}
-                  palette={palette}
-                  paletteCssVar={clusterPaletteCssVar}
-                  onChange={handleBaseIndexChange}
-                  cssVar={safeCluster.baseRoles.background}
-                  address={{ tabId: tab.id, tierId: '__base__', itemId: 'background' }}
-                  changed={computed(() => false)}
-                  services={services}
-                />
-                <PaletteSelector
-                  label="foreground (fg)"
-                  idKey="foreground"
-                  value={computed(() => state.value.foreground)}
-                  palette={palette}
-                  paletteCssVar={clusterPaletteCssVar}
-                  onChange={handleBaseIndexChange}
-                  cssVar={safeCluster.baseRoles.foreground}
-                  address={{ tabId: tab.id, tierId: '__base__', itemId: 'foreground' }}
-                  changed={computed(() => false)}
-                  services={services}
-                />
+                <For each={visibleBaseRows} by={(row) => row.role}>
+                  {(entry) => {
+                    const { role, label, cssVar, address, changed } = entry.value;
+                    return (
+                      <PaletteSelector
+                        label={label}
+                        idKey={role}
+                        value={computed(() => state.value[role])}
+                        palette={palette}
+                        paletteCssVar={clusterPaletteCssVar}
+                        onChange={(_key, slot) => writeBaseRole(role, slot)}
+                        cssVar={cssVar}
+                        address={address}
+                        changed={changed}
+                        onRevert={onRevert ? () => onRevert(address) : undefined}
+                        services={services}
+                      />
+                    );
+                  }}
+                </For>
               </div>
             </div>
           )}

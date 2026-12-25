@@ -4,10 +4,11 @@ description: "Two-state semantics: omit the secondary color tab (hidden) or add 
 sidebar_position: 3
 ---
 
-The panel supports an optional second Color tab keyed to the reserved id
-`'color-secondary'`. Whether to show it, hide it, or never wire it at all is
-a matter of whether that tab appears in `PanelConfig.tabs`. This recipe covers
-the two cases with concrete snippets.
+The panel supports an optional second color cluster. You describe it as an entry
+of `PanelConfig.tabs` with the reserved id `'color-secondary'`, and the Color tab
+shows its sections below those of the primary cluster. It has no tab of its own
+in the panel. Without that entry, the cluster is hidden. This recipe covers the
+two cases with concrete snippets.
 
 For the underlying contract, see
 [Color cluster reference](../reference/color-cluster.mdx) (multi-cluster

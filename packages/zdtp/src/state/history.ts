@@ -13,7 +13,10 @@ const HISTORY_COALESCE_MS = 500;
 
 export interface TweakHistoryEntry extends RecordedIdentities {
   reason: string;
+  /** Edits with the same address in quick succession become one entry. */
   address?: string;
+  /** Where `before` and `after` hold the token, if the entry changed only one. */
+  path?: readonly string[];
   before: TweakState;
   after: TweakState;
   timestamp: number;
@@ -118,6 +121,16 @@ export class TweakHistory {
     this.cursor = this.items.length;
     this.lastSkippedReason = null;
     this.emit();
+  }
+
+  /** The last edit of one semantic color of the active scheme, if the history has one. */
+  lastSemanticEdit(slice: ColorSlice, itemId: string): TweakHistoryEntry | undefined {
+    const key = [slice, 'semanticMappings', itemId].join('.');
+    const identities = this.getIdentities();
+    return this.items
+      .slice(0, this.cursor)
+      .filter((entry) => entry.path?.join('.') === key && !inactiveColors(entry, identities)[slice])
+      .at(-1);
   }
 
   undo(): HistoryRestoreResult {

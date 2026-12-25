@@ -5,7 +5,7 @@ import type { PanelConfig } from '../config/panel-config';
 import type { ColorBaseline } from '../utils/token-diff';
 import { changedEntries, formatCssDeclarations } from '../utils/token-diff';
 import type { TweakState } from '../state/tweak-state';
-import type { TokenIndex } from '../utils/token-index';
+import { shownTabId, type TokenIndex } from '../utils/token-index';
 import { copyToClipboard } from '../utils/copy-to-clipboard';
 import { Rebuild } from '../zr/rebuild';
 
@@ -27,10 +27,10 @@ export function ChangedFooterContent({
   cfg,
   onRevertAll,
 }: ChangedFooterContentProps) {
-  const entries = computed(() => changedEntries(index.entries, state.value, baseline.value, cfg));
+  const entries = computed(() => changedEntries(index.tracked, state.value, baseline.value, cfg));
   const summary = computed(() => {
     const list = entries.value;
-    return `${list.length}|${new Set(list.map((entry) => entry.address.tabId)).size}`;
+    return `${list.length}|${new Set(list.map((entry) => shownTabId(entry.address))).size}`;
   });
   const total = computed(() => entries.value.length);
   const copyLabel = signal('Copy diff');

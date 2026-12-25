@@ -33,6 +33,12 @@ from live overrides. After a successful disk apply the implementation resets
 that baseline to `{}` and reconciles only variables confirmed as written, so
 the user's retained or unrouted overrides remain visible as changed.
 
+The Color tab counts the changes of both color clusters. It also counts the base
+roles of the primary cluster, such as its background and foreground, although
+your manifest has no items for them. **Copy diff** lists the counted tokens as CSS
+declarations, and a base role without a CSS variable as a comment. **Apply** and
+the JSON export leave base roles out.
+
 **Revert all** covers what the footer counts: the colors of the active color
 scheme, and the overrides that don't depend on a scheme (spacing, typography,
 size, and your own tabs). Colors that you saved for another scheme stay. The
@@ -62,7 +68,9 @@ Every state mutation goes through the panel transaction path in this order:
 apply the in-memory state and CSS variables, save the persisted envelope,
 update component state, then record history. `Cmd/Ctrl+Z` undoes and
 `Cmd/Ctrl+Shift+Z` (or `Ctrl+Y`) redoes. The history rail exposes the same
-in-memory entries; history itself is not persisted across reloads.
+in-memory entries; history itself is not persisted across reloads. Its **Session
+start** row goes back to the state before the oldest entry, which includes the
+overrides that were already saved then.
 
 Snapshots **A** and **B** are persisted and include the state, identity,
 timestamp, and edit metadata. Press `\` when no modifier is held and focus is
@@ -162,6 +170,9 @@ the configured `applySink`) and removes the persisted token state of every
 color scheme; UI preferences such as dock geometry, ghost, specimen, and
 snapshots remain separate. To keep the colors of the other schemes, use
 [Revert all](#changed-state-visibility) instead.
+
+The command palette also resets a single tab. **Reset Color** covers both color
+clusters.
 
 ## Keyboard shortcuts
 

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { FIXTURE_PANEL_CONFIG } from '../../__tests__/_test-helpers';
 import { createPersist } from '../persist';
 import { createTweakStateTransaction } from '../transaction';
-import type { TweakState } from '../tweak-state';
+import type { SemanticValue, TweakState } from '../tweak-state';
 
 const initial: TweakState = {
   color: {
@@ -71,6 +71,47 @@ describe('commitTweakState', () => {
   });
 });
 
+describe('the path that a history entry shows', () => {
+  /** The path that is recorded for an edit from `before` to `after`. */
+  const pathOf = (before: TweakState, after: TweakState) => {
+    let current: TweakState | null = before;
+    const { commitTweakState, history } = createTweakStateTransaction({
+      cfg: FIXTURE_PANEL_CONFIG,
+      getState: () => current,
+      setState: (next) => {
+        current = next;
+      },
+    });
+    commitTweakState('revert', after, { address: 'key', apply: false, save: false });
+    return history.getSnapshot().entries[0].path;
+  };
+  const withColor = (color: Partial<TweakState['color']>) => ({
+    ...initial, color: { ...initial.color, ...color },
+  });
+  const accent = (value: SemanticValue) => withColor({ semanticMappings: { accent: value } });
+
+  it('is the token, also if several parts of its value differ', () => {
+    const accentPath = ['color', 'semanticMappings', 'accent'];
+    expect(pathOf(accent({ literal: 'red' }), accent({ ref: { tier: 'ramp', item: 'a' } }))).toEqual(accentPath);
+    expect(pathOf(accent({ literal: { light: 'red', dark: 'blue' } }), accent({ literal: { light: '#fff', dark: '#000' } })))
+      .toEqual(accentPath);
+    expect(pathOf(accent({ literal: { light: 'red', dark: 'blue' } }), accent({ literal: { light: 'red', dark: '#000' } })))
+      .toEqual([...accentPath, 'literal', 'dark']);
+  });
+
+  it('is the token, also if it was the only one in its tab', () => {
+    const tabs = { easing: { raw: { 'ease-1.5': 'ease-in' } } };
+    expect(pathOf({ ...initial, tabs }, { ...initial, tabs: {} })).toEqual(['tabs', 'easing', 'raw', 'ease-1.5']);
+    expect(pathOf(initial, { ...initial, tabs })).toEqual(['tabs', 'easing', 'raw', 'ease-1.5']);
+  });
+
+  it('is missing if several tokens differ', () => {
+    const palette = initial.color.palette.map((color, slot) => (slot < 2 ? '#111111' : color));
+    expect(pathOf(initial, withColor({ palette }))).toBeUndefined();
+    expect(pathOf(initial, withColor({ palette, background: 1 }))).toBeUndefined();
+  });
+});
+
 describe('createPersist', () => {
   it('commits slice updates as persist transactions addressed to the changed leaf', () => {
     let current: TweakState | null = initial;
@@ -92,7 +133,7 @@ describe('createPersist', () => {
     expect(current && 'secondary' in current).toBe(false);
     expect(history.getSnapshot().entries.map((entry) => [entry.reason, entry.address])).toEqual([
       ['persist', 'spacing.gap'],
-      ['persist', 'tabs'],
+      ['persist', 'tabs.notes.base.accent'],
     ]);
   });
 });

@@ -118,6 +118,31 @@ export function resolvePaletteCssVar(
   return cluster.paletteCssVarTemplate.replace('{n}', String(index));
 }
 
+/** Stands for the tier in the address of a base role, which has no manifest item. */
+export const BASE_ROLE_TIER_ID = '__base__';
+
+const BASE_ROLE_LABELS: Record<BaseRoleKey, string> = {
+  background: 'background (bg)',
+  foreground: 'foreground (fg)',
+  cursor: 'cursor',
+  selectionBg: 'selection background',
+  selectionFg: 'selection foreground',
+};
+
+/**
+ * The base roles that the Color tab shows for a cluster. Semantic tokens can follow `background`
+ * and `foreground`, so these two are there without a CSS variable of their own as well.
+ */
+export function shownBaseRoles(
+  cluster: ColorClusterDataConfig,
+): { role: BaseRoleKey; label: string; cssVar: string | undefined }[] {
+  return BASE_ROLES.map((role) => ({
+    role,
+    label: BASE_ROLE_LABELS[role],
+    cssVar: cluster.baseRoles[role] || undefined,
+  })).filter(({ role, cssVar }) => role === 'background' || role === 'foreground' || cssVar);
+}
+
 // ---------------------------------------------------------------------------
 // Color tab → ColorClusterDataConfig bridge
 //
@@ -128,7 +153,7 @@ export function resolvePaletteCssVar(
 // all need to be rewritten in one wave.
 // ---------------------------------------------------------------------------
 
-import type { TabConfig, TierItem } from '../tokens/tier-model';
+import { BASE_ROLES, findPaletteTier, type TabConfig, type TierItem } from '../tokens/tier-model';
 import { resolveRefToCssVar } from '../apply/tier-resolver';
 
 /**
@@ -282,8 +307,7 @@ function deriveSemanticValue(
 /**
  * Derive a `ColorClusterDataConfig` from a color `TabConfig`.
  *
- * - Palette items: the first non-reference, non-semantic tier beginning with
- *   a color-kind item or an explicit `modes` pair. Each item's `cssVar`
+ * - Palette items: the tier found by `findPaletteTier`. Each item's `cssVar`
  *   becomes a palette slot;
  *   `paletteCssVarTemplate` is synthesised as `"{item.cssVar}"` with `{n}`
  *   replaced by the slot index. Because item cssVars are explicit (e.g.
@@ -321,16 +345,7 @@ export function resolveColorClusterFromTab(
   const extras = tab.colorExtras;
   if (!extras) return undefined;
 
-  // Find the palette tier (first tier with kind: 'color' items). A tier
-  // marked `semantic: true` is never the palette, even if its items happen
-  // to be color-kind — it holds SemanticValue mappings (#461).
-  const paletteTier = tab.tiers.find(
-    (t) =>
-      !t.referencesTier &&
-      !t.semantic &&
-      t.items.length > 0 &&
-      (t.items[0].type.kind === 'color' || t.items[0].modes !== undefined),
-  );
+  const paletteTier = findPaletteTier(tab);
 
   // Find the semantic tier: either the first tier with referencesTier pointing
   // at paletteTier (legacy shape), or a tier explicitly marked `semantic: true`
