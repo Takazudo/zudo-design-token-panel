@@ -197,7 +197,7 @@
   position: fixed;
   right: 20px;
   bottom: 20px;
-  z-index: var(--tokentweak-z-shell, 2147482991);
+  z-index: var(--tokentweak-z-shell, 2147410000);
   display: flex;
   align-items: center;
   gap: 10px;

@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanupZr, renderZr } from '../../../zr/test-utils';
 import type { PanelConfig } from '../../../config/panel-config';
 import { __resetDismissLayersForTests } from '../../../controls/dismiss-layer';
+import { Z } from '../../../styles/z-index-tokens';
 import {
   EditIconButton,
   PinnedSelectionOverlay,
@@ -143,6 +144,27 @@ describe('DOM Tweaker lazy UI', () => {
     expect(document.querySelector('.tokenpanel-domtweaker-pinned-box')).toBeNull();
     expect(document.querySelector('.tokenpanel-domtweaker-edit-button')).toBeNull();
     expect(onTargetDisconnected).toHaveBeenCalledTimes(1);
+  });
+
+  it('stacks its layers above the panel and below the inspector', async () => {
+    const target = createFixedElement();
+    act(() => {
+      renderZr(() =>
+        <>
+          <PinnedSelectionOverlay target={target} onTargetDisconnected={() => {}} />
+          <EditIconButton target={target} onOpenEditor={() => {}} />
+        </>,
+        ensureContainer()
+      );
+    });
+    await frame();
+    const [box, button] = ['pinned-box', 'edit-button'].map((name) =>
+      Number(getComputedStyle(document.querySelector(`.tokenpanel-domtweaker-${name}`)!).zIndex),
+    );
+
+    expect(box).toBeGreaterThan(Z.tooltip);
+    expect(button).toBeGreaterThan(box);
+    expect(button).toBeLessThan(Z.inspectorBox);
   });
 
   it('renders class chips, filters suggestions, supports keyboard/raw entry, clamps, and dismisses', async () => {
