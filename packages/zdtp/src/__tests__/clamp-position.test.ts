@@ -42,7 +42,7 @@
  * clamp.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import { clampPosition, VISIBLE_MIN } from '../state/tweak-state';
 
 const ORIGINAL_INNER_WIDTH = window.innerWidth;

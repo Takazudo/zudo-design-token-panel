@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import type { TweakState } from '../../state/tweak-state';
 import { EXAMPLE_PANEL_CONFIG } from '../../__tests__/_example-ramp-native-tier2';
 import type { PanelConfig } from '../../config/panel-config';

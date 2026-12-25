@@ -13,7 +13,7 @@
  *    now samples the painted pixel via getImageData, so the getter format is
  *    irrelevant — see issue #221.
  */
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vite-plus/test';
 
 describe('cssColorToHex', () => {
   // We must re-import the module fresh for each test group because the

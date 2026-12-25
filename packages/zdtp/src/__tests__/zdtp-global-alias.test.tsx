@@ -11,7 +11,7 @@
  * `host-adapter-zdtp-global-alias.test.ts`.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { getPanelConfig, panelRootId, storageKey_autoload } from '../config/panel-config';
 import { getOpenKey } from '../state/tweak-state';
 import { flushEffects } from './_test-helpers';

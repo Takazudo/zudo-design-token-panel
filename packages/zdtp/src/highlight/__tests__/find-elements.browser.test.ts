@@ -6,7 +6,7 @@
  * Each describe block covers a distinct area of the probe algorithm spec.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import { findElementsUsingToken } from '../find-elements';
 
 // ---------------------------------------------------------------------------

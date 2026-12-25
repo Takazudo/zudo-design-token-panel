@@ -14,7 +14,7 @@
  *  6. Keyboard accessibility: Enter/Space on base rows trigger selection.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { act, cleanupZr, renderZr } from '../../zr/test-utils';
 import PaletteCheckView from '../palette/palette-check-view';
 import type { ColorFieldProps } from '../../components/color-picker/color-field';

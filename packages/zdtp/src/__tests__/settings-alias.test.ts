@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect } from 'vite-plus/test';
 
 /**
  * The panel is enabled when either `designTokenPanel` OR the deprecated

@@ -52,7 +52,7 @@
 
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vite-plus/test';
 import {
   __resetPanelConfigForTests,
   assertValidPanelConfig,

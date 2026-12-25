@@ -20,7 +20,7 @@
  */
 
 import { renderToString } from '@takazudo/zfb/zudo-react/server';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import { TokenDashboard } from '../dashboard';
 import type { TabConfig } from '../tokens/tier-model';
 // @ts-ignore — Vite supplies stylesheet text for browser verification.

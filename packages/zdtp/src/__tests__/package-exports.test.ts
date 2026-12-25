@@ -1,4 +1,4 @@
-import { describe, it, expect, type TestContext } from 'vitest';
+import { describe, it, expect, type TestContext } from 'vite-plus/test';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';

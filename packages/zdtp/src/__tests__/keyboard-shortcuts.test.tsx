@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // The shortcuts of the open panel on different keyboard layouts and with modifier keys.
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import { __resetInstanceBindingsForTests } from '../index';
 import { __resetPanelConfigForTests, configurePanel, type PanelConfig } from '../config/panel-config';
 import { getDockKey } from '../state/tweak-state';

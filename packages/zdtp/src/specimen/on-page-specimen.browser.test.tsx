@@ -1,7 +1,7 @@
 // @vitest-environment browser
 
 import { act } from '../zr/test-utils';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import { __resetInstanceBindingsForTests } from '../index';
 import {
   __resetPanelConfigForTests,

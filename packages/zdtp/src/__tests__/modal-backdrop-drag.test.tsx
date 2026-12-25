@@ -13,7 +13,7 @@
  * close listener → onClose fires), mirroring panel-close-storage-sync.test.tsx.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { cleanupZr, renderZr } from '../zr/test-utils';
 import { ExportModal } from '../export-modal';
 import { ImportModal } from '../import-modal';

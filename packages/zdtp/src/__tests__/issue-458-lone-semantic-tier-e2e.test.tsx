@@ -38,7 +38,7 @@
  * scheme-dropdown dead-control check and a conventional 2-tier regression.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { act, createTestServices, renderZr, unmountZrIn } from '../zr/test-utils';
 
 import ColorTab from '../tabs/color-tab';

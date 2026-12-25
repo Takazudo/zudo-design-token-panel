@@ -10,7 +10,7 @@
  * - clipboard.writeText is mocked so the copy path is observable.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { act, renderZr, unmountZrIn } from '../../zr/test-utils';
 import { InspectorOverlay } from '../inspector-overlay';
 

@@ -25,7 +25,7 @@
  *   - localStorage[`${storagePrefix}-open`] === null
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { getOpenKey } from '../state/tweak-state';
 import {
   __resetPanelConfigForTests,

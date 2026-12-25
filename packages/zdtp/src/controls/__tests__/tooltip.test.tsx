@@ -10,7 +10,7 @@
  * pixel positions.  Assertions target data-show and textContent instead.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import type { Child } from '@takazudo/zfb/zudo-react';
 import { act, renderZr, unmountZrIn } from '../../zr/test-utils';
 import { tooltipTrigger } from '../tooltip';

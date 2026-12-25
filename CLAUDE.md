@@ -17,6 +17,7 @@ The provenance badge on each demo is a load-bearing honesty mechanism; removing 
 
 - Move the four catalog entries together. `npm view vite-plus@<version> dependencies` lists the matching `vite` and `vitest`.
 - `vp test` runs once, also in a terminal. `vp test watch` watches.
+- Tests import from `vite-plus/test`. The linter rejects `vitest`, and `pnpm exec vp lint src --fix` in `packages/zdtp` rewrites it.
 - Never run `vp config` or `vp hooks enable`. They set `core.hooksPath`, and git then ignores the pre-push guard described below.
 
 ## Panel DOM hygiene

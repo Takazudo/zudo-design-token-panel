@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import type { PanelConfig } from '../config/panel-config';
 import { EAGER_LOAD_GATE_KEY_SUFFIXES, EAGER_LOAD_GATE_STATE_FAMILY } from '../constants';
 

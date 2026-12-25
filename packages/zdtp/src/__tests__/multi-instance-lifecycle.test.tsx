@@ -20,7 +20,7 @@
  * header sentinel appears inside the instance's root; close ⇒ it disappears.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import { getOpenKey } from '../state/tweak-state';
 import { __resetInstanceBindingsForTests } from '../index';
 import {

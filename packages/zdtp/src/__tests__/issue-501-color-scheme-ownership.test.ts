@@ -16,7 +16,7 @@
  * removal on it, plus a stale-value guard so a host overwrite is never wiped.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import {
   __resetPanelConfigForTests,
   configurePanel,

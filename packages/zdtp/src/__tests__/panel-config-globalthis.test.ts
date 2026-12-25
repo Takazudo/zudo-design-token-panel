@@ -10,7 +10,7 @@
  * instance B.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import type {
   configurePanel as ConfigurePanelFn,
   getPanelConfig as GetPanelConfigFn,

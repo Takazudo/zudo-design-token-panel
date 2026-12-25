@@ -15,7 +15,7 @@
  * on any viewport wide enough to hold the minimum panel width.
  */
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vite-plus/test';
 import {
   MIN_PANEL_HEIGHT,
   MIN_PANEL_WIDTH,

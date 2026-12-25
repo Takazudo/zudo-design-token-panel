@@ -1,7 +1,7 @@
 /**
  * Tests for the WCAG 2.1 contrast ratio and score helpers.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { contrastRatio, contrastScore } from '../wcag-contrast';
 
 // ---------------------------------------------------------------------------

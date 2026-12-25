@@ -1,7 +1,7 @@
 // @vitest-environment browser
 /** @jsxImportSource @takazudo/zfb/zudo-react */
 
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { act, cleanupZr, renderZr } from '../../../zr/test-utils';
 import type { PanelConfig } from '../../../config/panel-config';
 import { __resetDismissLayersForTests } from '../../../controls/dismiss-layer';

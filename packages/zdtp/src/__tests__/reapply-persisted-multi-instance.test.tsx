@@ -9,7 +9,7 @@
  * finding on #439; sibling of the #449 lifecycle loops).
  */
 
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vite-plus/test';
 import { reapplyPersistedOverrides, __resetInstanceBindingsForTests } from '../index';
 import {
   __resetPanelConfigForTests,

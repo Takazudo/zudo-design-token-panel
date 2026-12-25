@@ -1,6 +1,6 @@
 import * as path from 'node:path';
 import { build, type Rolldown } from 'vite-plus';
-import { expect, it } from 'vitest';
+import { expect, it } from 'vite-plus/test';
 import { Z } from '../z-index-tokens';
 
 const SRC = path.resolve(__dirname, '../..');

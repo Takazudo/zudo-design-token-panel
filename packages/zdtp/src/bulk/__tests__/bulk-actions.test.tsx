@@ -3,7 +3,7 @@
 
 import { act, cleanupZr, renderZr } from '../../zr/test-utils';
 import { createPanelServices } from '../../zr/panel-services';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import type { TabConfig } from '../../tokens/tier-model';
 import FlatTab from '../../tabs/flat/flat-tab';
 import type { FlatTabEntry } from '../../tabs/flat/types';

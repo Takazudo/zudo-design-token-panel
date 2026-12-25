@@ -1,6 +1,6 @@
 // @vitest-environment browser
 /** @jsxImportSource @takazudo/zfb/zudo-react */
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import { renderToString } from '@takazudo/zfb/zudo-react/server';
 import { TokenDashboard } from '../dashboard';
 import type { TabConfig, TierItem } from '../tokens/tier-model';

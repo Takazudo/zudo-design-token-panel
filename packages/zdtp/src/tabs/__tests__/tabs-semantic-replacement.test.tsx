@@ -14,7 +14,7 @@
  *     present in the tab markup (the policy-banned set for #148).
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { act, createTestServices, renderZr } from '../../zr/test-utils';
 import FontTab from '../font-tab';
 import GenericTab from '../generic-tab';

@@ -7,7 +7,7 @@
  * directly. ColorPicker is only opened in one smoke test.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { act, renderZr, unmountZrIn } from '../../zr/test-utils';
 import type { ColorFieldProps } from '../../components/color-picker/color-field';
 import type { TierItem } from '../../tokens/tier-model';

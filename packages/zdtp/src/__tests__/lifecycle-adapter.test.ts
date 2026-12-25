@@ -46,7 +46,7 @@
  * re-binds the astro fallback) plus storage / DOM resets.
  */
 
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import {
   __resetPanelConfigForTests,
   getPanelConfig,

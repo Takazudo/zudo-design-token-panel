@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 import { resolveColorClusterFromTab } from '../cluster-config';
 import { resolveRefToCssVar } from '../../apply/tier-resolver';
 import type { TabConfig } from '../../tokens/tier-model';

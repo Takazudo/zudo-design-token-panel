@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Revert all, Reset and Undo must not lose the colors saved for the other color scheme.
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import { __resetInstanceBindingsForTests } from '../index';
 import {
   __resetPanelConfigForTests,

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Each color cluster starts from its own scheme or its palette items, and saves its colors per
 // scheme of its own.
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { __resetInstanceBindingsForTests } from '../index';
 import {
   __resetPanelConfigForTests,

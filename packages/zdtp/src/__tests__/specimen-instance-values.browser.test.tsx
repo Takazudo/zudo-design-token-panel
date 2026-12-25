@@ -1,7 +1,7 @@
 /** Real Chromium regression for #861: overlapping host variables and an iframe sink. */
 
 import { act } from '../zr/test-utils';
-import { afterEach, beforeEach, expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it } from 'vite-plus/test';
 import { __resetInstanceBindingsForTests } from '../index';
 import { configurePanel, __resetPanelConfigForTests, panelRootId, type PanelConfig } from '../config/panel-config';
 import { __resetHostMutationsForTests } from '../host/host-mutations';

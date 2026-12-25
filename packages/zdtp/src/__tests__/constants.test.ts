@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import {
   DEFAULT_STORAGE_PREFIX,
   DEFAULT_TOGGLE_EVENT,

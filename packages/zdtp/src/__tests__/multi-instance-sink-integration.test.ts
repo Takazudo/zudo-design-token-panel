@@ -26,7 +26,7 @@
  *     path when two instances exist simultaneously (one sink, one not).
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import {
   __resetPanelConfigForTests,
   configurePanel,

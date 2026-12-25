@@ -10,7 +10,7 @@
  *   manual flush queue so we can advance exactly one tick between assertions.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { signal } from '@takazudo/zfb/zudo-react';
 import { act, renderZr, unmountZrIn } from '../../zr/test-utils';
 import { HighlightOverlay, type HighlightOverlayItem } from '../highlight-overlay';

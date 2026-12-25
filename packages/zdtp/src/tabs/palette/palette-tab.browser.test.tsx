@@ -17,7 +17,7 @@
  *   - role="button" and role="heading" used correctly.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import { act, cleanupZr, renderZr } from '../../zr/test-utils';
 import PaletteTab from './palette-tab';
 import type { TabConfig } from '../../tokens/tier-model';

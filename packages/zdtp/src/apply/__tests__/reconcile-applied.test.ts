@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { reconcileApplied, writtenCssVarsFromResponse } from '../reconcile-applied';
 import { FIXTURE_CLUSTER, FIXTURE_PANEL_CONFIG } from '../../__tests__/_test-helpers';
 import { buildApplyOverrides } from '../build-apply-overrides';

@@ -24,7 +24,7 @@
  *    identity's persisted slot.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import { __resetPanelConfigForTests, getPanelConfig, storageKey_visible } from '../config/panel-config';
 import {
   getActivePrimaryCluster,

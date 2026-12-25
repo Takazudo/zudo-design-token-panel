@@ -31,7 +31,7 @@ if (typeof PointerEvent === 'undefined') {
   (globalThis as any).PointerEvent = PointerEventShim;
 }
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { act, cleanupZr, renderZr } from '../../../zr/test-utils';
 import { computed, signal } from '@takazudo/zfb/zudo-react';
 import { ColorField } from '../color-field';

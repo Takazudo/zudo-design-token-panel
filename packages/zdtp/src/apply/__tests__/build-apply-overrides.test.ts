@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { buildApplyOverrides } from '../build-apply-overrides';
 import { applyColorState } from '../../state/tweak-state';
 import type { TweakState, ColorTweakState, ApplySink } from '../../state/tweak-state';

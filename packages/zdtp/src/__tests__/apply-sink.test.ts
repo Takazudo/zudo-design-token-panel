@@ -15,7 +15,7 @@
  *   instance still reads host theme from `data-theme`.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { __resetPanelConfigForTests, configurePanel } from '../config/panel-config';
 import type { ApplySink } from '../state/tweak-state';
 import {
