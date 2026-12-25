@@ -28,7 +28,7 @@ afterEach(reset);
 
 /** Press a key and say whether the panel has taken it. */
 async function press(init: KeyboardEventInit, target: EventTarget = document) {
-  const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init });
+  const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, composed: true, ...init });
   target.dispatchEvent(event);
   await flushEffects();
   return event.defaultPrevented;
@@ -92,6 +92,30 @@ describe('Alt with a digit key', () => {
     expect(await press({ code: 'Digit2', altKey: true, ...init })).toBe(false);
     expect(dock()).toBeNull();
   });
+});
+
+describe('a field in a web component of the page', () => {
+  function pageField(mode: ShadowRootMode): HTMLInputElement {
+    const component = document.createElement('page-field');
+    document.body.append(component);
+    return component.attachShadow({ mode }).appendChild(document.createElement('input'));
+  }
+
+  it.each([
+    ['/', {}],
+    ['i', {}],
+    ['z', { ctrlKey: true }],
+  ])('gets the key %s', async (key, modifiers) => {
+    expect(await press({ key, ...modifiers }, pageField('open'))).toBe(false);
+  });
+
+  it.each(['open', 'closed'] as const)(
+    'gets "#" with Option+3 on a UK Mac, with the shadow root %s',
+    async (mode) => {
+      expect(await press({ key: '#', code: 'Digit3', altKey: true }, pageField(mode))).toBe(false);
+      expect(dock()).toBeNull();
+    },
+  );
 });
 
 describe('the arrow keys on the tab strip', () => {

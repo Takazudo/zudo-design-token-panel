@@ -43,6 +43,12 @@ function resolveActiveOwner(): symbol | null {
   return activeOwner;
 }
 
+/** The element that gets the key. `event.target` names only the host of a shadow root. */
+function targetOf(event: KeyboardEvent): Element | null {
+  const [target] = event.composedPath();
+  return target instanceof Element ? target : null;
+}
+
 function isEditable(element: Element | null): boolean {
   if (!(element instanceof HTMLElement)) return false;
   return Boolean(
@@ -52,8 +58,10 @@ function isEditable(element: Element | null): boolean {
   );
 }
 
-/** Whether typing in `element` enters text. */
-function isTextField(element: Element | null): boolean {
+/** Whether typing in `element` can enter text. */
+function takesText(element: Element | null): boolean {
+  // A custom element can have a field in a closed shadow root, which looks like the element itself.
+  if (element?.localName.includes('-')) return true;
   const others = 'select, [type="checkbox"], [type="radio"], [type="range"], [type="color"]';
   return isEditable(element) && !element?.matches(others);
 }
@@ -63,8 +71,7 @@ function matchesKey({ key, code }: ShortcutBinding, event: KeyboardEvent): boole
   // Some input tools send no `code`.
   if (!code || !event.code) return isCharacter;
   // In a text field, and with Shift, the physical key is not enough: Option+3 types "#" on a UK Mac.
-  const target = event.target instanceof Element ? event.target : null;
-  return event.code === code && (isCharacter || !(event.shiftKey || isTextField(target)));
+  return event.code === code && (isCharacter || !(event.shiftKey || takesText(targetOf(event))));
 }
 
 function matches(binding: ShortcutBinding, event: KeyboardEvent): boolean {
@@ -100,7 +107,7 @@ export function createShortcutDispatcher(): ShortcutDispatcher {
       }
       function dispatch(event: KeyboardEvent) {
         if (resolveActiveOwner() !== owner) return;
-        const target = event.target instanceof Element ? event.target : null;
+        const target = targetOf(event);
         if (!getShell()?.contains(target) && isEditable(target)) return;
         for (const registration of registrations) {
           if (matches(registration.binding, event)) registration.handler(event);

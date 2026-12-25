@@ -52,5 +52,6 @@ sidebar_position: 104
 - コマンドパレットでトークンを選ぶと、読み取り専用のトークンも含めて、その行が必ず表示され、フォーカスが移るようになりました。**Changed only** がオンで行が隠れる場合は、オフになります。以前は、この場合と、Inspect タブに同じトークンが表示されている場合に、タブが切り替わるだけでした。([#1223](https://github.com/Takazudo/zudo-design-token-panel/issues/1223))
 - チェーンポップオーバーのチップを選ぶと、別のタブにある場合も、コマンドパレットと同じようにそのトークンの行が開き、ポップオーバーが閉じるようになりました。以前は、隠れているタブの中の行までスクロールしていたため、画面上は何も起きませんでした。また、ページに 2 つのパネルがある場合は、別のパネルの中をスクロールすることがありました。([#1223](https://github.com/Takazudo/zudo-design-token-panel/issues/1223))
 - `Alt+1`〜`Alt+4` が、Mac と、AZERTY のように Shift で数字を入力するキーボードレイアウトでも動作するようになりました。以前は、入力される文字を比較していたため、たとえば US 配列の Mac では Option+2 が「™」になり、動作しませんでした。また、テンキー（Windows では Alt と数字で文字コードを入力します）と、Ctrl や Cmd との組み合わせには反応しなくなりました。([#1223](https://github.com/Takazudo/zudo-design-token-panel/issues/1223))
+- ページ上の Web コンポーネントで、開いた（open）shadow root の中にあるテキスト入力欄に入力している間は、ページのほかの入力欄と同じように、パネルのキーボードショートカットが反応しなくなりました。以前は、そこで `/`、`I`、`Ctrl+Z` などを押すと、パネルが操作されていました。([#1223](https://github.com/Takazudo/zudo-design-token-panel/issues/1223))
 - タブの並びでの矢印キーは、Alt、Ctrl、Cmd との組み合わせをブラウザーに任せるようになりました。以前は、`Alt+Left` を押すと、前のページに戻らずにタブが切り替わっていました。([#1223](https://github.com/Takazudo/zudo-design-token-panel/issues/1223))
 - コマンドパレットのリセットは、トークンを持つタブだけに表示されるようになりました。以前は、リセットするものがない **Reset Inspect** も表示されていました。([#1223](https://github.com/Takazudo/zudo-design-token-panel/issues/1223))
