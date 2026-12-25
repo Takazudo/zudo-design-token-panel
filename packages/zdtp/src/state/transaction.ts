@@ -37,7 +37,8 @@ export interface CommitTweakStateOptions {
   save?: false | ((next: TweakState) => void);
 }
 
-function changedLeafAddress(before: unknown, after: unknown, path = ''): string | undefined {
+/** The dotted path of the one value that differs between two states, if it is only one. */
+export function changedLeafAddress(before: unknown, after: unknown, path = ''): string | undefined {
   if (structuralEqual(before, after)) return undefined;
   if (
     before === null ||

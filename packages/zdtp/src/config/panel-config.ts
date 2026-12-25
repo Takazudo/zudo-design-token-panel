@@ -47,7 +47,7 @@
  */
 
 import type { ColorScheme } from './color-schemes';
-import type { TabConfig } from '../tokens/tier-model';
+import { findPaletteTier, type TabConfig } from '../tokens/tier-model';
 import {
   DEFAULT_STORAGE_PREFIX,
   READABLE_STATE_KEY_SUFFIXES,
@@ -1340,13 +1340,11 @@ function assertValidTab(tabId: string, tab: Record<string, unknown>, allTabs: un
     }
     tierIds.add(ti.id);
 
-    // Rule: `semantic` is a boolean marker (`TierConfig.semantic?: true`) read
-    // by five separate predicate sites across this file, cluster-config.ts,
-    // and color-tab.tsx — some compare with truthiness, some with `=== true`.
+    // Rule: `semantic` is a boolean marker (`TierConfig.semantic?: true`) that
+    // some places compare with truthiness and some with `=== true`.
     // A present-but-not-`true` value (e.g. `1`, `'true'`) is reachable from a
     // plain-JS host config, where TS's structural typing offers no defense,
-    // and would get divergent treatment across those sites (e.g. excluded
-    // from palette-pick here but still able to be picked elsewhere). Reject
+    // and would get divergent treatment across those places. Reject
     // it up front so the ambiguity is never reachable at runtime.
     if (ti.semantic !== undefined && ti.semantic !== true) {
       throw new Error(
@@ -1908,60 +1906,44 @@ function assertValidTab(tabId: string, tab: Record<string, unknown>, allTabs: un
     }
 
     // F4: Palette cssVar 0-based contiguity check.
-    // Find the palette tier (first tier with kind:'color' items, no
-    // referencesTier, and not marked `semantic: true`) and verify that each
-    // item's cssVar matches the template derived from the first item at its
-    // expected 0-based index. A mismatch means the host used 1-based or
-    // non-numbered cssVars, which causes palette writes to land on the wrong
-    // variables at runtime. A `semantic: true` tier is skipped here (#461) —
-    // it legitimately holds named, non-contiguous cssVars (e.g. `--zd-danger`)
-    // since its items are SemanticValue mappings, not palette slots.
-    const tiers = tab.tiers as unknown as Array<Record<string, unknown>>;
-    const paletteTier = tiers.find((t) => {
-      if (t.referencesTier !== undefined) return false;
-      if (t.semantic === true) return false;
-      const items = t.items;
-      if (!Array.isArray(items) || items.length === 0) return false;
-      const first = items[0];
-      if (first === null || typeof first !== 'object' || Array.isArray(first)) return false;
-      const typeObj = (first as Record<string, unknown>).type;
-      if (typeObj === null || typeof typeObj !== 'object' || Array.isArray(typeObj)) return false;
-      return (typeObj as Record<string, unknown>).kind === 'color';
-    });
+    // Verify that each palette item's cssVar matches the template derived from
+    // the first item at its expected 0-based index. A mismatch means the host
+    // used 1-based or non-numbered cssVars, which causes palette writes to land
+    // on the wrong variables at runtime. A `semantic: true` tier is no palette
+    // (#461) — it legitimately holds named, non-contiguous cssVars (e.g.
+    // `--zd-danger`) since its items are SemanticValue mappings, not palette slots.
+    const paletteTier = findPaletteTier(tab as unknown as TabConfig);
     if (paletteTier) {
-      const paletteTierId = paletteTier.id as string;
-      const paletteItems = paletteTier.items as Array<Record<string, unknown>>;
-      const firstCssVar = paletteItems[0]?.cssVar as string | undefined;
-      if (firstCssVar !== undefined) {
-        const derivedTemplate = firstCssVar.replace(/\d+$/, '{n}');
-        // When the first cssVar has no trailing digits (e.g. "--brand-color"),
-        // `replace(/\d+$/, '{n}')` leaves the string unchanged — no `{n}` is
-        // ever inserted. In that case, `derivedTemplate.replace('{n}', i)` is
-        // a no-op for every slot, so ALL slots would produce the same
-        // expectedCssVar and a uniform non-numbered palette would pass silently.
-        // Guard explicitly: a non-numbered cssVar is only valid for a single-slot
-        // palette; any multi-item palette missing trailing digits is rejected.
-        if (!derivedTemplate.includes('{n}')) {
-          if (paletteItems.length > 1) {
+      const { id: paletteTierId, items: paletteItems } = paletteTier;
+      const firstCssVar = paletteItems[0].cssVar;
+      const derivedTemplate = firstCssVar.replace(/\d+$/, '{n}');
+      // When the first cssVar has no trailing digits (e.g. "--brand-color"),
+      // `replace(/\d+$/, '{n}')` leaves the string unchanged — no `{n}` is
+      // ever inserted. In that case, `derivedTemplate.replace('{n}', i)` is
+      // a no-op for every slot, so ALL slots would produce the same
+      // expectedCssVar and a uniform non-numbered palette would pass silently.
+      // Guard explicitly: a non-numbered cssVar is only valid for a single-slot
+      // palette; any multi-item palette missing trailing digits is rejected.
+      if (!derivedTemplate.includes('{n}')) {
+        if (paletteItems.length > 1) {
+          throw new Error(
+            `[design-token-panel] PanelConfig.tabs["${tabId}"].tiers["${paletteTierId}"].items[0].cssVar` +
+              ` ${JSON.stringify(firstCssVar)} has no trailing digit — palette item cssVars must share` +
+              ` one prefix and be numbered 0..n-1 in tier order (e.g. "--pal-0" … "--pal-15")`,
+          );
+        }
+        // Single-slot palette with a non-numbered cssVar is valid — nothing to check.
+      } else {
+        for (let i = 0; i < paletteItems.length; i++) {
+          const item = paletteItems[i];
+          const expectedCssVar = derivedTemplate.replace('{n}', String(i));
+          if (item.cssVar !== expectedCssVar) {
             throw new Error(
-              `[design-token-panel] PanelConfig.tabs["${tabId}"].tiers["${paletteTierId}"].items[0].cssVar` +
-                ` ${JSON.stringify(firstCssVar)} has no trailing digit — palette item cssVars must share` +
-                ` one prefix and be numbered 0..n-1 in tier order (e.g. "--pal-0" … "--pal-15")`,
+              `[design-token-panel] PanelConfig.tabs["${tabId}"].tiers["${paletteTierId}"].items[${i}].cssVar` +
+                ` is ${JSON.stringify(item.cssVar)} but expected ${JSON.stringify(expectedCssVar)}` +
+                ` — palette item cssVars must share one prefix and be numbered 0..n-1 in tier order` +
+                ` (template derived from first item: ${JSON.stringify(derivedTemplate)})`,
             );
-          }
-          // Single-slot palette with a non-numbered cssVar is valid — nothing to check.
-        } else {
-          for (let i = 0; i < paletteItems.length; i++) {
-            const item = paletteItems[i];
-            const expectedCssVar = derivedTemplate.replace('{n}', String(i));
-            if (item.cssVar !== expectedCssVar) {
-              throw new Error(
-                `[design-token-panel] PanelConfig.tabs["${tabId}"].tiers["${paletteTierId}"].items[${i}].cssVar` +
-                  ` is ${JSON.stringify(item.cssVar)} but expected ${JSON.stringify(expectedCssVar)}` +
-                  ` — palette item cssVars must share one prefix and be numbered 0..n-1 in tier order` +
-                  ` (template derived from first item: ${JSON.stringify(derivedTemplate)})`,
-              );
-            }
           }
         }
       }

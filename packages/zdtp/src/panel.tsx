@@ -33,7 +33,7 @@ import { createSnapshotStore, restoreSnapshotState, type SnapshotSlot } from './
 import { SearchHeader } from './search/search-header';
 import { SearchMatchBar, type SearchTabCount } from './search/match-bar';
 import { CommandPalette, type CommandPaletteAction } from './search/command-palette';
-import { buildTokenIndex, tokenAddressKey, type TokenAddress } from './utils/token-index';
+import { buildTokenIndex, shownTabId, tokenAddressKey, type TokenAddress } from './utils/token-index';
 import { matchesTokenEntry } from './search/token-search';
 import { scrollToTokenRow } from './tabs/flat/scroll-to-token-row';
 import type { ChangedContributionOptions } from './changed/contribution';
@@ -230,13 +230,16 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
   const state = signal<TweakState | null>(null);
   // Mirrors `state` for reads that must not subscribe (handlers, effects).
   let stateNow: TweakState | null = null;
+  // The Color tab shows the secondary color cluster, which has no tab of its own.
+  const shownTabs = instanceConfig.tabs.filter((tab) => tab.id !== 'color-secondary');
+  // Lands on the FIRST of these tabs rather than the hardcoded 'color' — a
+  // host makes ANY tab (e.g. 'notes', #515) the landing view simply by
+  // ordering it first in tabs[]. Falls back to DEFAULT_TAB_ID only when there
+  // is none (the DEFAULT_PANEL_CONFIG stub, or a misconfigured host) so the
+  // panel never lands on an undefined tab id.
+  const startTab = shownTabs[0]?.id ?? DEFAULT_TAB_ID;
   // activeTab holds a string to support host-supplied non-reserved tab ids.
-  // Lands on the FIRST configured tab (instanceConfig.tabs[0]) rather than
-  // the hardcoded 'color' — a host makes ANY tab (e.g. 'notes', #515) the
-  // landing view simply by ordering it first in tabs[]. Falls back to
-  // DEFAULT_TAB_ID only when tabs is empty (the DEFAULT_PANEL_CONFIG stub,
-  // or a misconfigured host) so the panel never lands on an undefined tab id.
-  const activeTab = signal<string>(instanceConfig.tabs[0]?.id ?? DEFAULT_TAB_ID);
+  const activeTab = signal<string>(startTab);
   const position = signal<PanelPosition>(DEFAULT_POSITION);
   const size = signal<PanelSize>(defaultSize());
   const density = signal<PanelDensity>(DEFAULT_DENSITY);
@@ -904,10 +907,8 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
 
   const handleResetTab = (tabId: string) => {
     if (tabId === 'color') {
-      commitTweakState('reset-color', (previous) => ({
-        ...previous,
-        color: freshTweakState(instanceConfig).color,
-      }), {
+      const { color, secondary } = freshTweakState(instanceConfig);
+      commitTweakState('reset-color', (previous) => ({ ...previous, color, ...(secondary && { secondary }) }), {
         beforeApply: () => clearAppliedColorStyles(undefined, undefined, instanceConfig),
       });
       return;
@@ -924,7 +925,7 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
       persistSize(() => ({}));
       return;
     }
-    if (tabId === 'notes' || tabId === 'color-secondary') return;
+    if (tabId === 'notes') return;
     persistTab(tabId, () => ({}));
   };
 
@@ -984,7 +985,7 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
   // one-shot per prefix, so the list is fixed for a mount's lifetime.
   const activeTabs: readonly { id: string; label: string }[] = [
     { id: ELEMENT_INSPECT_TAB_ID, label: 'Inspect' },
-    ...instanceConfig.tabs
+    ...shownTabs
       .filter((t: TabConfig) => t.id !== ELEMENT_INSPECT_TAB_ID)
       .map((t: TabConfig) => ({ id: t.id, label: t.label })),
   ];
@@ -1012,7 +1013,7 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
     previousInspectTab = null;
     activeTab.value = previous && activeTabs.some((tab) => tab.id === previous)
       ? previous
-      : instanceConfig.tabs[0]?.id ?? DEFAULT_TAB_ID;
+      : startTab;
   };
 
   const jumpToColorTab = () => {
@@ -1044,20 +1045,12 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
   });
   const changedTokenCounts = computed(() => {
     const current = state.value;
-    return current ? changedCounts(searchIndex.entries, current, changedBaseline.value, instanceConfig) : {};
+    return current ? changedCounts(searchIndex.tracked, current, changedBaseline.value, instanceConfig) : {};
   });
   const changedTotal = computed(() =>
     Object.values(changedTokenCounts.value).reduce((sum, count) => sum + count, 0),
   );
-  // The primary Color view owns both primary and optional secondary cluster
-  // sections, so its active-tab filter count includes both evaluator slices.
-  // Other tabs map one-to-one to their changedCounts entry.
-  const changedOnlyCount = computed(() => {
-    const counts = changedTokenCounts.value;
-    return activeTab.value === 'color'
-      ? (counts.color ?? 0) + (counts['color-secondary'] ?? 0)
-      : counts[activeTab.value] ?? 0;
-  });
+  const changedOnlyCount = computed(() => changedTokenCounts.value[activeTab.value] ?? 0);
   const isTokenChanged = computed(() => {
     const current = state.value;
     const baseline = changedBaseline.value;
@@ -1101,7 +1094,7 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
           : total;
         return { tab: config ?? { id: tab.id, label: tab.label, tiers: [] }, total, matches };
       }
-      const entries = searchIndex.entries.filter((entry) => entry.address.tabId === tab.id);
+      const entries = searchIndex.entries.filter((entry) => shownTabId(entry.address) === tab.id);
       const total = entries.length;
       const matches = entries.filter((entry) => matchesTokenEntry(entry, query, current ?? undefined, instanceConfig)).length;
       return { tab: tabConfigById[tab.id] ?? { id: tab.id, label: tab.label, tiers: [] }, total, matches };
@@ -1118,12 +1111,9 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
   };
 
   const handleCommandToken = (address: TokenAddress) => {
-    // A secondary cluster is rendered inside the primary Color tab, not as a
-    // selectable tab of its own. The address stays intact for row navigation.
-    const targetTab = address.tabId === 'color-secondary' ? 'color' : address.tabId;
     batch(() => {
       searchQuery.value = '';
-      activeTab.value = targetTab;
+      activeTab.value = shownTabId(address);
       if (address.tabId === 'palette') pendingJumpAddress.value = address;
     });
     if (address.tabId === 'palette') return;
@@ -1138,21 +1128,19 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
   const commandActions: readonly CommandPaletteAction[] = [
     ...panelActions.slice(0, 3),
     ...activeTabs
-      .filter((tab) => tab.id !== 'notes' && tab.id !== 'color-secondary')
+      .filter((tab) => tab.id !== 'notes')
       .map((tab) => ({
         id: `reset-${tab.id}`,
         label: `Reset ${tab.label}`,
         onSelect: () => handleResetTab(tab.id),
       })),
-    ...activeTabs
-      .filter((tab) => tab.id !== 'color-secondary')
-      .map((tab) => ({
-        id: `goto-${tab.id}`,
-        label: `Go to ${tab.label}`,
-        onSelect: () => {
-          activeTab.value = tab.id;
-        },
-      })),
+    ...activeTabs.map((tab) => ({
+      id: `goto-${tab.id}`,
+      label: `Go to ${tab.label}`,
+      onSelect: () => {
+        activeTab.value = tab.id;
+      },
+    })),
     {
       id: 'highlight-settings',
       label: 'Highlight settings',

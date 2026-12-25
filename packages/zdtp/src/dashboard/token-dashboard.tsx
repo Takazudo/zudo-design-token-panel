@@ -32,7 +32,7 @@ function previewKind(
   tier: DashboardTier,
   overrides: TokenDashboardProps['previewOverrides'],
 ): DashboardPreviewKind {
-  return overrides?.[row.cssVar] ?? tier.preview ?? (row.kind === 'color' ? 'color' : 'text');
+  return overrides?.[row.cssVar] ?? tier.preview ?? (row.kind === 'color' || tier.palette ? 'color' : 'text');
 }
 
 const DEFAULT_PREVIEW_TEXT = 'Good typography gives every idea room to breathe. Compare the rhythm of several lines, the shapes of letters, and the distance between words. A token becomes useful when you can see it in context.\n\n読みやすさは、文字の大きさだけでは決まりません。行間と余白を比べて、心地よいリズムを探しましょう。0123456789';

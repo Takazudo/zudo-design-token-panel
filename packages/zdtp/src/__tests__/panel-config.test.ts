@@ -1089,6 +1089,26 @@ describe('panel-config — assertValidPanelConfig host-tabs validation', () => {
     );
   });
 
+  it('F4: checks a palette of text items with light/dark pairs like one of color items', () => {
+    const withPairs = (cssVars: string[]) => {
+      const tab = makeColorTab(cssVars);
+      const items = tab.tiers[0].items.map((item) => ({
+        ...item, type: { kind: 'text' as const }, modes: { light: '#fff', dark: '#000' },
+      }));
+      return { ...tab, tiers: [{ ...tab.tiers[0], items }] };
+    };
+    const validate = (tab: TabConfig) => () => assertValidPanelConfig(makeBaseConfig({ tabs: [tab] }));
+    expect(validate(withPairs(['--pal-0', '--pal-1']))).not.toThrow();
+    expect(validate(withPairs(['--pal-1', '--pal-2']))).toThrow(/numbered 0\.\.n-1/);
+    expect(validate(withPairs(['--card', '--sheet']))).toThrow(/has no trailing digit/);
+
+    // Named tokens are a semantic tier, and one without pairs is no palette.
+    const named = withPairs(['--card', '--sheet']);
+    expect(validate({ ...named, tiers: [{ ...named.tiers[0], semantic: true }] })).not.toThrow();
+    const items = named.tiers[0].items.map(({ modes: _modes, ...item }) => item);
+    expect(validate({ ...named, tiers: [{ ...named.tiers[0], items }] })).not.toThrow();
+  });
+
   it('F4: accepts a single-slot palette with a non-numbered cssVar', () => {
     // A 1-item palette requires no index, so a bare cssVar is valid.
     const tab = makeColorTab(['--brand-accent']);

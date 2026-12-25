@@ -1,7 +1,14 @@
 /** Pure declared-default model. No panel state, configuration singleton or DOM. */
 import type { BaseRoleKey } from '../config/cluster-config';
 import { resolveModeSides } from '../tokens/mode-dependence';
-import type { SemanticValue, TabConfig, TierConfig, TierItem } from '../tokens/tier-model';
+import {
+  BASE_ROLES,
+  findPaletteTier,
+  type SemanticValue,
+  type TabConfig,
+  type TierConfig,
+  type TierItem,
+} from '../tokens/tier-model';
 import type {
   DashboardDiagnostic,
   DashboardMode,
@@ -49,10 +56,6 @@ const COLOR_KEYWORDS = new Set((
 function looksLikeColorLiteral(value: string): boolean {
   return value.startsWith('#') || value.includes('(') || COLOR_KEYWORDS.has(value.toLowerCase());
 }
-
-const BASE_ROLES: readonly BaseRoleKey[] = [
-  'background', 'foreground', 'cursor', 'selectionBg', 'selectionFg',
-];
 
 // Escaped CSS identifiers are intentionally unsupported in preview declarations.
 const CSS_VARIABLE = /^--[\w\u0080-\uffff-]+$/u;
@@ -112,6 +115,16 @@ function groupBy<T>(items: readonly T[], key: (item: T) => string): Map<string, 
 }
 
 /**
+ * The tiers that can be the palette of a tab: the one that the panel uses for a color tab, and every
+ * other tier of plain colors, which makes the choice ambiguous.
+ */
+function paletteTiers(tab: TabConfig): TierConfig[] {
+  const palette = tab.colorExtras && findPaletteTier(tab);
+  return tab.tiers.filter((tier) => tier === palette ||
+    (!tier.semantic && !tier.referencesTier && tier.items.length > 0 && tier.items.every((item) => item.type.kind === 'color')));
+}
+
+/**
  * Normalize the authored inventory for a static dashboard. Named color schemes,
  * stored changes, editor fallback values and pill.customDefault are not inputs.
  */
@@ -149,10 +162,11 @@ export function buildDashboardModel(
   tokenTabs.forEach((tab, tabIndex) => {
     const outputTab: DashboardTab = { key: `tab-${tabIndex}`, id: tab.id, label: tab.label, tiers: [] };
     model.tabs.push(outputTab);
+    const palettes = paletteTiers(tab);
     tab.tiers.forEach((tier, tierIndex) => {
       const outputTier: DashboardTier = {
         key: `${outputTab.key}-tier-${tierIndex}`, id: tier.id, label: tier.label,
-        palette: !tier.semantic && !tier.referencesTier && !tier.referencesRamps?.length && tier.items.length > 0 && tier.items.every((item) => item.type.kind === 'color'),
+        palette: palettes.includes(tier) && !tier.referencesRamps?.length,
         preview: tier.preview, previewBase: tier.previewBase, rows: [],
       };
       outputTab.tiers.push(outputTier);
@@ -221,12 +235,8 @@ export function buildDashboardModel(
     return matches[0];
   }
 
-  function paletteTiers(node: Node): TierConfig[] {
-    return node.tab.tiers.filter((tier) => !tier.semantic && !tier.referencesTier && tier.items.length > 0 && tier.items.every((item) => item.type.kind === 'color'));
-  }
-
   function paletteReference(node: Node, index: number): void {
-    const palettes = paletteTiers(node);
+    const palettes = paletteTiers(node.tab);
     // An explicit referencesTier identifies the legacy palette without guessing.
     const chosen = node.tier?.referencesTier
       ? palettes.filter((tier) => tier.id === node.tier!.referencesTier)
@@ -282,7 +292,7 @@ export function buildDashboardModel(
     if (node.baseRole) { baseReference(node, node.baseRole); continue; }
     const tier = node.tier!;
     const item = node.item!;
-    const palettes = paletteTiers(node);
+    const palettes = paletteTiers(node.tab);
     const isSemantic = tier.semantic || (node.tab.colorExtras && palettes.some((palette) => palette.id === tier.referencesTier));
     const defaultPalettes = tier.referencesTier === undefined ? palettes : palettes.filter((palette) => palette.id === tier.referencesTier);
     const paletteMatches = defaultPalettes.flatMap((palette) => palette.items.filter((entry) => entry.id === item.default).map(() => palette));

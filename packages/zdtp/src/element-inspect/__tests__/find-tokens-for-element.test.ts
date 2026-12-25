@@ -21,6 +21,7 @@ import { findTokensForElement } from '../find-tokens-for-element';
 function indexFor(entries: TokenIndexEntry[]): TokenIndex {
   return {
     entries,
+    tracked: entries,
     entry(address: TokenAddress) {
       return entries.find(({ address: candidate }) =>
         candidate.tabId === address.tabId &&

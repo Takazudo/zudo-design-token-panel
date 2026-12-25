@@ -191,6 +191,39 @@ describe('declared dashboard defaults', () => {
     expect(row).toMatchObject({ cssValue: null, diagnostics: [{ code: 'unsupported-palette' }] });
   });
 
+  describe('with a palette of text tokens that have light/dark pairs', () => {
+    const pairs = (id: string, ...ids: string[]) => tier(id, ids.map((name) =>
+      item(name, '#777', { modes: { light: `#${name}`, dark: '#000' } })));
+    const semantic = tier('semantic', [item('surface', 'bg'), item('accent', 'aaa'), item('literal', '#123')], { semantic: true });
+    const colorTab = (...tiers: TierConfig[]) => tab(tiers, { id: 'color', colorExtras: extras({
+      baseRoles: { background: '--background' }, baseDefaults: { background: 1 }, semanticDefaults: { accent: 0 },
+    }) });
+
+    it('resolves base roles and palette indices like the panel', () => {
+      const model = buildDashboardModel([colorTab(pairs('palette', 'aaa', 'bbb'), semantic)]);
+      expect(model.diagnostics).toEqual([]);
+      expect(model.declarations).toMatchObject({
+        '--background': 'var(--bbb)', '--surface': 'var(--bbb)', '--accent': 'var(--aaa)', '--literal': '#123',
+      });
+      expect(model.tabs[0].tiers.map((entry) => [entry.id, Boolean(entry.palette)])).toEqual([
+        ['palette', true], ['semantic', false], ['base-roles', false],
+      ]);
+    });
+
+    it('takes the first palette, so a further tier of pairs makes nothing ambiguous', () => {
+      const model = buildDashboardModel([colorTab(palette, pairs('surfaces', 'ccc'), semantic)]);
+      expect(model.diagnostics).toEqual([]);
+      expect(model.declarations).toMatchObject({ '--background': 'var(--ink-900)', '--accent': 'var(--custom-paper)' });
+      expect(model.tabs[0].tiers.map((entry) => [entry.id, Boolean(entry.palette)])).toEqual([
+        ['palette', true], ['surfaces', false], ['semantic', false], ['base-roles', false],
+      ]);
+    });
+
+    it('shows a tier of pairs on another tab as single tokens', () => {
+      expect(buildDashboardModel([tab([pairs('surfaces', 'aaa')])]).tabs[0].tiers[0].palette).toBe(false);
+    });
+  });
+
   it('preserves all duplicate declarations and disables their dependents', () => {
     const model = buildDashboardModel([tab([
       tier('raw', [item('a', 'red', { cssVar: '--shared' }), item('b', 'blue', { cssVar: '--shared' })]),
