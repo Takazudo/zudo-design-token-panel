@@ -265,7 +265,13 @@ export function createApplyHandler(
       return jsonResponse({ ok: false, error: 'tokens must contain at least one entry' }, 400);
     }
 
-    const { sanitized, error } = validateAndSanitizeTokens(tokens as Record<string, unknown>);
+    // A dry run only reports the tokens that have no file, so their values don't matter.
+    const unrouted =
+      dryRun === true ? routeTokensToFiles(tokens as Record<string, string>, routing).rejected : [];
+    const { sanitized, error } = validateAndSanitizeTokens({
+      ...tokens,
+      ...Object.fromEntries(unrouted.map((cssVar) => [cssVar, ''])),
+    });
     if (error || !sanitized) {
       return jsonResponse({ ok: false, error: error ?? 'Invalid tokens' }, 400);
     }

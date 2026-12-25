@@ -281,6 +281,17 @@ describe('createApplyHandler', () => {
     });
   });
 
+  it('previews the routed tokens when an unrouted one has an invalid value', async () => {
+    const tokens = { '--unrouted-value': '2px;', '--zd-p5': '#66ff66' };
+    const res = await handler(makeRequest({ dryRun: true, tokens }));
+    expect(res.status).toBe(200);
+    expect(await readResponseJson(res)).toMatchObject({
+      files: [{ changed: ['--zd-p5'] }],
+      rejected: ['--unrouted-value'],
+    });
+    expect((await handler(makeRequest({ tokens }))).status).toBe(400);
+  });
+
   it('returns 409 for stale expected digests before writing any file', async () => {
     const preview = await handler(
       makeRequest({
