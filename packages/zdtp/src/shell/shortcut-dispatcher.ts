@@ -3,6 +3,8 @@ import { read, type MaybeSignal } from '../zr/live';
 
 export interface ShortcutBinding {
   key: string | readonly string[];
+  /** The physical key, if the combination types something other than `key` on some keyboards. */
+  code?: string;
   metaKey?: boolean;
   ctrlKey?: boolean;
   altKey?: boolean;
@@ -41,6 +43,12 @@ function resolveActiveOwner(): symbol | null {
   return activeOwner;
 }
 
+/** The element that gets the key. `event.target` names only the host of a shadow root. */
+function targetOf(event: KeyboardEvent): Element | null {
+  const [target] = event.composedPath();
+  return target instanceof Element ? target : null;
+}
+
 function isEditable(element: Element | null): boolean {
   if (!(element instanceof HTMLElement)) return false;
   return Boolean(
@@ -50,10 +58,25 @@ function isEditable(element: Element | null): boolean {
   );
 }
 
+/** Whether typing in `element` can enter text. */
+function takesText(element: Element | null): boolean {
+  // A custom element can have a field in a closed shadow root, which looks like the element itself.
+  if (element?.localName.includes('-')) return true;
+  const others = 'select, [type="checkbox"], [type="radio"], [type="range"], [type="color"]';
+  return isEditable(element) && !element?.matches(others);
+}
+
+function matchesKey({ key, code }: ShortcutBinding, event: KeyboardEvent): boolean {
+  const isCharacter = typeof key === 'string' ? key === event.key : key.includes(event.key);
+  // Some input tools send no `code`.
+  if (!code || !event.code) return isCharacter;
+  // In a text field, and with Shift, the physical key is not enough: Option+3 types "#" on a UK Mac.
+  return event.code === code && (isCharacter || !(event.shiftKey || takesText(targetOf(event))));
+}
+
 function matches(binding: ShortcutBinding, event: KeyboardEvent): boolean {
-  const keys = typeof binding.key === 'string' ? [binding.key] : binding.key;
   return (
-    keys.includes(event.key) &&
+    matchesKey(binding, event) &&
     (binding.metaKey === undefined || binding.metaKey === event.metaKey) &&
     (binding.ctrlKey === undefined || binding.ctrlKey === event.ctrlKey) &&
     (binding.altKey === undefined || binding.altKey === event.altKey) &&
@@ -84,7 +107,7 @@ export function createShortcutDispatcher(): ShortcutDispatcher {
       }
       function dispatch(event: KeyboardEvent) {
         if (resolveActiveOwner() !== owner) return;
-        const target = event.target instanceof Element ? event.target : null;
+        const target = targetOf(event);
         if (!getShell()?.contains(target) && isEditable(target)) return;
         for (const registration of registrations) {
           if (matches(registration.binding, event)) registration.handler(event);

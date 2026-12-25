@@ -53,6 +53,9 @@ export function ShellTabBar({
     shortcuts,
     {
       key: ['ArrowRight', 'ArrowLeft', 'Home', 'End'],
+      altKey: false,
+      ctrlKey: false,
+      metaKey: false,
       when: (event) =>
         event.target instanceof Node && Boolean(stripRef.current?.contains(event.target)),
     },

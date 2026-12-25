@@ -74,6 +74,10 @@ useShortcut(
 );
 ```
 
+`key` is the character that the combination types, and it depends on the keyboard:
+Option+2 is "™" on a US Mac. For a combination with Alt, or for a digit, also set
+`code` to the physical key (`Digit2`).
+
 ## Rows and state
 
 Pass a `RowContribution[]` to `FlatTab`. Each contribution receives the full
