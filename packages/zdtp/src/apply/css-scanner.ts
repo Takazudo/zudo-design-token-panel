@@ -88,12 +88,16 @@ function readToken(css: string, at: number): Token {
 
   const wordEnd = matchEnd(WORD, css, at);
   if (wordEnd === at) return { kind: css[at] === '\\' ? 'broken' : 'mark', end: at + 1 };
+  const word = css.slice(at, wordEnd);
+  const isFunction = css[wordEnd] === '(';
   // `#url(` and `@url(` hold no URL.
   const isUrl =
-    css[wordEnd] === '(' &&
+    isFunction &&
     !'#@'.includes(css[at - 1] ?? ' ') &&
-    resolveEscapes(css.slice(at, wordEnd)).toLowerCase() === 'url';
-  return (isUrl && readPlainUrl(css, wordEnd + 1)) || { kind: 'word', end: wordEnd };
+    resolveEscapes(word).toLowerCase() === 'url';
+  const token = (isUrl && readPlainUrl(css, wordEnd + 1)) || { kind: 'word', end: wordEnd };
+  // PostCSS overlooks escapes in the name of a function, and reads a URL in `\,url(`.
+  return isFunction && word.includes('\\') ? { ...token, kind: 'broken' } : token;
 }
 
 /** Read an unquoted URL up to its `)`. A quoted one is a normal function with a string. */

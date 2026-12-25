@@ -56,4 +56,10 @@ export const HOSTILE_VALUES: readonly string[] = [
 ];
 
 /** One whole value for the browser. Tailwind reads the first two differently, PostCSS the others. */
-export const AMBIGUOUS_VALUES: readonly string[] = ['url({)', '.url([)', '\\url(/*)', '\\/*'];
+export const AMBIGUOUS_VALUES: readonly string[] = [
+  'url({)',
+  '.url([)',
+  '.url(/*)',
+  '\\/*',
+  '\\,url(a(b); --evil: 1;)',
+];

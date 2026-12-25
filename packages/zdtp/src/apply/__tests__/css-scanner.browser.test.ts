@@ -82,7 +82,7 @@ describe('values', () => {
     for (let i = 0; i < 20_000; i += 1) {
       const text = random.text(8);
       const value = normalizeValue(text);
-      const isAmbiguous = /rl\(|\\\/\*/i.test(text);
+      const isAmbiguous = /url\(|\\[^]*\(|\\\/\*/i.test(text);
       const isRight = value === null ? isAmbiguous || !isWhole(toOneLine(text)) : isWhole(value);
       if (!isRight) wrong.push({ text, value });
     }

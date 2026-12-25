@@ -384,9 +384,10 @@ A non-empty `restoreFailures[]` array means at least one file was rewritten and 
 
 A value must be one whole CSS value. Otherwise the server answers 400 and names the token, for a dry run too.
 
-- Every string, comment, and bracket is closed, and the value doesn't end in a `\`.
+- Every string, comment, and bracket is closed.
 - `;` and `!` stand only inside brackets, strings, or `url()`. This also excludes `!important`. If a declaration needs it, write it in the file, where Apply keeps it.
 - An unquoted `url()` contains no quotes, spaces, brackets, or `/*`. Write `url("...")` for such a URL.
+- A `\` stands neither at the end of the value nor in the name of a function.
 
 A valid value is written as it is, for example `"\201C"` or `url("data:image/svg+xml;utf8,<svg/>")`. Only the whitespace and comments around it are removed, and a line break in it becomes a space.
 
