@@ -97,6 +97,27 @@ describe('ApplyModal dry-run preview', () => {
     );
   });
 
+  it('lets the user leave out a token that the server refuses', async () => {
+    const error = 'Value for --zd-font-base-size is not one whole CSS value';
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(response({ ok: false, error }, 400))
+      .mockResolvedValueOnce(response(preview()));
+    globalThis.fetch = fetchMock;
+    mount({ ...state(), typography: { 'text-base': '2rem;' } }); await flush();
+    const labels = Array.from(container.querySelectorAll('label'));
+    expect(labels.map((label) => label.textContent?.trim())).toEqual([
+      '--zd-spacing-hgap-md: 24px', '--zd-font-base-size: 2rem;',
+    ]);
+
+    const checkbox = labels[1].querySelector('input')!;
+    act(() => { checkbox.checked = false; checkbox.dispatchEvent(new Event('change', { bubbles: true })); });
+    expect(checkbox.isConnected).toBe(true);
+    await flush();
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ dryRun: true, tokens: { '--zd-spacing-hgap-md': '24px' } });
+    expect(container.textContent).toContain('+   --zd-spacing-hgap-md: 24px;');
+    expect(container.textContent).not.toContain('unavailable');
+  });
+
   it('ignores a stale preview response', async () => {
     let resolveFirst!: (value: Response) => void;
     const first = new Promise<Response>((resolve) => { resolveFirst = resolve; });
