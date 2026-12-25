@@ -22,7 +22,7 @@ import { DomTweakerDiffActionLink } from './dom-tweaker/dom-tweaker-diff-action-
 import { ShellHeader } from './shell/header';
 import { DensitySlider, ShellTabBar } from './shell/tab-bar';
 import { ShellFooter } from './shell/footer';
-import { DockModeSwitch } from './shell/dock-mode-switch';
+import { DOCK_MODES, DockModeSwitch } from './shell/dock-mode-switch';
 import { MiniPill } from './shell/mini-pill';
 import { loadGhostIdle, saveGhostIdle, useGhostIdle } from './shell/ghost-idle';
 import { createShellRegions, type RegionItems, type ShellRegionItem } from './shell/regions';
@@ -336,6 +336,7 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
     highlight,
     chain: tokenChainSignal(instanceConfig, state),
     setLayerActive: layers.setLayerActive,
+    jumpToToken: (address) => jumpToToken(address),
   });
 
   // Bulk action bars hand the panel a complete patch. Keep the callback at
@@ -936,7 +937,6 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
       persistSize(() => ({}));
       return;
     }
-    if (tabId === 'notes') return;
     persistTab(tabId, () => ({}));
   };
 
@@ -1113,17 +1113,20 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
   });
 
   const focusTokenAddress = (address: TokenAddress) => {
-    const row = panelRef.current ? scrollToTokenRow(panelRef.current, address) : null;
-    const focusSelector = 'input:not([type="hidden"]), select, textarea, [role="button"]';
+    // The Inspect tab can list the same token, and it comes first.
+    const tabPanel = panelRef.current?.querySelector('[role="tabpanel"]:not([hidden])');
+    const row = tabPanel ? scrollToTokenRow(tabPanel, address) : null;
+    const focusSelector = ':is(input:not([type="hidden"]), select, textarea):enabled, [role="button"]';
     const focusTarget = row?.matches(focusSelector)
       ? row
       : row?.querySelector<HTMLElement>(focusSelector);
     focusTarget?.focus();
   };
 
-  const handleCommandToken = (address: TokenAddress) => {
+  const jumpToToken = (address: TokenAddress) => {
     batch(() => {
       searchQuery.value = '';
+      if (!isTokenChanged.value(address)) changedOnly.value = false;
       activeTab.value = shownTabId(address);
       if (address.tabId === 'palette') pendingJumpAddress.value = address;
     });
@@ -1136,10 +1139,11 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
     window.requestAnimationFrame(() => focusTokenAddress(address));
   };
 
+  const tabsWithTokens = new Set(searchIndex.entries.map((entry) => shownTabId(entry.address)));
   const commandActions: readonly CommandPaletteAction[] = [
     ...panelActions.slice(0, 3),
     ...activeTabs
-      .filter((tab) => tab.id !== 'notes')
+      .filter((tab) => tabsWithTokens.has(tab.id))
       .map((tab) => ({
         id: `reset-${tab.id}`,
         label: `Reset ${tab.label}`,
@@ -1442,10 +1446,13 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
     event.preventDefault();
     handleDockModeChange(mode);
   };
-  useShortcut(shortcuts, { key: '1', altKey: true }, (event) => selectMode('float', event));
-  useShortcut(shortcuts, { key: '2', altKey: true }, (event) => selectMode('right', event));
-  useShortcut(shortcuts, { key: '3', altKey: true }, (event) => selectMode('bottom', event));
-  useShortcut(shortcuts, { key: '4', altKey: true }, (event) => selectMode('mini', event));
+  for (const { mode, shortcut } of DOCK_MODES) {
+    useShortcut(
+      shortcuts,
+      { key: shortcut, code: `Digit${shortcut}`, altKey: true, ctrlKey: false, metaKey: false },
+      (event) => selectMode(mode, event),
+    );
+  }
 
   useHistoryShortcuts({
     shortcuts,
@@ -1756,7 +1763,7 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
           config={instanceConfig}
           state={state}
           actions={signal(commandActions)}
-          onSelectToken={handleCommandToken}
+          onSelectToken={jumpToToken}
           shortcuts={shortcuts}
           layers={layers}
         />

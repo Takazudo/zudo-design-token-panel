@@ -3,6 +3,8 @@ import { read, type MaybeSignal } from '../zr/live';
 
 export interface ShortcutBinding {
   key: string | readonly string[];
+  /** The physical key, if the combination types something other than `key` on some keyboards. */
+  code?: string;
   metaKey?: boolean;
   ctrlKey?: boolean;
   altKey?: boolean;
@@ -50,10 +52,24 @@ function isEditable(element: Element | null): boolean {
   );
 }
 
+/** Whether typing in `element` enters text. */
+function isTextField(element: Element | null): boolean {
+  const others = 'select, [type="checkbox"], [type="radio"], [type="range"], [type="color"]';
+  return isEditable(element) && !element?.matches(others);
+}
+
+function matchesKey({ key, code }: ShortcutBinding, event: KeyboardEvent): boolean {
+  const isCharacter = typeof key === 'string' ? key === event.key : key.includes(event.key);
+  // Some input tools send no `code`.
+  if (!code || !event.code) return isCharacter;
+  // In a text field, and with Shift, the physical key is not enough: Option+3 types "#" on a UK Mac.
+  const target = event.target instanceof Element ? event.target : null;
+  return event.code === code && (isCharacter || !(event.shiftKey || isTextField(target)));
+}
+
 function matches(binding: ShortcutBinding, event: KeyboardEvent): boolean {
-  const keys = typeof binding.key === 'string' ? [binding.key] : binding.key;
   return (
-    keys.includes(event.key) &&
+    matchesKey(binding, event) &&
     (binding.metaKey === undefined || binding.metaKey === event.metaKey) &&
     (binding.ctrlKey === undefined || binding.ctrlKey === event.ctrlKey) &&
     (binding.altKey === undefined || binding.altKey === event.altKey) &&

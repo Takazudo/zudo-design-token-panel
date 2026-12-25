@@ -4,7 +4,8 @@ import { RoleButton } from '../controls/role-button';
 import { read, type MaybeSignal } from '../zr/live';
 import type { DockMode } from '../state/tweak-state';
 
-const MODES: readonly { mode: DockMode; label: string; shortcut: string }[] = [
+/** `shortcut` is the digit of the Alt combination that selects the mode. */
+export const DOCK_MODES: readonly { mode: DockMode; label: string; shortcut: string }[] = [
   { mode: 'float', label: 'Float panel', shortcut: '1' },
   { mode: 'right', label: 'Dock panel right', shortcut: '2' },
   { mode: 'bottom', label: 'Dock panel bottom', shortcut: '3' },
@@ -39,7 +40,7 @@ export function DockModeSwitch({
       class={`tokenpanel-dock-modes${compact ? ' is-compact' : ''}`}
       aria-label="Panel dock mode"
     >
-      {MODES.map((item) => {
+      {DOCK_MODES.map((item) => {
         const active = computed(() => read(value) === item.mode);
         return (
           <RoleButton

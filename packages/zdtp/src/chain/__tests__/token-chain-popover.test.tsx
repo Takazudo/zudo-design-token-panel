@@ -54,6 +54,7 @@ function renderChain(
   container: HTMLDivElement,
   address: { tabId: string; tierId: string; itemId: string },
   requestMatchCount: HighlightContextValue['requestMatchCount'],
+  jumpToToken = vi.fn(),
 ) {
   const ctx: HighlightContextValue = {
     state: makeHighlightState(),
@@ -65,6 +66,7 @@ function renderChain(
     highlight: signal(ctx),
     chain: signal({ graph: buildTokenGraph(EXAMPLE_PANEL_CONFIG, makeState()) }),
     setLayerActive: vi.fn(),
+    jumpToToken,
   });
   act(() => {
     cleanupZr();
@@ -176,15 +178,12 @@ describe('TokenChainButton', () => {
     expect(popover?.textContent).toContain('4 elements change');
   });
 
-  it('jumps to a dependent row by its stable address', () => {
+  it('closes and lets the panel jump to a dependent by its stable address', () => {
     const requestMatchCount = vi.fn(() => 1);
+    const jumpToToken = vi.fn();
     const address = { tabId: 'palette', tierId: 'base', itemId: 'base-2' };
     const dependentAddress = { tabId: 'color', tierId: 'semantic', itemId: 'surface' };
-    const row = document.createElement('div');
-    row.dataset.address = tokenAddressKey(dependentAddress);
-    row.scrollIntoView = vi.fn();
-    renderChain(container, address, requestMatchCount);
-    container.appendChild(row);
+    renderChain(container, address, requestMatchCount, jumpToToken);
 
     setAnchorRect(container.querySelector<HTMLElement>('.tokenpanel-chain-button'));
     act(() => {
@@ -196,6 +195,7 @@ describe('TokenChainButton', () => {
     act(() => {
       chip!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
-    expect(row.scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' });
+    expect(jumpToToken.mock.calls).toEqual([[dependentAddress]]);
+    expect(document.querySelector('.tokenpanel-chain-popover')).toBeNull();
   });
 });
