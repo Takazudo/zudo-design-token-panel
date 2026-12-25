@@ -1,0 +1,5 @@
+# Commits that change only the layout of the code. GitHub's blame view skips them.
+# For the command line: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# style: format the code with vp fmt
+94255f818d5f2c545990acc4d68b84364c0d87cd
