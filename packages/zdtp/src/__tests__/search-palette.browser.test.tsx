@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { act, renderZr, unmountZrIn } from '../zr/test-utils';
 import DesignTokenTweakPanel from '../panel';
 import type { PanelConfig } from '../config/panel-config';
-import type { TabConfig } from '../tokens/tier-model';
+import type { TabConfig, TierConfig } from '../tokens/tier-model';
 import { getOpenKey, getPositionKey, getSizeKey } from '../state/tweak-state';
 import { FIXTURE_PANEL_CONFIG, flushEffects } from './_test-helpers';
 
@@ -38,9 +38,36 @@ const PALETTE_TAB: TabConfig = {
   ],
 };
 
+const NOTES_TAB: TabConfig = {
+  id: 'notes',
+  label: 'Notes',
+  tiers: [],
+  notesExtras: { title: 'Notes', html: 'About these tokens' },
+};
+
+const READONLY_TIER: TierConfig = {
+  id: 'fixed',
+  label: 'Fixed',
+  items: [
+    {
+      id: 'hairline',
+      cssVar: '--hairline',
+      label: 'Hairline',
+      default: '1px',
+      readonly: true,
+      type: { kind: 'length', step: 1, unit: 'px' },
+    },
+  ],
+};
+
 const CONFIG: PanelConfig = {
   ...FIXTURE_PANEL_CONFIG,
-  tabs: [...FIXTURE_PANEL_CONFIG.tabs, PALETTE_TAB],
+  tabs: [
+    ...FIXTURE_PANEL_CONFIG.tabs.map((tab) =>
+      tab.id === 'size' ? { ...tab, tiers: [...tab.tiers, READONLY_TIER] } : tab),
+    PALETTE_TAB,
+    NOTES_TAB,
+  ],
 };
 
 let container: HTMLDivElement;
@@ -82,6 +109,42 @@ function commandInput(): HTMLInputElement {
   const input = container.querySelector<HTMLInputElement>('.tokenpanel-command-palette-input');
   if (!input) throw new Error('command palette input not found');
   return input;
+}
+
+/** Type `query` into the command palette. */
+async function searchCommands(query: string): Promise<void> {
+  dispatchKey(document, 'k', { ctrlKey: true });
+  await flushEffects();
+  setInputValue(commandInput(), query);
+  await flushEffects();
+}
+
+async function jumpTo(token: string): Promise<void> {
+  await searchCommands(token);
+  dispatchKey(commandInput(), 'Enter');
+  await flushEffects();
+}
+
+/** The first control in the row of a token. A jump puts the focus there. */
+function firstInput(token: string): HTMLInputElement | null {
+  return container.querySelector<HTMLInputElement>(`[data-testid="tier-item-${token}"] input`);
+}
+
+function changedOnly(): HTMLInputElement {
+  return container.querySelector<HTMLInputElement>('.tokenpanel-changed-only-checkbox')!;
+}
+
+/** Pin a page element in the Inspect tab. */
+async function inspect(element: HTMLElement): Promise<void> {
+  dispatchKey(document, 'i');
+  await flushEffects();
+  const { left, top } = element.getBoundingClientRect();
+  const point = { bubbles: true, cancelable: true, clientX: left + 5, clientY: top + 5 };
+  document.dispatchEvent(new MouseEvent('mousemove', point));
+  await flushEffects();
+  element.dispatchEvent(new MouseEvent('mousedown', point));
+  element.dispatchEvent(new MouseEvent('click', point));
+  await flushEffects();
 }
 
 function activeTabLabel(): string | null {
@@ -198,5 +261,61 @@ describe('command palette token navigation', () => {
     expect(paletteSwatch).not.toBeNull();
     expect(container.querySelector('[data-testid="palette-edit-group-header-accent"][aria-expanded="true"]')).not.toBeNull();
     expect(document.activeElement).toBe(paletteSwatch);
+  });
+
+  it('turns "Changed only" off for a token that it hides, and leaves it on for a changed one', async () => {
+    setInputValue(container.querySelector('[aria-label="--zd-spacing-hgap-md value"]')!, '24');
+    changedOnly().click();
+    await flushEffects();
+    expect([firstInput('hsp-md'), firstInput('vsp-sm')]).toEqual([expect.any(HTMLInputElement), null]);
+
+    await jumpTo('hsp-md');
+    expect(document.activeElement).toBe(firstInput('hsp-md'));
+    expect(changedOnly().checked).toBe(true);
+
+    await jumpTo('radius-lg');
+    expect(activeTabLabel()).toBe('Size');
+    expect(firstInput('radius-lg')).not.toBeNull();
+    expect(document.activeElement).toBe(firstInput('radius-lg'));
+    expect(changedOnly().checked).toBe(false);
+  });
+
+  it('turns "Changed only" off for an unchanged step of the Palette tab', async () => {
+    changedOnly().click();
+    await jumpTo('palette-accent');
+    expect(document.activeElement).toBe(
+      container.querySelector('[data-testid="palette-edit-swatch-palette-accent"]'),
+    );
+  });
+
+  it('puts the focus into the row of a read-only token, too', async () => {
+    await jumpTo('hairline');
+    expect(activeTabLabel()).toBe('Size');
+    expect(container.querySelector('[data-testid="tier-item-hairline"]')!.contains(document.activeElement))
+      .toBe(true);
+  });
+
+  it('goes to the row in the tab of the token, also when the Inspect tab lists the token', async () => {
+    const element = document.createElement('div');
+    element.style.cssText =
+      'position: fixed; left: 800px; top: 580px; width: 100px; height: 50px; padding: var(--zd-spacing-hgap-md)';
+    document.body.appendChild(element);
+    await inspect(element);
+    expect(activeTabLabel()).toBe('Inspect');
+    expect(container.querySelector('[data-testid="element-inspect-token-row"]')?.textContent)
+      .toContain('--zd-spacing-hgap-md');
+
+    await jumpTo('hsp-md');
+    expect(activeTabLabel()).toBe('Spacing');
+    expect(document.activeElement).toBe(firstInput('hsp-md'));
+    element.remove();
+  });
+
+  it('offers a reset only for tabs that have tokens', async () => {
+    await searchCommands('reset');
+    const labels = [...container.querySelectorAll('.tokenpanel-command-palette-item-label')]
+      .map((label) => label.textContent)
+      .filter((label) => label?.startsWith('Reset'));
+    expect(labels).toEqual(['Reset Spacing', 'Reset Font', 'Reset Size', 'Reset Color', 'Reset Palette']);
   });
 });

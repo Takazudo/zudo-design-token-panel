@@ -11,7 +11,6 @@ import {
   type TokenIndexEntry,
 } from '../utils/token-index';
 import type { RowContribution } from '../tabs/flat/types';
-import { scrollToTokenRow } from '../tabs/flat/scroll-to-token-row';
 import type { PanelServices } from '../zr/panel-services';
 import { usePortal } from '../zr/portal';
 import { Rebuild } from '../zr/rebuild';
@@ -145,11 +144,9 @@ function ChainPopoverBody({ address, anchorRef, onClose, services }: TokenChainP
     blastRadius.value = complete ? total : undefined;
   });
 
-  // `data-address` is shared by the flat row and Color-tab row renderers.
-  // The document root is intentional: target rows may live in a different,
-  // currently hidden tab panel, which remains mounted for tab switching.
   const jumpTo = (target: TokenAddress) => {
-    scrollToTokenRow(document, target);
+    onClose();
+    services.jumpToToken?.(target);
   };
 
   const chipList = (targets: readonly TokenAddress[]) => {

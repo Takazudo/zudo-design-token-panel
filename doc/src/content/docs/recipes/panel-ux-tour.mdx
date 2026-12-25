@@ -21,6 +21,11 @@ palette supports arrow-key navigation, `Home`, `End`, `Enter`, and `Escape`.
 Search results include cross-tab count chips so a query can find a token without
 manually visiting every tab.
 
+Choosing a token in the palette opens its tab and puts the focus on its row. This
+clears the text filter, and it turns **Changed only** off when the token is
+unchanged, because the row would stay hidden otherwise. The palette also runs
+actions, such as **Reset Spacing**. It offers a reset for each tab that has tokens.
+
 ## Changed-state visibility
 
 The panel compares each value with its canonical baseline and marks changed
@@ -86,6 +91,11 @@ the four modes. Mini mode is a compact pill that expands to the previous full
 mode. Ghost idle fades the panel chrome after inactivity and is persisted under
 `${storagePrefix}-ghost`.
 
+On a Mac, `Alt` is the Option key. The four shortcuts use the number row, whatever
+the keyboard layout types there, but not the numeric keypad. In a text field, they
+work only if the combination types the digit. You can still type `#` with Option+3
+on a UK Mac, for example.
+
 When `dock.reflow` is `body-margin` (the default), a right or bottom claim
 updates the corresponding body margin and publishes
 `--zdtp-dock-inset-right` or `--zdtp-dock-inset-bottom`. `none` leaves the body
@@ -96,7 +106,9 @@ the host's exact inline value and priority.
 ## Token resolution chains and used-by information
 
 The chain popover explains how a token resolves through reference tiers and
-shows the downstream dependents, ramp siblings, and blast radius. **Used on
+shows the downstream dependents, ramp siblings, and blast radius. Choose the chip
+of a dependent or a sibling to go to its row, also when it is on another tab. As in
+the command palette, filters that hide the row are turned off. **Used on
 page** counts are computed on demand, not for every row at mount time. Counts
 are cached by CSS variable and stylesheet/theme versions and invalidated when
 the document stylesheets or theme/class inputs change. Use the highlight action
@@ -178,7 +190,7 @@ clusters.
 
 | Shortcut | Action |
 | --- | --- |
-| `Alt+1` | Float mode |
+| `Alt+1` (Option on a Mac) | Float mode |
 | `Alt+2` | Right dock |
 | `Alt+3` | Bottom dock |
 | `Alt+4` | Mini pill |
