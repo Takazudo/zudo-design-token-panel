@@ -27,9 +27,11 @@ try {
   await cp(join(root, 'scripts/fixtures/dashboard-client-consumer'), scratch, { recursive: true });
   await writeFile(join(scratch, 'package.json'), JSON.stringify({ private: true, type: 'module' }));
   const version = async (name) => JSON.parse(await readFile(join(panel, 'node_modules', name, 'package.json'), 'utf8')).version;
+  // A host installs upstream Vite. The workspace has only the Vite+ build of it, so ask Vite+ for the upstream version.
+  const { versions: bundled } = createRequire(join(panel, 'package.json'))('vite-plus/versions');
   run('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', '--package-lock=false',
     join(scratch, tarballs[0]), `@takazudo/zfb@${await version('@takazudo/zfb')}`,
-    `vite@${await version('vite')}`, `typescript@${await version('typescript')}`], scratch);
+    `vite@${bundled.vite}`, `typescript@${await version('typescript')}`], scratch);
   const manifest = JSON.parse(await readFile(join(scratch, 'package.json'), 'utf8'));
   assert.equal(manifest.dependencies.preact, undefined, 'Host must not declare Preact');
   const installed = join(scratch, 'node_modules/@takazudo/zdtp');

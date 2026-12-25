@@ -1,4 +1,4 @@
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, type Plugin } from 'vite-plus';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 
@@ -156,7 +156,7 @@ function staticDashboard(): Plugin {
  *
  * Two responsibilities:
  *
- * 1. **Lib bundle** — `vite build` emits `dist/index.js`, `dist/astro/index.js`,
+ * 1. **Lib bundle** — `vp build` emits `dist/index.js`, `dist/astro/index.js`,
  *    `dist/astro/host-adapter.js`, `dist/server/index.js`, and the standalone
  *    bin entry `dist/bin/server.js` (ESM, multi-entry). The panel bundles its
  *    zudo-react runtime, so consumers install nothing extra for it. The CSS

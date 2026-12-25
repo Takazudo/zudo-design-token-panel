@@ -1,5 +1,5 @@
 import * as path from 'node:path';
-import { build, type Rolldown } from 'vite';
+import { build, type Rolldown } from 'vite-plus';
 import { expect, it } from 'vitest';
 import { Z } from '../z-index-tokens';
 

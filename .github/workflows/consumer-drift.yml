@@ -180,14 +180,14 @@ jobs:
         id: chromium
         run: pnpm --filter @takazudo/zdtp exec playwright install --with-deps chromium
 
-      # `exec vitest` with a path filter runs only this file; `test:browser -- <file>`
+      # `exec vp test run` with a path filter runs only this file; `test:browser -- <file>`
       # forwarded the `--` and ran the whole browser project.
       - name: Run the consumer-manifest contract test
         id: browser
         run: |
           set -euo pipefail
           echo "Browser contract Node runtime: $(node -v)"
-          pnpm --filter @takazudo/zdtp exec vitest run --project browser src/__tests__/consumer-manifest.browser.test.tsx
+          pnpm --filter @takazudo/zdtp exec vp test run --project browser src/__tests__/consumer-manifest.browser.test.tsx
 
       - name: Record the failing stage
         id: failure-stage

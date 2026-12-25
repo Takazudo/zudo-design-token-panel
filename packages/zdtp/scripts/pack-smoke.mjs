@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import { build as viteBuild, createServer, preview as vitePreview } from 'vite';
+import { build as viteBuild, createServer, preview as vitePreview } from 'vite-plus';
 import { verifyCloseRecovery, writeCloseRecoveryFixture } from './close-recovery-smoke.mjs';
 
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -66,7 +66,7 @@ async function assertConstantsModuleGraph(server) {
   const isViteHarness = (id) =>
     id?.startsWith('/@vite/') ||
     id?.startsWith('\0vite') ||
-    id?.includes('/node_modules/vite/') ||
+    id?.includes('/node_modules/@voidzero-dev/vite-plus-core/') ||
     id?.includes('/node_modules/@vite/');
   const unexpectedModules = sources.filter(({ id }) =>
     id !== fixtureEntry && id !== constantsModule && !isViteHarness(id),
