@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vite-plus/test';
 import { __resetInstanceBindingsForTests, __resetSpawnSlotsForTests, __unmountRootForTests } from '../index';
 import { __resetPanelConfigForTests, configurePanel, type PanelConfig, type PanelInstanceHandle } from '../config/panel-config';
 

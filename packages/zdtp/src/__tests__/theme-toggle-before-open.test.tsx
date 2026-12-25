@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // A host theme toggle before the first open must not cost the user their saved overrides.
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import * as mod from '../index';
 import {
   __resetPanelConfigForTests,

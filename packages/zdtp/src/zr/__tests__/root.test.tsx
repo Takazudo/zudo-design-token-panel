@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /** @jsxImportSource @takazudo/zfb/zudo-react */
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { mountOwnedRoot, OwnedRootError } from '../root';
 
 afterEach(() => {

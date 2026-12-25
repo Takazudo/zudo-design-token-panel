@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { createTweakHistory, HISTORY_LIMIT, type TweakHistoryEntry } from '../history';
 import type { TweakState } from '../tweak-state';

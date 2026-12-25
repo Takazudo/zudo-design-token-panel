@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /** The Inspect editor writes and shows the unit of the current value. */
 /** @jsxImportSource @takazudo/zfb/zudo-react */
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { signal } from '@takazudo/zfb/zudo-react';
 import type { ElementInspectController } from '../element-inspect/element-inspect-context';
 import { ElementInspectView } from '../element-inspect/element-inspect-view';

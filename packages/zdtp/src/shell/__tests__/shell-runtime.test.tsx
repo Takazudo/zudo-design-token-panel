@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { computed, getScope, signal, type Ref } from '@takazudo/zfb/zudo-react';
 import { act, renderZr, unmountZrIn } from '../../zr/test-utils';
 import { Rebuild } from '../../zr/rebuild';

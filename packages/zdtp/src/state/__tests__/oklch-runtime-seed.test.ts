@@ -9,7 +9,7 @@
  * (`scheme.palette.map(cssColorToHex)`) collapsed every `oklch()` entry to
  * '#000000'. These tests pin the post-fix behavior: oklch survives verbatim.
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import {
   colorRefToIndex,
   getActivePrimaryCluster,

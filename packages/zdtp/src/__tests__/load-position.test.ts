@@ -21,7 +21,7 @@
  * to the centered default — a one-time reset acceptable for a UX bugfix.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import {
   DEFAULT_POSITION,
   defaultPosition,

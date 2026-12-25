@@ -9,7 +9,7 @@
  * text area while ordinary triggers should remain centred on their boxes.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import { signal, type Child } from '@takazudo/zfb/zudo-react';
 import { act, renderZr, unmountZrIn } from '../zr/test-utils';
 import { TokenLabel } from '../controls/token-label';

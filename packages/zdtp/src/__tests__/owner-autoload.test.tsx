@@ -15,7 +15,7 @@
  *      the custom prefix's config).
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import {
   getPanelConfig,
   panelRootId,

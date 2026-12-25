@@ -11,7 +11,7 @@
  * narrower one — the panel should shrink to fit, not render off-screen.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import {
   clampSize,
   MAX_PANEL_HEIGHT,

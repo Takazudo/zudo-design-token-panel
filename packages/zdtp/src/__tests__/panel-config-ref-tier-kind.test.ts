@@ -28,7 +28,7 @@
  * "referenced tier must exist" rule are still enforced — both catch real
  * encoding bugs and remain backed by runtime behaviour.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { assertValidPanelConfig } from '../config/panel-config';
 
 const baseHostFields = {

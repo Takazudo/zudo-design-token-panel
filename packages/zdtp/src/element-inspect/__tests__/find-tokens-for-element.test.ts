@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import type { TokenAddress, TokenIndex, TokenIndexEntry } from '../../utils/token-index';
 
 vi.mock('../../highlight/find-elements', async (importOriginal) => ({

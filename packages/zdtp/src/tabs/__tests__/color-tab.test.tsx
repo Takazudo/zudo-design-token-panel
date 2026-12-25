@@ -24,7 +24,7 @@
  *    still passes (verified by running the suite — not re-checked here).
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { act, createTestServices, renderZr, unmountZrIn } from '../../zr/test-utils';
 import type { HighlightContextValue } from '../../highlight/highlight-context';
 import { DEFAULT_HIGHLIGHT_SLOTS, type HighlightState } from '../../highlight/highlight-state';

@@ -1,6 +1,6 @@
 import path from 'path';
-import { defineConfig, mergeConfig } from 'vitest/config';
-import { playwright } from '@vitest/browser-playwright';
+import { defineConfig, mergeConfig } from 'vite-plus';
+import { playwright } from 'vite-plus/test/browser-playwright';
 import viteConfig from './vite.config.ts';
 import { demoBuildInfoPlugin } from './vitest-demo-build-info.ts';
 
@@ -25,7 +25,7 @@ export default mergeConfig(
         // Map the package self-reference used by host-adapter.ts's
         // `import('@takazudo/zdtp')` (loadPanelModule) to the source entry so
         // tests don't need a compiled dist/ in the worktree. The alias is
-        // test-only: vitest.config.ts is not read by `vite build`.
+        // test-only: vitest.config.ts is not read by `vp build`.
         '@takazudo/zdtp': path.resolve(import.meta.dirname, 'src/index.tsx'),
       },
     },

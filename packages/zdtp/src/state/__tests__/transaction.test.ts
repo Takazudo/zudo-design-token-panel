@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { FIXTURE_PANEL_CONFIG } from '../../__tests__/_test-helpers';
 import { createPersist } from '../persist';

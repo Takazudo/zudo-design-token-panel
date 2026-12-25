@@ -7,7 +7,7 @@
  * the original regression.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import { act } from '../zr/test-utils';
 import {
   __mountedSpawnSlotsForTests,

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import {
   __resetArmingCoordinatorForTests,
   ELEMENT_INSPECT_PICKER_FEATURE_ID,

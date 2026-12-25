@@ -33,7 +33,7 @@
  */
 
 import { renderZr } from '../zr/test-utils';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import type { PanelConfig } from '../config/panel-config';
 import { flushEffects } from './_test-helpers';
 

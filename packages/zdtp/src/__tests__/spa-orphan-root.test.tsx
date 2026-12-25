@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { act } from '../zr/test-utils';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import {
   __unmountRootForTests,
   __OPEN_VERIFY_DELAY_MS_FOR_TESTS,

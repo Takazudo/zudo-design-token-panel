@@ -1,7 +1,7 @@
 /**
  * Tests for the OKLCH channel-curve math helpers.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import {
   CHANNEL_MAX,
   stepX,

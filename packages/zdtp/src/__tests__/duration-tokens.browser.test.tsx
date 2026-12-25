@@ -4,7 +4,7 @@
  * Every surface that shows one has to read that unit: "used on page", the
  * Inspect tab and the row's motion preview.
  */
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import type { PanelConfig } from '../config/panel-config';
 import { findTokensForElement } from '../element-inspect/find-tokens-for-element';
 import { findElementsUsingToken } from '../highlight/find-elements';

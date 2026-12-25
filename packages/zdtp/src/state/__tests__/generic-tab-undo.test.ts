@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { FIXTURE_PANEL_CONFIG } from '../../__tests__/_test-helpers';
 import type { ApplySink, PanelConfig } from '../../config/panel-config';

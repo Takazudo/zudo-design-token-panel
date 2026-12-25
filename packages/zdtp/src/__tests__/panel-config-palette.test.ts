@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { assertValidPanelConfig, DEFAULT_PANEL_CONFIG } from '../config/panel-config';
 import { zudoDocConfigs } from '../../../../demos/zudowind/config/zudo-doc-manifest.generated';
 

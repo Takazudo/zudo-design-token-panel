@@ -1,7 +1,7 @@
 // @vitest-environment browser
 /** @jsxImportSource @takazudo/zfb/zudo-react */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { act, cleanupZr, renderZr } from '../../zr/test-utils';
 import {
   AltClickPicker,

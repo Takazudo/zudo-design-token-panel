@@ -21,7 +21,7 @@
 
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import {
   __mountedSpawnSlotsForTests,
   __resetInstanceBindingsForTests,

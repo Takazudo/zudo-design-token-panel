@@ -9,7 +9,7 @@
  * the lazy boundary.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { flushEffects } from '../../__tests__/_test-helpers';
 import type { PanelConfig, PanelInstanceHandle } from '../../config/panel-config';
 

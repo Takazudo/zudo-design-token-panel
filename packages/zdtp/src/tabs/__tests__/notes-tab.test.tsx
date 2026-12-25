@@ -15,7 +15,7 @@
  *     real contract is enforced upstream by assertValidPanelConfig).
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import { act, cleanupZr, renderZr } from '../../zr/test-utils';
 import NotesTab from '../notes-tab';
 import type { TabConfig } from '../../tokens/tier-model';

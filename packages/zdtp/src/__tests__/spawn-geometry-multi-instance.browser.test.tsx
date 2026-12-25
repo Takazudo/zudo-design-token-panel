@@ -21,8 +21,8 @@
  * surface is itself part of the sub-task.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { page } from 'vitest/browser';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
+import { page } from 'vite-plus/test/browser';
 import { __resetInstanceBindingsForTests, __resetSpawnSlotsForTests } from '../index';
 import {
   __resetPanelConfigForTests,

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { renderZr, unmountZrIn } from '../../zr/test-utils';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import DesignTokenTweakPanel from '../../panel';
 import { DomTweakerOrchestrator } from '../dom-tweaker-orchestrator';
 import { DomTweakerToggleButton } from '../dom-tweaker-toggle-button';

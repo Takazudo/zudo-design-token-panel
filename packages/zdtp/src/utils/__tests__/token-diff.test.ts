@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { buildApplyOverrides } from '../../apply/build-apply-overrides';
 import { flattenApplyOverrides } from '../../apply-modal';
 import { resolveColorClusterFromTab } from '../../config/cluster-config';

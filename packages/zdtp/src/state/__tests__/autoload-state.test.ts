@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { shouldAutoload, setAutoload, rememberAutoload, clearAutoload } from '../autoload-state';
 import { __resetPanelConfigForTests, type PanelConfig } from '../../config/panel-config';
 import { installFixturePanelConfig, FIXTURE_PANEL_CONFIG } from '../../__tests__/_test-helpers';

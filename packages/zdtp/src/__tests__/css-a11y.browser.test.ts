@@ -13,7 +13,7 @@
  *        interactive area of at least 24×24px (WCAG 2.2 AA touch target floor).
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 
 // ---------------------------------------------------------------------------
 // Test harness helpers (mirrors css-isolation.browser.test.ts)

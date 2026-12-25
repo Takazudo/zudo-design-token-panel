@@ -3,7 +3,7 @@
 
 import { act, cleanupZr, renderZr } from '../../zr/test-utils';
 import { createPanelServices } from '../../zr/panel-services';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import type { PanelConfig } from '../../config/panel-config';
 import { RoleButton } from '../../controls/role-button';
 import FontTab from '../../tabs/font-tab';

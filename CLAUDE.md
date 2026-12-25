@@ -11,6 +11,15 @@ Rules for the whole monorepo. `doc/CLAUDE.md` (docs site) and `packages/zdtp/CLA
 
 The provenance badge on each demo is a load-bearing honesty mechanism; removing or weakening it is a regression. `PROVENANCE` is derived from git tag position, never from a version-string equality check, because that shortcut can label an unreleased build as `released`.
 
+## Vite+ toolchain
+
+`packages/zdtp` is built, tested and linted through Vite+ (`vp`). The `catalog:` block in `pnpm-workspace.yaml` pins it. pnpm, `mise.toml`, `tsc`, lefthook and mdx-formatter keep their jobs, and `doc/` and the demos build with zfb.
+
+- Move the four catalog entries together. `npm view vite-plus@<version> dependencies` lists the matching `vite` and `vitest`.
+- `vp test` runs once, also in a terminal. `vp test watch` watches.
+- Tests import from `vite-plus/test`. The linter rejects `vitest`, and `pnpm exec vp lint src --fix` in `packages/zdtp` rewrites it.
+- Never run `vp config` or `vp hooks enable`. They set `core.hooksPath`, and git then ignores the pre-push guard described below.
+
 ## Panel DOM hygiene
 
 The panel renders inside host apps whose global CSS resets target tags. Summary of the rules (full rules, rationale and recipes in `packages/zdtp/CLAUDE.md`):

@@ -9,7 +9,7 @@
  * positive check that legitimate prose markup survives untouched.
  */
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { sanitizeHtml } from '../sanitize-html';
 
 describe('sanitizeHtml — allowed prose markup passes through', () => {

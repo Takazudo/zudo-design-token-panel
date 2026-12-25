@@ -17,7 +17,7 @@
  *   F34: color ramp — neutral semantic roles resolve to exact painted colors.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 
 // ---------------------------------------------------------------------------
 // Test harness helpers

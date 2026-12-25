@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import type { PanelConfig } from '../../config/panel-config';
 import { EXAMPLE_PANEL_CONFIG } from '../../__tests__/_example-ramp-native-tier2';
 import { FIXTURE_PANEL_CONFIG, FIXTURE_TABS } from '../../__tests__/_test-helpers';

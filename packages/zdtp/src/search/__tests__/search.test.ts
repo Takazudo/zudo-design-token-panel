@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { FIXTURE_PANEL_CONFIG } from '../../__tests__/_test-helpers';
 import { buildTokenIndex } from '../../utils/token-index';
 import { filterTokenIndex, matchesTokenEntry } from '../token-search';
