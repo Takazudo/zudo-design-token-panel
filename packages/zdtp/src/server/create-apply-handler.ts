@@ -2,13 +2,11 @@ import { promises as fs } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { createHash, randomBytes } from 'node:crypto';
 import { serializeFileWrite } from './serialize-write';
-import { isPathSafe, validateAndSanitizeTokens } from './path-safety';
+import { resolveWriteTarget, validateAndSanitizeTokens } from './path-safety';
 import {
   applyTokenOverridesOrThrow,
-  findFirstTopLevelRootBlock,
-  findFirstTopLevelThemeBlock,
   NoTokenBlockError,
-  replaceOne,
+  readTokenBlocks,
 } from '../apply/apply-token-overrides';
 import { computeHunks, type ApplyHunk } from '../apply/compute-hunks';
 import { routeTokensToFiles } from '../apply/route-tokens-to-files';
@@ -24,8 +22,8 @@ export interface ApplyHandlerOptions {
   rootDir: string;
   /**
    * Absolute path to the directory that is allowed to contain CSS token files.
-   * Paths resolved from `routing` must sit strictly inside this directory
-   * (enforced by `isPathSafe`).
+   * Paths resolved from `routing` must sit strictly inside this directory, and
+   * so must the file that a symlink leads to (enforced by `resolveWriteTarget`).
    */
   writeRoot: string;
   /**
@@ -89,8 +87,11 @@ export type ApplySuccessResponse = ApplyDryRunResponse | ApplyWriteResponse;
 // ----- Helpers ----------------------------------------------------------------
 
 interface ComputedRewrite {
+  /** The real path, so that a write goes through a symlink. */
   absPath: string;
   relPath: string;
+  /** Permission bits of the file. */
+  mode: number;
   /** Original on-disk contents — kept for rollback after a partial write. */
   original: string;
   /** Post-rewrite contents to be written iff `changed.length > 0`. */
@@ -115,35 +116,17 @@ async function computeRewrite(
   relPath: string,
   tokens: Record<string, string>,
 ): Promise<ComputedRewrite> {
-  const bytes = await fs.readFile(absPath);
+  const [bytes, { mode }] = await Promise.all([fs.readFile(absPath), fs.stat(absPath)]);
   const content = bytes.toString('utf-8');
   const result = applyTokenOverridesOrThrow(content, tokens);
-  const rootBlock = findFirstTopLevelRootBlock(content);
-  const themeBlock = findFirstTopLevelThemeBlock(content);
-  const hasRequestedRootDeclaration =
-    rootBlock &&
-    Object.entries(tokens).some(
-      ([cssVar, value]) =>
-        replaceOne(content.slice(rootBlock.contentStart, rootBlock.contentEnd), cssVar, value)
-          .status !== 'unknown',
-    );
-  const hasRequestedThemeDeclaration =
-    themeBlock &&
-    Object.entries(tokens).some(
-      ([cssVar, value]) =>
-        replaceOne(content.slice(themeBlock.contentStart, themeBlock.contentEnd), cssVar, value)
-          .status !== 'unknown',
-    );
-  const blockKind = hasRequestedRootDeclaration
-    ? 'root'
-    : hasRequestedThemeDeclaration
-      ? 'theme'
-      : rootBlock
-        ? 'root'
-        : 'theme';
+  const { root, theme } = readTokenBlocks(content);
+  const hasRequested = (block: typeof root) =>
+    Object.keys(tokens).some((cssVar) => block?.has(cssVar));
+  const isThemeOnly = !hasRequested(root) && hasRequested(theme);
   return {
     absPath,
     relPath,
+    mode: mode & 0o777,
     original: content,
     updated: result.updated,
     changed: result.changed,
@@ -155,7 +138,7 @@ async function computeRewrite(
     // the block that contains a requested declaration (root wins for a mixed
     // request, matching the rewriter). NoTokenBlockError above guarantees at
     // least one of the two block kinds exists.
-    blockKind,
+    blockKind: root && !isThemeOnly ? 'root' : 'theme',
   };
 }
 
@@ -163,42 +146,38 @@ function normaliseResponsePath(rootDir: string, relPath: string): string {
   return relPath.startsWith('/') ? relative(rootDir, relPath) : relPath;
 }
 
+/** Replace the file in one step. Its permission bits stay. */
+async function replaceFile({ absPath, mode }: ComputedRewrite, contents: string): Promise<void> {
+  const tmpPath = join(dirname(absPath), `.tmp-${randomBytes(8).toString('hex')}.css`);
+  try {
+    await fs.writeFile(tmpPath, contents, { encoding: 'utf-8', mode });
+    // The umask can take bits away from a new file. Some file systems have no bits to set.
+    await fs.chmod(tmpPath, mode).catch(() => {});
+    await fs.rename(tmpPath, absPath);
+  } catch (err) {
+    try {
+      await fs.unlink(tmpPath);
+    } catch {
+      // ignore cleanup failure
+    }
+    throw err;
+  }
+}
+
 async function persistRewrite(rewrite: ComputedRewrite): Promise<void> {
   if (rewrite.changed.length === 0) return;
-  return serializeFileWrite(rewrite.absPath, async () => {
-    const dir = dirname(rewrite.absPath);
-    const tmpPath = join(dir, `.tmp-${randomBytes(8).toString('hex')}.css`);
-    try {
-      await fs.writeFile(tmpPath, rewrite.updated, 'utf-8');
-      await fs.rename(tmpPath, rewrite.absPath);
-    } catch (err) {
-      try {
-        await fs.unlink(tmpPath);
-      } catch {
-        // ignore cleanup failure
-      }
-      throw err;
-    }
-  });
+  return serializeFileWrite(rewrite.absPath, () => replaceFile(rewrite, rewrite.updated));
 }
 
 async function restoreOriginal(
   rewrite: ComputedRewrite,
 ): Promise<{ ok: true } | { ok: false; error: unknown }> {
   return serializeFileWrite(rewrite.absPath, async () => {
-    const dir = dirname(rewrite.absPath);
-    const tmpPath = join(dir, `.tmp-${randomBytes(8).toString('hex')}.css`);
     try {
-      await fs.writeFile(tmpPath, rewrite.original, 'utf-8');
-      await fs.rename(tmpPath, rewrite.absPath);
+      await replaceFile(rewrite, rewrite.original);
       return { ok: true } as const;
     } catch (err) {
       console.error('[design-token-panel/server] Restore failed for', rewrite.relPath, err);
-      try {
-        await fs.unlink(tmpPath);
-      } catch {
-        // ignore cleanup failure
-      }
       return { ok: false, error: err } as const;
     }
   });
@@ -320,15 +299,16 @@ export function createApplyHandler(
       // single CSS file (e.g. `palette` and `color` both → `tokens/colors.css`);
       // left as separate groups each would be computed from the same pre-write
       // content and the second write would silently clobber the first (#526).
-      // Keying on the resolved absPath (not the raw relativePath) also collapses
-      // spelling variants like `tokens/x.css` vs `./tokens/x.css` onto one file.
+      // Keying on the real path (not the raw relativePath) also collapses spelling
+      // variants like `tokens/x.css` vs `./tokens/x.css`, and a symlink and the
+      // file it leads to, onto one file.
       const resolvedByAbsPath = new Map<
         string,
         { absPath: string; relPath: string; groupTokens: Record<string, string> }
       >();
       for (const group of groups) {
-        const absPath = resolve(rootDir, group.relativePath);
-        if (!isPathSafe(writeRoot, absPath)) {
+        const absPath = resolveWriteTarget(writeRoot, resolve(rootDir, group.relativePath));
+        if (absPath === null) {
           return jsonResponse({ ok: false, error: `Path not allowed: ${group.relativePath}` }, 400);
         }
         const existing = resolvedByAbsPath.get(absPath);

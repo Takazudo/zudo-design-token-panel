@@ -137,15 +137,128 @@ describe('comment masking (B4 fix)', () => {
 });
 
 // ---------------------------------------------------------------------------
-// First-occurrence-only
+// Declared more than once
 // ---------------------------------------------------------------------------
 
-describe('first-occurrence-only', () => {
-  it('rewrites only the first occurrence when the same cssVar appears twice', () => {
+describe('a cssVar declared more than once in the block', () => {
+  it('rewrites only the last declaration, the one that the browser uses', () => {
     const src = root('  --dup: first;\n  --dup: second;\n');
     const { updated, changed } = applyTokenOverrides(src, { '--dup': 'new' });
-    expect(updated).toBe(root('  --dup: new;\n  --dup: second;\n'));
+    expect(updated).toBe(root('  --dup: first;\n  --dup: new;\n'));
     expect(changed).toEqual(['--dup']);
+  });
+
+  it('rewrites the last one with !important when there is one', () => {
+    const src = ':root { --dup: 1; --dup: 2 !important; --dup: 3 !IMPORTANT; --dup: 4; }';
+    const { updated } = applyTokenOverrides(src, { '--dup': 'new' });
+    expect(updated).toBe(
+      ':root { --dup: 1; --dup: 2 !important; --dup: new !IMPORTANT; --dup: 4; }',
+    );
+  });
+});
+
+// ---------------------------------------------------------------------------
+// The parts of a declaration
+// ---------------------------------------------------------------------------
+
+describe('the parts of a declaration', () => {
+  it.each([
+    ['no semicolon after the last one', ':root { --a: 1; --x: OLD }'],
+    ['a rule after one without a semicolon', ':root {\n  --x: OLD\n}\n.next { color: red; }\n'],
+    ['whitespace before the colon', ':root { --x : OLD; }'],
+    ['no whitespace at all', ':root{--x:OLD}'],
+    ['a comment before the colon', ':root { --x/* : 1; */: OLD; }'],
+    ['a comment before the value', ':root { --x: /* keep; */ OLD; }'],
+    ['a comment after the value', ':root { --x: OLD /* keep; */; }'],
+    ['!important', ':root { --x: OLD !important; }'],
+    ['!important with gaps', ':root { --x: OLD/* a */! /* b */ important /* c */; }'],
+    ['a declaration that is broken', ':root { --x 1; color: (; ); --x: OLD; }'],
+    ['an escape in the name', ':root { --\\78 : OLD; }'],
+    ['Windows line breaks', ':root {\r\n  --a: 1;\r\n  --x: OLD;\r\n}\r\n'],
+    ['a byte order mark', '\ufeff:root { --x: OLD; }'],
+  ])('replaces only the value: %s', (_, template) => {
+    const { updated, changed } = applyTokenOverrides(template.replace('OLD', '1px'), {
+      '--x': '2px',
+    });
+    expect(changed).toEqual(['--x']);
+    expect(updated).toBe(template.replace('OLD', '2px'));
+  });
+
+  it.each([
+    '"/*"',
+    '"; } --x: 1; {"',
+    '"a \\" ; b"',
+    "'it\\'s;'",
+    'url("data:image/svg+xml;utf8,<svg/>")',
+    'url(data:image/png;base64,iVBORw0KGgo=)',
+    'url(/*)',
+    'url(a\\);b)',
+    '1px /* ; } */ solid',
+    '{ --x: 1; }',
+    '(;)',
+    '"a", /* one */\n    "b"',
+    '',
+  ])('takes the whole value %j', (value) => {
+    const file = (x: string) => `:root { --a: 1; --x: ${x}; --b: 2; } /* end */ .next { --x: 3; }`;
+    const { updated, changed } = applyTokenOverrides(file(value), { '--x': '2px', '--b': '3' });
+    expect(changed).toEqual(['--x', '--b']);
+    expect(updated).toBe(file('2px').replace('--b: 2', '--b: 3'));
+  });
+
+  it('does not count the comments and !important when it compares values', () => {
+    const src = ':root { --x: /* a */ 1px /* b */ !important; }';
+    const { updated, unchanged } = applyTokenOverrides(src, { '--x': '1px' });
+    expect(unchanged).toEqual(['--x']);
+    expect(updated).toBe(src);
+  });
+
+  it('leaves an equal value over several lines as it is', () => {
+    const src = ':root {\n  --x: "a",\r\n    "b";\n}';
+    const { updated, unchanged } = applyTokenOverrides(src, { '--x': '"a",     "b"' });
+    expect(unchanged).toEqual(['--x']);
+    expect(updated).toBe(src);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Rules nested in a scanned block
+// ---------------------------------------------------------------------------
+
+describe('rules nested in a scanned block', () => {
+  it('rewrites the declaration of the block, before and after a nested one', () => {
+    const file = (x: string) => `:root { &.dark { --x: 1; } --x: ${x}; @media print { --x: 3; } }`;
+    const { updated } = applyTokenOverrides(file('2'), { '--x': '9' });
+    expect(updated).toBe(file('9'));
+  });
+
+  it('reports a name that only a nested rule declares as outside of the block', () => {
+    const src = ':root { --a: 1; &.dark { --x: 1; } }';
+    const { updated, unknown, unknownOutsideBlock } = applyTokenOverrides(src, { '--x': '9' });
+    expect(updated).toBe(src);
+    expect(unknown).toEqual(['--x']);
+    expect(unknownOutsideBlock).toEqual(['--x']);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Which block is the `:root` block
+// ---------------------------------------------------------------------------
+
+describe('the choice of the :root block', () => {
+  it.each([
+    ['.dark:root { --x: 1; } :root { --x: OLD; }'],
+    ['/* :root { --x: 1; } */ :root/* a */{ --x: OLD; }'],
+    ['.a::before { content: ":root { --x: 1; }"; } :root { --x: OLD; }'],
+    ['@import url(a;b.css); @charset "}"; :root { --x: OLD; }'],
+    ['.dark:root { --x: OLD; }'],
+    ['html, :root { --x: OLD; }'],
+  ])('rewrites OLD in %j', (template) => {
+    const { updated } = applyTokenOverrides(template.replace('OLD', '2'), { '--x': '9' });
+    expect(updated).toBe(template.replace('OLD', '9'));
+  });
+
+  it('does not write to a file that ends inside of the block', () => {
+    expect(hasApplicableTokenBlock(':root { --x: 1; --y: "2; }')).toBe(false);
   });
 });
 
@@ -467,14 +580,14 @@ describe('nested @theme skipped', () => {
 });
 
 // ---------------------------------------------------------------------------
-// @theme first-occurrence-only + idempotency
+// @theme declared more than once + idempotency
 // ---------------------------------------------------------------------------
 
-describe('@theme first-occurrence-only', () => {
-  it('rewrites only the first occurrence when the same cssVar appears twice', () => {
+describe('a cssVar declared more than once in the @theme block', () => {
+  it('rewrites only the last declaration, the one that the browser uses', () => {
     const src = theme('  --dup: first;\n  --dup: second;\n');
     const { updated, changed } = applyTokenOverrides(src, { '--dup': 'new' });
-    expect(updated).toBe(theme('  --dup: new;\n  --dup: second;\n'));
+    expect(updated).toBe(theme('  --dup: first;\n  --dup: new;\n'));
     expect(changed).toEqual(['--dup']);
   });
 });

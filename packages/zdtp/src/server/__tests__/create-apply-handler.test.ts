@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createHash, randomBytes } from 'node:crypto';
 import { createApplyHandler } from '../create-apply-handler';
+import { AMBIGUOUS_VALUES, HOSTILE_VALUES, WHOLE_VALUES } from '../../apply/__tests__/_css-values';
 
 // ----- fixtures & helpers -----------------------------------------------------
 
@@ -582,6 +583,132 @@ describe('createApplyHandler', () => {
     expect(afterSecondaryCss).toBe(SECONDARY_TOKENS_CSS_FIXTURE);
 
     expect(renameCount).toBeGreaterThan(0);
+  });
+
+  it('keeps the file modes and a symlink in a rollback', async () => {
+    const realPath = join(tmpRepo, 'tokens/real.css');
+    const linkPath = join(tmpRepo, 'tokens/tokens.css');
+    await fs.rename(linkPath, realPath);
+    await fs.symlink('real.css', linkPath);
+    await fs.chmod(realPath, 0o664);
+
+    const rename = fs.rename;
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const writtenPaths: string[] = [];
+    vi.spyOn(fs, 'rename').mockImplementation(async (from, to) => {
+      writtenPaths.push(String(to));
+      if (writtenPaths.length === 2) throw new Error('rename fail');
+      await rename(from, to);
+    });
+    const res = await handler(
+      makeRequest({ tokens: { '--zd-p5': '#fafafa', '--secondary-pa7': '#fafafa' } }),
+    );
+
+    expect(res.status).toBe(500);
+    expect(writtenPaths.map((path) => path.split('/').at(-1))).toEqual([
+      'real.css',
+      'secondary-tokens.css',
+      'real.css',
+    ]);
+    expect(await fs.readFile(realPath, 'utf-8')).toBe(TOKENS_CSS_FIXTURE);
+    expect(((await fs.stat(realPath)).mode & 0o777).toString(8)).toBe('664');
+    expect((await fs.lstat(linkPath)).isSymbolicLink()).toBe(true);
+  });
+
+  // ----- values ---------------------------------------------------------------
+
+  describe('values', () => {
+    const file = (p5: string) => `:root {\n  --zd-p5: ${p5};\n  --zd-p6: 6;\n}\nhtml { color: red; }\n`;
+    let absPath: string;
+
+    beforeEach(async () => {
+      absPath = join(tmpRepo, 'tokens/tokens.css');
+      await fs.writeFile(absPath, file('5'), 'utf-8');
+    });
+
+    it.each(WHOLE_VALUES)('writes %j as it is', async (value) => {
+      const res = await handler(makeRequest({ tokens: { '--zd-p5': value } }));
+      expect(res.status).toBe(200);
+      expect(await fs.readFile(absPath, 'utf-8')).toBe(file(value));
+
+      const again = await handler(makeRequest({ tokens: { '--zd-p5': value } }));
+      expect((await readResponseJson(again)).unchangedCssVars).toEqual(['--zd-p5']);
+      const restored = await handler(makeRequest({ tokens: { '--zd-p5': '5' } }));
+      expect(restored.status).toBe(200);
+      expect(await fs.readFile(absPath, 'utf-8')).toBe(file('5'));
+    });
+
+    it.each([...HOSTILE_VALUES, ...AMBIGUOUS_VALUES])(
+      'answers 400 to %j, names the token and writes nothing',
+      async (value) => {
+        const secondaryPath = join(tmpRepo, 'tokens/secondary-tokens.css');
+        for (const dryRun of [undefined, true]) {
+          const res = await handler(
+            makeRequest({
+              tokens: { '--secondary-pa7': 'red', '--zd-p6': 'red', '--zd-p5': value },
+              dryRun,
+            }),
+          );
+          expect(res.status).toBe(400);
+          expect(String((await readResponseJson(res)).error)).toContain('Value for --zd-p5 ');
+        }
+        expect(await fs.readFile(absPath, 'utf-8')).toBe(file('5'));
+        expect(await fs.readFile(secondaryPath, 'utf-8')).toBe(SECONDARY_TOKENS_CSS_FIXTURE);
+      },
+    );
+
+    it('leaves an unchanged value with escapes and line breaks alone', async () => {
+      const value = '"\\2014",\n    url("data:image/svg+xml;utf8,<svg/>")';
+      await fs.writeFile(absPath, file(value), 'utf-8');
+      const res = await handler(makeRequest({ tokens: { '--zd-p5': value } }));
+      expect((await readResponseJson(res)).unchangedCssVars).toEqual(['--zd-p5']);
+      expect(await fs.readFile(absPath, 'utf-8')).toBe(file(value));
+    });
+  });
+
+  // ----- file mode and symlinks ------------------------------------------------
+
+  it.each(['664', '600', '444'])('keeps the file mode %s', async (mode) => {
+    const absPath = join(tmpRepo, 'tokens/tokens.css');
+    await fs.chmod(absPath, mode);
+    const res = await handler(makeRequest({ tokens: { '--zd-p5': '#abcdef' } }));
+    expect(res.status).toBe(200);
+    expect(await fs.readFile(absPath, 'utf-8')).toContain('--zd-p5: #abcdef;');
+    expect(((await fs.stat(absPath)).mode & 0o777).toString(8)).toBe(mode);
+  });
+
+  it('writes through a symlink, once per real file', async () => {
+    const realPath = join(tmpRepo, 'tokens/tokens.css');
+    const linkPath = join(tmpRepo, 'tokens/link.css');
+    await fs.symlink('tokens.css', linkPath);
+    await fs.writeFile(realPath, ':root { --a-1: 1; --b-1: 1; }', 'utf-8');
+    const linkHandler = createApplyHandler({
+      rootDir: tmpRepo,
+      writeRoot: resolve(tmpRepo, 'tokens'),
+      routing: { a: 'tokens/link.css', b: 'tokens/tokens.css' },
+    });
+
+    const res = await linkHandler(makeRequest({ tokens: { '--a-1': '2', '--b-1': '3' } }));
+    expect(res.status).toBe(200);
+    expect((await readResponseJson(res)).updated).toEqual([
+      expect.objectContaining({ file: 'tokens/link.css', changed: ['--a-1', '--b-1'] }),
+    ]);
+    expect(await fs.readFile(realPath, 'utf-8')).toBe(':root { --a-1: 2; --b-1: 3; }');
+    expect((await fs.lstat(linkPath)).isSymbolicLink()).toBe(true);
+  });
+
+  it('answers 400 to a symlink that leads out of the write root', async () => {
+    const realPath = join(tmpRepo, 'outside.css');
+    await fs.writeFile(realPath, TOKENS_CSS_FIXTURE, 'utf-8');
+    await fs.rm(join(tmpRepo, 'tokens/tokens.css'));
+    await fs.symlink('../outside.css', join(tmpRepo, 'tokens/tokens.css'));
+
+    for (const dryRun of [undefined, true]) {
+      const res = await handler(makeRequest({ tokens: { '--zd-p5': 'red' }, dryRun }));
+      expect(res.status).toBe(400);
+      expect((await readResponseJson(res)).error).toBe('Path not allowed: tokens/tokens.css');
+    }
+    expect(await fs.readFile(realPath, 'utf-8')).toBe(TOKENS_CSS_FIXTURE);
   });
 
   // ----- unknownOutsideBlock diagnostic (#508) -------------------------------

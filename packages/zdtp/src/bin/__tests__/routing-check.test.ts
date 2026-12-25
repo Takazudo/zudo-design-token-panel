@@ -1,4 +1,6 @@
-import { resolve } from 'node:path';
+import { promises as fs } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   describeRoutingLoadError,
@@ -36,6 +38,23 @@ describe('findUnsafeRoutingTargets', () => {
       { prefix: 'dir', path: 'tokens' },
       { prefix: 'ext', path: 'tokens/colors.scss' },
     ]);
+  });
+
+  it('flags a symlink by the file that it leads to', async () => {
+    const root = await fs.mkdtemp(join(tmpdir(), 'zdtp-routing-check-'));
+    try {
+      await fs.mkdir(join(root, 'tokens'));
+      await fs.writeFile(join(root, 'tokens/a.css'), '');
+      await fs.writeFile(join(root, 'outside.css'), '');
+      await fs.symlink('a.css', join(root, 'tokens/inside-link.css'));
+      await fs.symlink('../outside.css', join(root, 'tokens/outside-link.css'));
+      const routing = { in: 'tokens/inside-link.css', out: 'tokens/outside-link.css' };
+      expect(findUnsafeRoutingTargets(routing, root, join(root, 'tokens'))).toEqual([
+        { prefix: 'out', path: 'tokens/outside-link.css' },
+      ]);
+    } finally {
+      await fs.rm(root, { recursive: true, force: true });
+    }
   });
 
   it('resolves targets against rootDir, not writeRoot (same as the apply handler)', () => {
