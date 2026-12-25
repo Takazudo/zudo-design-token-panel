@@ -5,6 +5,7 @@ export const WHOLE_VALUES: readonly string[] = [
   '"Noto Sans", system-ui',
   '"\\201C"',
   '"it\'s; } fine /* here"',
+  '"over \\\n  two lines"',
   "'\\\\'",
   'url("data:image/svg+xml;utf8,<svg/>")',
   'url(data:image/png;base64,iVBORw0KGgo=)',
@@ -35,6 +36,7 @@ export const HOSTILE_VALUES: readonly string[] = [
   "'red",
   '"red\\"',
   '"red\'',
+  '"re\nd"',
   'red\\',
   '(red',
   '[red',
@@ -47,6 +49,7 @@ export const HOSTILE_VALUES: readonly string[] = [
   'url(re"d)',
   'url(re d)',
   'url(re(d)',
+  'url(re\\\nd)',
   // No comment starts in an unquoted URL.
   'url(/*); --evil: 1; /**/)',
   'URL(/*); --evil: 1; /**/)',
@@ -55,11 +58,15 @@ export const HOSTILE_VALUES: readonly string[] = [
   '(<!--url(/*)); --evil: 1; /**/))',
 ];
 
-/** One whole value for the browser. Tailwind reads the first two differently, PostCSS the others. */
+/**
+ * One whole value for the browser. Tailwind reads the first two differently, and PostCSS the next
+ * three. In the last one, a space instead of the newline would become a part of the name.
+ */
 export const AMBIGUOUS_VALUES: readonly string[] = [
   'url({)',
   '.url([)',
   '.url(/*)',
   '\\/*',
   '\\,url(a(b); --evil: 1;)',
+  're\\\nd',
 ];

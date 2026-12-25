@@ -1,7 +1,7 @@
 // The browser decides where a value ends and which declaration counts. Apply has to agree.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { applyTokenOverrides } from '../apply-token-overrides';
-import { normalizeValue, toOneLine } from '../css-scanner';
+import { normalizeValue } from '../css-scanner';
 import { AMBIGUOUS_VALUES, HOSTILE_VALUES, WHOLE_VALUES } from './_css-values';
 
 const NEXT_RULE = '.next { --next: 1; }';
@@ -71,7 +71,7 @@ describe('values', () => {
     expect(isWhole(value)).toBe(false);
   });
 
-  it.each(AMBIGUOUS_VALUES)('refuses %j, which build tools read differently', (value) => {
+  it.each(AMBIGUOUS_VALUES)('refuses the ambiguous %j', (value) => {
     expect(normalizeValue(value)).toBeNull();
     expect(isWhole(value)).toBe(true);
   });
@@ -82,8 +82,10 @@ describe('values', () => {
     for (let i = 0; i < 20_000; i += 1) {
       const text = random.text(8);
       const value = normalizeValue(text);
-      const isAmbiguous = /url\(|\\[^]*\(|\\\/\*/i.test(text);
-      const isRight = value === null ? isAmbiguous || !isWhole(toOneLine(text)) : isWhole(value);
+      const isAmbiguous = /url\(|\\[^]*\(|\\\/\*|\\\n/i.test(text);
+      // The browser drops comments at the start of a value, so another word stands there.
+      const isTextWhole = isWhole(`1 ${text}`);
+      const isRight = value === null ? isAmbiguous || !isTextWhole : isTextWhole && isWhole(value);
       if (!isRight) wrong.push({ text, value });
     }
     expect(wrong).toEqual([]);

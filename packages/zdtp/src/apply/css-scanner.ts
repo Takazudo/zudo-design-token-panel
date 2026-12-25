@@ -49,9 +49,10 @@ const WORD =
 const STRING =
   /(["'])(?:(?!\1)[^\\\n\r\f]|\\(?:[\da-fA-F]{1,6}(?:\r\n|[ \t\n\r\f])?|\r\n|[^\da-fA-F]))*(\1)?/y;
 const URL_CONTENT = /(?:[^)\\]|\\[\s\S])*/y;
-/** Quotes, brackets, control characters, and whitespace that isn't at the end. */
-const NOT_IN_URL = /["'()[\]{}]|[ \t\n\r\f][^ \t\n\r\f]|[^\P{Cc}\0\t\n\r\f\u0080-\u009f]/u;
-const ESCAPE = /\\(?:([\da-fA-F]{1,6})(?:\r\n|[ \t\n\r\f])?|([\s\S]))/g;
+/** Quotes, brackets, control characters, whitespace that isn't at the end, and a `\` that escapes nothing. */
+const NOT_IN_URL =
+  /["'()[\]{}\\]|[ \t\n\r\f][^ \t\n\r\f]|[^\P{Cc}\0\t\n\r\f\u0080-\u009f]/u;
+const ESCAPE = /\\(?:([\da-fA-F]{1,6})(?:\r\n|[ \t\n\r\f])?|([^\n\r\f]))/g;
 
 /** `pattern` must be sticky, and must match an empty text too. */
 function matchEnd(pattern: RegExp, css: string, at: number): number {
@@ -217,20 +218,26 @@ function joinPrelude(css: string, components: readonly Component[]): string {
     .join('');
 }
 
-/** `value` on one line. Inside of a value, a newline means the same as a space. */
-export function toOneLine(value: string): string {
-  return value.replace(/\r\n|[\n\r\f]/g, ' ');
+/** A newline means the same as a space, but not in a string, where it stands only after a `\`. */
+function joinLines(value: string): string {
+  let joined = '';
+  for (let at = 0; at < value.length; ) {
+    const { end } = readToken(value, at);
+    const token = value.slice(at, end);
+    joined += /^["']/.test(token) ? token : token.replace(/\r\n|[\n\r\f]/g, ' ');
+    at = end;
+  }
+  return joined;
 }
 
 /**
- * `value` as it goes into a declaration: on one line, and without the whitespace
- * and comments around it. Null when it isn't one whole value, and would thereby
- * change what stands after it in the file. A `;` or `!` is fine only in brackets,
- * strings and `url()`.
+ * `value` as it goes into a declaration: with a space for each newline outside of
+ * strings, and without the whitespace and comments around it. Null when it isn't
+ * one whole value, and would thereby change what stands after it in the file. A
+ * `;` or `!` is fine only in brackets, strings and `url()`.
  */
 export function normalizeValue(value: string): string | null {
-  const line = toOneLine(value);
-  const { components, end, isWhole } = readComponents(line, 0, ';!');
-  if (!isWhole || end < line.length) return null;
-  return line.slice(components[0]?.start ?? 0, components.at(-1)?.end ?? 0);
+  const { components, end, isWhole } = readComponents(value, 0, ';!');
+  if (!isWhole || end < value.length) return null;
+  return joinLines(value.slice(components[0]?.start ?? 0, components.at(-1)?.end ?? 0));
 }

@@ -37,7 +37,7 @@
  * outside must pass them through `normalizeValue` (`css-scanner.ts`) first.
  */
 
-import { scanCss, toOneLine, type CssBlock, type CssDeclaration } from './css-scanner';
+import { normalizeValue, scanCss, type CssBlock, type CssDeclaration } from './css-scanner';
 
 export interface ApplyResult {
   /** The new CSS file contents (byte-identical to `source` when nothing
@@ -160,7 +160,7 @@ export function applyTokenOverrides(
       continue;
     }
     const current = source.slice(declaration.valueStart, declaration.valueEnd);
-    if (toOneLine(current) === override) {
+    if (normalizeValue(current) === override) {
       unchanged.push(key);
     } else {
       changed.push(key);
