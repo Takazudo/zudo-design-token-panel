@@ -285,4 +285,32 @@ describe('dashboard chrome color derivation', () => {
     expectColorClose(computed(header).backgroundColor, [21, 27, 36]);
     expectColorClose(computed(header).color, [237, 242, 247]);
   });
+
+  it('uses the light colors in a browser without light-dark()', () => {
+    const { root } = mount();
+    // The tokens above have no plain well.
+    const plainWell = '<div class="zdtp-dashboard__preview"><div class="zdtp-dashboard__specimen"></div></div>';
+    root.insertAdjacentHTML('beforeend', plainWell);
+    const probe = root.appendChild(document.createElement('div'));
+    const sheet = style.sheet!;
+    const index = [...sheet.cssRules].findIndex((rule) => rule instanceof CSSSupportsRule);
+    const [variables] = (sheet.cssRules[index] as CSSSupportsRule).cssRules;
+    const names = [...(variables as CSSStyleRule).style];
+    const readColors = () => [
+      ...names.map((name) => {
+        probe.style.color = `var(${name})`;
+        return [name, computed(probe).color];
+      }),
+      ...all(root, '.zdtp-dashboard__specimen').map((well) => {
+        const { color, backgroundColor, backgroundImage } = computed(well);
+        return [well.parentElement?.className, color, backgroundColor, backgroundImage];
+      }),
+    ];
+    const withLightDark = readColors();
+
+    sheet.deleteRule(index);
+
+    expect(names).toContain('--zdtp-dashboard-border');
+    expect(readColors()).toEqual(withLightDark);
+  });
 });

@@ -50,47 +50,20 @@
   --zdtp-dashboard-dark-bg: inherit;
   --zdtp-dashboard-dark-fg: inherit;
 
-  --zdtp-dashboard-bg: light-dark(
-    color-mix(in oklab, var(--zdtp-dashboard-light-bg, #f8fafc), var(--zdtp-dashboard-light-fg, #182131) 0%),
-    color-mix(in oklab, var(--zdtp-dashboard-dark-bg, #151b24), var(--zdtp-dashboard-dark-fg, #edf2f7) 0%)
-  );
-  --zdtp-dashboard-fg: light-dark(
-    color-mix(in oklab, var(--zdtp-dashboard-light-bg, #f8fafc), var(--zdtp-dashboard-light-fg, #182131) 100%),
-    color-mix(in oklab, var(--zdtp-dashboard-dark-bg, #151b24), var(--zdtp-dashboard-dark-fg, #edf2f7) 100%)
-  );
-  --zdtp-dashboard-muted: light-dark(
-    color-mix(in oklab, var(--zdtp-dashboard-light-bg, #f8fafc), var(--zdtp-dashboard-light-fg, #182131) 58%),
-    color-mix(in oklab, var(--zdtp-dashboard-dark-bg, #151b24), var(--zdtp-dashboard-dark-fg, #edf2f7) 58%)
-  );
-  --zdtp-dashboard-border: light-dark(
-    color-mix(in oklab, var(--zdtp-dashboard-light-bg, #f8fafc), var(--zdtp-dashboard-light-fg, #182131) 16%),
-    color-mix(in oklab, var(--zdtp-dashboard-dark-bg, #151b24), var(--zdtp-dashboard-dark-fg, #edf2f7) 22%)
-  );
-  --zdtp-dashboard-card-bg: light-dark(
-    color-mix(in oklab, color-mix(in oklab, var(--zdtp-dashboard-light-bg, #f8fafc), var(--zdtp-dashboard-light-fg, #182131) 0%), white 20%),
-    color-mix(in oklab, color-mix(in oklab, var(--zdtp-dashboard-dark-bg, #151b24), var(--zdtp-dashboard-dark-fg, #edf2f7) 0%), black 8%)
-  );
-  --zdtp-dashboard-diag-bg: light-dark(#fff5e6, #3b2c18);
-  --zdtp-dashboard-diag-fg: light-dark(#704612, #ffdaa3);
-  --zdtp-dashboard-diag-accent: light-dark(#9d641a, #e4ad5c);
-  --zdtp-dashboard-focus: light-dark(#245caa, #6488b8);
-  --zdtp-dashboard-ruler-major: light-dark(
-    color-mix(in oklab, var(--zdtp-dashboard-light-bg, #f8fafc), var(--zdtp-dashboard-light-fg, #182131) 48%),
-    color-mix(in oklab, var(--zdtp-dashboard-dark-bg, #151b24), var(--zdtp-dashboard-dark-fg, #edf2f7) 52%)
-  );
-  --zdtp-dashboard-ruler-minor: light-dark(
-    color-mix(in oklab, var(--zdtp-dashboard-light-bg, #f8fafc), var(--zdtp-dashboard-light-fg, #182131) 22%),
-    color-mix(in oklab, var(--zdtp-dashboard-dark-bg, #151b24), var(--zdtp-dashboard-dark-fg, #edf2f7) 26%)
-  );
-  --zdtp-dashboard-bar: light-dark(#526c92, #9dbbe6);
-  --zdtp-dashboard-sample-bg: light-dark(
-    color-mix(in oklab, var(--zdtp-dashboard-light-bg, #f8fafc), var(--zdtp-dashboard-light-fg, #182131) 4%),
-    color-mix(in oklab, var(--zdtp-dashboard-dark-bg, #151b24), var(--zdtp-dashboard-dark-fg, #edf2f7) 6%)
-  );
-  --zdtp-dashboard-sample-border: light-dark(
-    color-mix(in oklab, var(--zdtp-dashboard-light-bg, #f8fafc), var(--zdtp-dashboard-light-fg, #182131) 48%),
-    color-mix(in oklab, var(--zdtp-dashboard-dark-bg, #151b24), var(--zdtp-dashboard-dark-fg, #edf2f7) 52%)
-  );
+  --zdtp-dashboard-bg: color-mix(in oklab, var(--zdtp-dashboard-light-bg, #f8fafc), var(--zdtp-dashboard-light-fg, #182131) 0%);
+  --zdtp-dashboard-fg: color-mix(in oklab, var(--zdtp-dashboard-light-bg, #f8fafc), var(--zdtp-dashboard-light-fg, #182131) 100%);
+  --zdtp-dashboard-muted: color-mix(in oklab, var(--zdtp-dashboard-light-bg, #f8fafc), var(--zdtp-dashboard-light-fg, #182131) 58%);
+  --zdtp-dashboard-border: color-mix(in oklab, var(--zdtp-dashboard-light-bg, #f8fafc), var(--zdtp-dashboard-light-fg, #182131) 16%);
+  --zdtp-dashboard-card-bg: color-mix(in oklab, color-mix(in oklab, var(--zdtp-dashboard-light-bg, #f8fafc), var(--zdtp-dashboard-light-fg, #182131) 0%), white 20%);
+  --zdtp-dashboard-diag-bg: #fff5e6;
+  --zdtp-dashboard-diag-fg: #704612;
+  --zdtp-dashboard-diag-accent: #9d641a;
+  --zdtp-dashboard-focus: #245caa;
+  --zdtp-dashboard-ruler-major: color-mix(in oklab, var(--zdtp-dashboard-light-bg, #f8fafc), var(--zdtp-dashboard-light-fg, #182131) 48%);
+  --zdtp-dashboard-ruler-minor: color-mix(in oklab, var(--zdtp-dashboard-light-bg, #f8fafc), var(--zdtp-dashboard-light-fg, #182131) 22%);
+  --zdtp-dashboard-bar: #526c92;
+  --zdtp-dashboard-sample-bg: color-mix(in oklab, var(--zdtp-dashboard-light-bg, #f8fafc), var(--zdtp-dashboard-light-fg, #182131) 4%);
+  --zdtp-dashboard-sample-border: color-mix(in oklab, var(--zdtp-dashboard-light-bg, #f8fafc), var(--zdtp-dashboard-light-fg, #182131) 48%);
   --zdtp-dashboard-transparent: transparent;
   min-inline-size: 0;
   max-inline-size: 100%;
@@ -274,8 +247,8 @@
   align-items: center;
   flex: 1;
   padding: 16px;
-  background: light-dark(#eef1f5, #222936);
-  color: light-dark(#182131, #f1f5f9);
+  background: #eef1f5;
+  color: #182131;
 }
 
 .zdtp-dashboard__sample {
@@ -286,7 +259,7 @@
 
 .zdtp-dashboard__preview--color > .zdtp-dashboard__specimen {
   padding: 0;
-  background: repeating-conic-gradient(light-dark(#e2e6eb, #3e4652) 0% 25%, light-dark(#fff, #252c37) 0% 50%) 0 / 16px 16px;
+  background: repeating-conic-gradient(#e2e6eb 0% 25%, #fff 0% 50%) 0 / 16px 16px;
 }
 
 .zdtp-dashboard__sample--color {
@@ -400,4 +373,63 @@
 }
 @container zdtp-dashboard (min-width: 640px) {
   .zdtp-dashboard__token--wide { grid-template-columns: 220px minmax(0, 1fr); }
+}
+
+/* Lightning CSS, which Vite 8 uses by default, replaces light-dark() with two
+   variables that it sets only next to a literal color-scheme, so the colors
+   would be lost. It leaves this block alone. The plain light values above are
+   for browsers without light-dark(). */
+@supports (color: light-dark(white, black)) {
+  .zdtp-dashboard {
+    --zdtp-dashboard-bg: light-dark(
+      color-mix(in oklab, var(--zdtp-dashboard-light-bg, #f8fafc), var(--zdtp-dashboard-light-fg, #182131) 0%),
+      color-mix(in oklab, var(--zdtp-dashboard-dark-bg, #151b24), var(--zdtp-dashboard-dark-fg, #edf2f7) 0%)
+    );
+    --zdtp-dashboard-fg: light-dark(
+      color-mix(in oklab, var(--zdtp-dashboard-light-bg, #f8fafc), var(--zdtp-dashboard-light-fg, #182131) 100%),
+      color-mix(in oklab, var(--zdtp-dashboard-dark-bg, #151b24), var(--zdtp-dashboard-dark-fg, #edf2f7) 100%)
+    );
+    --zdtp-dashboard-muted: light-dark(
+      color-mix(in oklab, var(--zdtp-dashboard-light-bg, #f8fafc), var(--zdtp-dashboard-light-fg, #182131) 58%),
+      color-mix(in oklab, var(--zdtp-dashboard-dark-bg, #151b24), var(--zdtp-dashboard-dark-fg, #edf2f7) 58%)
+    );
+    --zdtp-dashboard-border: light-dark(
+      color-mix(in oklab, var(--zdtp-dashboard-light-bg, #f8fafc), var(--zdtp-dashboard-light-fg, #182131) 16%),
+      color-mix(in oklab, var(--zdtp-dashboard-dark-bg, #151b24), var(--zdtp-dashboard-dark-fg, #edf2f7) 22%)
+    );
+    --zdtp-dashboard-card-bg: light-dark(
+      color-mix(in oklab, color-mix(in oklab, var(--zdtp-dashboard-light-bg, #f8fafc), var(--zdtp-dashboard-light-fg, #182131) 0%), white 20%),
+      color-mix(in oklab, color-mix(in oklab, var(--zdtp-dashboard-dark-bg, #151b24), var(--zdtp-dashboard-dark-fg, #edf2f7) 0%), black 8%)
+    );
+    --zdtp-dashboard-diag-bg: light-dark(#fff5e6, #3b2c18);
+    --zdtp-dashboard-diag-fg: light-dark(#704612, #ffdaa3);
+    --zdtp-dashboard-diag-accent: light-dark(#9d641a, #e4ad5c);
+    --zdtp-dashboard-focus: light-dark(#245caa, #6488b8);
+    --zdtp-dashboard-ruler-major: light-dark(
+      color-mix(in oklab, var(--zdtp-dashboard-light-bg, #f8fafc), var(--zdtp-dashboard-light-fg, #182131) 48%),
+      color-mix(in oklab, var(--zdtp-dashboard-dark-bg, #151b24), var(--zdtp-dashboard-dark-fg, #edf2f7) 52%)
+    );
+    --zdtp-dashboard-ruler-minor: light-dark(
+      color-mix(in oklab, var(--zdtp-dashboard-light-bg, #f8fafc), var(--zdtp-dashboard-light-fg, #182131) 22%),
+      color-mix(in oklab, var(--zdtp-dashboard-dark-bg, #151b24), var(--zdtp-dashboard-dark-fg, #edf2f7) 26%)
+    );
+    --zdtp-dashboard-bar: light-dark(#526c92, #9dbbe6);
+    --zdtp-dashboard-sample-bg: light-dark(
+      color-mix(in oklab, var(--zdtp-dashboard-light-bg, #f8fafc), var(--zdtp-dashboard-light-fg, #182131) 4%),
+      color-mix(in oklab, var(--zdtp-dashboard-dark-bg, #151b24), var(--zdtp-dashboard-dark-fg, #edf2f7) 6%)
+    );
+    --zdtp-dashboard-sample-border: light-dark(
+      color-mix(in oklab, var(--zdtp-dashboard-light-bg, #f8fafc), var(--zdtp-dashboard-light-fg, #182131) 48%),
+      color-mix(in oklab, var(--zdtp-dashboard-dark-bg, #151b24), var(--zdtp-dashboard-dark-fg, #edf2f7) 52%)
+    );
+  }
+
+  .zdtp-dashboard__preview > .zdtp-dashboard__specimen {
+    background: light-dark(#eef1f5, #222936);
+    color: light-dark(#182131, #f1f5f9);
+  }
+
+  .zdtp-dashboard__preview--color > .zdtp-dashboard__specimen {
+    background: repeating-conic-gradient(light-dark(#e2e6eb, #3e4652) 0% 25%, light-dark(#fff, #252c37) 0% 50%) 0 / 16px 16px;
+  }
 }
