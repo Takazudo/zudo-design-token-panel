@@ -134,12 +134,12 @@
    * src/styles/z-index-tokens.ts (TSX uses the exported numeric constants;
    * CSS uses these custom properties). INT32 high band so the panel sits
    * above arbitrary host chrome (sticky headers typically use 10–10000). */
-  --tokentweak-z-overlay:          2147482990; /* highlight rings */
-  --tokentweak-z-shell:            2147482991; /* panel shell */
-  --tokentweak-z-settings-popover: 2147482992; /* highlight-settings popover (body-sibling) */
-  --tokentweak-z-color-picker:     2147482993; /* color-picker card (shell-local stacking context) */
-  --tokentweak-z-tooltip:          2147482994; /* DOM tooltip portaled to body */
-  --tokentweak-z-command-palette:   2147482995; /* command palette overlay (shell-local) */
-  --tokentweak-z-inspector-box:    2147483000; /* element-path inspector box */
-  --tokentweak-z-toast:            2147483001; /* element-path toast */
+  --tokentweak-z-overlay:          2147400000; /* highlight rings */
+  --tokentweak-z-shell:            2147410000; /* panel shell */
+  --tokentweak-z-settings-popover: 2147420000; /* highlight-settings popover (body-sibling) */
+  --tokentweak-z-color-picker:     2147430000; /* color-picker card (shell-local stacking context) */
+  --tokentweak-z-tooltip:          2147440000; /* DOM tooltip portaled to body */
+  --tokentweak-z-command-palette:  2147450000; /* command palette overlay (shell-local) */
+  --tokentweak-z-inspector-box:    2147470000; /* element-path inspector box */
+  --tokentweak-z-toast:            2147480000; /* element-path toast */
 }

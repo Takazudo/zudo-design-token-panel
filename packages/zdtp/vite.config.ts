@@ -39,7 +39,7 @@ function isAllowedDashboardSource(source: string): boolean {
 }
 
 /**
- * Keep the public constants entry a true leaf. Rollup's `chunk.modules` is
+ * Keep the public constants entry a true leaf. Rolldown's `chunk.modules` is
  * the source-of-truth here: checking output filenames alone would miss panel
  * code moved into a shared chunk with an unrelated name.
  */
@@ -105,7 +105,7 @@ function staticDashboard(): Plugin {
     apply: 'build',
     buildStart() {
       this.addWatchFile(dashboardStyles);
-      // A Rollup asset avoids Vite merging this into the existing zdtp.css.
+      // A bundler asset avoids Vite merging this into the existing zdtp.css.
       this.emitFile({ type: 'asset', fileName: 'dashboard/styles.css', source: readFileSync(dashboardStyles, 'utf8') });
     },
     moduleParsed(moduleInfo) {
@@ -167,12 +167,12 @@ function staticDashboard(): Plugin {
  *
  *    The `dist/bin/server.js` chunk is the executable invoked via the
  *    `zdtp-server` bin field. It receives a
- *    `#!/usr/bin/env node` shebang via Rollup's `output.banner` (only that
+ *    `#!/usr/bin/env node` shebang via Rolldown's `output.banner` (only that
  *    chunk; the panel/astro/server entries stay shebang-free). `pnpm build`
  *    follows up with `chmod +x dist/bin/server.js` so the file is directly
  *    executable.
  *
- * 2. **esbuild jsx config** — `automatic` runtime +
+ * 2. **Oxc jsx config** — `automatic` runtime +
  *    `jsxImportSource: '@takazudo/zfb/zudo-react'` so .tsx files compile
  *    against zudo-react's jsx-runtime (matches tsconfig.json). Vite does not
  *    auto-pick this up from tsconfig in lib mode, so it is set explicitly.
@@ -194,7 +194,7 @@ const EXTERNAL: ReadonlyArray<string | RegExp> = [
   '@takazudo/zdtp',
   // Node built-ins used by the server entry. Mark both the
   // `node:` protocol form and the bare specifier form as external so
-  // Rollup leaves them as-is in the emitted ESM bundle.
+  // Rolldown leaves them as-is in the emitted ESM bundle.
   /^node:/,
   'fs',
   'path',
@@ -210,9 +210,11 @@ export default defineConfig({
   define: {
     __ZDTP_VERSION__: JSON.stringify(packageVersion),
   },
-  esbuild: {
-    jsx: 'automatic',
-    jsxImportSource: '@takazudo/zfb/zudo-react',
+  oxc: {
+    jsx: {
+      runtime: 'automatic',
+      importSource: '@takazudo/zfb/zudo-react',
+    },
   },
   build: {
     lib: {
@@ -249,7 +251,7 @@ export default defineConfig({
       // package name. A future rename or Vite default change won't silently diverge.
       cssFileName: 'zdtp',
     },
-    rollupOptions: {
+    rolldownOptions: {
       external: (source, importer) =>
         isZudoReact(source)
           ? importer !== undefined && normalizeModuleId(importer).startsWith(dashboardDirectory)

@@ -7,6 +7,10 @@ const props: TokenDashboardProps = {
     id: 'palette', label: 'Palette', items: [{
       id: 'blue', label: 'Blue token', cssVar: '--blue', default: '#2563eb', type: { kind: 'color' },
     }],
+  }, {
+    id: 'sizes', label: 'Sizes', items: [{
+      id: 'gap', label: 'Gap token', cssVar: '--gap', default: '16px', type: { kind: 'length', step: 1, unit: 'px' },
+    }],
   }] }],
 };
 let handle: TokenDashboardHandle | undefined;
@@ -14,16 +18,16 @@ let handle: TokenDashboardHandle | undefined;
 declare global {
   interface Window {
     dashboardDemo: {
-      mount(title?: string): Promise<void>;
+      mount(title?: string, chrome?: TokenDashboardProps['chrome']): Promise<void>;
       abandonImport(): Promise<void>;
       dispose(): void;
     };
   }
 }
 
-async function mount(title = 'Installed dashboard') {
+async function mount(title = 'Installed dashboard', chrome?: TokenDashboardProps['chrome']) {
   const { mountTokenDashboard } = await import('@takazudo/zdtp/dashboard/client');
-  handle = mountTokenDashboard(host, { ...props, title });
+  handle = mountTokenDashboard(host, { ...props, title, chrome });
 }
 
 async function abandonImport() {

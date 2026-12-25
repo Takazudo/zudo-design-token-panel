@@ -85,6 +85,34 @@ try {
   assert.equal(await page.locator('#dashboard-host').getAttribute('data-owned-by'), 'host');
   assert.equal(await page.locator('#host-ui').textContent(), 'Host UI stays here');
   assert.equal(await page.locator('.tokenpanel-shell').count(), 0);
+  await page.evaluate(() => window.dashboardDemo.dispose());
+
+  // A host's build may rewrite the stylesheet, as Vite 8 does with light-dark(). The colors must stay.
+  const readColors = (chrome, pageScheme) => page.evaluate(async ([chrome, pageScheme]) => {
+    document.documentElement.style.colorScheme = pageScheme;
+    await window.dashboardDemo.mount('Colors', chrome);
+    const colors = Array.from(document.querySelectorAll('.zdtp-dashboard, .zdtp-dashboard *'), (element) => {
+      const { color, backgroundColor, backgroundImage, borderTop, borderBottom } = getComputedStyle(element);
+      return { element: element.className, color, backgroundColor, backgroundImage, borderTop, borderBottom };
+    });
+    window.dashboardDemo.dispose();
+    return colors;
+  }, [chrome, pageScheme]);
+  const readAllChromes = async () => ({
+    light: await readColors('light', 'light'),
+    dark: await readColors('dark', 'light'),
+    'host on a light page': await readColors('host', 'light'),
+    'host on a dark page': await readColors('host', 'dark'),
+  });
+  const built = await readAllChromes();
+  const stylesheet = await readFile(join(installed, 'dist/dashboard/styles.css'), 'utf8');
+  await page.evaluate((css) => {
+    for (const element of document.querySelectorAll('link[rel="stylesheet"], style')) element.remove();
+    document.head.append(Object.assign(document.createElement('style'), { textContent: css }));
+  }, stylesheet);
+  assert.deepEqual(built, await readAllChromes(), 'The built stylesheet must give the same colors as the packed one');
+  assert.notDeepEqual(built.dark, built.light);
+  assert.deepEqual(built['host on a light page'], built.light);
   assert.deepEqual(errors, [], 'No page or console errors');
   console.log(`Packed dashboard client browser consumer: PASS (${tarballs[0]}, no host Preact, pinned Chromium)`);
 } finally {
