@@ -106,7 +106,7 @@ The palette mirrors a terminal-style "Default Dark" scheme — achromatic neutra
 
 ### Public surface
 
-These are the panel-private variables a host MAY override on the same scope to retheme the panel chrome:
+These are the panel-private variables a host MAY override to retheme the panel chrome. [Override surface for hosts](#self-contained-panel-chrome-palette-override-surface-for-hosts) shows where to set them.
 
 | Variable | Default | Role |
 | --- | --- | --- |
@@ -127,19 +127,36 @@ These are the panel-private variables a host MAY override on the same scope to r
 
 ### Override surface for hosts
 
-A host that wants a different chrome theme assigns directly to the `--tokentweak-*` names on `.tokenpanel-shell`, `[data-design-token-panel-modal]`, or any ancestor (the panel scope uses `:where()` so specificity is 0):
+A host that wants a different chrome theme assigns the `--tokentweak-*` names on each part of the panel:
 
 ```css
-:root {
+.tokenpanel-shell,
+.tokenpanel-mini-pill,
+[data-design-token-panel-modal],
+.tokenpanel-highlight-settings-popover,
+.tokenpanel-chain-popover,
+.tokenpanel-color-picker,
+.tokenpanel-tooltip,
+.tokenpanel-elpath-label,
+.tokenpanel-elpath-toast,
+.tokenpanel-element-inspect-box,
+.tokenpanel-element-inspect-label,
+.tokenpanel-element-inspect-view,
+#tokenpanel-domtweaker-mount {
   --tokentweak-color-bg: #102030;
   --tokentweak-color-fg: #eef;
   --tokentweak-color-accent: #ffb74d;
 }
 ```
 
+A value on `:root`, `body`, or another ancestor has no effect, because each part declares the names itself, and an element's own declaration wins over an inherited one. The DOM Tweaker is an exception: it declares none of these names and inherits them.
+
+- **Keep the whole list.** A part that you leave out keeps the default theme, even if it is inside another one, like the color picker inside the shell.
+- **Don't put the rule in a cascade layer (`@layer`).** The panel's own rule isn't in a layer, so it wins over every layered rule. The order of the stylesheets doesn't matter, because the panel's rule uses `:where()` and has a specificity of 0.
+
 This is the entire host-override contract for panel chrome. `--color-*` and `--font-mono` are NOT part of the override surface — assigning to them on the host page has no effect on the panel.
 
-A host may also override one `--tokentweak-palette-base-*` stop to move every semantic role that aliases it. Direct `--tokentweak-color-*` assignments still win because the panel's defaults use zero-specificity `:where()`. `--tokentweak-color-muted` now affects secondary text only; hosts that previously used it to recolor both text and 1px dividers must also assign `--tokentweak-color-border`.
+A host may also override one `--tokentweak-palette-base-*` stop to move every semantic role that aliases it. This doesn't reach the DOM Tweaker, which reads only the semantic names. Direct `--tokentweak-color-*` assignments still win because the panel's defaults use zero-specificity `:where()`. `--tokentweak-color-muted` now affects secondary text only; hosts that previously used it to recolor both text and 1px dividers must also assign `--tokentweak-color-border`.
 
 The non-color token scales are concrete pixel values: `--tokentweak-pad-*` is
 `2/6/8/12/16/24/32px` for `2xs/xs/sm/md/lg/xl/2xl`,
