@@ -17,7 +17,7 @@ description: カラータブが colorExtras を持つ TabConfig から ColorClus
 
 ### パレットティア
 
-**パレットティア**は、アイテムがすべて `type.kind === 'color'` を持ち、`referencesTier` を持たない最初のティアです。各アイテムは 1 つのパレットスロットを表し、その `cssVar` は apply 時に書き込まれる CSS カスタムプロパティです（例: `--myapp-palette-0`）。
+**パレットティア**は、色のリテラル値を並べた最初のティアです。つまり、`referencesTier` も `semantic: true` もなく、アイテムの `type.kind` が `'color'` のティア、または `'text'` で light／dark のペア（`modes`）を持つティアです。各アイテムは 1 つのパレットスロットを表し、その `cssVar` は apply 時に書き込まれる CSS カスタムプロパティです（例: `--myapp-palette-0`）。
 
 内部ブリッジは、最初のアイテムの `cssVar` の末尾の数字列を `{n}` に置き換えることで `paletteCssVarTemplate` を派生させます。
 
@@ -25,11 +25,15 @@ description: カラータブが colorExtras を持つ TabConfig から ColorClus
 --myapp-palette-0  →  --myapp-palette-{n}
 ```
 
+そのため、アイテムが 2 つ以上あるパレットでは、すべての変数に同じ接頭辞を使い、ティア内の順序どおりに 0 から番号を付ける必要があります。これに合わないパレットティアは `configurePanel` が拒否します。
+
 ### セマンティックティア
 
 **セマンティックティア**は、`referencesTier` がパレットティアの id を指す最初のティアです。各セマンティックアイテムの `default` はパレットアイテムの id を保持し、その id を引くことでデフォルトのパレットインデックスが得られます。
 
 ユーザーがセマンティックトークンをオーバーライドすると、apply パイプラインは参照先のパレットアイテムの `cssVar` を読み取り、そのセマンティックスロットに対して `var(--that-cssVar)` を出力します。
+
+ほかのティアにある、light／dark のペア（`modes`）を持つアイテムもセマンティックトークンです。初期値はそのペアです。
 
 ### 最小構成の例
 
@@ -83,9 +87,9 @@ export const colorTab: TabConfig = {
 
 ## セマンティック専用ティア（`semantic: true`）
 
-上記のパレットティアは**構造的に**検出されます。すなわち、`referencesTier` を持たず、アイテムが `kind: 'color'` である最初のティアです。このヒューリスティックは、番号付きのパレットスロットを一切持たず、名前付きセマンティックトークン（`--zd-danger`、`--zd-warning`、`--zd-info` など）だけを提供するデザインシステムでは破綻します。セマンティックティア自身の `kind: 'color'` アイテムが、不正なパレットと誤認されてしまうためです（issue #458）。
+上記のパレットティアは**構造的に**検出されます。すなわち、`referencesTier` を持たず、アイテムが色のリテラル値である最初のティアです。このヒューリスティックは、番号付きのパレットスロットを一切持たず、名前付きセマンティックトークン（`--zd-danger`、`--zd-warning`、`--zd-info` など）だけを提供するデザインシステムでは破綻します。セマンティックティア自身の `kind: 'color'` アイテムが、不正なパレットと誤認されてしまうためです（issue #458）。
 
-`TierConfig.semantic: true` を設定すると、そのティアはあらゆる場所でパレットティア検出の対象外になります。バリデーション、`resolveColorClusterFromTab`、内部の `findPaletteTier` ヘルパーは、アイテムが color 種別であってもそれをパレットとして扱いません。唯一のティアが `semantic: true` である Color `TabConfig` は、**孤立したセマンティックティア（lone semantic tier）**です。
+`TierConfig.semantic: true` を設定すると、そのティアはあらゆる場所でパレットティア検出の対象外になります。バリデーション、`resolveColorClusterFromTab`、変更の追跡、静的ダッシュボードは、内部の `findPaletteTier` ヘルパーを共有しており、このヘルパーは、アイテムが color 種別であってもそのティアをパレットとして扱いません。唯一のティアが `semantic: true` である Color `TabConfig` は、**孤立したセマンティックティア（lone semantic tier）**です。
 
 ```ts
 import type { TabConfig } from '@takazudo/zdtp';
@@ -383,6 +387,8 @@ export type BaseRoleKey = 'background' | 'foreground' | 'cursor' | 'selectionBg'
 
 `baseRoles` は部分マップです。クラスターは、そのデザインシステムが公開するターミナルロールのみを宣言します。空のマップも有効で、宣言されたロールのみが apply 時に CSS の書き込みを発生させます。
 
+プライマリクラスターにパレットがある場合、Color タブには宣言したロールごとの行が表示されます。`background` と `foreground` の行は常に表示されます。`bg` や `fg` にマップしたセマンティックトークンが、この 2 つのロールに追従するためです。変更したロールは変更済みトークンとして数えられ、個別の **Revert** 操作があります。
+
 ## `ColorScheme`
 
 ```ts
@@ -479,6 +485,8 @@ configurePanel({
 | `tabs` に存在しない | セカンダリセクションは非表示。apply / clear はセカンダリのコードパスをスキップします。 |
 | `colorExtras` を持って存在する | セカンダリセクションが独立してレンダリング・適用されます。 |
 
+セカンダリクラスターは、パネル内に専用のタブを持ちません。パレットとセマンティックトークンは Color タブのセクションとして表示されるため、変更の件数、検索の一致、リセットはいずれも Color タブに含まれます。
+
 解決は、`panel-config` からエクスポートされる `resolveSecondaryColorClusterFromTabs(tabs)` を介して行われます。
 
 各クラスターは自身のアクティブなスキームを持ち、色を自身のスキームごとに保存します。そのため、プライマリに light／dark のペアがなくても、セカンダリだけにペアを設定できます。その逆も同じです。`colorSchemes` も `colorMode` のペアもないセカンダリクラスターは自身のスキームを持たないため、色はプライマリのスキームごとに保存されます。[スキームごとの color 永続化](./configure-panel.mdx#ストレージキーの派生-スキームごとの-color-永続化（v4-エンベロープ）)を参照してください。
@@ -519,13 +527,15 @@ void import('./large-preset-library').then(({ presets }) => {
 
 ## Apply の挙動
 
-ユーザーが Color タブで Apply をクリックすると、パイプラインは次を行います。
+色が変更されると、パネルは次の手順でクラスターの色をページへ書き込みます。
 
 1. パレットアイテムを反復します（パレットティアが存在する場合。孤立した `semantic: true` タブにはありません）。各スロットについて `paletteTier.items[i].cssVar` ← `palette[i]` を書き込みます。
 2. `baseRoles` を反復します。`cssName` ← `palette[state[roleKey]]` を書き込みます。存在しないロールは書き込みを行いません。
 3. セマンティックアイテムを反復します。各アイテムの `SemanticValue` マッピングを解決し、上記の [`SemanticValue` のマッピング形状](#semanticvalue-のマッピング形状) の表に従って出力します。インデックスまたは `{ ref }` マッピングには `var(...)`、`{ literal }` にはリテラル文字列をそのまま、モード別の `{ literal: { light, dark } }` には `light-dark(<light>, <dark>)`（加えて適用先のルートに `color-scheme: light dark`。DOM apply のみ。上記のモード別リテラルの注意点を参照）を出力します。
 
 `clearAppliedStyles` は、クラスターが設定し得たすべての CSS プロパティを削除します（パレット + ベースロール + セマンティック + モード別リテラルが残した `color-scheme`）。
+
+ソースファイルへ書き込む **Apply** と JSON エクスポートに含まれるのは、パレットとセマンティックトークンだけです。ベースロールの変更はブラウザー内にとどまります。
 
 ## 関連ページ
 

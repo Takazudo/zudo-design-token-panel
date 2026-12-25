@@ -630,7 +630,8 @@ and page pickers.
 The panel always prepends a synthetic `Inspect` tab for element inspection; it
 is not supplied in `PanelConfig.tabs`. A configured `color-secondary` entry is
 the companion color-cluster data source consumed by the primary Color tab (and
-requires `colorExtras`); it is not an additional dedicated body dispatcher.
+requires `colorExtras`); it has no tab of its own. The Color tab counts, finds,
+and resets the tokens of both clusters.
 
 Any other configured id dispatches to `GenericTab`, which renders the tab's
 `tiers` using kind-appropriate editors.
@@ -649,6 +650,8 @@ trust boundary:
   tier are rejected).
 - `referencesTier` must name an existing tier in the same tab, and the
   referencing tier's kind must match the referenced tier's kind.
+- In a tab with `colorExtras`, the variables of a palette tier (§4) with more than
+  one item must share one prefix and be numbered from 0 in tier order.
 
 ### 3.5 Apply behaviour for ref-tier items
 
@@ -748,6 +751,11 @@ updates component state, and then records the history entry in that order.
 History is identity-aware and held in memory only; the persisted A/B snapshots
 and token envelope are separate storage concerns.
 
+The footer, the tab badges, "Changed only", and "Copy diff" cover the manifest
+items and the base roles of the primary color cluster, and each changed row has
+a revert of its own. "Copy diff" lists a base role without a CSS variable as a
+comment. Disk Apply and the JSON export leave base roles out.
+
 Reset and Revert all return to the manifest defaults and remove saved
 overrides. Reset removes the token state of every color scheme, including the
 legacy v1–v3 keys. Revert all removes what the footer counts: the active slot
@@ -778,6 +786,12 @@ The color tab — palette + base roles + semantic table + scheme list — is
 expressed as a `TabConfig` with `id: 'color'` and a `colorExtras` field.
 Palette and semantic tokens are `TierItem` entries inside the tab's `tiers`;
 the `colorExtras` object carries the structural metadata.
+
+The palette tier is the first tier that has neither `referencesTier` nor
+`semantic: true` and whose items have `type.kind: 'color'`, or `type.kind: 'text'`
+with a light/dark pair (`modes`). Validation, the panel, and the static dashboard
+(§12) all use this rule. An item with `modes` in any other tier is a semantic
+token that starts from its pair.
 
 ### 4.1 `ColorClusterExtras` interface
 
@@ -1933,11 +1947,13 @@ unsupported expressions retain their declaration with a ruler-unavailable
 explanation. Missing references also retain their diagnostics.
 
 A nonsemantic, non-reference tier whose source items are all colors becomes a
-discrete palette strip. Stops stay in declared order, with every label and value
-visible; narrow containers scroll horizontally. Grouping uses tier structure,
-not name matching or generated intermediate colors. Semantic and reference tiers
-keep independent color samples. Per-variable preview overrides remain authoritative
-and retain each token's slot and order, including mixed overrides within a strip.
+discrete palette strip. So does the palette tier of a color tab (§4) when its
+items are `text` with light/dark pairs. Stops stay in declared order, with every
+label and value visible; narrow containers scroll horizontally. Grouping uses tier
+structure, not name matching or generated intermediate colors. Semantic and
+reference tiers keep independent color samples. Per-variable preview overrides
+remain authoritative and retain each token's slot and order, including mixed
+overrides within a strip.
 
 `size`, `family`, `weight`, and `line-height` use wide, multiline specimens with
 auto height outside palette strips. Overrides inside a palette retain their stop slot. The baseline is 18px text with 1.6 line height; each sample changes
@@ -1967,10 +1983,10 @@ There is no built-in editable text workbench or connection to panel state.
   be context-dependent; unresolved dependencies suppress samples and expose
   diagnostics. Browser layout, units, and available fonts affect previews.
 - Preview choice is `previewOverrides[cssVar]`, then `TierConfig.preview`, then
-  color for color-editor rows or text for other rows. `duration` and `text`
-  display values without animated/visual samples. A resolved `previewBase`
-  token can supply font size for a line-height sample. Subsets must include
-  referenced tiers to retain resolved samples.
+  color for color-editor rows and for the stops of a palette strip, or text for
+  other rows. `duration` and `text` display values without animated/visual
+  samples. A resolved `previewBase` token can supply font size for a line-height
+  sample. Subsets must include referenced tiers to retain resolved samples.
 - zudo-react escapes text. URL/mask assets and unsafe resource-bearing expressions
   are not automatically loaded through samples.
 

@@ -17,7 +17,7 @@ A `TabConfig` for the Color tab follows the same shape as any other tab, with tw
 
 ### Palette tier
 
-The **palette tier** is the first tier whose items all have `type.kind === 'color'` and no `referencesTier`. Each item represents one palette slot; its `cssVar` is the CSS custom property written on apply (e.g. `--myapp-palette-0`).
+The **palette tier** is the first tier of literal colors: a tier that has neither `referencesTier` nor `semantic: true`, and whose items have `type.kind === 'color'`, or `type.kind === 'text'` with a light/dark pair (`modes`). Each item represents one palette slot; its `cssVar` is the CSS custom property written on apply (e.g. `--myapp-palette-0`).
 
 The internal bridge derives `paletteCssVarTemplate` by replacing the trailing digit sequence of the first item's `cssVar` with `{n}`:
 
@@ -25,11 +25,15 @@ The internal bridge derives `paletteCssVarTemplate` by replacing the trailing di
 --myapp-palette-0  →  --myapp-palette-{n}
 ```
 
+In a palette with more than one item, the variables must therefore share one prefix and be numbered from 0 in tier order. `configurePanel` rejects any other palette.
+
 ### Semantic tier
 
 The **semantic tier** is the first tier whose `referencesTier` points at the palette tier's id. Each semantic item's `default` holds the id of a palette item; that id is looked up to produce the default palette index.
 
 When the user overrides a semantic token, the apply pipeline reads the referenced palette item's `cssVar` and emits `var(--that-cssVar)` for the semantic slot.
+
+An item with a light/dark pair (`modes`) in any other tier is a semantic token too. It starts from its pair.
 
 ### Minimal example
 
@@ -83,9 +87,9 @@ export const colorTab: TabConfig = {
 
 ## Semantic-only tier (`semantic: true`)
 
-The palette tier above is detected **structurally** — the first tier with no `referencesTier` whose items are `kind: 'color'`. That heuristic breaks for a design system that ships only named semantic tokens (`--zd-danger`, `--zd-warning`, `--zd-info`, …) with no numbered palette slots at all: the semantic tier's own `kind: 'color'` items would otherwise be mistaken for a malformed palette (issue #458).
+The palette tier above is detected **structurally** — the first tier with no `referencesTier` whose items are literal colors. That heuristic breaks for a design system that ships only named semantic tokens (`--zd-danger`, `--zd-warning`, `--zd-info`, …) with no numbered palette slots at all: the semantic tier's own `kind: 'color'` items would otherwise be mistaken for a malformed palette (issue #458).
 
-Setting `TierConfig.semantic: true` opts a tier out of palette-tier detection everywhere — validation, `resolveColorClusterFromTab`, and the internal `findPaletteTier` helper never treat it as the palette, even though its items are color-kind. A Color `TabConfig` whose only tier is `semantic: true` is a **lone semantic tier**:
+Setting `TierConfig.semantic: true` opts a tier out of palette-tier detection everywhere — validation, `resolveColorClusterFromTab`, change tracking, and the static dashboard share the internal `findPaletteTier` helper, which never treats it as the palette, even though its items are color-kind. A Color `TabConfig` whose only tier is `semantic: true` is a **lone semantic tier**:
 
 ```ts
 import type { TabConfig } from '@takazudo/zdtp';
@@ -390,6 +394,8 @@ export type BaseRoleKey = 'background' | 'foreground' | 'cursor' | 'selectionBg'
 
 `baseRoles` is a partial map — a cluster declares only the terminal roles its design system surfaces. An empty map is legal; only declared roles emit CSS writes on apply.
 
+When the primary cluster has a palette, the Color tab shows a row for each role that it declares, and always one for `background` and `foreground`, because semantic tokens mapped to `bg` or `fg` follow them. A changed role counts as a changed token and has a **Revert** of its own.
+
 `semanticDefaults` lets a host override the derived default for specific semantic item ids with a shape the plain-string `TierItem.default` can't express — most usefully a per-mode literal:
 
 ```ts
@@ -499,6 +505,8 @@ configurePanel({
 | Not present in `tabs` | Secondary section hidden; apply / clear skip secondary code paths. |
 | Present with `colorExtras` | Secondary section rendered and applied independently. |
 
+The secondary cluster has no tab of its own in the panel. Its palette and semantic tokens are sections of the Color tab, so its changes, its search matches, and its reset belong to that tab.
+
 Resolution is performed via `resolveSecondaryColorClusterFromTabs(tabs)` exported from `panel-config`.
 
 Each cluster has its own active scheme and saves its colors per scheme of its own. A light/dark pair on the secondary therefore works without one on the primary, and the other way round. A secondary cluster with neither `colorSchemes` nor a `colorMode` pair has no scheme of its own, so its colors are saved per scheme of the primary. See [Per-scheme color persistence](./configure-panel.mdx#storage-key-derivation-per-scheme-color-persistence-v4-envelope).
@@ -539,13 +547,15 @@ See [`setPanelColorPresets`](./configure-panel.mdx#setpanelcolorpresets-presets)
 
 ## Apply behaviour
 
-When the user clicks Apply for the Color tab, the pipeline:
+When a color changes, the panel writes the colors of the cluster to the page:
 
 1. Iterates palette items (palette tier, when one exists — a lone `semantic: true` tab has none): writes `paletteTier.items[i].cssVar` ← `palette[i]` for each slot.
 2. Iterates `baseRoles`: writes `cssName` ← `palette[state[roleKey]]`. Absent roles emit no writes.
 3. Iterates semantic items: resolves each item's `SemanticValue` mapping and emits per the table in [`SemanticValue` mapping shapes](#semanticvalue-mapping-shapes) above — `var(...)` for an index or `{ ref }` mapping, the literal string verbatim for `{ literal }`, or `light-dark(<light>, <dark>)` (plus `color-scheme: light dark` on the applied root — DOM apply only, see the per-mode literal caveat above) for a per-mode `{ literal: { light, dark } }`.
 
 `clearAppliedStyles` removes every CSS property that the cluster could have set (palette + base roles + semantic + any `color-scheme` a per-mode literal left behind).
+
+**Apply**, which writes to your source files, and the JSON export contain only palette and semantic tokens. A changed base role stays in the browser.
 
 ## Cross-references
 
