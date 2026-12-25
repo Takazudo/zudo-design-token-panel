@@ -1074,14 +1074,16 @@ whole CSS value, or path escape attempts. Nothing is written in these cases.
 
 A value is one whole CSS value when every string, comment and bracket in it is
 closed, `;` and `!` stand only inside brackets, strings or `url()`, an unquoted
-`url()` contains no quotes, spaces, brackets or `/*`, and a `\` stands neither at
-the end of the value nor in the name of a function. Such a value is written as it
-is, without the whitespace and comments around it and with a space for each line
-break. For any other value, `error` names the token.
+`url()` contains no quotes, spaces, brackets or `/*`, every `\` escapes a
+character (a line break only in strings), and none stands in the name of a
+function. Such a value is written as it is, without the whitespace and comments
+around it and with a space for each line break outside of strings. For any other
+value, `error` names the token.
 
 For a real write, an unsupported CSS-var prefix is also a 400 error. A dry run
-keeps unsupported prefixes in its `rejected` / `rejectedReasons` diagnostics
-so the caller can preview the rest of the request.
+keeps unsupported prefixes in its `rejected` / `rejectedReasons` diagnostics,
+and doesn't check their values, so the caller can preview the rest of the
+request.
 
 **Response 403 (Forbidden)**
 

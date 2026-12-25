@@ -252,9 +252,10 @@ write.
 digest is of the exact bytes read. Hunk line numbers are one-based; each
 changed CSS variable gets one hunk, while unchanged and unknown variables get
 none. `before` and `after` contain line breaks when the declaration spans
-several lines. Dry runs may include unrouted variables: they are reported in
-`rejected`/`rejectedReasons` while routed files still preview successfully. A
-dry run with no routed variables returns an empty `files` array successfully.
+several lines. Dry runs may include unrouted variables with any value: they are
+reported in `rejected`/`rejectedReasons` while routed files still preview
+successfully. A dry run with no routed variables returns an empty `files` array
+successfully.
 
 ### Response 200 — write
 
@@ -342,20 +343,21 @@ rollback also fails, meaning the listed files require manual inspection.
 The panel debounces preview requests. It waits for the latest dry-run response
 before enabling confirmation, then sends the current `tokens` plus the
 preview's `expectDigests`. If the preview fails, the modal shows the reason,
-for example which token has an invalid value. If a 409 stale-file response arrives, it refreshes
-the preview instead of treating the write as successful. On a successful
-write, only CSS variables reported in `changed` are reconciled in the in-memory
-state; unrouted tokens and variables in other files remain available for a
-later apply. The `${storagePrefix}-last-applied` key holds the flat comparison
-baseline used by the changed-state indicator. After a successful write the
-current implementation resets that baseline to `{}` while reconciling only
-the confirmed `changed` variables, so retained or unrouted overrides remain
-marked dirty. Base-role variables are excluded from disk Apply. When a
-confirmed semantic write changed only because an unchanged `bg` or `fg` alias
-resolved through a moved role index, reconciliation also resets that role
-dependency. Any unwritten semantic alias using the same role is first converted
-to its resolved numeric palette index, preserving its emitted value and dirty
-state for a later Apply.
+for example which token has an invalid value, and lists the tokens with a
+checkbox each, so that the user can leave that one out. If a 409 stale-file
+response arrives, it refreshes the preview instead of treating the write as
+successful. On a successful write, only CSS variables reported in `changed` are
+reconciled in the in-memory state; unrouted tokens and variables in other files
+remain available for a later apply. The `${storagePrefix}-last-applied` key
+holds the flat comparison baseline used by the changed-state indicator. After a
+successful write the current implementation resets that baseline to `{}` while
+reconciling only the confirmed `changed` variables, so retained or unrouted
+overrides remain marked dirty. Base-role variables are excluded from disk
+Apply. When a confirmed semantic write changed only because an unchanged `bg`
+or `fg` alias resolved through a moved role index, reconciliation also resets
+that role dependency. Any unwritten semantic alias using the same role is first
+converted to its resolved numeric palette index, preserving its emitted value
+and dirty state for a later Apply.
 
 When no `applyEndpoint` or no non-empty `applyRouting` map is configured, the
 modal can still show the local diff but the disk-apply action stays disabled.
@@ -387,9 +389,9 @@ A value must be one whole CSS value. Otherwise the server answers 400 and names 
 - Every string, comment, and bracket is closed.
 - `;` and `!` stand only inside brackets, strings, or `url()`. This also excludes `!important`. If a declaration needs it, write it in the file, where Apply keeps it.
 - An unquoted `url()` contains no quotes, spaces, brackets, or `/*`. Write `url("...")` for such a URL.
-- A `\` stands neither at the end of the value nor in the name of a function.
+- Every `\` escapes a character, and none stands in the name of a function.
 
-A valid value is written as it is, for example `"\201C"` or `url("data:image/svg+xml;utf8,<svg/>")`. Only the whitespace and comments around it are removed, and a line break in it becomes a space.
+A valid value is written as it is, for example `"\201C"` or `url("data:image/svg+xml;utf8,<svg/>")`. Only the whitespace and comments around it are removed, and a line break outside of a string becomes a space.
 
 ### Path safety
 
