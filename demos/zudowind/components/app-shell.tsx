@@ -24,12 +24,16 @@ export function AppShell({ title, activePath, lang = 'en', children }: AppShellP
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{title}</title>
         <script
-          rawHtml={"try{var t=localStorage.getItem('zdtp-demo-zudowind-theme');if(t==='dark'||t==='light'){document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t}}catch(e){}"}
+          rawHtml={
+            "try{var t=localStorage.getItem('zdtp-demo-zudowind-theme');if(t==='dark'||t==='light'){document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t}}catch(e){}"
+          }
         />
       </head>
       <body>
         <header class="zfb-topbar">
-          <a class="zfb-brand" href="/">zdtp wind</a>
+          <a class="zfb-brand" href="/">
+            zdtp wind
+          </a>
           <Island when="load" ssrFallback={<span aria-hidden="true" />}>
             <PlaygroundControls />
           </Island>
@@ -37,7 +41,10 @@ export function AppShell({ title, activePath, lang = 'en', children }: AppShellP
         <div class="zfb-layout">
           <nav class="zfb-nav" aria-label="Playground pages">
             {navItems.map(([label, href]) => (
-              <a class={activePath === href ? 'zfb-nav__link is-active' : 'zfb-nav__link'} href={href}>
+              <a
+                class={activePath === href ? 'zfb-nav__link is-active' : 'zfb-nav__link'}
+                href={href}
+              >
                 {label}
               </a>
             ))}

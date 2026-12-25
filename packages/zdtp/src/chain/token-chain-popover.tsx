@@ -5,11 +5,7 @@ import { RoleButton } from '../controls/role-button';
 import { HighlightToggleButton } from '../highlight/highlight-toggle-button';
 import { Z } from '../styles/z-index-tokens';
 import { staticCssColorToOklcha } from '../utils/color-oklch';
-import {
-  tokenAddressKey,
-  type TokenAddress,
-  type TokenIndexEntry,
-} from '../utils/token-index';
+import { tokenAddressKey, type TokenAddress, type TokenIndexEntry } from '../utils/token-index';
 import type { RowContribution } from '../tabs/flat/types';
 import type { PanelServices } from '../zr/panel-services';
 import { usePortal } from '../zr/portal';
@@ -37,11 +33,14 @@ function colorForHops(
   return undefined;
 }
 
-type Hop = { kind: 'token'; address: TokenAddress; cssVar: string } | { kind: 'literal'; value: string };
+type Hop =
+  | { kind: 'token'; address: TokenAddress; cssVar: string }
+  | { kind: 'literal'; value: string };
 
 function ChainHop({ hop, color }: { hop: Hop; color?: string }) {
   const label = hop.kind === 'token' ? hop.cssVar : hop.value;
-  const swatchColor = hop.kind === 'token' ? color : staticCssColorToOklcha(hop.value) ? hop.value : undefined;
+  const swatchColor =
+    hop.kind === 'token' ? color : staticCssColorToOklcha(hop.value) ? hop.value : undefined;
   return (
     <span
       class={hop.kind === 'literal' ? 'tokenpanel-chain-hop is-literal' : 'tokenpanel-chain-hop'}
@@ -106,12 +105,17 @@ function ChainPopoverBody({ address, anchorRef, onClose, services }: TokenChainP
   const usedCount = signal<number | undefined>(undefined);
   const blastRadius = signal<number | undefined>(undefined);
 
-  const entry = computed(() => (chain.value ? entryFor(chain.value.graph.entries, address) : undefined));
+  const entry = computed(() =>
+    chain.value ? entryFor(chain.value.graph.entries, address) : undefined,
+  );
   const hops = computed(() => (entry.value ? chain.value!.graph.resolutionChain(address) : []));
   const dependents = computed(() => (entry.value ? chain.value!.graph.dependentsOf(address) : []));
   const siblings = computed(() => (entry.value ? chain.value!.graph.rampSiblings(address) : []));
 
-  const requestedCountFor = (target: TokenAddress, targetEntry: TokenIndexEntry): number | undefined => {
+  const requestedCountFor = (
+    target: TokenAddress,
+    targetEntry: TokenIndexEntry,
+  ): number | undefined => {
     const ctx = highlight.value;
     if (ctx?.requestMatchCount) return ctx.requestMatchCount(target);
     return ctx?.matchCounts?.[targetEntry.cssVar];
@@ -158,7 +162,10 @@ function ChainPopoverBody({ address, anchorRef, onClose, services }: TokenChainP
     });
   };
 
-  const style = toZrStyle({ ...getFixedPopoverStyle(anchorRef.current, 460, 440), zIndex: Z.settingsPopover });
+  const style = toZrStyle({
+    ...getFixedPopoverStyle(anchorRef.current, 460, 440),
+    zIndex: Z.settingsPopover,
+  });
 
   return (
     <Show when={computed(() => entry.value !== undefined)}>
@@ -175,18 +182,33 @@ function ChainPopoverBody({ address, anchorRef, onClose, services }: TokenChainP
           >
             <div class="tokenpanel-chain-hops" aria-label="Resolution chain">
               <Rebuild value={hops}>
-                {(list) => list.map((hop, index) => (
-                  <span class="tokenpanel-chain-hop-wrap">
-                    {index > 0 && <span class="tokenpanel-chain-arrow" aria-hidden="true">→</span>}
-                    <ChainHop hop={hop} color={hop.kind === 'token' && current.kind === 'color' ? colorForHops(list) : undefined} />
-                  </span>
-                ))}
+                {(list) =>
+                  list.map((hop, index) => (
+                    <span class="tokenpanel-chain-hop-wrap">
+                      {index > 0 && (
+                        <span class="tokenpanel-chain-arrow" aria-hidden="true">
+                          →
+                        </span>
+                      )}
+                      <ChainHop
+                        hop={hop}
+                        color={
+                          hop.kind === 'token' && current.kind === 'color'
+                            ? colorForHops(list)
+                            : undefined
+                        }
+                      />
+                    </span>
+                  ))
+                }
               </Rebuild>
             </div>
 
             <div class="tokenpanel-chain-row tokenpanel-chain-used-row">
               <span class="tokenpanel-chain-row-label">used on page</span>
-              <span class="tokenpanel-chain-row-value">{computed(() => countLabel(usedCount.value))}</span>
+              <span class="tokenpanel-chain-row-value">
+                {computed(() => countLabel(usedCount.value))}
+              </span>
               <span class="tokenpanel-chain-row-action">
                 <span>highlight on page</span>
                 <HighlightToggleButton cssVar={current.cssVar} highlight={highlight} />
@@ -210,7 +232,9 @@ function ChainPopoverBody({ address, anchorRef, onClose, services }: TokenChainP
                 </div>
                 <div class="tokenpanel-chain-row">
                   <span class="tokenpanel-chain-row-label">blast radius</span>
-                  <span class="tokenpanel-chain-row-value">{computed(() => countLabel(blastRadius.value, ' change'))}</span>
+                  <span class="tokenpanel-chain-row-value">
+                    {computed(() => countLabel(blastRadius.value, ' change'))}
+                  </span>
                 </div>
               </>
             )}
@@ -228,7 +252,9 @@ export interface TokenChainButtonProps {
 
 /** Chain trigger used by flat rows and Color-tab custom rows. */
 export function TokenChainButton({ address, services }: TokenChainButtonProps) {
-  const entry = computed(() => (services.chain.value ? entryFor(services.chain.value.graph.entries, address) : undefined));
+  const entry = computed(() =>
+    services.chain.value ? entryFor(services.chain.value.graph.entries, address) : undefined,
+  );
   const isOpen = signal(false);
   const trigger: Ref<HTMLDivElement> = { current: null };
   const toggle = () => {
@@ -241,7 +267,9 @@ export function TokenChainButton({ address, services }: TokenChainButtonProps) {
         <>
           <RoleButton
             ref={trigger}
-            class={computed(() => (isOpen.value ? 'tokenpanel-chain-button is-open' : 'tokenpanel-chain-button'))}
+            class={computed(() =>
+              isOpen.value ? 'tokenpanel-chain-button is-open' : 'tokenpanel-chain-button',
+            )}
             onClick={toggle}
             aria-label={computed(() => `Show resolution chain for ${entry.value?.cssVar ?? ''}`)}
             title="Show resolution chain"

@@ -35,7 +35,10 @@ interface CustomSliderProps {
   onDragEnd: () => void;
 }
 
-export type CustomSliderLiveProps = Live<CustomSliderProps, 'onChange' | 'onDragStart' | 'onDragEnd'>;
+export type CustomSliderLiveProps = Live<
+  CustomSliderProps,
+  'onChange' | 'onDragStart' | 'onDragEnd'
+>;
 
 // ---------------------------------------------------------------------------
 // Helpers

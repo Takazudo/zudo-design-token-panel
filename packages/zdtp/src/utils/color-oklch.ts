@@ -137,10 +137,7 @@ export function hexToOklcha(hex: string): Oklcha {
  * Emits 6-digit hex when a===100 (unless alwaysAlpha is set).
  * Emits 8-digit hex when a<100 or alwaysAlpha is true.
  */
-export function oklchaToHex(
-  o: Oklcha,
-  opts?: { alwaysAlpha?: boolean },
-): string {
+export function oklchaToHex(o: Oklcha, opts?: { alwaysAlpha?: boolean }): string {
   const culoriColor = toCuloriOklch(o);
   const rgb = toRgb(culoriColor);
   if (!rgb) return '#000000';

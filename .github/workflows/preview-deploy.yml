@@ -91,7 +91,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           REF_NAME: ${{ github.ref_name }}
-          NO_COLOR: "1"
+          NO_COLOR: '1'
           SLUG: ${{ steps.branch.outputs.slug }}
         run: |
           set -euo pipefail

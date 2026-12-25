@@ -191,7 +191,5 @@ test('palette-chart', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.evaluate(() => document.fonts.ready);
 
-  await expect(page.locator('.tokenpanel-palette-chart')).toHaveScreenshot(
-    'palette-chart.png',
-  );
+  await expect(page.locator('.tokenpanel-palette-chart')).toHaveScreenshot('palette-chart.png');
 });

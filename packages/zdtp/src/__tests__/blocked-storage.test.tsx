@@ -169,7 +169,12 @@ describe('storage helpers with a throwing setItem', () => {
 
 describe('Undo after Reset with blocked storage', () => {
   const cfg = { ...makeConfig('blocked-undo'), tabs: TWO_SCHEME_TABS };
-  const older = JSON.stringify({ color: { L: colorSlot('#111111') }, spacing: {}, typography: {}, size: {} });
+  const older = JSON.stringify({
+    color: { L: colorSlot('#111111') },
+    spacing: {},
+    typography: {},
+    size: {},
+  });
 
   it.each([
     ['reads', blockStorageGetter],

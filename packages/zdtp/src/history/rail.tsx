@@ -99,7 +99,9 @@ function SnapshotRow({
         class={computed(() => `tokenpanel-snapshot-tag${selected.value ? ' is-selected' : ''}`)}
         onClick={() => onSelect()}
         aria-disabled={computed(() => (snapshot.value ? null : true))}
-        aria-label={computed(() => (snapshot.value ? `Show snapshot ${slot}` : `Snapshot ${slot} is empty`))}
+        aria-label={computed(() =>
+          snapshot.value ? `Show snapshot ${slot}` : `Snapshot ${slot} is empty`,
+        )}
         ariaProps={{ 'aria-pressed': selected }}
       >
         {slot}
@@ -108,7 +110,9 @@ function SnapshotRow({
       <RoleButton
         class="tokenpanel-snapshot-save"
         onClick={() => onSave()}
-        aria-label={computed(() => (snapshot.value ? `Overwrite snapshot ${slot}` : `Save snapshot ${slot}`))}
+        aria-label={computed(() =>
+          snapshot.value ? `Overwrite snapshot ${slot}` : `Save snapshot ${slot}`,
+        )}
       >
         {computed(() => (snapshot.value ? 'Overwrite' : `Save ${slot}`))}
       </RoleButton>
@@ -127,9 +131,9 @@ function HistoryEntries({
 }) {
   const currentIndex = history.cursor - 1;
   return [
-    history.entries.length === 0
-      ? <div class="tokenpanel-history-empty">Edit a token to start a history.</div>
-      : null,
+    history.entries.length === 0 ? (
+      <div class="tokenpanel-history-empty">Edit a token to start a history.</div>
+    ) : null,
     ...history.entries
       .map((entry, index) => ({ entry, index }))
       .reverse()
@@ -145,9 +149,7 @@ function HistoryEntries({
             aria-label={`${entry.reason}${token ? ` ${token}` : ''}`}
             ariaProps={{ 'aria-current': isCurrent ? 'step' : null }}
           >
-            <span class="tokenpanel-history-entry-address">
-              {token ?? entry.reason}
-            </span>
+            <span class="tokenpanel-history-entry-address">{token ?? entry.reason}</span>
             <span class="tokenpanel-history-entry-reason">
               {`${entry.reason}${identityMismatch ? ` · inactive identity "${entry.identity}"` : ''}`}
             </span>
@@ -182,7 +184,8 @@ export function HistoryRail({
   let lastView: { history: TweakHistorySnapshot; identity: string } | null = null;
   const stableView = computed(() => {
     const next = entriesView.value;
-    if (lastView && lastView.history === next.history && lastView.identity === next.identity) return lastView;
+    if (lastView && lastView.history === next.history && lastView.identity === next.identity)
+      return lastView;
     lastView = next;
     return next;
   });
@@ -209,11 +212,7 @@ export function HistoryRail({
         ))}
         <div class="tokenpanel-snapshot-compare">
           <span class="tokenpanel-snapshot-compare-label">Compare on page</span>
-          <div
-            class="tokenpanel-snapshot-segmented"
-            role="group"
-            aria-label="Compare snapshots"
-          >
+          <div class="tokenpanel-snapshot-segmented" role="group" aria-label="Compare snapshots">
             {(['A', 'B'] as const).map((slot) => {
               const available = computed(() => snapshots.value[slot] !== null);
               return (
@@ -221,7 +220,9 @@ export function HistoryRail({
                   class={computed(() => (selectedSnapshot.value === slot ? 'is-selected' : ''))}
                   onClick={() => onSelectSnapshot(slot)}
                   aria-disabled={computed(() => (available.value ? null : true))}
-                  aria-label={computed(() => (available.value ? `Compare snapshot ${slot}` : `Snapshot ${slot} is empty`))}
+                  aria-label={computed(() =>
+                    available.value ? `Compare snapshot ${slot}` : `Snapshot ${slot} is empty`,
+                  )}
                   ariaProps={{ 'aria-pressed': computed(() => selectedSnapshot.value === slot) }}
                 >
                   {slot}
@@ -236,11 +237,19 @@ export function HistoryRail({
       </div>
 
       <Rebuild value={noticeText}>
-        {(text) => (text ? <div class="tokenpanel-history-notice" role="status">{text}</div> : null)}
+        {(text) =>
+          text ? (
+            <div class="tokenpanel-history-notice" role="status">
+              {text}
+            </div>
+          ) : null
+        }
       </Rebuild>
 
       <div class="tokenpanel-history-heading">
-        <span role="heading" aria-level={3}>History</span>
+        <span role="heading" aria-level={3}>
+          History
+        </span>
         <span class="tokenpanel-history-heading-count">
           {computed(() => {
             const count = history.value.entries.length;
@@ -251,7 +260,11 @@ export function HistoryRail({
       <div class="tokenpanel-history-list">
         <Rebuild value={stableView}>
           {(view) => (
-            <HistoryEntries history={view.history} activeIdentity={view.identity} onJumpTo={onJumpTo} />
+            <HistoryEntries
+              history={view.history}
+              activeIdentity={view.identity}
+              onJumpTo={onJumpTo}
+            />
           )}
         </Rebuild>
       </div>

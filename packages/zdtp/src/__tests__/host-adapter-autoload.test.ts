@@ -108,8 +108,11 @@ const adapterStates = new Set<AdapterRuntimeState>();
 async function bootstrapAdapter(cfg: PanelConfig = CFG): Promise<void> {
   setupConfigScript(cfg);
   vi.resetModules();
-  const { __resetPanelConfigForTests: reset, configurePanel, getPanelConfig } =
-    await import('../config/panel-config');
+  const {
+    __resetPanelConfigForTests: reset,
+    configurePanel,
+    getPanelConfig,
+  } = await import('../config/panel-config');
   reset();
   await import('../astro/host-adapter');
   // Keep the adapter's instance handle so teardown can use the same lifecycle

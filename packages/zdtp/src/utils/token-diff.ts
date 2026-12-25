@@ -14,7 +14,11 @@ import {
   isRefMapping,
   safeIndex,
 } from '../state/tweak-state';
-import { emitTierItemCssValue, resolveRefToCssVar, resolveTierItemValue } from '../apply/tier-resolver';
+import {
+  emitTierItemCssValue,
+  resolveRefToCssVar,
+  resolveTierItemValue,
+} from '../apply/tier-resolver';
 import { structuralEqual } from './structural-equal';
 import { paletteSlotIndex, shownTabId, type TokenIndexEntry } from './token-index';
 
@@ -26,13 +30,21 @@ export type ColorBaseline =
 export type TweakStateUpdater = (state: TweakState) => TweakState;
 
 function colorSlice(state: TweakState, tabId: string): ColorTweakState | undefined {
-  return tabId === 'color' ? state.color : tabId === 'color-secondary' ? state.secondary : undefined;
+  return tabId === 'color'
+    ? state.color
+    : tabId === 'color-secondary'
+      ? state.secondary
+      : undefined;
 }
 
 function baselineSlice(baseline: ColorBaseline, tabId: string): ColorTweakState | undefined {
   if (!baseline) return undefined;
   if ('color' in baseline) {
-    return tabId === 'color' ? baseline.color : tabId === 'color-secondary' ? baseline.secondary : undefined;
+    return tabId === 'color'
+      ? baseline.color
+      : tabId === 'color-secondary'
+        ? baseline.secondary
+        : undefined;
   }
   return tabId === 'color' ? baseline : undefined;
 }
@@ -62,7 +74,7 @@ export function flatOverrideChanged(value: string | undefined, defaultValue: str
 /** The palette slot that an index mapping selects. */
 function mappedSlot(mapping: number | 'bg' | 'fg', color: ColorTweakState | undefined): number {
   if (typeof mapping === 'number') return mapping;
-  return mapping === 'bg' ? color?.background ?? 0 : color?.foreground ?? 1;
+  return mapping === 'bg' ? (color?.background ?? 0) : (color?.foreground ?? 1);
 }
 
 /**
@@ -93,14 +105,22 @@ export function currentTokenValue(
     return index >= 0 ? colorSlice(state, entry.address.tabId)?.palette[index] : undefined;
   }
   if (entry.source === 'semantic') {
-    return colorSlice(state, entry.address.tabId)?.semanticMappings[entry.address.itemId] ?? entry.default;
+    return (
+      colorSlice(state, entry.address.tabId)?.semanticMappings[entry.address.itemId] ??
+      entry.default
+    );
   }
   if (entry.source === 'base-role') {
-    return colorSlice(state, entry.address.tabId)?.[entry.address.itemId as BaseRoleKey] ?? entry.default;
+    return (
+      colorSlice(state, entry.address.tabId)?.[entry.address.itemId as BaseRoleKey] ?? entry.default
+    );
   }
   const flat = flatOverrides(state, entry.address.tabId);
   if (flat) return flat[entry.address.itemId] ?? entry.default;
-  return state.tabs?.[entry.address.tabId]?.[entry.address.tierId]?.[entry.address.itemId] ?? entry.default;
+  return (
+    state.tabs?.[entry.address.tabId]?.[entry.address.tierId]?.[entry.address.itemId] ??
+    entry.default
+  );
 }
 
 export function isChanged(
@@ -112,8 +132,11 @@ export function isChanged(
   if (entry.source === 'palette-slot') {
     const index = paletteIndex(entry, cfg);
     const current = index >= 0 ? colorSlice(state, entry.address.tabId)?.palette[index] : undefined;
-    const original = index >= 0 ? baselineSlice(baseline, entry.address.tabId)?.palette[index] : undefined;
-    return original === undefined ? current !== undefined && !structuralEqual(current, entry.default) : !structuralEqual(current, original);
+    const original =
+      index >= 0 ? baselineSlice(baseline, entry.address.tabId)?.palette[index] : undefined;
+    return original === undefined
+      ? current !== undefined && !structuralEqual(current, entry.default)
+      : !structuralEqual(current, original);
   }
   if (entry.source === 'semantic') {
     const currentColor = colorSlice(state, entry.address.tabId);
@@ -125,7 +148,9 @@ export function isChanged(
     return !semanticMappingsEqual(current, original, currentColor, originalColor);
   }
   if (entry.source === 'base-role') {
-    const original = baselineSlice(baseline, entry.address.tabId)?.[entry.address.itemId as BaseRoleKey];
+    const original = baselineSlice(baseline, entry.address.tabId)?.[
+      entry.address.itemId as BaseRoleKey
+    ];
     return currentTokenValue(entry, state) !== (original ?? entry.default);
   }
   const overrides = flatOverrides(state, entry.address.tabId);
@@ -181,7 +206,8 @@ function semanticCssValue(
     }
   }
   if (isIndexMapping(mapping)) {
-    const index = mapping === 'bg' ? color.background : mapping === 'fg' ? color.foreground : mapping;
+    const index =
+      mapping === 'bg' ? color.background : mapping === 'fg' ? color.foreground : mapping;
     const tab = cfg.tabs.find((candidate) => candidate.id === entry.address.tabId);
     const resolvedCluster = tab ? resolveColorClusterFromTab(tab, cfg.tabs) : undefined;
     if (!resolvedCluster || color.palette.length === 0) return undefined;
@@ -220,13 +246,14 @@ export function formatCssDeclarations(
     } else {
       const tab = cfg.tabs.find((candidate) => candidate.id === entry.address.tabId);
       if (!tab) continue;
-      const overrides = entry.address.tabId === 'spacing'
-        ? state.spacing
-        : entry.address.tabId === 'font'
-          ? state.typography
-          : entry.address.tabId === 'size'
-            ? state.size
-            : Object.assign({}, ...Object.values(state.tabs?.[entry.address.tabId] ?? {}));
+      const overrides =
+        entry.address.tabId === 'spacing'
+          ? state.spacing
+          : entry.address.tabId === 'font'
+            ? state.typography
+            : entry.address.tabId === 'size'
+              ? state.size
+              : Object.assign({}, ...Object.values(state.tabs?.[entry.address.tabId] ?? {}));
       value = emitTierItemCssValue(
         resolveTierItemValue(tab, entry.address.tierId, entry.address.itemId, {
           [entry.address.tierId]: overrides,
@@ -304,7 +331,11 @@ function restoreEntry(
  * Give one token its default value back. While the base role that a semantic token follows is
  * changed, the token gets the slot that the role selects by default.
  */
-export function revertEntry(entry: TokenIndexEntry, baseline: ColorBaseline, cfg: PanelConfig): TweakStateUpdater {
+export function revertEntry(
+  entry: TokenIndexEntry,
+  baseline: ColorBaseline,
+  cfg: PanelConfig,
+): TweakStateUpdater {
   return restoreEntry(entry, baseline, cfg, false);
 }
 
@@ -333,7 +364,10 @@ export function followBaseRoles(
       return isBack && current.semanticMappings[itemId] === slot && !isPicked(slice, itemId);
     });
     if (links.length === 0) return current;
-    return { ...current, semanticMappings: { ...current.semanticMappings, ...Object.fromEntries(links) } };
+    return {
+      ...current,
+      semanticMappings: { ...current.semanticMappings, ...Object.fromEntries(links) },
+    };
   };
   const color = follow('color') ?? after.color;
   const secondary = follow('secondary');

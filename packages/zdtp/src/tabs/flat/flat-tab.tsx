@@ -52,36 +52,47 @@ export default function FlatTab(props: FlatTabProps) {
   ];
   const entriesByTier = computed(() => {
     const getValue = read(props.getValue);
-    return new Map(tab.tiers.map((tier) => [
-      tier.id,
-      tier.items.map((item): FlatTabEntry => {
-        const address = { tabId: tab.id, tierId: tier.id, itemId: item.id };
-        return { address, tab, tier, item, value: getValue(address, item), kind: item.type.kind };
-      }),
-    ]));
+    return new Map(
+      tab.tiers.map((tier) => [
+        tier.id,
+        tier.items.map((item): FlatTabEntry => {
+          const address = { tabId: tab.id, tierId: tier.id, itemId: item.id };
+          return { address, tab, tier, item, value: getValue(address, item), kind: item.type.kind };
+        }),
+      ]),
+    );
   });
   // Selection follows the rows currently visible in the tab. This matters
   // when another contribution (search / changed-only) filters a row: a tier
   // select-all must not silently include an entry the user cannot see.
-  const visibleEntriesByTier = computed(() => new Map(
-    [...entriesByTier.value].map(([tierId, entries]) => [
-      tierId,
-      entries.filter((entry) => allContributions.every((contribution) => contribution.filter?.(entry) !== false)),
-    ]),
-  ));
+  const visibleEntriesByTier = computed(
+    () =>
+      new Map(
+        [...entriesByTier.value].map(([tierId, entries]) => [
+          tierId,
+          entries.filter((entry) =>
+            allContributions.every((contribution) => contribution.filter?.(entry) !== false),
+          ),
+        ]),
+      ),
+  );
   const selectedKeys = signal<ReadonlySet<string>>(new Set());
   const bulkOperations = signal<BulkOperations>(DEFAULT_BULK_OPERATIONS);
-  const selectableEntries = computed(
-    () => [...visibleEntriesByTier.value.values()].flat().filter(isBulkSelectable),
+  const selectableEntries = computed(() =>
+    [...visibleEntriesByTier.value.values()].flat().filter(isBulkSelectable),
   );
-  const selectedEntries = computed(
-    () => selectableEntries.value.filter((entry) => selectedKeys.value.has(tokenAddressKey(entry.address))),
+  const selectedEntries = computed(() =>
+    selectableEntries.value.filter((entry) =>
+      selectedKeys.value.has(tokenAddressKey(entry.address)),
+    ),
   );
   // A normal row edit can make a selected value unparseable (or activate a
   // pill). Drop that address from the action bar rather than retaining an
   // invisible, non-transformable selection.
   getScope().effect(() => {
-    const selectable = new Set(selectableEntries.value.map((entry) => tokenAddressKey(entry.address)));
+    const selectable = new Set(
+      selectableEntries.value.map((entry) => tokenAddressKey(entry.address)),
+    );
     const current = selectedKeys.value;
     let changed = false;
     const next = new Set<string>();
@@ -111,7 +122,12 @@ export default function FlatTab(props: FlatTabProps) {
   };
   const quickBulkTier = (tier: TierConfig, factor: number) => {
     selectBulkTier(tier, true);
-    bulkOperations.value = { ...bulkOperations.value, multiply: String(factor), add: '0', setTo: '' };
+    bulkOperations.value = {
+      ...bulkOperations.value,
+      multiply: String(factor),
+      add: '0',
+      setTo: '',
+    };
   };
   const applyBulkPatch = (patch: readonly BulkPatchEntry[]) => {
     if (!onBulkApply || patch.length === 0) return;
@@ -135,8 +151,8 @@ export default function FlatTab(props: FlatTabProps) {
       ]
     : allContributions;
   const rowContributions = [...renderedContributions, createTokenChainContribution(services)];
-  const hasVisibleEntries = computed(
-    () => [...visibleEntriesByTier.value.values()].some((entries) => entries.length > 0),
+  const hasVisibleEntries = computed(() =>
+    [...visibleEntriesByTier.value.values()].some((entries) => entries.length > 0),
   );
   const classes = ['tokenpanel-tab-content', props.class].filter(Boolean).join(' ');
 

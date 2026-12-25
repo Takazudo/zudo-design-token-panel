@@ -19,12 +19,7 @@
  * `tweak-state.ts` (`hydrateSemanticMappings` / `savePersistedState`), not here.
  */
 
-import type {
-  ColorTweakState,
-  TabOverrides,
-  TokenOverrides,
-  TweakState,
-} from './tweak-state';
+import type { ColorTweakState, TabOverrides, TokenOverrides, TweakState } from './tweak-state';
 import type { CommitTweakState } from './transaction';
 
 /** Build the persist callbacks for one panel instance's transaction. */

@@ -1,11 +1,7 @@
 /** @jsxImportSource @takazudo/zfb/zudo-react */
 import { computed, getScope, signal, type Ref } from '@takazudo/zfb/zudo-react';
 import { createDialogBackdropClose } from '../../controls/dialog-backdrop-close';
-import {
-  getPanelConfig,
-  modalClass,
-  type PanelConfig,
-} from '../../config/panel-config';
+import { getPanelConfig, modalClass, type PanelConfig } from '../../config/panel-config';
 import { ensureDomTweakerStyles } from './style-injection';
 import { read, type Reactive } from '../../zr/live';
 
@@ -111,8 +107,7 @@ export function DiffExportModal(props: Reactive<DiffExportModalProps, DiffExport
       </div>
 
       <div class={modalClass(cfg, '__hint')}>
-        Copy this className diff for an AI handoff, or reset the current page-load
-        session.
+        Copy this className diff for an AI handoff, or reset the current page-load session.
       </div>
 
       <textarea

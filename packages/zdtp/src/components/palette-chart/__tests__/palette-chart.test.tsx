@@ -100,20 +100,29 @@ function renderChart(props: ChartProps): void {
   const fallbackSelect = vi.fn();
   const fallbackToggle = vi.fn();
   act(() => {
-    renderZr(() => (
-      <PaletteChart
-        colors={computed(() => state.value.colors)}
-        editable={computed(() => state.value.editable ?? state.value.colors.map((color) => color !== null))}
-        identities={computed(() => state.value.identities ?? state.value.colors.map((_, index) => `item-${index}`))}
-        selectedIndex={computed(() => state.value.selectedIndex ?? 0)}
-        visibleChannels={computed(() => state.value.visibleChannels ?? { l: true, c: true, h: true })}
-        onChange={(i, c, v) => (state.value.onChange ?? fallbackChange)(i, c, v)}
-        onSelectIndex={(i) => (state.value.onSelectIndex ?? fallbackSelect)(i)}
-        onToggleChannel={(c) => (state.value.onToggleChannel ?? fallbackToggle)(c)}
-        onChangeStart={() => state.value.onChangeStart?.()}
-        onChangeEnd={() => state.value.onChangeEnd?.()}
-      />
-    ), container);
+    renderZr(
+      () => (
+        <PaletteChart
+          colors={computed(() => state.value.colors)}
+          editable={computed(
+            () => state.value.editable ?? state.value.colors.map((color) => color !== null),
+          )}
+          identities={computed(
+            () => state.value.identities ?? state.value.colors.map((_, index) => `item-${index}`),
+          )}
+          selectedIndex={computed(() => state.value.selectedIndex ?? 0)}
+          visibleChannels={computed(
+            () => state.value.visibleChannels ?? { l: true, c: true, h: true },
+          )}
+          onChange={(i, c, v) => (state.value.onChange ?? fallbackChange)(i, c, v)}
+          onSelectIndex={(i) => (state.value.onSelectIndex ?? fallbackSelect)(i)}
+          onToggleChannel={(c) => (state.value.onToggleChannel ?? fallbackToggle)(c)}
+          onChangeStart={() => state.value.onChangeStart?.()}
+          onChangeEnd={() => state.value.onChangeEnd?.()}
+        />
+      ),
+      container,
+    );
   });
 }
 
@@ -140,12 +149,9 @@ function primeChannelSvg(channel: Channel): SVGSVGElement {
 
 function stubPointerCapture(el: Element): void {
   if (!el.setPointerCapture)
-    (el as Element & { setPointerCapture: () => void }).setPointerCapture =
-      () => {};
+    (el as Element & { setPointerCapture: () => void }).setPointerCapture = () => {};
   if (!el.releasePointerCapture)
-    (
-      el as Element & { releasePointerCapture: () => void }
-    ).releasePointerCapture = () => {};
+    (el as Element & { releasePointerCapture: () => void }).releasePointerCapture = () => {};
 }
 
 function firePointer(
@@ -181,10 +187,7 @@ function getNodeHit(channel: Channel, index: number): SVGCircleElement {
 }
 
 /** Collapse onChange calls into the final value per node index. */
-function finalValuesByIndex(
-  onChange: ReturnType<typeof vi.fn>,
-  count: number,
-): number[] {
+function finalValuesByIndex(onChange: ReturnType<typeof vi.fn>, count: number): number[] {
   const out = Array.from({ length: count }, () => NaN);
   for (const call of onChange.mock.calls) {
     const [index, , value] = call as [number, Channel, number];
@@ -209,8 +212,12 @@ describe('PaletteChart — rendering', () => {
       onChangeStart,
     });
     expect(container.querySelectorAll('[data-node-index]').length).toBe(2);
-    expect(container.querySelector('[data-node-index="0"]')?.getAttribute('data-readonly')).toBe('true');
-    expect(container.querySelector('[data-band-index="0"]')?.getAttribute('data-readonly')).toBe('true');
+    expect(container.querySelector('[data-node-index="0"]')?.getAttribute('data-readonly')).toBe(
+      'true',
+    );
+    expect(container.querySelector('[data-band-index="0"]')?.getAttribute('data-readonly')).toBe(
+      'true',
+    );
     expect(container.querySelector('[data-node-hit="0"]')).toBeNull();
     expect(getNodeHit('l', 1)).not.toBeNull();
     // The mixed-edge curve handle begins away from readonly index 0 (x=75),
@@ -248,7 +255,9 @@ describe('PaletteChart — rendering', () => {
       visibleChannels: { l: true, c: false, h: false },
     });
     expect(container.querySelectorAll('[data-testid="palette-chart-hit-line-l"]').length).toBe(1);
-    expect(container.querySelector('[data-testid="palette-chart-hit-line-l"]')?.getAttribute('points')).toContain('210.00');
+    expect(
+      container.querySelector('[data-testid="palette-chart-hit-line-l"]')?.getAttribute('points'),
+    ).toContain('210.00');
   });
 
   it('preserves invalid slots without fabricating bands or edit nodes', () => {
@@ -257,7 +266,9 @@ describe('PaletteChart — rendering', () => {
       visibleChannels: { l: true, c: false, h: false },
     });
     expect(container.querySelectorAll('[data-band-index]').length).toBe(3);
-    expect(container.querySelector('[data-band-index="1"]')?.getAttribute('data-invalid')).toBe('true');
+    expect(container.querySelector('[data-band-index="1"]')?.getAttribute('data-invalid')).toBe(
+      'true',
+    );
     expect(container.querySelector('[data-node-hit="1"]')).toBeNull();
     expect(getNodeHit('l', 2)).not.toBeNull();
   });
@@ -283,15 +294,9 @@ describe('PaletteChart — rendering', () => {
       colors: makeColors([30, 50, 70]),
       visibleChannels: { l: true, c: false, h: false },
     });
-    expect(
-      container.querySelector('[data-testid="palette-chart-curve-l"]'),
-    ).not.toBeNull();
-    expect(
-      container.querySelector('[data-testid="palette-chart-curve-c"]'),
-    ).toBeNull();
-    expect(
-      container.querySelector('[data-testid="palette-chart-curve-h"]'),
-    ).toBeNull();
+    expect(container.querySelector('[data-testid="palette-chart-curve-l"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="palette-chart-curve-c"]')).toBeNull();
+    expect(container.querySelector('[data-testid="palette-chart-curve-h"]')).toBeNull();
   });
 
   it('renders N node-hit sliders per visible channel', () => {
@@ -308,9 +313,7 @@ describe('PaletteChart — rendering', () => {
   it('marks the selected band at full opacity and dims the rest', () => {
     renderChart({ colors: makeColors([30, 50, 70]), selectedIndex: 1 });
     const bands = Array.from(
-      container.querySelectorAll(
-        '.tokenpanel-palette-chart-bands rect[data-band-index]',
-      ),
+      container.querySelectorAll('.tokenpanel-palette-chart-bands rect[data-band-index]'),
     );
     const opacity = (i: number) => bands[i].getAttribute('opacity');
     expect(opacity(1)).toBe('1');
@@ -602,9 +605,7 @@ describe('PaletteChart — whole-curve vertical drag', () => {
       colors: makeColors([50]),
       visibleChannels: { l: true, c: false, h: false },
     });
-    expect(
-      container.querySelector('[data-testid="palette-chart-hit-line-l"]'),
-    ).toBeNull();
+    expect(container.querySelector('[data-testid="palette-chart-hit-line-l"]')).toBeNull();
   });
 
   it('fires onChangeStart once on grab and onChangeEnd once on release', () => {
@@ -637,9 +638,7 @@ describe('PaletteChart — whole-curve vertical drag', () => {
 describe('PaletteChart — keyboard navigation', () => {
   function fireKey(el: Element, key: string, shiftKey = false): void {
     act(() => {
-      el.dispatchEvent(
-        new KeyboardEvent('keydown', { key, shiftKey, bubbles: true }),
-      );
+      el.dispatchEvent(new KeyboardEvent('keydown', { key, shiftKey, bubbles: true }));
     });
   }
 

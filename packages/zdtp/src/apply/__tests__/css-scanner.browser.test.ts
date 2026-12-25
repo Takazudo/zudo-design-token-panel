@@ -19,7 +19,8 @@ afterAll(() => {
 function readPage(css: string) {
   sheet.replaceSync(css);
   const [root, next, ...others] = sheet.cssRules as Iterable<CSSRule> as CSSStyleRule[];
-  if (root?.selectorText !== ':root' || next?.cssText !== NEXT_RULE || others.length > 0) return null;
+  if (root?.selectorText !== ':root' || next?.cssText !== NEXT_RULE || others.length > 0)
+    return null;
   const read = (style: CSSStyleDeclaration, names: readonly string[]) =>
     Object.fromEntries(names.map((name) => [name, style.getPropertyValue(name)]));
   return {
@@ -50,7 +51,11 @@ function createRandom(seed: number) {
   };
   const upTo = (max: number) => Math.floor(next() * max);
   const pick = <T>(list: readonly T[]): T => list[upTo(list.length)];
-  return { upTo, text: (max: number) => Array.from({ length: 1 + upTo(max) }, () => pick(PIECES)).join(''), pick };
+  return {
+    upTo,
+    text: (max: number) => Array.from({ length: 1 + upTo(max) }, () => pick(PIECES)).join(''),
+    pick,
+  };
 }
 
 // prettier-ignore
@@ -100,7 +105,8 @@ describe('files', () => {
     for (let i = 0; i < 20_000; i += 1) {
       const declarations = Array.from(
         { length: 1 + random.upTo(5) },
-        () => `${random.pick(NAMES)}${random.pick([':', ' : ', '/**/:'])}${random.text(4)}${random.pick([';', ';', ' !important;', '\n'])}`,
+        () =>
+          `${random.pick(NAMES)}${random.pick([':', ' : ', '/**/:'])}${random.text(4)}${random.pick([';', ';', ' !important;', '\n'])}`,
       );
       const css = `:root { ${declarations.join(' ')} } ${NEXT_RULE}`;
       const before = readPage(css);

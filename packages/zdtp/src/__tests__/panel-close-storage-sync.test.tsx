@@ -79,17 +79,13 @@ describe('panel close — storage sync', () => {
 
     // MANDATORY storage assertions — both keys must reflect "closed".
     // -open must be absent (null), not '0'.
-    expect(
-      localStorage.getItem(getOpenKey()),
-      'after X-click: -open must be null',
-    ).toBeNull();
+    expect(localStorage.getItem(getOpenKey()), 'after X-click: -open must be null').toBeNull();
     // :visible must be '0', not '1' — this is the key that wasVisible() reads.
     // Before the fix it remained '1', causing reapplyFromStorage to reopen the
     // panel on next load.
-    expect(
-      localStorage.getItem(STORAGE_KEY_VISIBLE),
-      'after X-click: :visible must be "0"',
-    ).toBe('0');
+    expect(localStorage.getItem(STORAGE_KEY_VISIBLE), 'after X-click: :visible must be "0"').toBe(
+      '0',
+    );
   });
 
   it('ESC does NOT close the panel when a modal is open (modal has priority)', async () => {
@@ -155,13 +151,7 @@ describe('panel close — storage sync', () => {
     expect(root!.textContent ?? '').not.toContain(OPEN_PANEL_HEADER_TEXT);
 
     // MANDATORY storage assertions.
-    expect(
-      localStorage.getItem(getOpenKey()),
-      'after ESC: -open must be null',
-    ).toBeNull();
-    expect(
-      localStorage.getItem(STORAGE_KEY_VISIBLE),
-      'after ESC: :visible must be "0"',
-    ).toBe('0');
+    expect(localStorage.getItem(getOpenKey()), 'after ESC: -open must be null').toBeNull();
+    expect(localStorage.getItem(STORAGE_KEY_VISIBLE), 'after ESC: :visible must be "0"').toBe('0');
   });
 });

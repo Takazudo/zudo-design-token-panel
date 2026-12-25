@@ -31,9 +31,7 @@ export function hexToHsla(hex: string): Hsla {
 
   // Alpha: present in 8-digit form only; default to fully opaque.
   const a =
-    expanded.length === 9
-      ? Math.round((parseInt(expanded.slice(7, 9), 16) / 255) * 100)
-      : 100;
+    expanded.length === 9 ? Math.round((parseInt(expanded.slice(7, 9), 16) / 255) * 100) : 100;
 
   const max = Math.max(r, g, b);
   const min = Math.min(r, g, b);

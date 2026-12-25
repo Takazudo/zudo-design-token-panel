@@ -4,5 +4,5 @@
 // dynamic route (see pages/docs/[[...slug]].tsx) cannot use this form because
 // `paths()` static-AST-extraction requires source, not compiled `dist/` JS.
 // Keep the local native bootstrap visible to the static island scanner.
-import "../src/chrome-bindings";
-export { default } from "@takazudo/zudo-doc/routes/index";
+import '../src/chrome-bindings';
+export { default } from '@takazudo/zudo-doc/routes/index';

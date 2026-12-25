@@ -112,9 +112,6 @@ export function resolveModeSides(
   return splitLightDark(item.default);
 }
 
-export function isModeDependent(
-  item: TierItem,
-  semanticOverride?: SemanticValue,
-): boolean {
+export function isModeDependent(item: TierItem, semanticOverride?: SemanticValue): boolean {
   return resolveModeSides(item, semanticOverride) !== null;
 }

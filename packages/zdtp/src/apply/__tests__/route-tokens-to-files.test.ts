@@ -144,7 +144,9 @@ describe('routeTokensToFiles — rejected inputs', () => {
     );
     expect(result.rejected).toEqual(['--unknown-foo', 'bare-key']);
     expect(result.groups).toHaveLength(2);
-    expect(result.groups.find((g) => g.prefix === 'brand')!.tokens).toEqual({ '--brand-p5': 'red' });
+    expect(result.groups.find((g) => g.prefix === 'brand')!.tokens).toEqual({
+      '--brand-p5': 'red',
+    });
     expect(result.groups.find((g) => g.prefix === 'audio')!.tokens).toEqual({
       '--audio-font-md': '15px',
     });
@@ -256,20 +258,14 @@ describe('routeTokensToFiles — hasRoutableEntries for non-color-only payloads 
 
   it('hasRoutableEntries > 0 for a typography-only payload when routing covers its prefix', () => {
     const routing = { 'zd-font': 'src/styles/typography.css' };
-    const result = routeTokensToFiles(
-      { '--zd-font-base-size': '1.6rem' },
-      routing,
-    );
+    const result = routeTokensToFiles({ '--zd-font-base-size': '1.6rem' }, routing);
     expect(result.groups.length).toBeGreaterThan(0);
     expect(result.rejected).toEqual([]);
   });
 
   it('hasRoutableEntries > 0 for a size/radius-only payload when routing covers its prefix', () => {
     const routing = { radius: 'src/styles/radius.css' };
-    const result = routeTokensToFiles(
-      { '--radius-lg': '12px', '--radius-sm': '2px' },
-      routing,
-    );
+    const result = routeTokensToFiles({ '--radius-lg': '12px', '--radius-sm': '2px' }, routing);
     expect(result.groups.length).toBeGreaterThan(0);
     expect(result.rejected).toEqual([]);
     expect(result.groups[0].tokens).toEqual({
@@ -281,10 +277,7 @@ describe('routeTokensToFiles — hasRoutableEntries for non-color-only payloads 
   it('non-color tokens land in rejected when host routing does not cover their prefix', () => {
     // Host only configured routing for colors; non-color prefixes are unknown.
     const routing = { zd: 'src/styles/colors.css' };
-    const result = routeTokensToFiles(
-      { '--radius-lg': '12px' },
-      routing,
-    );
+    const result = routeTokensToFiles({ '--radius-lg': '12px' }, routing);
     expect(result.groups).toEqual([]);
     expect(result.rejected).toEqual(['--radius-lg']);
   });

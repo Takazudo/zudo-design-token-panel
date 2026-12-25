@@ -74,10 +74,13 @@ describe('per-instance shortcut dispatcher', () => {
     const first = vi.fn();
     const second = vi.fn();
     act(() => {
-      renderZr(() => [
-        <ShortcutInstance id="first" onShortcut={first} />,
-        <ShortcutInstance id="second" onShortcut={second} />,
-      ], container);
+      renderZr(
+        () => [
+          <ShortcutInstance id="first" onShortcut={first} />,
+          <ShortcutInstance id="second" onShortcut={second} />,
+        ],
+        container,
+      );
     });
     const firstShell = container.querySelector('[data-shell="first"]') as HTMLElement;
     const secondShell = container.querySelector('[data-shell="second"]') as HTMLElement;

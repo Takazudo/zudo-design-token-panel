@@ -85,7 +85,9 @@ describe('mount never persists a closed state over the stored open intent (#1000
       recorder.restore();
     }
 
-    expect(document.getElementById(panelRootId(cfg))?.querySelector('.tokenpanel-shell')).not.toBeNull();
+    expect(
+      document.getElementById(panelRootId(cfg))?.querySelector('.tokenpanel-shell'),
+    ).not.toBeNull();
     const closedWrites = recorder.writes.filter(
       (write) =>
         (write.op === 'remove' && write.key === openKey) ||

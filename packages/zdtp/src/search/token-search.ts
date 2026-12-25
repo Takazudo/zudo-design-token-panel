@@ -77,8 +77,9 @@ function searchFieldsForEntry(
 export function matchesSearchFields(fields: TokenSearchFields, query: string): boolean {
   const needle = query.trim().toLocaleLowerCase();
   if (needle.length === 0) return true;
-  return [fields.cssVar, fields.id, fields.label, fields.value, fields.tierLabel]
-    .some((field) => field.toLocaleLowerCase().includes(needle));
+  return [fields.cssVar, fields.id, fields.label, fields.value, fields.tierLabel].some((field) =>
+    field.toLocaleLowerCase().includes(needle),
+  );
 }
 
 export function matchesTokenEntry(
@@ -101,12 +102,8 @@ export function filterTokenIndex(
   return index.entries.filter((entry) => matchesTokenEntry(entry, query, state, cfg));
 }
 
-
 /** Build command-palette token rows from the current registered manifest. */
-export function buildSearchTokens(
-  cfg: PanelConfig,
-  state?: TweakState,
-): SearchToken[] {
+export function buildSearchTokens(cfg: PanelConfig, state?: TweakState): SearchToken[] {
   const index = buildTokenIndex(cfg);
   return index.entries.map((entry) => {
     const value = state ? (currentTokenValue(entry, state, cfg) ?? entry.default) : entry.default;
@@ -127,12 +124,14 @@ export function buildSearchTokens(
 export function fuzzyFilterTokens(tokens: readonly SearchToken[], query: string): SearchToken[] {
   const needle = query.trim();
   if (!needle) return [...tokens];
-  return tokens.filter((token) => [
-    token.cssVar,
-    token.address.itemId,
-    token.label,
-    token.value,
-    token.tierLabel,
-    token.tabLabel,
-  ].some((field) => fuzzySubsequence(needle, field)));
+  return tokens.filter((token) =>
+    [
+      token.cssVar,
+      token.address.itemId,
+      token.label,
+      token.value,
+      token.tierLabel,
+      token.tabLabel,
+    ].some((field) => fuzzySubsequence(needle, field)),
+  );
 }

@@ -109,7 +109,9 @@ describe('color — alias depth 1 (semantic)', () => {
 
 describe('color — alias depth 2 (component)', () => {
   it('finds element via --button-primary-bg -> --color-primary -> --brand-blue', () => {
-    injectStyle(':root { --brand-blue: #3b82f6; --color-primary: var(--brand-blue); --button-primary-bg: var(--color-primary); }');
+    injectStyle(
+      ':root { --brand-blue: #3b82f6; --color-primary: var(--brand-blue); --button-primary-bg: var(--color-primary); }',
+    );
     injectStyle('.fx-alias-2 { background-color: var(--button-primary-bg); }');
     const el = createElement({ className: 'fx-alias-2' });
     const { elements } = findElementsUsingToken('--brand-blue');
@@ -129,7 +131,9 @@ describe('color — inline style', () => {
 describe('color — multi-property rule', () => {
   it('finds element whose rule uses token in both background and border-color', () => {
     injectStyle(':root { --brand-blue: #3b82f6; }');
-    injectStyle('.fx-multi { background-color: var(--brand-blue); border-color: var(--brand-blue); }');
+    injectStyle(
+      '.fx-multi { background-color: var(--brand-blue); border-color: var(--brand-blue); }',
+    );
     const el = createElement({ className: 'fx-multi' });
     const { elements } = findElementsUsingToken('--brand-blue');
     expect(elements).toContain(el);
@@ -157,7 +161,9 @@ describe('color — compound property consumer (box-shadow)', () => {
 describe('color — pseudo-element consumer', () => {
   it('finds element whose ::before uses the color token', () => {
     injectStyle(':root { --brand-blue: #3b82f6; }');
-    injectStyle('.fx-pseudo { position: relative; } .fx-pseudo::before { content: ""; color: var(--brand-blue); display: block; }');
+    injectStyle(
+      '.fx-pseudo { position: relative; } .fx-pseudo::before { content: ""; color: var(--brand-blue); display: block; }',
+    );
     const el = createElement({ className: 'fx-pseudo' });
     const { elements } = findElementsUsingToken('--brand-blue');
     expect(elements).toContain(el);
@@ -222,7 +228,9 @@ describe('length — alias depth 1', () => {
 
 describe('length — alias depth 2', () => {
   it('finds element via --card-pad -> --space-semantic -> --space-base', () => {
-    injectStyle(':root { --space-base: 16px; --space-semantic: var(--space-base); --card-pad: var(--space-semantic); }');
+    injectStyle(
+      ':root { --space-base: 16px; --space-semantic: var(--space-base); --card-pad: var(--space-semantic); }',
+    );
     injectStyle('.fx-len-alias2 { padding: var(--card-pad); }');
     const el = createElement({ className: 'fx-len-alias2' });
     const { elements } = findElementsUsingToken('--space-base', { kind: 'length' });
@@ -262,7 +270,9 @@ describe('length — compound property (box-shadow with length)', () => {
 describe('length — pseudo-element consumer', () => {
   it('finds element whose ::after uses the length token for font-size', () => {
     injectStyle(':root { --font-size-sm: 12px; }');
-    injectStyle('.fx-len-pseudo::after { content: ""; font-size: var(--font-size-sm); display: block; }');
+    injectStyle(
+      '.fx-len-pseudo::after { content: ""; font-size: var(--font-size-sm); display: block; }',
+    );
     const el = createElement({ className: 'fx-len-pseudo' });
     const { elements } = findElementsUsingToken('--font-size-sm', { kind: 'length' });
     expect(elements).toContain(el);
@@ -314,18 +324,26 @@ describe('number — alias depth 1', () => {
     injectStyle('.fx-num-alias1 { line-height: var(--lh-semantic); }');
     const el = createElement({ className: 'fx-num-alias1' });
     // line-height: differential mode needed (Chrome returns px computed value)
-    const { elements } = findElementsUsingToken('--lh-base', { kind: 'number', mode: 'differential' });
+    const { elements } = findElementsUsingToken('--lh-base', {
+      kind: 'number',
+      mode: 'differential',
+    });
     expect(elements).toContain(el);
   });
 });
 
 describe('number — alias depth 2', () => {
   it('finds element via --body-lh -> --lh-semantic -> --lh-base (differential)', () => {
-    injectStyle(':root { --lh-base: 1.5; --lh-semantic: var(--lh-base); --body-lh: var(--lh-semantic); }');
+    injectStyle(
+      ':root { --lh-base: 1.5; --lh-semantic: var(--lh-base); --body-lh: var(--lh-semantic); }',
+    );
     injectStyle('.fx-num-alias2 { line-height: var(--body-lh); }');
     const el = createElement({ className: 'fx-num-alias2' });
     // line-height: differential mode needed
-    const { elements } = findElementsUsingToken('--lh-base', { kind: 'number', mode: 'differential' });
+    const { elements } = findElementsUsingToken('--lh-base', {
+      kind: 'number',
+      mode: 'differential',
+    });
     expect(elements).toContain(el);
   });
 });
@@ -347,7 +365,10 @@ describe('number — multi-property rule', () => {
     injectStyle(':root { --ratio: 0.9; }');
     injectStyle('.fx-num-multi { line-height: var(--ratio); opacity: var(--ratio); }');
     const el = createElement({ className: 'fx-num-multi' });
-    const { elements } = findElementsUsingToken('--ratio', { kind: 'number', mode: 'differential' });
+    const { elements } = findElementsUsingToken('--ratio', {
+      kind: 'number',
+      mode: 'differential',
+    });
     expect(elements).toContain(el);
   });
 });
@@ -382,7 +403,7 @@ describe('number — decoy', () => {
 
 describe('text (font-family) — direct use', () => {
   it('finds element with font-family: var(--ff)', () => {
-    injectStyle(":root { --ff: Georgia, serif; }");
+    injectStyle(':root { --ff: Georgia, serif; }');
     injectStyle('.fx-ff { font-family: var(--ff); }');
     const el = createElement({ className: 'fx-ff' });
     const { elements } = findElementsUsingToken('--ff', { kind: 'text' });
@@ -392,7 +413,7 @@ describe('text (font-family) — direct use', () => {
 
 describe('text (font-family) — alias depth 1', () => {
   it('finds element via --ff-semantic aliasing --ff-base', () => {
-    injectStyle(":root { --ff-base: Georgia, serif; --ff-semantic: var(--ff-base); }");
+    injectStyle(':root { --ff-base: Georgia, serif; --ff-semantic: var(--ff-base); }');
     injectStyle('.fx-ff-alias1 { font-family: var(--ff-semantic); }');
     const el = createElement({ className: 'fx-ff-alias1' });
     const { elements } = findElementsUsingToken('--ff-base', { kind: 'text' });
@@ -402,7 +423,9 @@ describe('text (font-family) — alias depth 1', () => {
 
 describe('text (font-family) — alias depth 2', () => {
   it('finds element via --heading-ff -> --ff-semantic -> --ff-base', () => {
-    injectStyle(":root { --ff-base: Georgia, serif; --ff-semantic: var(--ff-base); --heading-ff: var(--ff-semantic); }");
+    injectStyle(
+      ':root { --ff-base: Georgia, serif; --ff-semantic: var(--ff-base); --heading-ff: var(--ff-semantic); }',
+    );
     injectStyle('.fx-ff-alias2 { font-family: var(--heading-ff); }');
     const el = createElement({ className: 'fx-ff-alias2' });
     const { elements } = findElementsUsingToken('--ff-base', { kind: 'text' });
@@ -412,7 +435,7 @@ describe('text (font-family) — alias depth 2', () => {
 
 describe('text (font-family) — inline style', () => {
   it('finds element with inline font-family: var(--ff)', () => {
-    injectStyle(":root { --ff: Georgia, serif; }");
+    injectStyle(':root { --ff: Georgia, serif; }');
     const el = createElement({ inlineStyle: 'font-family: var(--ff)' });
     const { elements } = findElementsUsingToken('--ff', { kind: 'text' });
     expect(elements).toContain(el);
@@ -421,7 +444,7 @@ describe('text (font-family) — inline style', () => {
 
 describe('text (font-family) — multi-property rule', () => {
   it('finds element using font-family token (only one relevant longhand)', () => {
-    injectStyle(":root { --ff: Georgia, serif; }");
+    injectStyle(':root { --ff: Georgia, serif; }');
     injectStyle('.fx-ff-multi { font-family: var(--ff); font-size: 16px; }');
     const el = createElement({ className: 'fx-ff-multi' });
     const { elements } = findElementsUsingToken('--ff', { kind: 'text' });
@@ -431,7 +454,7 @@ describe('text (font-family) — multi-property rule', () => {
 
 describe('text (font-family) — pseudo-element consumer', () => {
   it('finds element whose ::before uses font-family token', () => {
-    injectStyle(":root { --ff: Georgia, serif; }");
+    injectStyle(':root { --ff: Georgia, serif; }');
     injectStyle('.fx-ff-pseudo::before { content: "x"; font-family: var(--ff); }');
     const el = createElement({ className: 'fx-ff-pseudo' });
     const { elements } = findElementsUsingToken('--ff', { kind: 'text' });
@@ -441,9 +464,9 @@ describe('text (font-family) — pseudo-element consumer', () => {
 
 describe('text (font-family) — decoy', () => {
   it('does NOT find element with literal Georgia font-family', () => {
-    injectStyle(":root { --ff: Georgia, serif; }");
+    injectStyle(':root { --ff: Georgia, serif; }');
     injectStyle('.fx-real { font-family: var(--ff); }');
-    injectStyle(".fx-decoy { font-family: Georgia, serif; }");
+    injectStyle('.fx-decoy { font-family: Georgia, serif; }');
     createElement({ className: 'fx-real' });
     const decoy = createElement({ className: 'fx-decoy' });
     const { elements } = findElementsUsingToken('--ff', { kind: 'text' });
@@ -501,7 +524,9 @@ describe('easing — transition-timing-function (keyword, explicit kind)', () =>
     // them to `text`. Callers that know the token is consumed via a timing-
     // function property must pass kind: 'easing' explicitly.
     injectStyle(':root { --ease: ease-in; }');
-    injectStyle('.fx-ease-kw { transition-timing-function: var(--ease); transition-duration: 1s; }');
+    injectStyle(
+      '.fx-ease-kw { transition-timing-function: var(--ease); transition-duration: 1s; }',
+    );
     const el = createElement({ className: 'fx-ease-kw' });
     const { elements } = findElementsUsingToken('--ease', { kind: 'easing' });
     expect(elements).toContain(el);
@@ -531,7 +556,9 @@ describe('text — multi-value will-change list', () => {
 describe('text — multi-value transition-property list', () => {
   it('finds element with transition-property: opacity, var(--prop)', () => {
     injectStyle(':root { --prop: transform; }');
-    injectStyle('.fx-tp-multi { transition-property: opacity, var(--prop); transition-duration: 1s; }');
+    injectStyle(
+      '.fx-tp-multi { transition-property: opacity, var(--prop); transition-duration: 1s; }',
+    );
     const el = createElement({ className: 'fx-tp-multi' });
     const { elements } = findElementsUsingToken('--prop', { kind: 'text' });
     expect(elements).toContain(el);
@@ -541,7 +568,9 @@ describe('text — multi-value transition-property list', () => {
 describe('easing — animation-timing-function', () => {
   it('finds element with animation-timing-function: var(--ease)', () => {
     injectStyle(':root { --ease: cubic-bezier(0.42, 0, 1, 1); }');
-    injectStyle('.fx-anim-ease { animation-name: x; animation-duration: 1s; animation-timing-function: var(--ease); }');
+    injectStyle(
+      '.fx-anim-ease { animation-name: x; animation-duration: 1s; animation-timing-function: var(--ease); }',
+    );
     const el = createElement({ className: 'fx-anim-ease' });
     const { elements } = findElementsUsingToken('--ease', { kind: 'easing' });
     expect(elements).toContain(el);
@@ -560,8 +589,12 @@ describe('easing — transition shorthand (longhand decomposition)', () => {
 
 describe('easing — alias depth 1 (semantic)', () => {
   it('finds element via --ease-semantic aliasing --ease-base', () => {
-    injectStyle(':root { --ease-base: cubic-bezier(0.42, 0, 1, 1); --ease-semantic: var(--ease-base); }');
-    injectStyle('.fx-ease-alias { transition-timing-function: var(--ease-semantic); transition-duration: 1s; }');
+    injectStyle(
+      ':root { --ease-base: cubic-bezier(0.42, 0, 1, 1); --ease-semantic: var(--ease-base); }',
+    );
+    injectStyle(
+      '.fx-ease-alias { transition-timing-function: var(--ease-semantic); transition-duration: 1s; }',
+    );
     const el = createElement({ className: 'fx-ease-alias' });
     const { elements } = findElementsUsingToken('--ease-base', { kind: 'easing' });
     expect(elements).toContain(el);
@@ -571,8 +604,12 @@ describe('easing — alias depth 1 (semantic)', () => {
 describe('easing — decoy', () => {
   it('does NOT find element with a literal cubic-bezier value (no var())', () => {
     injectStyle(':root { --ease: cubic-bezier(0.42, 0, 1, 1); }');
-    injectStyle('.fx-ease-real { transition-timing-function: var(--ease); transition-duration: 1s; }');
-    injectStyle('.fx-ease-decoy { transition-timing-function: cubic-bezier(0.42, 0, 1, 1); transition-duration: 1s; }');
+    injectStyle(
+      '.fx-ease-real { transition-timing-function: var(--ease); transition-duration: 1s; }',
+    );
+    injectStyle(
+      '.fx-ease-decoy { transition-timing-function: cubic-bezier(0.42, 0, 1, 1); transition-duration: 1s; }',
+    );
     createElement({ className: 'fx-ease-real' });
     const decoy = createElement({ className: 'fx-ease-decoy' });
     const { elements } = findElementsUsingToken('--ease', { kind: 'easing' });
@@ -583,7 +620,9 @@ describe('easing — decoy', () => {
 describe('easing — inline style', () => {
   it('finds element with inline transition-timing-function: var(--ease)', () => {
     injectStyle(':root { --ease: cubic-bezier(0.42, 0, 1, 1); }');
-    const el = createElement({ inlineStyle: 'transition-timing-function: var(--ease); transition-duration: 1s' });
+    const el = createElement({
+      inlineStyle: 'transition-timing-function: var(--ease); transition-duration: 1s',
+    });
     const { elements } = findElementsUsingToken('--ease', { kind: 'easing' });
     expect(elements).toContain(el);
   });
@@ -601,7 +640,9 @@ describe('easing — inline style', () => {
 describe('invariant — text probe cannot detect easing consumers (#275)', () => {
   it('text probe finds 0 elements when easing token is consumed via transition-timing-function', () => {
     injectStyle(':root { --ease: cubic-bezier(0.42, 0, 1, 1); }');
-    injectStyle('.fx-ease-text { transition-timing-function: var(--ease); transition-duration: 1s; }');
+    injectStyle(
+      '.fx-ease-text { transition-timing-function: var(--ease); transition-duration: 1s; }',
+    );
     createElement({ className: 'fx-ease-text' });
     // Forcing the text probe: sentinel is `__zdtp_probe_text_AAA__`, which is
     // invalid as <easing-function>; transition-timing-function falls back to
@@ -694,7 +735,9 @@ describe('time — inline-style definer', () => {
   it('finds descendant whose transition-duration resolves from a parent inline style="--dur: ..."', () => {
     // No stylesheet rule defines --dur on :root. The parent element's inline
     // style is the sole definer; inline-definer discovery is required.
-    injectStyle('.fx-time-inline-child { transition-duration: var(--dur); transition-property: opacity; }');
+    injectStyle(
+      '.fx-time-inline-child { transition-duration: var(--dur); transition-property: opacity; }',
+    );
     const parent = createElement({ inlineStyle: '--dur: 0.15s;' });
     const child = createElement({ className: 'fx-time-inline-child', parent });
     const { elements } = findElementsUsingToken('--dur', { kind: 'time' });
@@ -918,7 +961,9 @@ describe('panel exclusion', () => {
     const panelEl = createElement({ className: 'panel-consumer', parent: shell });
 
     let mutationFired = false;
-    const observer = new MutationObserver(() => { mutationFired = true; });
+    const observer = new MutationObserver(() => {
+      mutationFired = true;
+    });
     observer.observe(panelEl, { attributes: true, attributeFilter: ['style'] });
 
     findElementsUsingToken('--brand', { kind: 'color' });
@@ -1038,7 +1083,7 @@ describe('type detection — auto-classify resolved value', () => {
   });
 
   it("classifies 'Georgia, serif' as text", () => {
-    injectStyle(":root { --t: Georgia, serif; }");
+    injectStyle(':root { --t: Georgia, serif; }');
     injectStyle('.tc { font-family: var(--t); }');
     const el = createElement({ className: 'tc' });
     const { elements } = findElementsUsingToken('--t');
@@ -1046,7 +1091,7 @@ describe('type detection — auto-classify resolved value', () => {
   });
 
   it("classifies 'cubic-bezier(0.42, 0, 1, 1)' as easing", () => {
-    injectStyle(":root { --t: cubic-bezier(0.42, 0, 1, 1); }");
+    injectStyle(':root { --t: cubic-bezier(0.42, 0, 1, 1); }');
     injectStyle('.tc { transition-timing-function: var(--t); }');
     const el = createElement({ className: 'tc' });
     const { elements } = findElementsUsingToken('--t');
@@ -1054,7 +1099,7 @@ describe('type detection — auto-classify resolved value', () => {
   });
 
   it("classifies 'steps(3, end)' as easing", () => {
-    injectStyle(":root { --t: steps(3, end); }");
+    injectStyle(':root { --t: steps(3, end); }');
     injectStyle('.tc { transition-timing-function: var(--t); }');
     const el = createElement({ className: 'tc' });
     const { elements } = findElementsUsingToken('--t');
@@ -1065,7 +1110,7 @@ describe('type detection — auto-classify resolved value', () => {
     // A bare 'linear' value is also a valid <custom-ident>, so it could be an
     // animation-name. Auto-detect prefers `text` for keyword values; only the
     // unambiguous functional forms route to `easing`.
-    injectStyle(":root { --anim-name: linear; }");
+    injectStyle(':root { --anim-name: linear; }');
     injectStyle('.tc { animation-name: var(--anim-name); animation-duration: 1s; }');
     const el = createElement({ className: 'tc' });
     const { elements } = findElementsUsingToken('--anim-name');
@@ -1088,7 +1133,7 @@ describe('type detection — auto-classify resolved value', () => {
     expect(elements).toContain(el);
   });
 
-  it("empty resolved value emits warning and defaults to color", () => {
+  it('empty resolved value emits warning and defaults to color', () => {
     // Token with no :root definition
     injectStyle('.tc { color: var(--never-on-root); }');
     createElement({ className: 'tc' });
@@ -1208,7 +1253,7 @@ describe('step-0 spike — cursor sentinel round-trip', () => {
     //
     // For equality mode, use 'crosshair' as the sentinel — it's a valid cursor
     // keyword that Chrome preserves verbatim in computed style.
-    injectStyle(":root { --cursor-test: crosshair; }");
+    injectStyle(':root { --cursor-test: crosshair; }');
     const el = createElement({});
     injectStyle('.cursor-kw { cursor: var(--cursor-test); }');
     el.className = 'cursor-kw';
@@ -1224,7 +1269,9 @@ describe('step-0 spike — cursor sentinel round-trip', () => {
     // unsuitable: the needle is lost and even the fallback keyword is discarded.
     // The correct sentinel for the cursor kind is a bare cursor keyword (e.g.
     // 'crosshair') which Chrome preserves verbatim in computed style.
-    injectStyle(":root { --x: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%2F%3E') crosshair; }");
+    injectStyle(
+      ":root { --x: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%2F%3E') crosshair; }",
+    );
     const el = createElement({});
     injectStyle('.cursor-spike2 { cursor: var(--x); }');
     el.className = 'cursor-spike2';
@@ -1312,7 +1359,10 @@ describe('cursor — differential mode', () => {
     injectStyle(':root { --cursor-btn: pointer; }');
     injectStyle('.fx-cursor-diff { cursor: var(--cursor-btn); }');
     const el = createElement({ className: 'fx-cursor-diff' });
-    const { elements } = findElementsUsingToken('--cursor-btn', { kind: 'cursor', mode: 'differential' });
+    const { elements } = findElementsUsingToken('--cursor-btn', {
+      kind: 'cursor',
+      mode: 'differential',
+    });
     expect(elements).toContain(el);
   });
 });
@@ -1376,7 +1426,9 @@ describe('content — decoy (literal string, no var())', () => {
 
 describe('mask-image — direct use (explicit kind)', () => {
   it('finds element with mask-image: var(--mask)', () => {
-    injectStyle(":root { --mask: url('data:image/svg+xml,<svg xmlns=\"http://www.w3.org/2000/svg\"/>'); }");
+    injectStyle(
+      ':root { --mask: url(\'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>\'); }',
+    );
     injectStyle('.fx-mask { mask-image: var(--mask); }');
     const el = createElement({ className: 'fx-mask' });
     const { elements } = findElementsUsingToken('--mask', { kind: 'mask-image' });
@@ -1386,7 +1438,9 @@ describe('mask-image — direct use (explicit kind)', () => {
 
 describe('mask-image — alias depth 1', () => {
   it('finds element via --mask-semantic aliasing --mask-base', () => {
-    injectStyle(":root { --mask-base: url('data:image/svg+xml,<svg xmlns=\"http://www.w3.org/2000/svg\"/>'); --mask-semantic: var(--mask-base); }");
+    injectStyle(
+      ':root { --mask-base: url(\'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>\'); --mask-semantic: var(--mask-base); }',
+    );
     injectStyle('.fx-mask-alias { mask-image: var(--mask-semantic); }');
     const el = createElement({ className: 'fx-mask-alias' });
     const { elements } = findElementsUsingToken('--mask-base', { kind: 'mask-image' });
@@ -1396,9 +1450,13 @@ describe('mask-image — alias depth 1', () => {
 
 describe('mask-image — decoy (literal url(), no var())', () => {
   it('does NOT find element with literal mask-image url() (no var())', () => {
-    injectStyle(":root { --mask: url('data:image/svg+xml,<svg xmlns=\"http://www.w3.org/2000/svg\"/>'); }");
+    injectStyle(
+      ':root { --mask: url(\'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>\'); }',
+    );
     injectStyle('.fx-mask-real { mask-image: var(--mask); }');
-    injectStyle(".fx-mask-decoy { mask-image: url('data:image/svg+xml,<svg xmlns=\"http://www.w3.org/2000/svg\"/>'); }");
+    injectStyle(
+      '.fx-mask-decoy { mask-image: url(\'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>\'); }',
+    );
     createElement({ className: 'fx-mask-real' });
     const decoy = createElement({ className: 'fx-mask-decoy' });
     const { elements } = findElementsUsingToken('--mask', { kind: 'mask-image' });
@@ -1408,7 +1466,9 @@ describe('mask-image — decoy (literal url(), no var())', () => {
 
 describe('mask-image — auto-detect falls through to text with warning for url() values', () => {
   it('url() resolved value auto-detects as text with warning (url() is ambiguous)', () => {
-    injectStyle(":root { --mask: url('data:image/svg+xml,<svg xmlns=\"http://www.w3.org/2000/svg\"/>'); }");
+    injectStyle(
+      ':root { --mask: url(\'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>\'); }',
+    );
     injectStyle('.fx-mask-auto { mask-image: var(--mask); }');
     createElement({ className: 'fx-mask-auto' });
     // Auto-detect (no kind hint) should emit warning and default to text

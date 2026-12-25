@@ -63,7 +63,12 @@
  * Pure / no IO — safe to import anywhere (browser, Node, tests).
  */
 
-import type { ColorTweakState, TweakState, ColorClusterConfig, SemanticValue } from '../state/tweak-state';
+import type {
+  ColorTweakState,
+  TweakState,
+  ColorClusterConfig,
+  SemanticValue,
+} from '../state/tweak-state';
 import {
   resolvePaletteCssVar,
   safeIndex,
@@ -134,15 +139,17 @@ export function buildApplyOverrides(
     const hasModes = currentTab?.tiers.some((tier) =>
       tier.items.some((item) => item.id === key && item.modes !== undefined),
     );
-    const currentMapping = color.semanticMappings[key] ??
-      (hasModes ? cluster.semanticDefaults[key] : undefined);
+    const currentMapping =
+      color.semanticMappings[key] ?? (hasModes ? cluster.semanticDefaults[key] : undefined);
     if (currentMapping === undefined) continue;
     const baselineMapping = colorDefaults?.semanticMappings[key];
     // Structural (not reference) equality: a `{ literal }` object produced by
     // an immutable update is a fresh reference every time even when its value
     // is unchanged. `!==` would always see it as "changed" and defeat the
     // diff-only contract documented at the top of this file.
-    const changed = colorDefaults === undefined || baselineMapping === undefined ||
+    const changed =
+      colorDefaults === undefined ||
+      baselineMapping === undefined ||
       !semanticMappingsEqual(currentMapping, baselineMapping, color, colorDefaults);
     if (!changed && !hasModes) continue;
 
@@ -260,7 +267,9 @@ function emitTabOverrides(
     const tierOverrides: Record<string, string> = {};
     for (const item of tier.items) {
       const v = overrides[item.id];
-      if (item.modes ? typeof v === 'string' && v.length > 0 : flatOverrideChanged(v, item.default)) {
+      if (
+        item.modes ? typeof v === 'string' && v.length > 0 : flatOverrideChanged(v, item.default)
+      ) {
         tierOverrides[item.id] = v;
       }
     }

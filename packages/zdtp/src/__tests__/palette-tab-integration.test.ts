@@ -124,9 +124,7 @@ function makeFreshState(tabOverrides?: Record<string, Record<string, string>>): 
     spacing: {},
     typography: {},
     size: {},
-    tabs: tabOverrides
-      ? { palette: tabOverrides }
-      : undefined,
+    tabs: tabOverrides ? { palette: tabOverrides } : undefined,
   };
 }
 
@@ -137,10 +135,18 @@ function makeFreshState(tabOverrides?: Record<string, Record<string, string>>): 
 // In-memory localStorage substitute
 class MemStorage {
   private map: Record<string, string> = {};
-  getItem(key: string): string | null { return this.map[key] ?? null; }
-  setItem(key: string, value: string): void { this.map[key] = value; }
-  removeItem(key: string): void { delete this.map[key]; }
-  clear(): void { this.map = {}; }
+  getItem(key: string): string | null {
+    return this.map[key] ?? null;
+  }
+  setItem(key: string, value: string): void {
+    this.map[key] = value;
+  }
+  removeItem(key: string): void {
+    delete this.map[key];
+  }
+  clear(): void {
+    this.map = {};
+  }
 }
 
 let storage: MemStorage;
@@ -183,10 +189,18 @@ describe('palette-tab integration — apply path writes CSS vars to :root', () =
       applyFullState(state, PALETTE_PANEL_CONFIG);
     });
 
-    expect(document.documentElement.style.getPropertyValue('--palette-warm-1')).toBe('oklch(0.9 0.05 50)');
-    expect(document.documentElement.style.getPropertyValue('--palette-warm-2')).toBe('oklch(0.7 0.1 45)');
-    expect(document.documentElement.style.getPropertyValue('--palette-cool-1')).toBe('oklch(0.8 0.12 240)');
-    expect(document.documentElement.style.getPropertyValue('--palette-cool-2')).toBe('oklch(0.6 0.15 260)');
+    expect(document.documentElement.style.getPropertyValue('--palette-warm-1')).toBe(
+      'oklch(0.9 0.05 50)',
+    );
+    expect(document.documentElement.style.getPropertyValue('--palette-warm-2')).toBe(
+      'oklch(0.7 0.1 45)',
+    );
+    expect(document.documentElement.style.getPropertyValue('--palette-cool-1')).toBe(
+      'oklch(0.8 0.12 240)',
+    );
+    expect(document.documentElement.style.getPropertyValue('--palette-cool-2')).toBe(
+      'oklch(0.6 0.15 260)',
+    );
   });
 
   it('clears the inline property when an override is removed (default reasserts)', () => {
@@ -195,7 +209,9 @@ describe('palette-tab integration — apply path writes CSS vars to :root', () =
     act(() => {
       applyFullState(stateWith, PALETTE_PANEL_CONFIG);
     });
-    expect(document.documentElement.style.getPropertyValue('--palette-warm-1')).toBe('oklch(0.9 0.05 50)');
+    expect(document.documentElement.style.getPropertyValue('--palette-warm-1')).toBe(
+      'oklch(0.9 0.05 50)',
+    );
 
     // Apply with palette tab present but the specific item override removed.
     // When state.tabs['palette'] is an empty tier map, applyTabOverridesFlat
@@ -248,7 +264,9 @@ describe('palette-tab integration — persist + reload rehydrates overrides', ()
       applyFullState(loaded!, PALETTE_PANEL_CONFIG);
     });
 
-    expect(document.documentElement.style.getPropertyValue('--palette-warm-2')).toBe('oklch(0.5 0.2 30)');
+    expect(document.documentElement.style.getPropertyValue('--palette-warm-2')).toBe(
+      'oklch(0.5 0.2 30)',
+    );
   });
 
   it('simulated reload: Edit-mode change → switch to Check → reload → CSS vars present', () => {
@@ -265,7 +283,9 @@ describe('palette-tab integration — persist + reload rehydrates overrides', ()
     savePersistedState(afterEdit, storage, PALETTE_PANEL_CONFIG);
 
     // Verify vars are live on :root after edit
-    expect(document.documentElement.style.getPropertyValue('--palette-warm-1')).toBe('oklch(0.85 0.08 55)');
+    expect(document.documentElement.style.getPropertyValue('--palette-warm-1')).toBe(
+      'oklch(0.85 0.08 55)',
+    );
 
     // Step 2: User switches to Check mode (no state change; the same state applies)
     // No DOM change needed — PaletteCheckView reads overrides from props.
@@ -280,9 +300,15 @@ describe('palette-tab integration — persist + reload rehydrates overrides', ()
     });
 
     // Assert CSS custom properties are back on :root
-    expect(document.documentElement.style.getPropertyValue('--palette-warm-1')).toBe('oklch(0.85 0.08 55)');
-    expect(document.documentElement.style.getPropertyValue('--palette-warm-2')).toBe('oklch(0.65 0.14 48)');
-    expect(document.documentElement.style.getPropertyValue('--palette-cool-2')).toBe('oklch(0.45 0.18 265)');
+    expect(document.documentElement.style.getPropertyValue('--palette-warm-1')).toBe(
+      'oklch(0.85 0.08 55)',
+    );
+    expect(document.documentElement.style.getPropertyValue('--palette-warm-2')).toBe(
+      'oklch(0.65 0.14 48)',
+    );
+    expect(document.documentElement.style.getPropertyValue('--palette-cool-2')).toBe(
+      'oklch(0.45 0.18 265)',
+    );
 
     // And state.tabs['palette'] matches
     expect(reloaded!.tabs?.['palette']?.['warm']?.['warm-1']).toBe('oklch(0.85 0.08 55)');
@@ -340,7 +366,11 @@ describe('palette-tab integration — serde export/import round-trip (generic pa
     });
 
     const json = serialize(original, undefined, PALETTE_PANEL_CONFIG);
-    const { state: restored, unknownTokens, warnings } = deserialize(json, undefined, PALETTE_PANEL_CONFIG);
+    const {
+      state: restored,
+      unknownTokens,
+      warnings,
+    } = deserialize(json, undefined, PALETTE_PANEL_CONFIG);
 
     expect(unknownTokens).toHaveLength(0);
     expect(warnings).toHaveLength(0);
@@ -362,13 +392,17 @@ describe('palette-tab integration — serde export/import round-trip (generic pa
     const { state: restored } = deserialize(json, undefined, PALETTE_PANEL_CONFIG);
 
     // Apply both states and compare the CSS vars on :root
-    act(() => { applyFullState(original, PALETTE_PANEL_CONFIG); });
+    act(() => {
+      applyFullState(original, PALETTE_PANEL_CONFIG);
+    });
     const warm1Original = document.documentElement.style.getPropertyValue('--palette-warm-1');
     const cool2Original = document.documentElement.style.getPropertyValue('--palette-cool-2');
 
     document.documentElement.removeAttribute('style');
 
-    act(() => { applyFullState(restored, PALETTE_PANEL_CONFIG); });
+    act(() => {
+      applyFullState(restored, PALETTE_PANEL_CONFIG);
+    });
     const warm1Restored = document.documentElement.style.getPropertyValue('--palette-warm-1');
     const cool2Restored = document.documentElement.style.getPropertyValue('--palette-cool-2');
 
@@ -390,7 +424,11 @@ describe('palette-tab integration — serde export/import round-trip (generic pa
       },
     };
 
-    const { state: restored, unknownTokens } = deserialize(payload, undefined, PALETTE_PANEL_CONFIG);
+    const { state: restored, unknownTokens } = deserialize(
+      payload,
+      undefined,
+      PALETTE_PANEL_CONFIG,
+    );
     expect(unknownTokens).toContain('--palette-does-not-exist');
     // The known override should still land
     expect(restored.tabs?.['palette']?.['warm']?.['warm-1']).toBe('oklch(0.9 0.05 50)');

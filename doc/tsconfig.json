@@ -1,15 +1,9 @@
 {
   "extends": "@takazudo/zudo-doc/tsconfig.base.json",
-  "include": [
-    "src",
-    "pages",
-    "zfb.config.ts"
-  ],
+  "include": ["src", "pages", "zfb.config.ts"],
   "compilerOptions": {
     "paths": {
-      "@/*": [
-        "./src/*"
-      ]
+      "@/*": ["./src/*"]
     }
   }
 }

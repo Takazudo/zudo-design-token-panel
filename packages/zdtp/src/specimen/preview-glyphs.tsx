@@ -1,7 +1,10 @@
 /** @jsxImportSource @takazudo/zfb/zudo-react */
 import { computed } from '@takazudo/zfb/zudo-react';
 import type { RowContribution } from '../tabs/flat/types';
-import { formatNumericTransformValue, parseNumericTransformValue } from '../utils/numeric-transform';
+import {
+  formatNumericTransformValue,
+  parseNumericTransformValue,
+} from '../utils/numeric-transform';
 import { lengthToPx } from './specimen-values';
 
 function timeToCss(value: string, unit: string | undefined): string {
@@ -12,9 +15,10 @@ function timeToCss(value: string, unit: string | undefined): string {
 export function previewGlyphContribution(): RowContribution {
   return {
     id: 'tier-preview-glyph',
-    className: ({ tier }) => tier.preview === 'bar' || tier.preview === 'radius' || tier.preview === 'duration'
-      ? `tokenpanel-row--preview-${tier.preview}`
-      : undefined,
+    className: ({ tier }) =>
+      tier.preview === 'bar' || tier.preview === 'radius' || tier.preview === 'duration'
+        ? `tokenpanel-row--preview-${tier.preview}`
+        : undefined,
     leading: (entry) => {
       const { tier, item } = entry.value;
       const value = computed(() => entry.value.value);
@@ -39,7 +43,8 @@ export function previewGlyphContribution(): RowContribution {
         );
       }
       if (tier.preview === 'duration') {
-        const unit = item.type.kind === 'length' || item.type.kind === 'number' ? item.type.unit : undefined;
+        const unit =
+          item.type.kind === 'length' || item.type.kind === 'number' ? item.type.unit : undefined;
         return (
           <span class="tokenpanel-preview-glyph tokenpanel-preview-glyph--duration" title={value}>
             <span class="tokenpanel-preview-glyph-track" />

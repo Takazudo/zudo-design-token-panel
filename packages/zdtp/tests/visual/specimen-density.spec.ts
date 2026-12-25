@@ -10,13 +10,7 @@ const icon = (className: string, label: string) => `
 
 // Samples use resolved token values directly, matching the real renderer.
 // No family/weight tiers are configured in this density fixture.
-const numericRow = (
-  id: string,
-  cssVar: string,
-  value: string,
-  px: string,
-  size: string,
-) => `
+const numericRow = (id: string, cssVar: string, value: string, px: string, size: string) => `
   <div class="tokenpanel-row--stacked tokenpanel-row--specimen-size" data-address="font/scale/${id}">
     <div class="tokenpanel-row-head">
       <input type="checkbox" class="tokenpanel-bulk-checkbox tokenpanel-bulk-row-checkbox" aria-label="Select ${id}">

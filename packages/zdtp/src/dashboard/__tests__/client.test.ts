@@ -3,11 +3,27 @@ import { describe, expect, it } from 'vite-plus/test';
 import { mountTokenDashboard, type TokenDashboardProps } from '../client';
 
 const props: TokenDashboardProps = {
-  tabs: [{ id: 'colors', label: 'Colors', tiers: [{
-    id: 'palette', label: 'Palette', items: [{
-      id: 'blue', label: 'Blue token', cssVar: '--blue', default: '#2563eb', type: { kind: 'color' },
-    }],
-  }] }],
+  tabs: [
+    {
+      id: 'colors',
+      label: 'Colors',
+      tiers: [
+        {
+          id: 'palette',
+          label: 'Palette',
+          items: [
+            {
+              id: 'blue',
+              label: 'Blue token',
+              cssVar: '--blue',
+              default: '#2563eb',
+              type: { kind: 'color' },
+            },
+          ],
+        },
+      ],
+    },
+  ],
 };
 
 function host() {
@@ -74,7 +90,9 @@ describe('dashboard client mount lifecycle', () => {
 
   it('releases ownership after a render error', () => {
     const element = host();
-    expect(() => mountTokenDashboard(element, { tabs: null } as unknown as TokenDashboardProps)).toThrow();
+    expect(() =>
+      mountTokenDashboard(element, { tabs: null } as unknown as TokenDashboardProps),
+    ).toThrow();
     expect(element.childNodes).toHaveLength(0);
     const handle = mountTokenDashboard(element, props);
     expect(element.textContent).toContain('Blue token');

@@ -236,7 +236,9 @@ export function ImportModal(
   function handleTabChange(tabId: string, checked: boolean): void {
     const previous = selectedTabs.value;
     selectedTabs.value = checked
-      ? previous.includes(tabId) ? previous : [...previous, tabId]
+      ? previous.includes(tabId)
+        ? previous
+        : [...previous, tabId]
       : previous.filter((id) => id !== tabId);
   }
 
@@ -251,7 +253,9 @@ export function ImportModal(
         ...result.warnings,
         ...analysis.tabs
           .filter((tab) => !tab.known)
-          .map((tab) => `${tab.id} (${entryCount(tab.entries)}): not a tab of this panel; skipped.`),
+          .map(
+            (tab) => `${tab.id} (${entryCount(tab.entries)}): not a tab of this panel; skipped.`,
+          ),
       ]),
     ];
     if (total === 0) {
@@ -409,8 +413,8 @@ export function ImportModal(
       </div>
 
       <div class={modalClass(cfg, '__hint')}>
-        Paste a design-tokens JSON blob. Analysis runs automatically while you type, or use
-        Analyze to inspect the document before loading it.
+        Paste a design-tokens JSON blob. Analysis runs automatically while you type, or use Analyze
+        to inspect the document before loading it.
       </div>
 
       <textarea
@@ -458,7 +462,8 @@ export function ImportModal(
             </div>
 
             <div class={modalClass(cfg, '__analysis-schema')}>
-              Schema: <span class="tokenpanel-code">{computed(() => analysis.value?.schema ?? '')}</span>
+              Schema:{' '}
+              <span class="tokenpanel-code">{computed(() => analysis.value?.schema ?? '')}</span>
             </div>
 
             <fieldset class={modalClass(cfg, '__fieldset')}>

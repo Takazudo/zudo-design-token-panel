@@ -19,15 +19,15 @@ export default function HomePage() {
         <p class={card.body}>
           This card reads <code>--demo-surface</code>, <code>--demo-ink</code>,{' '}
           <code>--demo-space-card</code>, and <code>--demo-radius-card</code> from{' '}
-          <code>card.module.css</code>. Wind is off. The Wind demo uses the same authored
-          properties through zudo-wind utilities at{' '}
+          <code>card.module.css</code>. Wind is off. The Wind demo uses the same authored properties
+          through zudo-wind utilities at{' '}
           <a href="https://zdtp-demo-zudowind.zudolab.dev/">zdtp-demo-zudowind.zudolab.dev</a>.
         </p>
         <aside class={note.note} data-note>
           <h2 class={note.title}>Scoped title</h2>
           <p class={card.body}>
-            This note also defines a <code>.title</code> class. The build rewrites each
-            module separately, so the two titles do not share a selector.
+            This note also defines a <code>.title</code> class. The build rewrites each module
+            separately, so the two titles do not share a selector.
           </p>
         </aside>
       </section>

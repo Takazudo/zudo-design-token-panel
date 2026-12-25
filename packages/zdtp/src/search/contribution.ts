@@ -11,13 +11,19 @@ export function tokenSearchContribution(query: MaybeSignal<string>): RowContribu
     id: 'search-filter',
     filter: (entry) => {
       const current = read(query);
-      return !current.trim() || matchesSearchFields({
-        cssVar: entry.item.cssVar,
-        id: entry.item.id,
-        label: entry.item.label,
-        value: entry.value,
-        tierLabel: entry.tier.label,
-      }, current);
+      return (
+        !current.trim() ||
+        matchesSearchFields(
+          {
+            cssVar: entry.item.cssVar,
+            id: entry.item.id,
+            label: entry.item.label,
+            value: entry.value,
+            tierLabel: entry.tier.label,
+          },
+          current,
+        )
+      );
     },
   };
 }

@@ -4,7 +4,5 @@ export default defineConfig({
   wind: false,
   strictPlainCssImports: true,
   base: '/',
-  plugins: [
-    { name: './plugins/dev-apply-proxy.mjs' },
-  ],
+  plugins: [{ name: './plugins/dev-apply-proxy.mjs' }],
 });

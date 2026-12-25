@@ -29,10 +29,11 @@ export function resolvePreviewValue(
   const targetTier = tab.tiers.find((candidate) => candidate.id === tier.referencesTier);
   if (!targetTier) return item.default;
   const targetId = valueFor(item);
-  const target = targetTier.items.find((candidate) => candidate.id === targetId)
-    ?? targetTier.items.find((candidate) => candidate.id === item.default)
-    ?? targetTier.items.find((candidate) => candidate.id === item.id)
-    ?? targetTier.items[0];
+  const target =
+    targetTier.items.find((candidate) => candidate.id === targetId) ??
+    targetTier.items.find((candidate) => candidate.id === item.default) ??
+    targetTier.items.find((candidate) => candidate.id === item.id) ??
+    targetTier.items[0];
   return target ? valueFor(target) : item.default;
 }
 
@@ -59,7 +60,9 @@ export function findLineHeightBasePx(
       if (px !== null) return px;
     }
     if (typeof window !== 'undefined' && typeof document !== 'undefined') {
-      const computed = window.getComputedStyle(document.documentElement).getPropertyValue(tier.previewBase);
+      const computed = window
+        .getComputedStyle(document.documentElement)
+        .getPropertyValue(tier.previewBase);
       const px = lengthToPx(computed);
       if (px !== null) return px;
     }

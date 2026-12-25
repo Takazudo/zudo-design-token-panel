@@ -60,7 +60,12 @@ import {
 } from '../config/panel-config';
 import { resolveColorClusterFromTab } from '../config/cluster-config';
 import { buildApplyOverrides } from '../apply/build-apply-overrides';
-import { getActivePrimaryCluster, initColorFromScheme, type ColorTweakState, type TweakState } from '../state/tweak-state';
+import {
+  getActivePrimaryCluster,
+  initColorFromScheme,
+  type ColorTweakState,
+  type TweakState,
+} from '../state/tweak-state';
 import {
   EXAMPLE_COLOR_TAB,
   EXAMPLE_DANGER_DARK,
@@ -92,7 +97,7 @@ describe('Invariant D — panel source has no blocked semantic elements', () => 
   function stripTsxComments(source: string): string {
     return source
       .replace(/\/\*[\s\S]*?\*\//g, '') // block comments (incl. JSDoc + JSX {/* */})
-      .replace(/\/\/.*$/gm, '');         // single-line comments
+      .replace(/\/\/.*$/gm, ''); // single-line comments
   }
 
   /** Recursively collect all .tsx source files under `dir`, skipping SKIP_DIRS and test files. */
@@ -128,19 +133,47 @@ describe('Invariant D — panel source has no blocked semantic elements', () => 
   // mirroring the BANNED_TAGS pattern in palette-tab.browser.test.tsx.
   const BLOCKED_TAGS = [
     // Headings
-    'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+    'h1',
+    'h2',
+    'h3',
+    'h4',
+    'h5',
+    'h6',
     // Text / prose
-    'p', 'blockquote', 'pre', 'code', 'em', 'strong', 'address',
+    'p',
+    'blockquote',
+    'pre',
+    'code',
+    'em',
+    'strong',
+    'address',
     // Lists
-    'ul', 'ol', 'li',
+    'ul',
+    'ol',
+    'li',
     // Tabular
-    'table', 'thead', 'tbody', 'tr', 'th', 'td',
+    'table',
+    'thead',
+    'tbody',
+    'tr',
+    'th',
+    'td',
     // Links
     'a',
     // Sectioning
-    'article', 'aside', 'main', 'nav', 'header', 'footer', 'section', 'figure', 'figcaption',
+    'article',
+    'aside',
+    'main',
+    'nav',
+    'header',
+    'footer',
+    'section',
+    'figure',
+    'figcaption',
     // Misc
-    'hr', 'details', 'summary',
+    'hr',
+    'details',
+    'summary',
     // Interactive — Chrome-button policy: use div[role="button"] instead
     'button',
   ] as const;
@@ -149,9 +182,7 @@ describe('Invariant D — panel source has no blocked semantic elements', () => 
     it(`no <${tag} element in any panel source`, () => {
       const sources = findPanelSources();
       for (const { file, content } of sources) {
-        expect(content, `Found <${tag} in ${file}`).not.toMatch(
-          new RegExp(`<${tag}[\\s/>]`),
-        );
+        expect(content, `Found <${tag} in ${file}`).not.toMatch(new RegExp(`<${tag}[\\s/>]`));
       }
     });
   }
@@ -202,12 +233,8 @@ describe('Invariant F — panel CSS does not read host theme vars', () => {
 
   it('panel-tokens.css maps panel roles onto its private ramp', () => {
     const source = stripCssComments(panelTokens);
-    expect(source).toMatch(
-      /--tokentweak-color-bg\s*:\s*var\(\s*--tokentweak-palette-base-0\s*\)/,
-    );
-    expect(source).toMatch(
-      /--tokentweak-color-fg\s*:\s*var\(\s*--tokentweak-palette-base-5\s*\)/,
-    );
+    expect(source).toMatch(/--tokentweak-color-bg\s*:\s*var\(\s*--tokentweak-palette-base-0\s*\)/);
+    expect(source).toMatch(/--tokentweak-color-fg\s*:\s*var\(\s*--tokentweak-palette-base-5\s*\)/);
   });
 });
 
@@ -245,12 +272,7 @@ describe('Invariant G — CSS self-inject and ./styles paths stay in sync', () =
   const STYLES_DIR = path.resolve(SRC_DIR, 'styles');
   const PANEL_CSS = path.join(STYLES_DIR, 'panel.css');
   const DASHBOARD_STATIC_CSS = path.join(SRC_DIR, 'dashboard', 'styles.css');
-  const DOM_TWEAKER_LAZY_CSS = path.join(
-    SRC_DIR,
-    'dom-tweaker',
-    'lazy',
-    'dom-tweaker.css',
-  );
+  const DOM_TWEAKER_LAZY_CSS = path.join(SRC_DIR, 'dom-tweaker', 'lazy', 'dom-tweaker.css');
   const ALLOWED_CSS_IMPORTERS = new Set([
     'index.tsx',
     path.join('dom-tweaker', 'lazy', 'style-injection.ts'),
@@ -295,7 +317,8 @@ describe('Invariant G — CSS self-inject and ./styles paths stay in sync', () =
       path.resolve(STYLES_DIR, m[1]),
     );
     const everyOtherCss = walk(SRC_DIR, (name) => name.endsWith('.css')).filter(
-      (file) => file !== PANEL_CSS && file !== DOM_TWEAKER_LAZY_CSS && file !== DASHBOARD_STATIC_CSS,
+      (file) =>
+        file !== PANEL_CSS && file !== DOM_TWEAKER_LAZY_CSS && file !== DASHBOARD_STATIC_CSS,
     );
     const missing = everyOtherCss
       .filter((file) => !importTargets.includes(file))
@@ -394,7 +417,7 @@ describe('Invariant H — ramp-native Tier-2 example manifest is valid and exerc
     expect(out['--zd-brand']).toBe('var(--palette-accent-1)');
   });
 
-  it('EXAMPLE_PALETTE_TAB carries no palette-tier defaults that collide with EXAMPLE_COLOR_TAB\'s cssVars (sanity)', () => {
+  it("EXAMPLE_PALETTE_TAB carries no palette-tier defaults that collide with EXAMPLE_COLOR_TAB's cssVars (sanity)", () => {
     const paletteVars = new Set(
       EXAMPLE_PALETTE_TAB.tiers.flatMap((t) => t.items.map((i) => i.cssVar)),
     );

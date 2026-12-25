@@ -36,7 +36,14 @@
  * wide-gamut display (or a different clamp strategy) loses nothing.
  */
 
-import { computed, For, getScope, Show, signal, type ReadonlySignal } from '@takazudo/zfb/zudo-react';
+import {
+  computed,
+  For,
+  getScope,
+  Show,
+  signal,
+  type ReadonlySignal,
+} from '@takazudo/zfb/zudo-react';
 import type { TabConfig, TierConfig, TierItem } from '../../tokens/tier-model';
 import type { TabOverrides } from '../../apply/tier-resolver';
 import { groupPaletteTiers } from './palette-tab';
@@ -117,8 +124,8 @@ function initialSelectionIndex(tier: TierConfig, overrides: TabOverrides): numbe
     (item) => !item.readonly && Boolean(resolveItemSlot(item, tier.id, overrides).color),
   );
   if (writable >= 0) return writable;
-  const inspectable = tier.items.findIndex(
-    (item) => Boolean(resolveItemSlot(item, tier.id, overrides).color),
+  const inspectable = tier.items.findIndex((item) =>
+    Boolean(resolveItemSlot(item, tier.id, overrides).color),
   );
   return inspectable >= 0 ? inspectable : 0;
 }
@@ -192,8 +199,10 @@ function Swatch({ item, index, slot, isSelected, onSelect, address }: SwatchProp
     <div
       role="button"
       tabindex={0}
-      class={computed(() =>
-        `tokenpanel-palette-edit-swatch${isSelected.value ? ' is-selected' : ''}${item.readonly ? ' is-readonly' : ''}`)}
+      class={computed(
+        () =>
+          `tokenpanel-palette-edit-swatch${isSelected.value ? ' is-selected' : ''}${item.readonly ? ' is-readonly' : ''}`,
+      )}
       style={computed(() => (fill.value ? { background: fill.value } : {}))}
       data-out-of-gamut={computed(() => {
         const color = slot.value.color;
@@ -245,9 +254,11 @@ function GroupPreviewChips({ slots }: { slots: ReadonlySignal<ColorSlot[]> }) {
           const color = computed(() => slots.value[i]?.color ?? null);
           return (
             <div
-              class={computed(() => (color.value
-                ? 'tokenpanel-palette-edit-preview-chip'
-                : 'tokenpanel-palette-edit-preview-chip is-invalid'))}
+              class={computed(() =>
+                color.value
+                  ? 'tokenpanel-palette-edit-preview-chip'
+                  : 'tokenpanel-palette-edit-preview-chip is-invalid',
+              )}
               style={computed(() => (color.value ? { background: oklchaToHex(color.value) } : {}))}
             />
           );
@@ -276,9 +287,11 @@ function ChannelToggle({ visible, onToggle }: ChannelToggleProps) {
           <div
             role="button"
             tabindex={0}
-            class={computed(() => (on.value
-              ? `tokenpanel-palette-edit-channel is-on tokenpanel-palette-edit-channel--${channel}`
-              : `tokenpanel-palette-edit-channel tokenpanel-palette-edit-channel--${channel}`))}
+            class={computed(() =>
+              on.value
+                ? `tokenpanel-palette-edit-channel is-on tokenpanel-palette-edit-channel--${channel}`
+                : `tokenpanel-palette-edit-channel tokenpanel-palette-edit-channel--${channel}`,
+            )}
             aria-pressed={on}
             on:click={toggle}
             on:keydown={onActivateKey(toggle)}
@@ -314,18 +327,31 @@ export default function PaletteEditView(
     const isChanged = changedFor.value;
     const id = tabId.value;
     return allTiers.value.filter((tier) => {
-      if (query && !matchesSearchFields({
-        cssVar: '',
-        id: tier.id,
-        label: tier.label,
-        value: '',
-        tierLabel: tier.label,
-      }, query)) return false;
-      if (only && !tier.items.some((item) => isChanged({
-        tabId: id,
-        tierId: tier.id,
-        itemId: item.id,
-      }))) return false;
+      if (
+        query &&
+        !matchesSearchFields(
+          {
+            cssVar: '',
+            id: tier.id,
+            label: tier.label,
+            value: '',
+            tierLabel: tier.label,
+          },
+          query,
+        )
+      )
+        return false;
+      if (
+        only &&
+        !tier.items.some((item) =>
+          isChanged({
+            tabId: id,
+            tierId: tier.id,
+            itemId: item.id,
+          }),
+        )
+      )
+        return false;
       return true;
     });
   });
@@ -500,7 +526,10 @@ export default function PaletteEditView(
       selectedIndex.value = index;
     },
     toggleChannel: (channel) => {
-      visibleChannels.value = { ...visibleChannels.value, [channel]: !visibleChannels.value[channel] };
+      visibleChannels.value = {
+        ...visibleChannels.value,
+        [channel]: !visibleChannels.value[channel],
+      };
     },
     changeStart,
     chartChange,
@@ -512,9 +541,7 @@ export default function PaletteEditView(
     <div class="tokenpanel-palette-edit-view" data-testid="palette-edit-view">
       <For each={tiers} by={(tier) => tier.id}>
         {(entry) => (
-          <Rebuild value={entry}>
-            {(tier) => <PaletteGroup tier={tier} ctx={ctx} />}
-          </Rebuild>
+          <Rebuild value={entry}>{(tier) => <PaletteGroup tier={tier} ctx={ctx} />}</Rebuild>
         )}
       </For>
       <Show when={computed(() => changedOnly.value && tiers.value.length === 0)}>
@@ -540,18 +567,27 @@ function PaletteGroup({ tier, ctx }: { tier: TierConfig; ctx: EditContext }) {
   const changedCount = computed(() => {
     const isChanged = ctx.changedFor.value;
     const tabId = ctx.tabId.value;
-    return tier.items.reduce((count, item) => count + (isChanged({
-      tabId,
-      tierId: tier.id,
-      itemId: item.id,
-    }) ? 1 : 0), 0);
+    return tier.items.reduce(
+      (count, item) =>
+        count +
+        (isChanged({
+          tabId,
+          tierId: tier.id,
+          itemId: item.id,
+        })
+          ? 1
+          : 0),
+      0,
+    );
   });
   const toggle = () => ctx.toggleGroup(tier.id);
   return (
     <div
-      class={computed(() => (isActive.value
-        ? 'tokenpanel-palette-edit-group is-active'
-        : 'tokenpanel-palette-edit-group'))}
+      class={computed(() =>
+        isActive.value
+          ? 'tokenpanel-palette-edit-group is-active'
+          : 'tokenpanel-palette-edit-group',
+      )}
       data-testid={`palette-edit-tier-${tier.id}`}
     >
       <div
@@ -564,12 +600,21 @@ function PaletteGroup({ tier, ctx }: { tier: TierConfig; ctx: EditContext }) {
         data-testid={`palette-edit-group-header-${tier.id}`}
       >
         <div
-          class={computed(() => (isActive.value
-            ? 'tokenpanel-palette-edit-group-chevron is-open'
-            : 'tokenpanel-palette-edit-group-chevron'))}
+          class={computed(() =>
+            isActive.value
+              ? 'tokenpanel-palette-edit-group-chevron is-open'
+              : 'tokenpanel-palette-edit-group-chevron',
+          )}
           aria-hidden="true"
         >
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
             <path d="M6 9l6 6 6-6" />
           </svg>
         </div>
@@ -582,7 +627,9 @@ function PaletteGroup({ tier, ctx }: { tier: TierConfig; ctx: EditContext }) {
             <span
               class="tokenpanel-palette-edit-group-changed-count"
               data-testid={`palette-edit-changed-count-${tier.id}`}
-              aria-label={computed(() => `${changedCount.value} changed step${changedCount.value === 1 ? '' : 's'}`)}
+              aria-label={computed(
+                () => `${changedCount.value} changed step${changedCount.value === 1 ? '' : 's'}`,
+              )}
             >
               {computed(() => String(changedCount.value))}
             </span>
@@ -590,26 +637,38 @@ function PaletteGroup({ tier, ctx }: { tier: TierConfig; ctx: EditContext }) {
         </Show>
       </div>
 
-      <Show when={isActive}>
-        {() => <GroupBody tier={tier} ctx={ctx} slots={chipSlots} />}
-      </Show>
+      <Show when={isActive}>{() => <GroupBody tier={tier} ctx={ctx} slots={chipSlots} />}</Show>
     </div>
   );
 }
 
-function GroupBody({ tier, ctx, slots }: {
+function GroupBody({
+  tier,
+  ctx,
+  slots,
+}: {
   tier: TierConfig;
   ctx: EditContext;
   slots: ReadonlySignal<ColorSlot[]>;
 }) {
-  const addressOf = (item: TierItem): TokenAddress => ({ tabId: ctx.tabId.value, tierId: tier.id, itemId: item.id });
+  const addressOf = (item: TierItem): TokenAddress => ({
+    tabId: ctx.tabId.value,
+    tierId: tier.id,
+    itemId: item.id,
+  });
   const shown = (item: TierItem) => !ctx.changedOnly.value || ctx.changedFor.value(addressOf(item));
-  const swatchIndexes = computed(() => tier.items.flatMap((item, index) =>
-    item.modes === undefined && shown(item) ? [index] : []));
-  const modesItems = computed(() => tier.items.filter((item) => item.modes !== undefined && shown(item)));
+  const swatchIndexes = computed(() =>
+    tier.items.flatMap((item, index) => (item.modes === undefined && shown(item) ? [index] : [])),
+  );
+  const modesItems = computed(() =>
+    tier.items.filter((item) => item.modes !== undefined && shown(item)),
+  );
   return (
     <div class="tokenpanel-palette-edit-group-body">
-      <div class="tokenpanel-palette-edit-swatches" data-testid={`palette-edit-swatches-${tier.id}`}>
+      <div
+        class="tokenpanel-palette-edit-swatches"
+        data-testid={`palette-edit-swatches-${tier.id}`}
+      >
         <For each={swatchIndexes} by={(index) => index}>
           {(entry) => {
             const index = entry.value;
@@ -657,13 +716,19 @@ function GroupBody({ tier, ctx, slots }: {
 // Active group editor (chart + channel toggle + ColorField + readout)
 // ---------------------------------------------------------------------------
 
-function ActiveGroupEditor({ tier, ctx, slots }: {
+function ActiveGroupEditor({
+  tier,
+  ctx,
+  slots,
+}: {
   tier: TierConfig;
   ctx: EditContext;
   slots: ReadonlySignal<ColorSlot[]>;
 }) {
   const colors = computed(() => slots.value.map((slot) => slot.color));
-  const editable = computed(() => tier.items.map((item, index) => isWritableSlot(item, slots.value[index])));
+  const editable = computed(() =>
+    tier.items.map((item, index) => isWritableSlot(item, slots.value[index])),
+  );
   const identities = tier.items.map((item) => item.id);
   const hasWritableColor = computed(() => editable.value.some(Boolean));
   const allItemsReadonly = tier.items.length > 0 && tier.items.every((item) => item.readonly);
@@ -674,22 +739,26 @@ function ActiveGroupEditor({ tier, ctx, slots }: {
     return item ? resolveItemValue(item, tier.id, ctx.overrides.value) : '';
   });
   const selectedReadonly = computed(() => Boolean(selectedItem.value?.readonly));
-  const title = computed(() => (hasWritableColor.value
-    ? 'Curve editor · drag node = step, drag line = writable ramp steps'
-    : allItemsReadonly
-      ? 'Static curve · all steps are locked'
-      : colors.value.some(Boolean)
-        ? 'Static curve · no writable colors'
-        : 'Curve unavailable · no supported colors'));
+  const title = computed(() =>
+    hasWritableColor.value
+      ? 'Curve editor · drag node = step, drag line = writable ramp steps'
+      : allItemsReadonly
+        ? 'Static curve · all steps are locked'
+        : colors.value.some(Boolean)
+          ? 'Static curve · no writable colors'
+          : 'Curve unavailable · no supported colors',
+  );
   const directItemId = computed(() => {
     const item = selectedItem.value;
     return item && selectedOklcha.value && !item.readonly ? item.id : null;
   });
-  const hint = computed(() => (selectedReadonly.value
-    ? 'Locked · read-only inspection'
-    : selectedOklcha.value
-      ? 'edit selected step exactly'
-      : 'N/A · unsupported color is read-only'));
+  const hint = computed(() =>
+    selectedReadonly.value
+      ? 'Locked · read-only inspection'
+      : selectedOklcha.value
+        ? 'edit selected step exactly'
+        : 'N/A · unsupported color is read-only',
+  );
   const readoutKind = computed((): 'valid' | 'invalid' | 'none' => {
     if (!selectedItem.value) return 'none';
     return selectedOklcha.value ? 'valid' : 'invalid';
@@ -721,7 +790,8 @@ function ActiveGroupEditor({ tier, ctx, slots }: {
       <div class="tokenpanel-palette-edit-direct" data-testid="palette-edit-direct">
         <Rebuild value={directItemId}>
           {(itemId) => {
-            const item = itemId === null ? undefined : tier.items.find((candidate) => candidate.id === itemId);
+            const item =
+              itemId === null ? undefined : tier.items.find((candidate) => candidate.id === itemId);
             if (!item) return null;
             return (
               <ColorField
@@ -753,18 +823,26 @@ function ActiveGroupEditor({ tier, ctx, slots }: {
           }
           if (kind === 'invalid') {
             return (
-              <div class="tokenpanel-palette-readout is-invalid" data-testid="palette-readout-invalid">
+              <div
+                class="tokenpanel-palette-readout is-invalid"
+                data-testid="palette-readout-invalid"
+              >
                 <div class="tokenpanel-palette-readout-swatch is-invalid" aria-hidden="true" />
                 <div class="tokenpanel-palette-readout-rows">
                   <div class="tokenpanel-palette-readout-row" data-testid="palette-readout-token">
                     <span class="tokenpanel-palette-readout-key">token</span>
                     <span class="tokenpanel-palette-readout-val">{selectedCssVar}</span>
                   </div>
-                  <div class="tokenpanel-palette-readout-row" data-testid="palette-readout-invalid-value">
+                  <div
+                    class="tokenpanel-palette-readout-row"
+                    data-testid="palette-readout-invalid-value"
+                  >
                     <span class="tokenpanel-palette-readout-key">value</span>
                     <span class="tokenpanel-palette-readout-val">{selectedValue}</span>
                   </div>
-                  <div class="tokenpanel-palette-readout-gamut">N/A · unsupported contextual color</div>
+                  <div class="tokenpanel-palette-readout-gamut">
+                    N/A · unsupported contextual color
+                  </div>
                 </div>
               </div>
             );

@@ -35,10 +35,7 @@ export function loadDomTweakerEnabled(cfg: PanelConfig = getPanelConfig()): bool
 }
 
 /** Persist the enabled flag to localStorage. Degrades silently when unavailable. */
-export function saveDomTweakerEnabled(
-  enabled: boolean,
-  cfg: PanelConfig = getPanelConfig(),
-): void {
+export function saveDomTweakerEnabled(enabled: boolean, cfg: PanelConfig = getPanelConfig()): void {
   try {
     localStorage.setItem(storageKey_domTweakerEnabled(cfg), enabled ? '1' : '0');
   } catch {

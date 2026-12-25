@@ -30,7 +30,11 @@ export default function ProsePage({ prepared }: { prepared: PreparedEntry<ProseF
   const path = `/prose/${prepared.meta.id}/`;
 
   return (
-    <AppShell title={`${prepared.meta.data.title} — zdtp wind`} activePath={path} lang={prepared.meta.data.lang}>
+    <AppShell
+      title={`${prepared.meta.data.title} — zdtp wind`}
+      activePath={path}
+      lang={prepared.meta.data.lang}
+    >
       <article class="zfb-prose">
         <Content components={{ ...defaultComponents }} />
       </article>

@@ -1,12 +1,17 @@
 /** @jsxImportSource @takazudo/zfb/zudo-react */
-import { computed, For, getScope, Show, signal, type ReadonlySignal, type Ref } from '@takazudo/zfb/zudo-react';
+import {
+  computed,
+  For,
+  getScope,
+  Show,
+  signal,
+  type ReadonlySignal,
+  type Ref,
+} from '@takazudo/zfb/zudo-react';
 import { pushDismissLayer } from '../../controls/dismiss-layer';
 import { filterSuggestions } from './suggestions';
 import { ensureDomTweakerStyles } from './style-injection';
-import {
-  type TrackedElementRect,
-  trackElementRect,
-} from './pinned-selection-overlay';
+import { type TrackedElementRect, trackElementRect } from './pinned-selection-overlay';
 import { read, type Reactive } from '../../zr/live';
 
 const POPOVER_WIDTH = 320;
@@ -54,7 +59,9 @@ function onActivateKey(handler: () => void) {
   };
 }
 
-export function ClassEditorPopup(props: Reactive<ClassEditorPopupProps, ClassEditorPopupStaticKeys>) {
+export function ClassEditorPopup(
+  props: Reactive<ClassEditorPopupProps, ClassEditorPopupStaticKeys>,
+) {
   const { suggestions, onAddClass, onRemoveClass, onClose } = props;
   getScope().onActivate(() => {
     ensureDomTweakerStyles();
@@ -95,7 +102,8 @@ function ClassEditorBody(props: {
   const query = signal('');
   const activeIndex = signal(-1);
   const filteredSuggestions = computed(() =>
-    filterSuggestions(query.value.trim(), SUGGESTION_LIMIT, suggestions));
+    filterSuggestions(query.value.trim(), SUGGESTION_LIMIT, suggestions),
+  );
   const hasSuggestions = computed(() => filteredSuggestions.value.length > 0);
 
   const scope = getScope();
@@ -170,11 +178,7 @@ function ClassEditorBody(props: {
       style={computed(() => (rect.value ? computeClassEditorPosition(rect.value) : {}))}
     >
       <div class="tokenpanel-domtweaker-popover__header">
-        <div
-          role="heading"
-          aria-level={2}
-          class="tokenpanel-domtweaker-popover__title"
-        >
+        <div role="heading" aria-level={2} class="tokenpanel-domtweaker-popover__title">
           Classes
         </div>
         <div
@@ -198,9 +202,7 @@ function ClassEditorBody(props: {
             const remove = () => onRemoveClass(className);
             return (
               <span class="tokenpanel-domtweaker-popover__chip">
-                <span class="tokenpanel-domtweaker-popover__chip-text">
-                  {className}
-                </span>
+                <span class="tokenpanel-domtweaker-popover__chip-text">{className}</span>
                 <span
                   role="button"
                   tabindex={0}
@@ -217,10 +219,7 @@ function ClassEditorBody(props: {
         </For>
       </div>
 
-      <div
-        class="tokenpanel-domtweaker-popover__input-wrap"
-        on:keydown={handleKeyDown}
-      >
+      <div class="tokenpanel-domtweaker-popover__input-wrap" on:keydown={handleKeyDown}>
         <input
           ref={input}
           class="tokenpanel-domtweaker-popover__input"
@@ -236,19 +235,16 @@ function ClassEditorBody(props: {
         />
         <Show when={hasSuggestions}>
           {() => (
-            <div
-              id={listboxId}
-              role="listbox"
-              class="tokenpanel-domtweaker-popover__listbox"
-            >
+            <div id={listboxId} role="listbox" class="tokenpanel-domtweaker-popover__listbox">
               <For each={filteredSuggestions} by={(suggestion) => suggestion}>
                 {(entry) => {
                   const suggestion = entry.value;
                   return (
                     <div
                       role="option"
-                      aria-selected={computed(() =>
-                        filteredSuggestions.value.indexOf(suggestion) === activeIndex.value)}
+                      aria-selected={computed(
+                        () => filteredSuggestions.value.indexOf(suggestion) === activeIndex.value,
+                      )}
                       class="tokenpanel-domtweaker-popover__option"
                       on:click={() => commitClass(suggestion)}
                     >

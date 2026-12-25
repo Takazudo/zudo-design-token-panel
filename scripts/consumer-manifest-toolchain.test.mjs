@@ -51,10 +51,16 @@ test('a consumer runtime must satisfy the selected range, including a disjoint b
   assert.doesNotThrow(() => assertConsumerRuntime('v24.23.0', '24', ['>=24', '>=24']));
   assert.doesNotThrow(() => assertConsumerRuntime('v24.23.0', '>=24 <25', ['>=24 <25']));
   assert.doesNotThrow(() => assertConsumerRuntime('v26.15.0', '>=26.15.0 <27', ['>=26.15.0']));
-  assert.throws(() => assertConsumerRuntime('v26.13.1', '>=26.15.0 <27', ['>=26.15.0']), ProbeStageError);
+  assert.throws(
+    () => assertConsumerRuntime('v26.13.1', '>=26.15.0 <27', ['>=26.15.0']),
+    ProbeStageError,
+  );
   assert.throws(
     () => assertConsumerRuntime('v26.15.0', '>=24 <25', ['>=24 <25']),
-    (error) => error instanceof ProbeStageError && error.stage === 'setup' && /26\.15\.0/.test(error.message),
+    (error) =>
+      error instanceof ProbeStageError &&
+      error.stage === 'setup' &&
+      /26\.15\.0/.test(error.message),
   );
   assert.throws(
     () => assertExactRuntime('v24.23.0', '26.15.0'),
@@ -67,8 +73,14 @@ test('failed steps are diagnosed as setup, extraction, or browser assertion', ()
   assert.equal(classifyProbeStage({}), 'setup');
   assert.equal(classifyProbeStage({ RESOLVE: 'failure' }), 'setup');
   assert.equal(classifyProbeStage({ RESOLVE: 'success', CONSUMER_INSTALL: 'failure' }), 'setup');
-  assert.equal(classifyProbeStage({ RESOLVE: 'success', EXTRACT: 'failure', BROWSER: 'skipped' }), 'extraction');
-  assert.equal(classifyProbeStage({ EXTRACT: 'success', VERIFY_MANIFEST: 'failure' }), 'extraction');
+  assert.equal(
+    classifyProbeStage({ RESOLVE: 'success', EXTRACT: 'failure', BROWSER: 'skipped' }),
+    'extraction',
+  );
+  assert.equal(
+    classifyProbeStage({ EXTRACT: 'success', VERIFY_MANIFEST: 'failure' }),
+    'extraction',
+  );
   assert.equal(
     classifyProbeStage({
       RESOLVE: 'success',
@@ -253,30 +265,40 @@ function fixtureConsumer(version) {
   const packageDir = join(root, 'node_modules/@takazudo/zudo-doc');
   mkdirSync(join(packageDir, 'dist/design-token-panel-config'), { recursive: true });
   writeFileSync(join(root, 'package.json'), JSON.stringify({ name: 'consumer', private: true }));
-  writeFileSync(join(packageDir, 'package.json'), JSON.stringify({
-    name: '@takazudo/zudo-doc',
-    version,
-    type: 'module',
-    exports: { './design-token-panel-config': './dist/design-token-panel-config/index.js' },
-  }));
-  writeFileSync(join(packageDir, 'dist/design-token-panel-config/index.js'), `
+  writeFileSync(
+    join(packageDir, 'package.json'),
+    JSON.stringify({
+      name: '@takazudo/zudo-doc',
+      version,
+      type: 'module',
+      exports: { './design-token-panel-config': './dist/design-token-panel-config/index.js' },
+    }),
+  );
+  writeFileSync(
+    join(packageDir, 'dist/design-token-panel-config/index.js'),
+    `
 export function buildDesignTokenPanelConfig(mode) {
   return { mode, storagePrefix: 'probe' };
 }
-`);
+`,
+  );
   return root;
 }
 
 test('the vendor script still generates light and dark configs from an isolated source', () => {
   const root = fixtureConsumer('15.0.3');
   const output = join(root, 'manifest.generated.ts');
-  const result = spawnSync(process.execPath, [
-    vendor,
-    `--source=${root}`,
-    '--expect-version=15.0.3',
-    '--stamp=run-1168',
-    `--output=${output}`,
-  ], { encoding: 'utf8' });
+  const result = spawnSync(
+    process.execPath,
+    [
+      vendor,
+      `--source=${root}`,
+      '--expect-version=15.0.3',
+      '--stamp=run-1168',
+      `--output=${output}`,
+    ],
+    { encoding: 'utf8' },
+  );
   assert.equal(result.status, 0, result.stderr);
   assert.ok(result.stdout.includes(`Loader Node runtime: ${process.version}`));
   const text = readFileSync(output, 'utf8');
@@ -291,12 +313,11 @@ test('a version mismatch does not replace an existing manifest', () => {
   const root = fixtureConsumer('15.0.3');
   const output = join(root, 'manifest.generated.ts');
   writeFileSync(output, 'stale fixture');
-  const result = spawnSync(process.execPath, [
-    vendor,
-    `--source=${root}`,
-    '--expect-version=9.9.9',
-    `--output=${output}`,
-  ], { encoding: 'utf8' });
+  const result = spawnSync(
+    process.execPath,
+    [vendor, `--source=${root}`, '--expect-version=9.9.9', `--output=${output}`],
+    { encoding: 'utf8' },
+  );
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /extraction:/);
   assert.equal(readFileSync(output, 'utf8'), 'stale fixture');
@@ -305,15 +326,21 @@ test('a version mismatch does not replace an existing manifest', () => {
 test('verify-manifest rejects a stale committed fixture that merely has the right version', () => {
   const dir = mkdtempSync(join(tmpdir(), 'zdtp-stale-manifest-'));
   const file = join(dir, 'manifest.generated.ts');
-  writeFileSync(file, `export const ZUDO_DOC_SOURCE_VERSION = "15.0.3";
+  writeFileSync(
+    file,
+    `export const ZUDO_DOC_SOURCE_VERSION = "15.0.3";
 export const zudoDocConfigs = {
   "light": {},
   "dark": {}
 };
-`);
+`,
+  );
   assert.throws(
     () => verifyGeneratedManifest(file, '15.0.3', 'this-run'),
-    (error) => error instanceof ProbeStageError && error.stage === 'extraction' && /stale/.test(error.message),
+    (error) =>
+      error instanceof ProbeStageError &&
+      error.stage === 'extraction' &&
+      /stale/.test(error.message),
   );
 });
 

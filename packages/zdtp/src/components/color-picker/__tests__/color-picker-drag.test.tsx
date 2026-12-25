@@ -105,11 +105,15 @@ function mountPicker(props: PickerProps): void {
   renderZr(() => <PickerHost />, container);
 }
 
-function renderPicker(
-  partial: Partial<ColorPickerProps> & { onClose?: () => void } = {},
-): void {
+function renderPicker(partial: Partial<ColorPickerProps> & { onClose?: () => void } = {}): void {
   act(() => {
-    mountPicker({ color: partial.color ?? '#ff0000', onChange: partial.onChange ?? vi.fn(), label: partial.label, defaultMode: partial.defaultMode, onClose: partial.onClose ?? (() => {}) });
+    mountPicker({
+      color: partial.color ?? '#ff0000',
+      onChange: partial.onChange ?? vi.fn(),
+      label: partial.label,
+      defaultMode: partial.defaultMode,
+      onClose: partial.onClose ?? (() => {}),
+    });
   });
 }
 
@@ -120,9 +124,7 @@ function getDialog(): HTMLElement {
 }
 
 function getDragHandle(): HTMLElement {
-  const el = container.querySelector<HTMLElement>(
-    '.tokenpanel-color-picker-drag-handle',
-  );
+  const el = container.querySelector<HTMLElement>('.tokenpanel-color-picker-drag-handle');
   if (!el) throw new Error('drag handle not found');
   return el;
 }
@@ -147,7 +149,7 @@ function stubRect(
       toJSON() {
         return this;
       },
-    } as DOMRect);
+    }) as DOMRect;
 }
 
 function firePointer(
@@ -193,14 +195,11 @@ describe('ColorPicker — drag handle rendering', () => {
 
   it('drag handle sits inside the header (before the label)', () => {
     renderPicker();
-    const header = container.querySelector<HTMLElement>(
-      '.tokenpanel-color-picker-header',
-    );
+    const header = container.querySelector<HTMLElement>('.tokenpanel-color-picker-header');
     expect(header).not.toBeNull();
     const firstChild = header!.firstElementChild;
     expect(firstChild).not.toBeNull();
-    expect(firstChild!.classList.contains('tokenpanel-color-picker-drag-handle'))
-      .toBe(true);
+    expect(firstChild!.classList.contains('tokenpanel-color-picker-drag-handle')).toBe(true);
   });
 });
 

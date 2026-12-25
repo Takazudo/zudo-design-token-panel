@@ -52,7 +52,12 @@ export function ChangedFooterContent({
 
   return (
     <div class="tokenpanel-changed-footer-content">
-      <span class="tokenpanel-changed-summary" data-testid="tokenpanel-changed-summary" role="status" aria-live="polite">
+      <span
+        class="tokenpanel-changed-summary"
+        data-testid="tokenpanel-changed-summary"
+        role="status"
+        aria-live="polite"
+      >
         <Rebuild value={summary}>
           {(key) => {
             const [count, tabs] = key.split('|').map(Number);

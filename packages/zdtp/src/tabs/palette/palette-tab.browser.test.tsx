@@ -169,7 +169,9 @@ describe('PaletteTab browser — edit mode renders', () => {
     await openGroup('warm');
     // In real Chromium, background is computed from the oklch→hex conversion
     // done inside the swatch component. Check that style is non-empty.
-    const swatch = container.querySelector<HTMLElement>('[data-testid="palette-edit-swatch-warm-1"]');
+    const swatch = container.querySelector<HTMLElement>(
+      '[data-testid="palette-edit-swatch-warm-1"]',
+    );
     expect(swatch).not.toBeNull();
     const bg = swatch!.style.background || swatch!.style.backgroundColor;
     expect(bg).not.toBe('');
@@ -205,7 +207,9 @@ describe('PaletteTab browser — switching to Check mode', () => {
     expect(editView).toBeNull();
     expect(getComputedStyle(checkView!).display).toBe('flex');
 
-    const checkCols = container.querySelector('[data-testid="palette-check-left-col"]')?.parentElement;
+    const checkCols = container.querySelector(
+      '[data-testid="palette-check-left-col"]',
+    )?.parentElement;
     expect(checkCols).not.toBeNull();
     expect(getComputedStyle(checkCols!).display).toBe('grid');
   });
@@ -245,11 +249,15 @@ describe('PaletteTab browser — switching to Check mode', () => {
     });
 
     // First base row is selected by default
-    const firstRow = container.querySelector<HTMLElement>('[data-testid="palette-check-base-row-warm-1"]');
+    const firstRow = container.querySelector<HTMLElement>(
+      '[data-testid="palette-check-base-row-warm-1"]',
+    );
     expect(firstRow?.getAttribute('aria-pressed')).toBe('true');
 
     // Click a different base row
-    const secondRow = container.querySelector<HTMLElement>('[data-testid="palette-check-base-row-cool-1"]');
+    const secondRow = container.querySelector<HTMLElement>(
+      '[data-testid="palette-check-base-row-cool-1"]',
+    );
     expect(secondRow).not.toBeNull();
 
     await act(() => {
@@ -267,11 +275,11 @@ describe('PaletteTab browser — switching to Check mode', () => {
     // so switching base changes which colors pass contrast.
     const overrides: TabOverrides = {
       warm: {
-        'warm-1': 'oklch(0.98 0.01 50)',  // near-white
-        'warm-2': 'oklch(0.5 0.18 45)',   // medium
+        'warm-1': 'oklch(0.98 0.01 50)', // near-white
+        'warm-2': 'oklch(0.5 0.18 45)', // medium
       },
       cool: {
-        'cool-1': 'oklch(0.7 0.14 240)',  // light-ish
+        'cool-1': 'oklch(0.7 0.14 240)', // light-ish
         'cool-2': 'oklch(0.15 0.05 260)', // near-black
       },
     };
@@ -289,7 +297,9 @@ describe('PaletteTab browser — switching to Check mode', () => {
     const chipCool2BeforeBase1 = getChipText('cool-2');
 
     // Now select cool-2 (near-black) as the base
-    const cool2Row = container.querySelector<HTMLElement>('[data-testid="palette-check-base-row-cool-2"]');
+    const cool2Row = container.querySelector<HTMLElement>(
+      '[data-testid="palette-check-base-row-cool-2"]',
+    );
     await act(() => {
       cool2Row!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
@@ -309,12 +319,44 @@ describe('PaletteTab browser — switching to Check mode', () => {
 
 describe('PaletteTab browser — static and invalid palette values (#625)', () => {
   const paperTab: TabConfig = {
-    id: 'palette', label: 'Palette', tiers: [{ id: 'paper', label: 'Paper', items: [
-      { id: 'white', cssVar: '--paper-white', label: 'White', default: '#ffffff', type: { kind: 'color', format: 'oklch' } },
-      { id: 'context', cssVar: '--paper-context', label: 'Context', default: 'var(--paper)', type: { kind: 'color', format: 'oklch' } },
-      { id: 'offwhite', cssVar: '--paper-offwhite', label: 'Off white', default: '#f6f4ee', type: { kind: 'color', format: 'oklch' } },
-      { id: 'alpha', cssVar: '--paper-alpha', label: 'Alpha', default: 'rgb(0 0 0 / 50%)', type: { kind: 'color', format: 'oklch' } },
-    ] }],
+    id: 'palette',
+    label: 'Palette',
+    tiers: [
+      {
+        id: 'paper',
+        label: 'Paper',
+        items: [
+          {
+            id: 'white',
+            cssVar: '--paper-white',
+            label: 'White',
+            default: '#ffffff',
+            type: { kind: 'color', format: 'oklch' },
+          },
+          {
+            id: 'context',
+            cssVar: '--paper-context',
+            label: 'Context',
+            default: 'var(--paper)',
+            type: { kind: 'color', format: 'oklch' },
+          },
+          {
+            id: 'offwhite',
+            cssVar: '--paper-offwhite',
+            label: 'Off white',
+            default: '#f6f4ee',
+            type: { kind: 'color', format: 'oklch' },
+          },
+          {
+            id: 'alpha',
+            cssVar: '--paper-alpha',
+            label: 'Alpha',
+            default: 'rgb(0 0 0 / 50%)',
+            type: { kind: 'color', format: 'oklch' },
+          },
+        ],
+      },
+    ],
   };
 
   it('renders the exact paper repro colors and no invalid chart target', async () => {
@@ -323,27 +365,62 @@ describe('PaletteTab browser — static and invalid palette values (#625)', () =
     expect(getComputedStyle(chips[0]).backgroundColor).toBe('rgb(255, 255, 255)');
     expect(getComputedStyle(chips[2]).backgroundColor).toBe('rgb(246, 244, 238)');
     await openGroup('paper');
-    expect(container.querySelector('[data-testid="palette-edit-swatch-context"]')?.getAttribute('data-invalid')).toBe('true');
+    expect(
+      container
+        .querySelector('[data-testid="palette-edit-swatch-context"]')
+        ?.getAttribute('data-invalid'),
+    ).toBe('true');
     expect(container.querySelector('[data-node-hit="1"]')).toBeNull();
   });
 
   it('reports true off-white contrast and alpha/invalid N/A in Check mode', async () => {
     await renderPaletteTab(paperTab);
     const checkBtn = container.querySelector<HTMLElement>('[data-testid="palette-mode-check"]')!;
-    await act(() => { checkBtn.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
-    expect(container.querySelector('[data-testid="palette-check-candidate-row-offwhite"] .tokenpanel-palette-check-ratio')?.textContent).toBe('1.1');
-    expect(container.querySelector('[data-testid="palette-check-chip-context"]')?.textContent).toBe('N/A');
-    expect(container.querySelector('[data-testid="palette-check-chip-alpha"]')?.textContent).toBe('N/A');
+    await act(() => {
+      checkBtn.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    expect(
+      container.querySelector(
+        '[data-testid="palette-check-candidate-row-offwhite"] .tokenpanel-palette-check-ratio',
+      )?.textContent,
+    ).toBe('1.1');
+    expect(container.querySelector('[data-testid="palette-check-chip-context"]')?.textContent).toBe(
+      'N/A',
+    );
+    expect(container.querySelector('[data-testid="palette-check-chip-alpha"]')?.textContent).toBe(
+      'N/A',
+    );
     expect(container.querySelector('.tokenpanel-palette-check-tally-total')?.textContent).toBe('2');
   });
 });
 
 describe('PaletteTab browser — readonly palette values (#626)', () => {
   const readonlyTab: TabConfig = {
-    id: 'palette-readonly', label: 'Palette readonly', tiers: [{ id: 'brand', label: 'Brand', items: [
-      { id: 'brand-blue', cssVar: '--brand-blue', label: 'Brand blue', default: 'oklch(0.52 0.16 250)', type: { kind: 'color', format: 'oklch' } },
-      { id: 'brand-blue-strong', cssVar: '--brand-blue-strong', label: 'Brand blue strong', default: 'oklch(0.43 0.13 250)', type: { kind: 'color', format: 'oklch' }, readonly: true },
-    ] }],
+    id: 'palette-readonly',
+    label: 'Palette readonly',
+    tiers: [
+      {
+        id: 'brand',
+        label: 'Brand',
+        items: [
+          {
+            id: 'brand-blue',
+            cssVar: '--brand-blue',
+            label: 'Brand blue',
+            default: 'oklch(0.52 0.16 250)',
+            type: { kind: 'color', format: 'oklch' },
+          },
+          {
+            id: 'brand-blue-strong',
+            cssVar: '--brand-blue-strong',
+            label: 'Brand blue strong',
+            default: 'oklch(0.43 0.13 250)',
+            type: { kind: 'color', format: 'oklch' },
+            readonly: true,
+          },
+        ],
+      },
+    ],
   };
 
   it('keeps the exact #618 readonly color painted and inspectable without edit targets', async () => {
@@ -352,14 +429,22 @@ describe('PaletteTab browser — readonly palette values (#626)', () => {
       changes.push([tierId, itemId, next]);
     });
     await openGroup('brand');
-    const writable = container.querySelector<HTMLElement>('[data-testid="palette-edit-swatch-brand-blue"]')!;
-    const locked = container.querySelector<HTMLElement>('[data-testid="palette-edit-swatch-brand-blue-strong"]')!;
-    expect(getComputedStyle(writable).backgroundColor).not.toBe(getComputedStyle(locked).backgroundColor);
+    const writable = container.querySelector<HTMLElement>(
+      '[data-testid="palette-edit-swatch-brand-blue"]',
+    )!;
+    const locked = container.querySelector<HTMLElement>(
+      '[data-testid="palette-edit-swatch-brand-blue-strong"]',
+    )!;
+    expect(getComputedStyle(writable).backgroundColor).not.toBe(
+      getComputedStyle(locked).backgroundColor,
+    );
     expect(locked.getAttribute('aria-disabled')).toBeNull();
     expect(locked.querySelector('.tokenpanel-palette-edit-swatch-lock')).not.toBeNull();
     expect(container.querySelector('[data-node-index="1"]')).not.toBeNull();
     expect(container.querySelector('[data-node-hit="1"]')).toBeNull();
-    const blocker = container.querySelector<SVGElement>('[data-readonly-blocker="1"][data-channel="l"]')!;
+    const blocker = container.querySelector<SVGElement>(
+      '[data-readonly-blocker="1"][data-channel="l"]',
+    )!;
     const curve = container.querySelector<SVGSVGElement>('[data-testid="palette-chart-curve-l"]')!;
     const blockerRect = blocker.getBoundingClientRect();
     const lockedMarkerHit = document.elementFromPoint(
@@ -368,13 +453,23 @@ describe('PaletteTab browser — readonly palette values (#626)', () => {
     );
     expect(lockedMarkerHit).toBe(blocker);
     await act(() => {
-      lockedMarkerHit!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 31, clientY: 100 }));
-      curve.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 31, clientY: 50 }));
-      curve.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 31, clientY: 50 }));
+      lockedMarkerHit!.dispatchEvent(
+        new PointerEvent('pointerdown', { bubbles: true, pointerId: 31, clientY: 100 }),
+      );
+      curve.dispatchEvent(
+        new PointerEvent('pointermove', { bubbles: true, pointerId: 31, clientY: 50 }),
+      );
+      curve.dispatchEvent(
+        new PointerEvent('pointerup', { bubbles: true, pointerId: 31, clientY: 50 }),
+      );
     });
     expect(changes).toEqual([]);
-    await act(() => { locked.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
-    expect(container.querySelector('[data-testid="palette-readout-token"]')?.textContent).toContain('--brand-blue-strong');
+    await act(() => {
+      locked.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    expect(container.querySelector('[data-testid="palette-readout-token"]')?.textContent).toContain(
+      '--brand-blue-strong',
+    );
     expect(container.querySelector('[data-testid="color-field-swatch"]')).toBeNull();
   });
 });
@@ -472,7 +567,9 @@ describe('PaletteTab browser — DOM hygiene', () => {
     }
     // Open a group and check the interactive swatch fills too.
     await openGroup('warm');
-    const swatches = container.querySelectorAll<HTMLElement>('[data-testid^="palette-edit-swatch-"]');
+    const swatches = container.querySelectorAll<HTMLElement>(
+      '[data-testid^="palette-edit-swatch-"]',
+    );
     expect(swatches.length).toBeGreaterThan(0);
     for (const swatch of Array.from(swatches)) {
       const bg = swatch.style.background || swatch.style.backgroundColor;
@@ -519,7 +616,9 @@ describe('PaletteTab browser — layout at narrow and wide widths', () => {
     await renderPaletteTab();
     await openGroup('warm');
 
-    const swatches = container.querySelectorAll<HTMLElement>('[data-testid^="palette-edit-swatch-"]');
+    const swatches = container.querySelectorAll<HTMLElement>(
+      '[data-testid^="palette-edit-swatch-"]',
+    );
     expect(swatches.length).toBeGreaterThan(0);
 
     // All swatches should be rendered (not hidden by overflow clip)
@@ -609,7 +708,10 @@ describe('PaletteTab browser — chart drag interaction', () => {
 
     const rect = nodeEl.getBoundingClientRect();
     // Hard assertion — zero size means the chart has no layout (regression).
-    expect(rect.width, 'chart node must have non-zero width (explicit container width required)').toBeGreaterThan(0);
+    expect(
+      rect.width,
+      'chart node must have non-zero width (explicit container width required)',
+    ).toBeGreaterThan(0);
     expect(rect.height, 'chart node must have non-zero height').toBeGreaterThan(0);
 
     const cx = rect.left + rect.width / 2;
@@ -657,8 +759,8 @@ describe('PaletteTab browser — chart drag interaction', () => {
     // is emitted as an oklch() CSS string via oklchaToCss.
     expect(changes.length).toBeGreaterThan(0);
     const [tierId, itemId, newValue] = changes[changes.length - 1];
-    expect(tierId).toBe('warm');      // first active tier
-    expect(itemId).toBe('warm-1');    // first node in the warm tier (DOM order matches fixture order)
+    expect(tierId).toBe('warm'); // first active tier
+    expect(itemId).toBe('warm-1'); // first node in the warm tier (DOM order matches fixture order)
     expect(newValue).toMatch(/^oklch\(/); // emitted as oklch() string via oklchaToCss
     // Note: we do not compare newValue to the fixture default ('oklch(80% 0.12 50)') because
     // oklchaToCss() produces a structurally different format ('oklch(0.8000 0.1200 50.00)')

@@ -69,8 +69,5 @@ export default defineConfig({
   base: '/',
   collections: [{ name: 'prose', path: 'content/prose' }],
   markdown: { gfm: true },
-  plugins: [
-    { name: './plugins/dashboard-styles.mjs' },
-    { name: './plugins/dev-apply-proxy.mjs' },
-  ],
+  plugins: [{ name: './plugins/dashboard-styles.mjs' }, { name: './plugins/dev-apply-proxy.mjs' }],
 });

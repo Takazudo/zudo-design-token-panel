@@ -103,24 +103,29 @@ const PALETTE_TAB_FIXTURE: TabConfig = {
 const MODES_PALETTE_TAB: TabConfig = {
   id: 'palette-modes',
   label: 'Palette modes',
-  tiers: [{
-    id: 'brand',
-    label: 'Brand',
-    items: [{
-      id: 'brand-mode',
-      cssVar: '--palette-brand-mode',
-      label: 'Brand mode',
-      default: '#777777',
-      type: { kind: 'text' },
-      modes: { light: '#f8f8f8', dark: '#181818' },
-    }, {
-      id: 'brand-static',
-      cssVar: '--palette-brand-static',
-      label: 'Brand static',
-      default: '#ffffff',
-      type: { kind: 'color' },
-    }],
-  }],
+  tiers: [
+    {
+      id: 'brand',
+      label: 'Brand',
+      items: [
+        {
+          id: 'brand-mode',
+          cssVar: '--palette-brand-mode',
+          label: 'Brand mode',
+          default: '#777777',
+          type: { kind: 'text' },
+          modes: { light: '#f8f8f8', dark: '#181818' },
+        },
+        {
+          id: 'brand-static',
+          cssVar: '--palette-brand-static',
+          label: 'Brand static',
+          default: '#ffffff',
+          type: { kind: 'color' },
+        },
+      ],
+    },
+  ],
 };
 
 // ---------------------------------------------------------------------------
@@ -145,9 +150,9 @@ async function renderCheckView(
   onChange: (tierId: string, itemId: string, next: string) => void = () => undefined,
 ): Promise<void> {
   await act(() => {
-    renderZr(() => 
-      <PaletteCheckView tab={tab} overrides={overrides} onChange={onChange} />,
-      container
+    renderZr(
+      () => <PaletteCheckView tab={tab} overrides={overrides} onChange={onChange} />,
+      container,
     );
   });
 }
@@ -241,9 +246,7 @@ describe('PaletteCheckView — grouped mode', () => {
   it('first item is selected by default (aria-pressed=true)', async () => {
     await renderCheckView();
     const firstItem = PALETTE_TAB_FIXTURE.tiers[0].items[0];
-    const row = container.querySelector(
-      `[data-testid="palette-check-base-row-${firstItem.id}"]`,
-    );
+    const row = container.querySelector(`[data-testid="palette-check-base-row-${firstItem.id}"]`);
     expect(row?.getAttribute('aria-pressed')).toBe('true');
   });
 });
@@ -276,7 +279,9 @@ describe('PaletteCheckView — manifest mode rows', () => {
 
   it('puts ModesEditorFields on the left and keeps chips + N/A on the right', async () => {
     await renderCheckView(MODES_PALETTE_TAB);
-    const row = container.querySelector<HTMLElement>('[data-testid="palette-check-base-row-brand-mode"]')!;
+    const row = container.querySelector<HTMLElement>(
+      '[data-testid="palette-check-base-row-brand-mode"]',
+    )!;
     expect(row.classList.contains('tokenpanel-palette-check-row--modes')).toBe(true);
     expect(row.getAttribute('role')).toBeNull();
     expect(row.getAttribute('data-na-reason')).toBe('mode-dependent colors');
@@ -287,12 +292,18 @@ describe('PaletteCheckView — manifest mode rows', () => {
     expect(colorFieldProps.get('light')?.value).toBe('#f8f8f8');
     expect(colorFieldProps.get('dark')?.value).toBe('#181818');
 
-    const candidate = container.querySelector<HTMLElement>('[data-testid="palette-check-candidate-row-brand-mode"]')!;
+    const candidate = container.querySelector<HTMLElement>(
+      '[data-testid="palette-check-candidate-row-brand-mode"]',
+    )!;
     expect(candidate.classList.contains('tokenpanel-palette-check-row--modes')).toBe(true);
     expect(candidate.getAttribute('data-na-reason')).toBe('mode-dependent colors');
     expect(candidate.querySelectorAll('.tokenpanel-modes-chip')).toHaveLength(2);
-    expect(candidate.querySelector('[data-mode="light"]')?.getAttribute('data-value')).toBe('#f8f8f8');
-    expect(candidate.querySelector('[data-mode="dark"]')?.getAttribute('data-value')).toBe('#181818');
+    expect(candidate.querySelector('[data-mode="light"]')?.getAttribute('data-value')).toBe(
+      '#f8f8f8',
+    );
+    expect(candidate.querySelector('[data-mode="dark"]')?.getAttribute('data-value')).toBe(
+      '#181818',
+    );
     expect(candidate.querySelectorAll('.tokenpanel-per-mode-field')).toHaveLength(0);
     expect(candidate.querySelector('[data-testid="color-field-swatch"]')).toBeNull();
     expect(candidate.querySelector('.tokenpanel-palette-check-ratio')?.textContent).toBe('N/A');
@@ -302,13 +313,17 @@ describe('PaletteCheckView — manifest mode rows', () => {
   it('keeps a readonly modes row on display-only chips', async () => {
     const tab: TabConfig = {
       ...MODES_PALETTE_TAB,
-      tiers: [{
-        ...MODES_PALETTE_TAB.tiers[0]!,
-        items: [{ ...MODES_PALETTE_TAB.tiers[0]!.items[0]!, readonly: true }],
-      }],
+      tiers: [
+        {
+          ...MODES_PALETTE_TAB.tiers[0]!,
+          items: [{ ...MODES_PALETTE_TAB.tiers[0]!.items[0]!, readonly: true }],
+        },
+      ],
     };
     await renderCheckView(tab);
-    const row = container.querySelector<HTMLElement>('[data-testid="palette-check-base-row-brand-mode"]')!;
+    const row = container.querySelector<HTMLElement>(
+      '[data-testid="palette-check-base-row-brand-mode"]',
+    )!;
     expect(row.querySelectorAll('.tokenpanel-per-mode-field')).toHaveLength(0);
     expect(row.querySelectorAll('.tokenpanel-modes-chip')).toHaveLength(2);
     expect(row.querySelector('[data-testid="color-field-swatch"]')).toBeNull();
@@ -323,8 +338,12 @@ describe('PaletteCheckView — manifest mode rows', () => {
 
   it('keeps opaque non-modes BaseRow as role=button and does not let modes rows steal selection', async () => {
     await renderCheckView(MODES_PALETTE_TAB);
-    const staticRow = container.querySelector<HTMLElement>('[data-testid="palette-check-base-row-brand-static"]')!;
-    const modesRow = container.querySelector<HTMLElement>('[data-testid="palette-check-base-row-brand-mode"]')!;
+    const staticRow = container.querySelector<HTMLElement>(
+      '[data-testid="palette-check-base-row-brand-static"]',
+    )!;
+    const modesRow = container.querySelector<HTMLElement>(
+      '[data-testid="palette-check-base-row-brand-mode"]',
+    )!;
     expect(staticRow.getAttribute('role')).toBe('button');
     expect(staticRow.getAttribute('tabindex')).toBe('0');
     expect(staticRow.getAttribute('aria-pressed')).toBe('true');
@@ -346,9 +365,15 @@ describe('PaletteCheckView — manifest mode rows', () => {
     });
     expect(colorFieldProps.get('light')?.value).toBe('#aabbcc');
     expect(colorFieldProps.get('dark')?.value).toBe('#112233');
-    const candidate = container.querySelector('[data-testid="palette-check-candidate-row-brand-mode"]')!;
-    expect(candidate.querySelector('[data-mode="light"]')?.getAttribute('data-value')).toBe('#aabbcc');
-    expect(candidate.querySelector('[data-mode="dark"]')?.getAttribute('data-value')).toBe('#112233');
+    const candidate = container.querySelector(
+      '[data-testid="palette-check-candidate-row-brand-mode"]',
+    )!;
+    expect(candidate.querySelector('[data-mode="light"]')?.getAttribute('data-value')).toBe(
+      '#aabbcc',
+    );
+    expect(candidate.querySelector('[data-mode="dark"]')?.getAttribute('data-value')).toBe(
+      '#112233',
+    );
   });
 
   it('loads a flat override onto both sides', async () => {
@@ -365,11 +390,19 @@ describe('PaletteCheckView — manifest mode rows', () => {
     await renderCheckView(MODES_PALETTE_TAB, { brand: { 'brand-mode': mixed } }, onChange);
 
     fireColorFieldChange('light', '#ff0000');
-    expect(onChange).toHaveBeenCalledWith('brand', 'brand-mode', 'light-dark(#ff0000, oklch(0.8 0.1 240))');
+    expect(onChange).toHaveBeenCalledWith(
+      'brand',
+      'brand-mode',
+      'light-dark(#ff0000, oklch(0.8 0.1 240))',
+    );
 
     onChange.mockClear();
     fireColorFieldChange('dark', 'oklch(0.2 0.05 30)');
-    expect(onChange).toHaveBeenCalledWith('brand', 'brand-mode', 'light-dark(rgb(10, 20, 30), oklch(0.2 0.05 30))');
+    expect(onChange).toHaveBeenCalledWith(
+      'brand',
+      'brand-mode',
+      'light-dark(rgb(10, 20, 30), oklch(0.2 0.05 30))',
+    );
   });
 
   it('writes light-dark(new, oldPlain) after a both-sides-equal flat override', async () => {
@@ -443,9 +476,7 @@ describe('PaletteCheckView — base selection', () => {
     );
 
     await act(() => {
-      secondRow!.dispatchEvent(
-        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
-      );
+      secondRow!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     });
 
     expect(secondRow?.getAttribute('aria-pressed')).toBe('true');
@@ -460,9 +491,7 @@ describe('PaletteCheckView — base selection', () => {
     );
 
     await act(() => {
-      secondRow!.dispatchEvent(
-        new KeyboardEvent('keydown', { key: ' ', bubbles: true }),
-      );
+      secondRow!.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
     });
 
     expect(secondRow?.getAttribute('aria-pressed')).toBe('true');
@@ -572,9 +601,7 @@ describe('PaletteCheckView — large text toggle', () => {
       );
 
       // Before large toggle
-      const chipBefore = container.querySelector(
-        `[data-testid="palette-check-chip-${warm2.id}"]`,
-      );
+      const chipBefore = container.querySelector(`[data-testid="palette-check-chip-${warm2.id}"]`);
       expect(chipBefore?.textContent?.trim()).toBe(normalScore);
 
       // Enable large text
@@ -583,9 +610,7 @@ describe('PaletteCheckView — large text toggle', () => {
         toggle!.dispatchEvent(new Event('change', { bubbles: true }));
       });
 
-      const chipAfter = container.querySelector(
-        `[data-testid="palette-check-chip-${warm2.id}"]`,
-      );
+      const chipAfter = container.querySelector(`[data-testid="palette-check-chip-${warm2.id}"]`);
       expect(chipAfter?.textContent?.trim()).toBe(largeScore);
     }
     // If they're the same, the toggle still worked; no assertion needed for that case
@@ -642,9 +667,7 @@ describe('PaletteCheckView — grouped/flat toggle', () => {
 
     const allItems = PALETTE_TAB_FIXTURE.tiers.flatMap((t) => t.items);
     for (const item of allItems) {
-      const baseRow = container.querySelector(
-        `[data-testid="palette-check-base-row-${item.id}"]`,
-      );
+      const baseRow = container.querySelector(`[data-testid="palette-check-base-row-${item.id}"]`);
       const candidateRow = container.querySelector(
         `[data-testid="palette-check-candidate-row-${item.id}"]`,
       );
@@ -653,7 +676,7 @@ describe('PaletteCheckView — grouped/flat toggle', () => {
     }
   });
 
-  it('flat mode resolves overrides via each item\'s REAL tier id', async () => {
+  it("flat mode resolves overrides via each item's REAL tier id", async () => {
     // Override a cool-tier item. With the synthetic-'__flat__'-tier bug the
     // override was looked up under overrides['__flat__'] (always empty) and the
     // swatch would render the DEFAULT color instead.
@@ -795,9 +818,7 @@ describe('PaletteCheckView — DOM hygiene', () => {
     await renderCheckView();
     const allItems = PALETTE_TAB_FIXTURE.tiers.flatMap((t) => t.items);
     for (const item of allItems) {
-      const row = container.querySelector(
-        `[data-testid="palette-check-base-row-${item.id}"]`,
-      );
+      const row = container.querySelector(`[data-testid="palette-check-base-row-${item.id}"]`);
       expect(row?.tagName.toLowerCase()).toBe('div');
       expect(row?.getAttribute('role')).toBe('button');
       expect(row?.getAttribute('tabindex')).toBe('0');
@@ -816,27 +837,89 @@ describe('PaletteCheckView — DOM hygiene', () => {
 
 describe('PaletteCheckView — static CSS, alpha, and N/A handling (#625)', () => {
   const mixedTab: TabConfig = {
-    id: 'palette', label: 'Palette', tiers: [{
-      id: 'paper', label: 'Paper', items: [
-        { id: 'var', cssVar: '--paper-var', label: 'Variable', default: 'var(--paper)', type: { kind: 'color', format: 'oklch' } },
-        { id: 'alpha', cssVar: '--paper-alpha', label: 'Alpha', default: 'rgb(0 0 0 / 50%)', type: { kind: 'color', format: 'oklch' } },
-        { id: 'white', cssVar: '--paper-white', label: 'White', default: '#ffffff', type: { kind: 'color', format: 'oklch' } },
-        { id: 'offwhite', cssVar: '--paper-offwhite', label: 'Off white', default: '#f6f4ee', type: { kind: 'color', format: 'oklch' } },
-        { id: 'hsl', cssVar: '--paper-hsl', label: 'HSL black', default: 'hsl(0 0% 0%)', type: { kind: 'color', format: 'oklch' } },
-        { id: 'mix', cssVar: '--paper-mix', label: 'Mix', default: 'color-mix(in srgb, red, blue)', type: { kind: 'color', format: 'oklch' } },
-      ],
-    }],
+    id: 'palette',
+    label: 'Palette',
+    tiers: [
+      {
+        id: 'paper',
+        label: 'Paper',
+        items: [
+          {
+            id: 'var',
+            cssVar: '--paper-var',
+            label: 'Variable',
+            default: 'var(--paper)',
+            type: { kind: 'color', format: 'oklch' },
+          },
+          {
+            id: 'alpha',
+            cssVar: '--paper-alpha',
+            label: 'Alpha',
+            default: 'rgb(0 0 0 / 50%)',
+            type: { kind: 'color', format: 'oklch' },
+          },
+          {
+            id: 'white',
+            cssVar: '--paper-white',
+            label: 'White',
+            default: '#ffffff',
+            type: { kind: 'color', format: 'oklch' },
+          },
+          {
+            id: 'offwhite',
+            cssVar: '--paper-offwhite',
+            label: 'Off white',
+            default: '#f6f4ee',
+            type: { kind: 'color', format: 'oklch' },
+          },
+          {
+            id: 'hsl',
+            cssVar: '--paper-hsl',
+            label: 'HSL black',
+            default: 'hsl(0 0% 0%)',
+            type: { kind: 'color', format: 'oklch' },
+          },
+          {
+            id: 'mix',
+            cssVar: '--paper-mix',
+            label: 'Mix',
+            default: 'color-mix(in srgb, red, blue)',
+            type: { kind: 'color', format: 'oklch' },
+          },
+        ],
+      },
+    ],
   };
 
   it('chooses the first valid opaque base and renders exact repro contrast', async () => {
     await renderCheckView(mixedTab);
-    expect(container.querySelector('[data-testid="palette-check-base-row-white"]')?.getAttribute('aria-pressed')).toBe('true');
-    expect(container.querySelector('[data-testid="palette-check-base-row-var"]')?.getAttribute('aria-disabled')).toBe('true');
-    expect(container.querySelector('[data-testid="palette-check-base-row-alpha"]')?.getAttribute('aria-disabled')).toBe('true');
-    const offwhite = container.querySelector('[data-testid="palette-check-candidate-row-offwhite"]')!;
+    expect(
+      container
+        .querySelector('[data-testid="palette-check-base-row-white"]')
+        ?.getAttribute('aria-pressed'),
+    ).toBe('true');
+    expect(
+      container
+        .querySelector('[data-testid="palette-check-base-row-var"]')
+        ?.getAttribute('aria-disabled'),
+    ).toBe('true');
+    expect(
+      container
+        .querySelector('[data-testid="palette-check-base-row-alpha"]')
+        ?.getAttribute('aria-disabled'),
+    ).toBe('true');
+    const offwhite = container.querySelector(
+      '[data-testid="palette-check-candidate-row-offwhite"]',
+    )!;
     expect(offwhite.querySelector('.tokenpanel-palette-check-ratio')?.textContent).toBe('1.1');
     expect(offwhite.querySelector('.tokenpanel-palette-check-chip')?.textContent).toBe('Fail');
-    expect((container.querySelector('[data-testid="palette-check-base-row-offwhite"] .tokenpanel-palette-check-swatch') as HTMLElement).style.background).toBe('rgb(246, 244, 238)');
+    expect(
+      (
+        container.querySelector(
+          '[data-testid="palette-check-base-row-offwhite"] .tokenpanel-palette-check-swatch',
+        ) as HTMLElement
+      ).style.background,
+    ).toBe('rgb(246, 244, 238)');
   });
 
   it('marks invalid and alpha candidates N/A and excludes them from the tally', async () => {
@@ -847,37 +930,81 @@ describe('PaletteCheckView — static CSS, alpha, and N/A handling (#625)', () =
       expect(row.querySelector('.tokenpanel-palette-check-chip')?.textContent).toBe('N/A');
     }
     expect(container.querySelector('.tokenpanel-palette-check-tally-total')?.textContent).toBe('3');
-    expect(container.querySelector('[data-testid="palette-check-footer"]')?.textContent).toContain('computable');
+    expect(container.querySelector('[data-testid="palette-check-footer"]')?.textContent).toContain(
+      'computable',
+    );
   });
 
   it('does not allow pointer or keyboard selection of invalid/alpha bases', async () => {
     await renderCheckView(mixedTab);
     for (const id of ['var', 'alpha']) {
-      const row = container.querySelector<HTMLElement>(`[data-testid="palette-check-base-row-${id}"]`)!;
-      act(() => { row.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
-      act(() => { row.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); });
+      const row = container.querySelector<HTMLElement>(
+        `[data-testid="palette-check-base-row-${id}"]`,
+      )!;
+      act(() => {
+        row.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      });
+      act(() => {
+        row.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      });
     }
-    expect(container.querySelector('[data-testid="palette-check-base-row-white"]')?.getAttribute('aria-pressed')).toBe('true');
-    expect(container.querySelector('.tokenpanel-palette-check-tally-base')?.textContent).toBe('White');
+    expect(
+      container
+        .querySelector('[data-testid="palette-check-base-row-white"]')
+        ?.getAttribute('aria-pressed'),
+    ).toBe('true');
+    expect(container.querySelector('.tokenpanel-palette-check-tally-base')?.textContent).toBe(
+      'White',
+    );
   });
 
   it('selects another valid static base and recomputes real ratios', async () => {
     await renderCheckView(mixedTab);
-    const black = container.querySelector<HTMLElement>('[data-testid="palette-check-base-row-hsl"]')!;
-    act(() => { black.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+    const black = container.querySelector<HTMLElement>(
+      '[data-testid="palette-check-base-row-hsl"]',
+    )!;
+    act(() => {
+      black.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
     expect(black.getAttribute('aria-pressed')).toBe('true');
-    expect(container.querySelector('[data-testid="palette-check-candidate-row-white"] .tokenpanel-palette-check-ratio')?.textContent).toBe('21.0');
+    expect(
+      container.querySelector(
+        '[data-testid="palette-check-candidate-row-white"] .tokenpanel-palette-check-ratio',
+      )?.textContent,
+    ).toBe('21.0');
   });
 
   it('shows a clear all-N/A state when no opaque pair is computable', async () => {
     const allNa: TabConfig = {
-      id: 'palette', label: 'Palette', tiers: [{ id: 'x', label: 'X', items: [
-        { id: 'var', cssVar: '--x', label: 'Variable', default: 'currentColor', type: { kind: 'color', format: 'oklch' } },
-        { id: 'alpha', cssVar: '--a', label: 'Alpha', default: '#ffffff80', type: { kind: 'color', format: 'oklch' } },
-      ] }],
+      id: 'palette',
+      label: 'Palette',
+      tiers: [
+        {
+          id: 'x',
+          label: 'X',
+          items: [
+            {
+              id: 'var',
+              cssVar: '--x',
+              label: 'Variable',
+              default: 'currentColor',
+              type: { kind: 'color', format: 'oklch' },
+            },
+            {
+              id: 'alpha',
+              cssVar: '--a',
+              label: 'Alpha',
+              default: '#ffffff80',
+              type: { kind: 'color', format: 'oklch' },
+            },
+          ],
+        },
+      ],
     };
     await renderCheckView(allNa);
-    expect(container.querySelector('[data-testid="palette-check-all-na"]')?.textContent).toContain('All palette contrasts are N/A');
+    expect(container.querySelector('[data-testid="palette-check-all-na"]')?.textContent).toContain(
+      'All palette contrasts are N/A',
+    );
     expect(container.querySelectorAll('[aria-pressed="true"]').length).toBe(0);
   });
 });

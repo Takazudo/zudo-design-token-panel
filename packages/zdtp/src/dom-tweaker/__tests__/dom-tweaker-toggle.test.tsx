@@ -35,7 +35,10 @@ async function renderOpenPanel(cfg: PanelConfig): Promise<HTMLElement> {
 }
 
 function resetDomTweakerOwnerForTests(): void {
-  const doc = document as unknown as Record<symbol, { ownerStoragePrefix: string | null } | undefined>;
+  const doc = document as unknown as Record<
+    symbol,
+    { ownerStoragePrefix: string | null } | undefined
+  >;
   const state = doc[DOM_TWEAKER_OWNER_SYMBOL];
   if (state) state.ownerStoragePrefix = null;
 }
@@ -98,14 +101,19 @@ describe('DomTweakerOrchestrator single-active-instance guard', () => {
     document.body.appendChild(container);
     mountedContainers.push(container);
 
-    renderZr(() => <div>
-        <DomTweakerOrchestrator instanceConfig={cfgA}>
-          {(controller) => <DomTweakerToggleButton controller={controller} />}
-        </DomTweakerOrchestrator>
-        <DomTweakerOrchestrator instanceConfig={cfgB}>
-          {(controller) => <DomTweakerToggleButton controller={controller} />}
-        </DomTweakerOrchestrator>
-      </div>, container,);
+    renderZr(
+      () => (
+        <div>
+          <DomTweakerOrchestrator instanceConfig={cfgA}>
+            {(controller) => <DomTweakerToggleButton controller={controller} />}
+          </DomTweakerOrchestrator>
+          <DomTweakerOrchestrator instanceConfig={cfgB}>
+            {(controller) => <DomTweakerToggleButton controller={controller} />}
+          </DomTweakerOrchestrator>
+        </div>
+      ),
+      container,
+    );
 
     const toggles = container.querySelectorAll<HTMLElement>('.tokenpanel-domtweaker-toggle');
     expect(toggles).toHaveLength(2);

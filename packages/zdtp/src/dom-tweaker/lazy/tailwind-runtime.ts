@@ -204,10 +204,7 @@ function waitForReadinessProbe(): Promise<void> {
 
 function hasNonZeroPadding(el: Element): boolean {
   const style = getComputedStyle(el);
-  return [
-    style.paddingTop,
-    style.paddingRight,
-    style.paddingBottom,
-    style.paddingLeft,
-  ].some((value) => Number.parseFloat(value) > 0);
+  return [style.paddingTop, style.paddingRight, style.paddingBottom, style.paddingLeft].some(
+    (value) => Number.parseFloat(value) > 0,
+  );
 }

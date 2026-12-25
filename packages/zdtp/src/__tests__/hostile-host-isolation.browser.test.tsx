@@ -356,7 +356,11 @@ describe('F33 — panel chrome survives full hostile CSS environment', () => {
       const search = createElement('tokenpanel-search-control', 'div', shell);
       const searchInput = createElement('tokenpanel-search-input', 'input', search);
       const palette = createElement('tokenpanel-command-palette', 'div', shell);
-      const paletteItem = createElement('tokenpanel-command-palette-item is-selected', 'div', palette);
+      const paletteItem = createElement(
+        'tokenpanel-command-palette-item is-selected',
+        'div',
+        palette,
+      );
       const badge = createElement('tokenpanel-changed-tab-badge', 'span', shell);
       const rail = createElement('tokenpanel-history-rail', 'div', shell);
       const bulkBar = createElement('tokenpanel-bulk-action-bar', 'div', shell);
@@ -366,7 +370,11 @@ describe('F33 — panel chrome survives full hostile CSS environment', () => {
       specimenTab.style.width = '440px';
       shell.style.setProperty('--tokenpanel-grid-min', '192px');
       const specimenSection = createElement('tokenpanel-tab-section', 'div', specimenTab);
-      const specimenGrid = createElement('tokenpanel-tab-grid tokenpanel-tab-grid--specimen', 'div', specimenSection);
+      const specimenGrid = createElement(
+        'tokenpanel-tab-grid tokenpanel-tab-grid--specimen',
+        'div',
+        specimenSection,
+      );
       createElement('tokenpanel-row--stacked tokenpanel-row--specimen-size', 'div', specimenGrid);
       const inspectView = createElement('tokenpanel-element-inspect-view', 'div', shell);
 
@@ -407,7 +415,9 @@ describe('F33 — panel chrome survives full hostile CSS environment', () => {
       expect(getComputedStyle(bulkBar).position).toBe('sticky');
       expect(getComputedStyle(footer).display).toBe('flex');
       expect(getComputedStyle(specimenToolbar).display).toBe('flex');
-      expect(getComputedStyle(specimenGrid).gridTemplateColumns.trim().split(/\s+/)).toHaveLength(1);
+      expect(getComputedStyle(specimenGrid).gridTemplateColumns.trim().split(/\s+/)).toHaveLength(
+        1,
+      );
       expect(specimenGrid.scrollWidth).toBe(specimenGrid.clientWidth);
       expect(specimenTab.scrollWidth).toBe(specimenTab.clientWidth);
       expect(getComputedStyle(chain).overflowY).toBe('auto');
@@ -454,18 +464,10 @@ describe('F33 — panel chrome survives full hostile CSS environment', () => {
       ));
       await frame();
 
-      const overlay = document.querySelector<HTMLElement>(
-        '.tokenpanel-domtweaker-pinned-box',
-      )!;
-      const editIcon = document.querySelector<HTMLElement>(
-        '.tokenpanel-domtweaker-edit-button',
-      )!;
-      const popover = document.querySelector<HTMLElement>(
-        '.tokenpanel-domtweaker-popover',
-      )!;
-      const title = popover.querySelector<HTMLElement>(
-        '.tokenpanel-domtweaker-popover__title',
-      )!;
+      const overlay = document.querySelector<HTMLElement>('.tokenpanel-domtweaker-pinned-box')!;
+      const editIcon = document.querySelector<HTMLElement>('.tokenpanel-domtweaker-edit-button')!;
+      const popover = document.querySelector<HTMLElement>('.tokenpanel-domtweaker-popover')!;
+      const title = popover.querySelector<HTMLElement>('.tokenpanel-domtweaker-popover__title')!;
       const input = popover.querySelector<HTMLInputElement>(
         '.tokenpanel-domtweaker-popover__input',
       )!;

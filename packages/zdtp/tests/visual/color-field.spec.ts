@@ -120,12 +120,7 @@ function buildGridRows(): string {
 }
 
 // Channel slider row (L / C / H / α)
-function buildSliderRow(
-  label: string,
-  gradient: string,
-  value: string,
-  pct: string,
-): string {
+function buildSliderRow(label: string, gradient: string, value: string, pct: string): string {
   return `
   <div class="tokenpanel-color-picker-slider-row">
     <span class="tokenpanel-color-picker-slider-label">${label}</span>
@@ -189,12 +184,7 @@ const PICKER_HTML = `
   </div>
 
   <!-- OKLCH channel sliders (L / C / H / α) -->
-  ${buildSliderRow(
-    'L',
-    'linear-gradient(to right, oklch(0 0 50), oklch(1 0 50))',
-    '80',
-    '80%',
-  )}
+  ${buildSliderRow('L', 'linear-gradient(to right, oklch(0 0 50), oklch(1 0 50))', '80', '80%')}
   ${buildSliderRow(
     'C',
     'linear-gradient(to right, oklch(0.80 0 50), oklch(0.80 0.37 50))',
@@ -225,15 +215,11 @@ test('color-field-swatch', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.evaluate(() => document.fonts.ready);
 
-  await expect(page.locator('.tokenpanel-shell')).toHaveScreenshot(
-    'color-field-swatch.png',
-  );
+  await expect(page.locator('.tokenpanel-shell')).toHaveScreenshot('color-field-swatch.png');
 });
 
 test('color-picker-popover', async ({ page }) => {
-  await page.setContent(
-    buildPage(PICKER_HTML, `body { padding: 0; }`),
-  );
+  await page.setContent(buildPage(PICKER_HTML, `body { padding: 0; }`));
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.evaluate(() => document.fonts.ready);
 

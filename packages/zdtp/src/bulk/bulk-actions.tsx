@@ -62,7 +62,7 @@ function numericEntryUnit(entry: FlatTabEntry): string {
   return entry.item.type.kind === 'length'
     ? entry.item.type.unit
     : entry.item.type.kind === 'number'
-      ? entry.item.type.unit ?? ''
+      ? (entry.item.type.unit ?? '')
       : '';
 }
 
@@ -85,17 +85,15 @@ function numericValueForEntry(entry: FlatTabEntry): NumericValue | null {
 }
 
 /** Compute one preview value from the action-bar operation fields. */
-export function transformBulkEntry(
-  entry: FlatTabEntry,
-  operations: BulkOperations,
-): string | null {
+export function transformBulkEntry(entry: FlatTabEntry, operations: BulkOperations): string | null {
   const current = numericValueForEntry(entry);
   if (current === null) return null;
 
   const setMagnitude = parseNumericTransformValue(operations.setTo, current.unit);
-  let next = setMagnitude === null
-    ? multiply(current, finiteInput(operations.multiply, 1))
-    : setTo(current, setMagnitude.magnitude);
+  let next =
+    setMagnitude === null
+      ? multiply(current, finiteInput(operations.multiply, 1))
+      : setTo(current, setMagnitude.magnitude);
 
   if (setMagnitude === null) {
     next = add(next, finiteInput(operations.add, 0));
@@ -128,11 +126,15 @@ function BulkTierControls({
   onQuick,
 }: BulkTierControlsProps) {
   const selectable = computed(() => entries.value.filter(isBulkSelectable));
-  const selectedCount = computed(() => selectable.value.reduce(
-    (count, entry) => count + (selectedKeys.value.has(tokenAddressKey(entry.address)) ? 1 : 0),
-    0,
-  ));
-  const allSelected = computed(() => selectable.value.length > 0 && selectedCount.value === selectable.value.length);
+  const selectedCount = computed(() =>
+    selectable.value.reduce(
+      (count, entry) => count + (selectedKeys.value.has(tokenAddressKey(entry.address)) ? 1 : 0),
+      0,
+    ),
+  );
+  const allSelected = computed(
+    () => selectable.value.length > 0 && selectedCount.value === selectable.value.length,
+  );
 
   return (
     <span class="tokenpanel-bulk-tier-controls">
@@ -170,15 +172,9 @@ function BulkTierControls({
 }
 
 export function createBulkContribution(options: BulkContributionOptions): RowContribution {
-  const {
-    entriesByTier,
-    selectedKeys,
-    operations,
-    onToggle,
-    onSelectTier,
-    onQuick,
-  } = options;
-  const isSelected = (entry: FlatTabEntry) => selectedKeys.value.has(tokenAddressKey(entry.address));
+  const { entriesByTier, selectedKeys, operations, onToggle, onSelectTier, onQuick } = options;
+  const isSelected = (entry: FlatTabEntry) =>
+    selectedKeys.value.has(tokenAddressKey(entry.address));
   return {
     id: 'bulk',
     leading: (entry) => (
@@ -194,11 +190,8 @@ export function createBulkContribution(options: BulkContributionOptions): RowCon
         )}
       </Show>
     ),
-    className: (entry) => (
-      isSelected(entry) && isBulkSelectable(entry)
-        ? 'tokenpanel-row--bulk-selected'
-        : undefined
-    ),
+    className: (entry) =>
+      isSelected(entry) && isBulkSelectable(entry) ? 'tokenpanel-row--bulk-selected' : undefined,
     tail: (entry) => {
       const preview = computed(() => {
         const current = entry.value;
@@ -209,10 +202,19 @@ export function createBulkContribution(options: BulkContributionOptions): RowCon
       return (
         <Show when={computed(() => preview.value !== null)}>
           {() => (
-            <span class="tokenpanel-bulk-preview" data-testid={`bulk-preview-${tokenAddressKey(entry.value.address)}`}>
-              <span class="tokenpanel-bulk-preview-old">{computed(() => preview.value?.old ?? '')}</span>
-              <span class="tokenpanel-bulk-preview-arrow" aria-hidden="true">→</span>
-              <span class="tokenpanel-bulk-preview-new">{computed(() => preview.value?.next ?? '')}</span>
+            <span
+              class="tokenpanel-bulk-preview"
+              data-testid={`bulk-preview-${tokenAddressKey(entry.value.address)}`}
+            >
+              <span class="tokenpanel-bulk-preview-old">
+                {computed(() => preview.value?.old ?? '')}
+              </span>
+              <span class="tokenpanel-bulk-preview-arrow" aria-hidden="true">
+                →
+              </span>
+              <span class="tokenpanel-bulk-preview-new">
+                {computed(() => preview.value?.next ?? '')}
+              </span>
             </span>
           )}
         </Show>
@@ -240,12 +242,17 @@ function rampBars(entries: readonly FlatTabEntry[], operations: BulkOperations):
     const current = numericValueForEntry(entry);
     const next = transformBulkEntry(entry, operations);
     const parsedNext = next === null ? null : parseNumericTransformValue(next, current?.unit ?? '');
-    return { current: current?.magnitude ?? 0, next: parsedNext?.magnitude ?? current?.magnitude ?? 0 };
+    return {
+      current: current?.magnitude ?? 0,
+      next: parsedNext?.magnitude ?? current?.magnitude ?? 0,
+    };
   });
 }
 
 function BulkRampSilhouette({ bars }: { bars: ReadonlySignal<RampBar[]> }) {
-  const max = computed(() => Math.max(...bars.value.flatMap((value) => [value.current, value.next]), 0.01));
+  const max = computed(() =>
+    Math.max(...bars.value.flatMap((value) => [value.current, value.next]), 0.01),
+  );
   const width = computed(() => Math.max(40, bars.value.length * 9));
   const height = 28;
   return (
@@ -259,17 +266,31 @@ function BulkRampSilhouette({ bars }: { bars: ReadonlySignal<RampBar[]> }) {
       data-testid="bulk-ramp-preview"
     >
       <Rebuild value={computed(() => ({ bars: bars.value, max: max.value }))}>
-        {({ bars: list, max: top }) => list.map((value, index) => {
-          const barHeight = (Math.max(0, value.current) / top) * height;
-          const nextHeight = (Math.max(0, value.next) / top) * height;
-          const x = index * 9;
-          return (
-            <g>
-              <rect class="tokenpanel-bulk-ramp-old" x={x} y={height - barHeight} width="7" height={barHeight} />
-              <rect class="tokenpanel-bulk-ramp-new" x={x} y={height - nextHeight} width="7" height={nextHeight} />
-            </g>
-          );
-        })}
+        {({ bars: list, max: top }) =>
+          list.map((value, index) => {
+            const barHeight = (Math.max(0, value.current) / top) * height;
+            const nextHeight = (Math.max(0, value.next) / top) * height;
+            const x = index * 9;
+            return (
+              <g>
+                <rect
+                  class="tokenpanel-bulk-ramp-old"
+                  x={x}
+                  y={height - barHeight}
+                  width="7"
+                  height={barHeight}
+                />
+                <rect
+                  class="tokenpanel-bulk-ramp-new"
+                  x={x}
+                  y={height - nextHeight}
+                  width="7"
+                  height={nextHeight}
+                />
+              </g>
+            );
+          })
+        }
       </Rebuild>
     </svg>
   );
@@ -292,9 +313,9 @@ function isOperationActive(operations: BulkOperations, key: keyof BulkOperations
       : key === 'add'
         ? operations.add.trim() !== '' && operations.add !== '0'
         : key === 'roundToStep'
-          ? operations.roundToStep.trim() !== ''
-            && operations.roundToStep !== '0'
-            && operations.roundToStep !== '0.125'
+          ? operations.roundToStep.trim() !== '' &&
+            operations.roundToStep !== '0' &&
+            operations.roundToStep !== '0.125'
           : false;
 }
 
@@ -302,15 +323,20 @@ export function BulkActionBar(props: BulkActionBarProps) {
   const { onOperationsChange, onClear, onApply } = props;
   const entries = computed(() => read(props.entries));
   const operations = computed(() => read(props.operations));
-  const patch = computed(() => entries.value.flatMap((entry): BulkPatchEntry[] => {
-    const value = transformBulkEntry(entry, operations.value);
-    return value === null || value === entry.value ? [] : [{ address: entry.address, value }];
-  }));
+  const patch = computed(() =>
+    entries.value.flatMap((entry): BulkPatchEntry[] => {
+      const value = transformBulkEntry(entry, operations.value);
+      return value === null || value === entry.value ? [] : [{ address: entry.address, value }];
+    }),
+  );
 
   const field = (key: keyof BulkOperations, label: string, attrs: Record<string, string>) => (
     <TextInput
       value={computed(() => operations.value[key])}
-      class={computed(() => `tokenpanel-bulk-number-input${isOperationActive(operations.value, key) ? ' is-active' : ''}`)}
+      class={computed(
+        () =>
+          `tokenpanel-bulk-number-input${isOperationActive(operations.value, key) ? ' is-active' : ''}`,
+      )}
       attrs={{ inputmode: 'decimal', 'aria-label': label, ...attrs }}
       onInput={(value) => onOperationsChange({ ...operations.value, [key]: value })}
     />
@@ -318,7 +344,12 @@ export function BulkActionBar(props: BulkActionBarProps) {
 
   return (
     <div class="tokenpanel-bulk-action-bar" data-testid="bulk-action-bar">
-      <div class="tokenpanel-bulk-selection-count" role="status" aria-live="polite" data-testid="bulk-selection-count">
+      <div
+        class="tokenpanel-bulk-selection-count"
+        role="status"
+        aria-live="polite"
+        data-testid="bulk-selection-count"
+      >
         {computed(() => `${entries.value.length} selected`)}
       </div>
       <label class="tokenpanel-bulk-operation">
@@ -349,7 +380,9 @@ export function BulkActionBar(props: BulkActionBarProps) {
       <RoleButton
         class="tokenpanel-bulk-apply"
         aria-disabled={computed(() => patch.value.length === 0)}
-        onClick={() => { if (patch.value.length > 0) onApply(patch.value); }}
+        onClick={() => {
+          if (patch.value.length > 0) onApply(patch.value);
+        }}
         data-testid="bulk-apply"
       >
         Apply to selection

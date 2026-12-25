@@ -79,7 +79,9 @@ function collectEagerDistFiles(): string[] {
     'testing.js',
   ];
   const seen = new Set<string>();
-  const queue = entries.map((entry) => path.join(distRoot, entry)).filter((file) => existsSync(file));
+  const queue = entries
+    .map((entry) => path.join(distRoot, entry))
+    .filter((file) => existsSync(file));
 
   while (queue.length > 0) {
     const file = queue.shift()!;

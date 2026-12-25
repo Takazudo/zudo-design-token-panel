@@ -14,9 +14,15 @@ describe('search helpers', () => {
 
   it('filters the S2 index over css var, id, label, value, and tier label', () => {
     const index = buildTokenIndex(FIXTURE_PANEL_CONFIG);
-    expect(filterTokenIndex(index, 'fixture-p6').map((entry) => entry.address.itemId)).toEqual(['fixture-p6']);
-    expect(filterTokenIndex(index, 'semantic').every((entry) => entry.tierLabel === 'Semantic')).toBe(true);
-    expect(filterTokenIndex(index, '--fixture-semantic-accent').map((entry) => entry.address.itemId)).toEqual(['accent']);
+    expect(filterTokenIndex(index, 'fixture-p6').map((entry) => entry.address.itemId)).toEqual([
+      'fixture-p6',
+    ]);
+    expect(
+      filterTokenIndex(index, 'semantic').every((entry) => entry.tierLabel === 'Semantic'),
+    ).toBe(true);
+    expect(
+      filterTokenIndex(index, '--fixture-semantic-accent').map((entry) => entry.address.itemId),
+    ).toEqual(['accent']);
     const paletteEntry = index.entries.find((entry) => entry.address.itemId === 'fixture-p6')!;
     expect(matchesTokenEntry(paletteEntry, '#000000')).toBe(true);
   });

@@ -56,7 +56,9 @@ interface ListenerRegistration {
   capture: boolean;
 }
 
-function captureOption(options?: boolean | AddEventListenerOptions | EventListenerOptions): boolean {
+function captureOption(
+  options?: boolean | AddEventListenerOptions | EventListenerOptions,
+): boolean {
   return typeof options === 'boolean' ? options : (options?.capture ?? false);
 }
 
@@ -70,8 +72,9 @@ function trackActiveListeners(...targets: EventTarget[]) {
   const spies = targets.flatMap((target) => {
     const originalAdd = target.addEventListener;
     const originalRemove = target.removeEventListener;
-    const addSpy = vi.spyOn(target, 'addEventListener').mockImplementation(
-      (type, listener, options) => {
+    const addSpy = vi
+      .spyOn(target, 'addEventListener')
+      .mockImplementation((type, listener, options) => {
         const capture = captureOption(options);
         if (listener !== null) {
           const alreadyActive = active.some(
@@ -84,24 +87,24 @@ function trackActiveListeners(...targets: EventTarget[]) {
           if (!alreadyActive) active.push({ target, type, listener, capture });
         }
         originalAdd.call(target, type, listener, options);
-      },
-    );
-    const removeSpy = vi.spyOn(target, 'removeEventListener').mockImplementation(
-      (type, listener, options) => {
+      });
+    const removeSpy = vi
+      .spyOn(target, 'removeEventListener')
+      .mockImplementation((type, listener, options) => {
         const capture = captureOption(options);
-        const index = listener === null
-          ? -1
-          : active.findIndex(
-              (entry) =>
-                entry.target === target &&
-                entry.type === type &&
-                entry.listener === listener &&
-                entry.capture === capture,
-            );
+        const index =
+          listener === null
+            ? -1
+            : active.findIndex(
+                (entry) =>
+                  entry.target === target &&
+                  entry.type === type &&
+                  entry.listener === listener &&
+                  entry.capture === capture,
+              );
         if (index !== -1) active.splice(index, 1);
         originalRemove.call(target, type, listener, options);
-      },
-    );
+      });
     return [addSpy, removeSpy];
   });
 

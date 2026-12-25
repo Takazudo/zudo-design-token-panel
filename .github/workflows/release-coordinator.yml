@@ -41,15 +41,15 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version to release, e.g. 0.9.6 (must equal packages/zdtp/package.json at sha)"
+        description: 'Version to release, e.g. 0.9.6 (must equal packages/zdtp/package.json at sha)'
         required: true
         type: string
       sha:
-        description: "Full 40-character commit SHA on main to tag"
+        description: 'Full 40-character commit SHA on main to tag'
         required: true
         type: string
       dry_run:
-        description: "Run the read-only gate only (no tag, no dispatch)"
+        description: 'Run the read-only gate only (no tag, no dispatch)'
         type: boolean
         default: false
 

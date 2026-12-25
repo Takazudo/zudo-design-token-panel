@@ -31,10 +31,7 @@ function writeTmp(filename: string, content: string): string {
 describe('loadRoutingFromFile', () => {
   describe('valid JSON', () => {
     it('parses a single-entry routing map', () => {
-      const path = writeTmp(
-        'valid.json',
-        JSON.stringify({ zd: 'tokens/tokens.css' }),
-      );
+      const path = writeTmp('valid.json', JSON.stringify({ zd: 'tokens/tokens.css' }));
       const result = loadRoutingFromFile(path);
       expect(result).toEqual<ApplyRoutingMap>({ zd: 'tokens/tokens.css' });
     });

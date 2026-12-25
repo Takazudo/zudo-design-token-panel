@@ -43,7 +43,11 @@ export { colorSchemes } from '../config/color-schemes';
 // ---------------------------------------------------------------------------
 // From src/config/color-scheme-utils — panel settings and semantic mappings
 // ---------------------------------------------------------------------------
-export { panelSettings, SEMANTIC_CSS_NAMES, SEMANTIC_DEFAULTS_ZD } from '../config/color-scheme-utils';
+export {
+  panelSettings,
+  SEMANTIC_CSS_NAMES,
+  SEMANTIC_DEFAULTS_ZD,
+} from '../config/color-scheme-utils';
 
 // ---------------------------------------------------------------------------
 // From src/tokens/manifest — group ordering, titles, and public token types

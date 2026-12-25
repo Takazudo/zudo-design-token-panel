@@ -127,23 +127,25 @@ export function useDomTweaker(instanceConfig: PanelConfig): DomTweakerController
   if (domTweaker !== undefined) {
     useMountPortal(DOM_TWEAKER_PORTAL_MOUNT_ID, () => (
       <Rebuild value={LazyBoundary}>
-        {(Boundary) => (Boundary === null ? null : (
-          <Boundary
-            enabled={enabled}
-            storagePrefix={instanceConfig.storagePrefix}
-            themeCss={domTweaker.themeCss}
-            consoleNamespace={instanceConfig.consoleNamespace}
-            modalClassPrefix={instanceConfig.modalClassPrefix}
-            showDiffExport={showDiffExport}
-            onCloseDiffExport={() => {
-              showDiffExport.value = false;
-            }}
-            onRuntimeStatusChange={(status) => {
-              runtimeStatus.value = status;
-            }}
-            onArmingRevoked={() => setEnabled(false)}
-          />
-        ))}
+        {(Boundary) =>
+          Boundary === null ? null : (
+            <Boundary
+              enabled={enabled}
+              storagePrefix={instanceConfig.storagePrefix}
+              themeCss={domTweaker.themeCss}
+              consoleNamespace={instanceConfig.consoleNamespace}
+              modalClassPrefix={instanceConfig.modalClassPrefix}
+              showDiffExport={showDiffExport}
+              onCloseDiffExport={() => {
+                showDiffExport.value = false;
+              }}
+              onRuntimeStatusChange={(status) => {
+                runtimeStatus.value = status;
+              }}
+              onArmingRevoked={() => setEnabled(false)}
+            />
+          )
+        }
       </Rebuild>
     ));
   }

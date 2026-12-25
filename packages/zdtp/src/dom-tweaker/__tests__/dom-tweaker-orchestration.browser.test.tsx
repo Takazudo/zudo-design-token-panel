@@ -45,7 +45,10 @@ function makeConfig(storagePrefix: string): PanelConfig {
 }
 
 function resetDomTweakerOwnerForTests(): void {
-  const doc = document as unknown as Record<symbol, { ownerStoragePrefix: string | null } | undefined>;
+  const doc = document as unknown as Record<
+    symbol,
+    { ownerStoragePrefix: string | null } | undefined
+  >;
   const state = doc[DOM_TWEAKER_OWNER_SYMBOL];
   if (state) state.ownerStoragePrefix = null;
 }
@@ -91,7 +94,10 @@ function renderDomTweakerHarness(
 ): HTMLDivElement {
   const container = createContainer();
   act(() => {
-    renderZr(() => <DomTweakerOrchestrator instanceConfig={cfg}>{children}</DomTweakerOrchestrator>, container);
+    renderZr(
+      () => <DomTweakerOrchestrator instanceConfig={cfg}>{children}</DomTweakerOrchestrator>,
+      container,
+    );
   });
   return container;
 }
@@ -99,18 +105,21 @@ function renderDomTweakerHarness(
 function renderMutualExclusionHarness(cfg: PanelConfig): HTMLDivElement {
   const container = createContainer();
   act(() => {
-    renderZr(() => (
-      <ElementPathOrchestrator>
-        {(elementPath) => (
-          <DomTweakerOrchestrator instanceConfig={cfg}>
-            {(domTweaker) => [
-              <ElementPathToggleButton controller={elementPath} />,
-              <DomTweakerToggleButton controller={domTweaker} />,
-            ]}
-          </DomTweakerOrchestrator>
-        )}
-      </ElementPathOrchestrator>
-    ), container);
+    renderZr(
+      () => (
+        <ElementPathOrchestrator>
+          {(elementPath) => (
+            <DomTweakerOrchestrator instanceConfig={cfg}>
+              {(domTweaker) => [
+                <ElementPathToggleButton controller={elementPath} />,
+                <DomTweakerToggleButton controller={domTweaker} />,
+              ]}
+            </DomTweakerOrchestrator>
+          )}
+        </ElementPathOrchestrator>
+      ),
+      container,
+    );
   });
   return container;
 }
@@ -298,9 +307,7 @@ describe('DOM Tweaker orchestration', { concurrent: false }, () => {
     const purgedControl = createFixtureElement('confirm-btn px-2');
     purgedControl.id = 'purged-control';
 
-    const target = createFixtureElement(
-      'confirm-btn px-2 py-1 rounded-md legacy-rounded text-sm',
-    );
+    const target = createFixtureElement('confirm-btn px-2 py-1 rounded-md legacy-rounded text-sm');
     target.id = 'cta';
     target.style.removeProperty('background');
 
@@ -391,12 +398,8 @@ describe('DOM Tweaker orchestration', { concurrent: false }, () => {
         '[aria-label="DOM Tweaker session diff"]',
       )?.value;
       expect(diff).toContain('selector: #cta');
-      expect(diff).toContain(
-        'before: "confirm-btn px-2 py-1 rounded-md legacy-rounded text-sm"',
-      );
-      expect(diff).toContain(
-        'after: "confirm-btn text-sm px-24 py-3 bg-brand rounded-full"',
-      );
+      expect(diff).toContain('before: "confirm-btn px-2 py-1 rounded-md legacy-rounded text-sm"');
+      expect(diff).toContain('after: "confirm-btn text-sm px-24 py-3 bg-brand rounded-full"');
       expect(diff).toContain('-px-2');
       expect(diff).toContain('-py-1');
       expect(diff).toContain('-rounded-md');
@@ -523,7 +526,9 @@ describe('DOM Tweaker orchestration', { concurrent: false }, () => {
       });
     }
 
-    const documentAdds = addDocumentListener.mock.calls.filter(([type]) => type === 'mousemove').length;
+    const documentAdds = addDocumentListener.mock.calls.filter(
+      ([type]) => type === 'mousemove',
+    ).length;
     const documentRemoves = removeDocumentListener.mock.calls.filter(
       ([type]) => type === 'mousemove',
     ).length;

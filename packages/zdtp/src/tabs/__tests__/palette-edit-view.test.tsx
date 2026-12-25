@@ -134,16 +134,26 @@ const READONLY_TAB: TabConfig = {
       label: 'Effective selection',
       items: [
         {
-          id: 'locked-first', cssVar: '--locked-first', label: 'Locked first',
-          default: 'oklch(40% 0.1 250)', type: { kind: 'color', format: 'oklch' }, readonly: true,
+          id: 'locked-first',
+          cssVar: '--locked-first',
+          label: 'Locked first',
+          default: 'oklch(40% 0.1 250)',
+          type: { kind: 'color', format: 'oklch' },
+          readonly: true,
         },
         {
-          id: 'override-invalid', cssVar: '--override-invalid', label: 'Override invalid',
-          default: 'oklch(50% 0.1 250)', type: { kind: 'color', format: 'oklch' },
+          id: 'override-invalid',
+          cssVar: '--override-invalid',
+          label: 'Override invalid',
+          default: 'oklch(50% 0.1 250)',
+          type: { kind: 'color', format: 'oklch' },
         },
         {
-          id: 'override-valid', cssVar: '--override-valid', label: 'Override valid',
-          default: 'var(--context)', type: { kind: 'color', format: 'oklch' },
+          id: 'override-valid',
+          cssVar: '--override-valid',
+          label: 'Override valid',
+          default: 'var(--context)',
+          type: { kind: 'color', format: 'oklch' },
         },
       ],
     },
@@ -152,12 +162,20 @@ const READONLY_TAB: TabConfig = {
       label: 'Locked ramp',
       items: [
         {
-          id: 'locked-0', cssVar: '--locked-0', label: 'Locked 0',
-          default: 'oklch(30% 0.1 250)', type: { kind: 'color', format: 'oklch' }, readonly: true,
+          id: 'locked-0',
+          cssVar: '--locked-0',
+          label: 'Locked 0',
+          default: 'oklch(30% 0.1 250)',
+          type: { kind: 'color', format: 'oklch' },
+          readonly: true,
         },
         {
-          id: 'locked-1', cssVar: '--locked-1', label: 'Locked 1',
-          default: 'oklch(60% 0.1 250)', type: { kind: 'color', format: 'oklch' }, readonly: true,
+          id: 'locked-1',
+          cssVar: '--locked-1',
+          label: 'Locked 1',
+          default: 'oklch(60% 0.1 250)',
+          type: { kind: 'color', format: 'oklch' },
+          readonly: true,
         },
       ],
     },
@@ -167,24 +185,29 @@ const READONLY_TAB: TabConfig = {
 const MODES_PALETTE_TAB: TabConfig = {
   id: 'palette-modes',
   label: 'Palette modes',
-  tiers: [{
-    id: 'brand',
-    label: 'Brand',
-    items: [{
-      id: 'brand-light-dark',
-      cssVar: '--palette-brand-light-dark',
-      label: 'Brand light/dark',
-      default: '#777777',
-      type: { kind: 'text' },
-      modes: { light: '#f8f8f8', dark: '#181818' },
-    }, {
-      id: 'brand-static',
-      cssVar: '--palette-brand-static',
-      label: 'Brand static',
-      default: 'oklch(50% 0.01 250)',
-      type: { kind: 'color', format: 'oklch' },
-    }],
-  }],
+  tiers: [
+    {
+      id: 'brand',
+      label: 'Brand',
+      items: [
+        {
+          id: 'brand-light-dark',
+          cssVar: '--palette-brand-light-dark',
+          label: 'Brand light/dark',
+          default: '#777777',
+          type: { kind: 'text' },
+          modes: { light: '#f8f8f8', dark: '#181818' },
+        },
+        {
+          id: 'brand-static',
+          cssVar: '--palette-brand-static',
+          label: 'Brand static',
+          default: 'oklch(50% 0.01 250)',
+          type: { kind: 'color', format: 'oklch' },
+        },
+      ],
+    },
+  ],
 };
 
 // ---------------------------------------------------------------------------
@@ -227,16 +250,23 @@ function renderView(props: RenderProps = {}): void {
   mounted = state;
   const fallbackChange = vi.fn();
   act(() => {
-    renderZr(() => (
-      <PaletteEditView
-        tab={computed(() => state.value.tab ?? TAB_FIXTURE)}
-        overrides={computed(() => state.value.overrides ?? {})}
-        onChange={(tierId, itemId, next) => (state.value.onChange ?? fallbackChange)(tierId, itemId, next)}
-        onCommitBatch={props.onCommitBatch
-          ? (tierId, patch) => state.value.onCommitBatch?.(tierId, patch)
-          : undefined}
-      />
-    ), container);
+    renderZr(
+      () => (
+        <PaletteEditView
+          tab={computed(() => state.value.tab ?? TAB_FIXTURE)}
+          overrides={computed(() => state.value.overrides ?? {})}
+          onChange={(tierId, itemId, next) =>
+            (state.value.onChange ?? fallbackChange)(tierId, itemId, next)
+          }
+          onCommitBatch={
+            props.onCommitBatch
+              ? (tierId, patch) => state.value.onCommitBatch?.(tierId, patch)
+              : undefined
+          }
+        />
+      ),
+      container,
+    );
   });
 }
 
@@ -350,17 +380,13 @@ describe('PaletteEditView — grouped grid', () => {
     expect(
       container.querySelectorAll('[data-testid="palette-edit-tier-gray"] [role="heading"]').length,
     ).toBe(1);
-    expect(
-      container.querySelectorAll('[role="heading"][aria-level="3"]').length,
-    ).toBe(2);
+    expect(container.querySelectorAll('[role="heading"][aria-level="3"]').length).toBe(2);
   });
 
   it('renders one swatch per step in the opened group (only the open group shows swatches)', () => {
     renderView();
     // Collapsed by default → no swatch strips at all.
-    expect(
-      container.querySelectorAll('[data-testid^="palette-edit-swatch-"]').length,
-    ).toBe(0);
+    expect(container.querySelectorAll('[data-testid^="palette-edit-swatch-"]').length).toBe(0);
 
     openGroup('gray');
     expect(
@@ -385,12 +411,8 @@ describe('PaletteEditView — grouped grid', () => {
 
   it('renders every group collapsed by default — no curve editor visible', () => {
     renderView();
-    expect(
-      container.querySelector('[data-testid="palette-edit-editor-gray"]'),
-    ).toBeNull();
-    expect(
-      container.querySelector('[data-testid="palette-edit-editor-brand"]'),
-    ).toBeNull();
+    expect(container.querySelector('[data-testid="palette-edit-editor-gray"]')).toBeNull();
+    expect(container.querySelector('[data-testid="palette-edit-editor-brand"]')).toBeNull();
     // Both headers report collapsed via aria-expanded.
     expect(
       container
@@ -404,15 +426,11 @@ describe('PaletteEditView — grouped grid', () => {
     ).toBe('false');
   });
 
-  it('opening a group reveals only that group\'s curve editor', () => {
+  it("opening a group reveals only that group's curve editor", () => {
     renderView();
     openGroup('gray');
-    expect(
-      container.querySelector('[data-testid="palette-edit-editor-gray"]'),
-    ).not.toBeNull();
-    expect(
-      container.querySelector('[data-testid="palette-edit-editor-brand"]'),
-    ).toBeNull();
+    expect(container.querySelector('[data-testid="palette-edit-editor-gray"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="palette-edit-editor-brand"]')).toBeNull();
     expect(
       container
         .querySelector('[data-testid="palette-edit-group-header-gray"]')
@@ -423,31 +441,21 @@ describe('PaletteEditView — grouped grid', () => {
   it('opening another group closes the previously open one (single-open accordion)', () => {
     renderView();
     openGroup('gray');
-    expect(
-      container.querySelector('[data-testid="palette-edit-editor-gray"]'),
-    ).not.toBeNull();
+    expect(container.querySelector('[data-testid="palette-edit-editor-gray"]')).not.toBeNull();
 
     openGroup('brand');
-    expect(
-      container.querySelector('[data-testid="palette-edit-editor-brand"]'),
-    ).not.toBeNull();
-    expect(
-      container.querySelector('[data-testid="palette-edit-editor-gray"]'),
-    ).toBeNull();
+    expect(container.querySelector('[data-testid="palette-edit-editor-brand"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="palette-edit-editor-gray"]')).toBeNull();
   });
 
   it('re-clicking an open group header closes it, and it can be reopened', () => {
     renderView();
     openGroup('gray');
-    expect(
-      container.querySelector('[data-testid="palette-edit-editor-gray"]'),
-    ).not.toBeNull();
+    expect(container.querySelector('[data-testid="palette-edit-editor-gray"]')).not.toBeNull();
 
     // Toggle closed.
     openGroup('gray');
-    expect(
-      container.querySelector('[data-testid="palette-edit-editor-gray"]'),
-    ).toBeNull();
+    expect(container.querySelector('[data-testid="palette-edit-editor-gray"]')).toBeNull();
     expect(
       container
         .querySelector('[data-testid="palette-edit-group-header-gray"]')
@@ -456,12 +464,10 @@ describe('PaletteEditView — grouped grid', () => {
 
     // Reopen cleanly.
     openGroup('gray');
-    expect(
-      container.querySelector('[data-testid="palette-edit-editor-gray"]'),
-    ).not.toBeNull();
+    expect(container.querySelector('[data-testid="palette-edit-editor-gray"]')).not.toBeNull();
   });
 
-  it('switching groups resets selectedIndex so the new group\'s selection stays in range', () => {
+  it("switching groups resets selectedIndex so the new group's selection stays in range", () => {
     renderView();
     openGroup('gray');
     // Select gray-2 (index 2) — valid in gray (3 steps).
@@ -494,7 +500,9 @@ describe('PaletteEditView — manifest mode rows', () => {
     renderView({ tab: MODES_PALETTE_TAB, onChange, onCommitBatch });
     openGroup('brand');
 
-    const row = container.querySelector<HTMLElement>('[data-testid="palette-edit-modes-brand-light-dark"]');
+    const row = container.querySelector<HTMLElement>(
+      '[data-testid="palette-edit-modes-brand-light-dark"]',
+    );
     expect(row).not.toBeNull();
     expect(row?.classList.contains('tokenpanel-row--modes')).toBe(true);
     expect(row?.classList.contains('tokenpanel-row--editor-disabled')).toBe(false);
@@ -502,8 +510,12 @@ describe('PaletteEditView — manifest mode rows', () => {
     expect(row?.querySelectorAll('[data-testid="color-field-swatch"]')).toHaveLength(2);
     expect(row?.querySelector('.tokenpanel-changed-revert')).toBeNull();
     expect(row?.classList.contains('is-readonly')).toBe(false);
-    expect(container.querySelector('[data-testid="palette-edit-swatch-brand-light-dark"]')).toBeNull();
-    expect(container.querySelector('[data-testid="palette-edit-swatch-brand-static"]')).not.toBeNull();
+    expect(
+      container.querySelector('[data-testid="palette-edit-swatch-brand-light-dark"]'),
+    ).toBeNull();
+    expect(
+      container.querySelector('[data-testid="palette-edit-swatch-brand-static"]'),
+    ).not.toBeNull();
     expect(container.querySelector('[data-node-index="0"]')).toBeNull();
     expect(container.querySelector('[data-node-index="1"]')).not.toBeNull();
 
@@ -525,7 +537,9 @@ describe('PaletteEditView — manifest mode rows', () => {
     });
     openGroup('brand');
 
-    const row = container.querySelector<HTMLElement>('[data-testid="palette-edit-modes-brand-light-dark"]')!;
+    const row = container.querySelector<HTMLElement>(
+      '[data-testid="palette-edit-modes-brand-light-dark"]',
+    )!;
     fireModesColorFieldLightness(row, 'light');
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(onChange.mock.calls[0].slice(0, 2)).toEqual(['brand', 'brand-light-dark']);
@@ -548,7 +562,9 @@ describe('PaletteEditView — manifest mode rows', () => {
     });
     openGroup('brand');
 
-    const row = container.querySelector<HTMLElement>('[data-testid="palette-edit-modes-brand-light-dark"]')!;
+    const row = container.querySelector<HTMLElement>(
+      '[data-testid="palette-edit-modes-brand-light-dark"]',
+    )!;
     fireModesColorFieldLightness(row, 'light');
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(onChange.mock.calls[0].slice(0, 2)).toEqual(['brand', 'brand-light-dark']);
@@ -567,8 +583,21 @@ describe('PaletteEditView — DOM hygiene', () => {
     renderView();
     openGroup('gray'); // exercise the richer open DOM (headers + editor)
     for (const tag of [
-      'button', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'ul', 'ol', 'li',
-      'a', 'table', 'details', 'summary',
+      'button',
+      'h1',
+      'h2',
+      'h3',
+      'h4',
+      'h5',
+      'h6',
+      'p',
+      'ul',
+      'ol',
+      'li',
+      'a',
+      'table',
+      'details',
+      'summary',
     ]) {
       expect(container.querySelector(tag)).toBeNull();
     }
@@ -633,18 +662,14 @@ describe('PaletteEditView — collapsed headers + preview chips', () => {
     act(() => {
       grayHeader!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     });
-    expect(
-      container.querySelector('[data-testid="palette-edit-editor-gray"]'),
-    ).not.toBeNull();
+    expect(container.querySelector('[data-testid="palette-edit-editor-gray"]')).not.toBeNull();
     expect(grayHeader!.getAttribute('aria-expanded')).toBe('true');
 
     // Space toggles it back closed.
     act(() => {
       grayHeader!.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
     });
-    expect(
-      container.querySelector('[data-testid="palette-edit-editor-gray"]'),
-    ).toBeNull();
+    expect(container.querySelector('[data-testid="palette-edit-editor-gray"]')).toBeNull();
   });
 
   it('preview chip color tracks override state', () => {
@@ -675,27 +700,19 @@ describe('PaletteEditView — channel toggle', () => {
     renderView();
     openGroup('gray');
     for (const ch of ['l', 'c', 'h'] as const) {
-      expect(
-        container.querySelector(`[data-testid="palette-chart-curve-${ch}"]`),
-      ).not.toBeNull();
+      expect(container.querySelector(`[data-testid="palette-chart-curve-${ch}"]`)).not.toBeNull();
     }
   });
 
   it('toggling a channel off hides that curve', () => {
     renderView();
     openGroup('gray');
-    const cToggle = container.querySelector<HTMLElement>(
-      '[data-testid="palette-edit-channel-c"]',
-    );
+    const cToggle = container.querySelector<HTMLElement>('[data-testid="palette-edit-channel-c"]');
     act(() => {
       cToggle!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
-    expect(
-      container.querySelector('[data-testid="palette-chart-curve-c"]'),
-    ).toBeNull();
-    expect(
-      container.querySelector('[data-testid="palette-chart-curve-l"]'),
-    ).not.toBeNull();
+    expect(container.querySelector('[data-testid="palette-chart-curve-c"]')).toBeNull();
+    expect(container.querySelector('[data-testid="palette-chart-curve-l"]')).not.toBeNull();
   });
 });
 
@@ -882,16 +899,58 @@ describe('PaletteEditView — batched commit', () => {
 
 describe('PaletteEditView — static CSS colors and invalid slots (#625)', () => {
   const tab: TabConfig = {
-    id: 'palette', label: 'Palette', tiers: [{
-      id: 'paper', label: 'Paper', items: [
-        { id: 'white', cssVar: '--paper-white', label: 'White', default: '#ffffff', type: { kind: 'color', format: 'oklch' } },
-        { id: 'invalid', cssVar: '--paper-context', label: 'Context', default: 'var(--paper)', type: { kind: 'color', format: 'oklch' } },
-        { id: 'offwhite', cssVar: '--paper-offwhite', label: 'Off white', default: '#f6f4ee', type: { kind: 'color', format: 'oklch' } },
-        { id: 'rgb', cssVar: '--paper-rgb', label: 'RGB', default: 'rgb(10 20 30 / 50%)', type: { kind: 'color', format: 'oklch' } },
-        { id: 'hsl', cssVar: '--paper-hsl', label: 'HSL', default: 'hsl(120 50% 50%)', type: { kind: 'color', format: 'oklch' } },
-        { id: 'mix', cssVar: '--paper-mix', label: 'Mix', default: 'color-mix(in srgb, red, blue)', type: { kind: 'color', format: 'oklch' } },
-      ],
-    }],
+    id: 'palette',
+    label: 'Palette',
+    tiers: [
+      {
+        id: 'paper',
+        label: 'Paper',
+        items: [
+          {
+            id: 'white',
+            cssVar: '--paper-white',
+            label: 'White',
+            default: '#ffffff',
+            type: { kind: 'color', format: 'oklch' },
+          },
+          {
+            id: 'invalid',
+            cssVar: '--paper-context',
+            label: 'Context',
+            default: 'var(--paper)',
+            type: { kind: 'color', format: 'oklch' },
+          },
+          {
+            id: 'offwhite',
+            cssVar: '--paper-offwhite',
+            label: 'Off white',
+            default: '#f6f4ee',
+            type: { kind: 'color', format: 'oklch' },
+          },
+          {
+            id: 'rgb',
+            cssVar: '--paper-rgb',
+            label: 'RGB',
+            default: 'rgb(10 20 30 / 50%)',
+            type: { kind: 'color', format: 'oklch' },
+          },
+          {
+            id: 'hsl',
+            cssVar: '--paper-hsl',
+            label: 'HSL',
+            default: 'hsl(120 50% 50%)',
+            type: { kind: 'color', format: 'oklch' },
+          },
+          {
+            id: 'mix',
+            cssVar: '--paper-mix',
+            label: 'Mix',
+            default: 'color-mix(in srgb, red, blue)',
+            type: { kind: 'color', format: 'oklch' },
+          },
+        ],
+      },
+    ],
   };
 
   it('renders exact white/off-white repro colors and parses rgb/hsl with alpha', () => {
@@ -905,26 +964,43 @@ describe('PaletteEditView — static CSS colors and invalid slots (#625)', () =>
     expect(chips[5].classList.contains('is-invalid')).toBe(true);
 
     openGroup('paper');
-    expect(container.querySelector<HTMLElement>('[data-testid="palette-edit-swatch-white"]')?.style.background).toBe('rgb(255, 255, 255)');
+    expect(
+      container.querySelector<HTMLElement>('[data-testid="palette-edit-swatch-white"]')?.style
+        .background,
+    ).toBe('rgb(255, 255, 255)');
     expect(container.querySelector('[data-band-index="0"]')?.getAttribute('fill')).toBe('#ffffff');
     expect(container.querySelector('[data-band-index="2"]')?.getAttribute('fill')).toBe('#f6f4ee');
-    expect(container.querySelector('[data-testid="palette-readout-hex"]')?.textContent).toContain('#ffffff');
+    expect(container.querySelector('[data-testid="palette-readout-hex"]')?.textContent).toContain(
+      '#ffffff',
+    );
     const rgb = container.querySelector<HTMLElement>('[data-testid="palette-edit-swatch-rgb"]')!;
-    act(() => { rgb.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
-    expect(container.querySelector('[data-testid="palette-readout-hex"]')?.textContent).toContain('#0a141e80');
-    expect(container.querySelector('[data-testid="palette-readout-oklch"]')?.textContent).toContain('/ 0.50');
+    act(() => {
+      rgb.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    expect(container.querySelector('[data-testid="palette-readout-hex"]')?.textContent).toContain(
+      '#0a141e80',
+    );
+    expect(container.querySelector('[data-testid="palette-readout-oklch"]')?.textContent).toContain(
+      '/ 0.50',
+    );
   });
 
   it('keeps invalid positions visible, names their value, and exposes no editor/node', () => {
     renderView({ tab });
     openGroup('paper');
-    const invalid = container.querySelector<HTMLElement>('[data-testid="palette-edit-swatch-invalid"]')!;
+    const invalid = container.querySelector<HTMLElement>(
+      '[data-testid="palette-edit-swatch-invalid"]',
+    )!;
     expect(invalid.getAttribute('data-invalid')).toBe('true');
     expect(invalid.getAttribute('aria-label')).toContain('var(--paper)');
     expect(container.querySelector('[data-node-hit="1"]')).toBeNull();
-    act(() => { invalid.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+    act(() => {
+      invalid.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
     expect(container.querySelector('[data-testid="color-field-swatch"]')).toBeNull();
-    expect(container.querySelector('[data-testid="palette-readout-invalid-value"]')?.textContent).toContain('var(--paper)');
+    expect(
+      container.querySelector('[data-testid="palette-readout-invalid-value"]')?.textContent,
+    ).toContain('var(--paper)');
   });
 
   it('uses current validity when an invalid selected step becomes directly editable', () => {
@@ -935,8 +1011,12 @@ describe('PaletteEditView — static CSS colors and invalid slots (#625)', () =>
       overrides: { paper: { white: 'var(--paper-white)' } },
     });
     openGroup('paper');
-    const white = container.querySelector<HTMLElement>('[data-testid="palette-edit-swatch-white"]')!;
-    act(() => { white.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+    const white = container.querySelector<HTMLElement>(
+      '[data-testid="palette-edit-swatch-white"]',
+    )!;
+    act(() => {
+      white.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
     expect(container.querySelector('[data-testid="color-field-swatch"]')).toBeNull();
 
     renderView({
@@ -945,8 +1025,12 @@ describe('PaletteEditView — static CSS colors and invalid slots (#625)', () =>
       overrides: { paper: { white: 'oklch(50% 0 0)' } },
     });
     const field = container.querySelector<HTMLElement>('[data-testid="color-field-swatch"]')!;
-    act(() => { field.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
-    const lightness = container.querySelector<HTMLElement>('[role="slider"][aria-label="Lightness"]')!;
+    act(() => {
+      field.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    const lightness = container.querySelector<HTMLElement>(
+      '[role="slider"][aria-label="Lightness"]',
+    )!;
     expect(lightness).not.toBeNull();
     act(() => {
       lightness.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
@@ -960,7 +1044,9 @@ describe('PaletteEditView — static CSS colors and invalid slots (#625)', () =>
     renderView({ tab, onCommitBatch });
     openGroup('paper');
     const svg = primeChannelSvg('l');
-    const hitLine = container.querySelector<SVGPolylineElement>('[data-testid="palette-chart-hit-line-l"]')!;
+    const hitLine = container.querySelector<SVGPolylineElement>(
+      '[data-testid="palette-chart-hit-line-l"]',
+    )!;
     stubPointerCapture(hitLine);
     firePointer(hitLine, 'pointerdown', { clientY: clientYForL(50) });
     firePointer(svg, 'pointermove', { clientY: clientYForL(45) });
@@ -984,8 +1070,12 @@ describe('PaletteEditView — readonly palette entries (#626)', () => {
     renderView({ tab: READONLY_TAB, onChange });
     openGroup('brand');
 
-    const writable = container.querySelector<HTMLElement>('[data-testid="palette-edit-swatch-brand-blue"]')!;
-    const locked = container.querySelector<HTMLElement>('[data-testid="palette-edit-swatch-brand-blue-strong"]')!;
+    const writable = container.querySelector<HTMLElement>(
+      '[data-testid="palette-edit-swatch-brand-blue"]',
+    )!;
+    const locked = container.querySelector<HTMLElement>(
+      '[data-testid="palette-edit-swatch-brand-blue-strong"]',
+    )!;
     expect(writable.getAttribute('aria-pressed')).toBe('true');
     expect(locked.getAttribute('aria-disabled')).toBeNull();
     expect(locked.getAttribute('aria-label')).toContain('locked, read-only');
@@ -993,11 +1083,17 @@ describe('PaletteEditView — readonly palette entries (#626)', () => {
     expect(container.querySelector('[data-node-index="1"]')).not.toBeNull();
     expect(container.querySelector('[data-node-hit="1"]')).toBeNull();
 
-    act(() => { locked.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+    act(() => {
+      locked.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
     expect(locked.getAttribute('aria-pressed')).toBe('true');
-    expect(container.querySelector('[data-testid="palette-readout-token"]')?.textContent).toContain('--brand-blue-strong');
+    expect(container.querySelector('[data-testid="palette-readout-token"]')?.textContent).toContain(
+      '--brand-blue-strong',
+    );
     expect(container.querySelector('[data-testid="color-field-swatch"]')).toBeNull();
-    expect(container.querySelector('[data-testid="palette-edit-direct"]')?.textContent).toContain('Locked');
+    expect(container.querySelector('[data-testid="palette-edit-direct"]')?.textContent).toContain(
+      'Locked',
+    );
 
     fireKey(writable, 'Enter');
     expect(writable.getAttribute('aria-pressed')).toBe('true');
@@ -1015,8 +1111,12 @@ describe('PaletteEditView — readonly palette entries (#626)', () => {
     openGroup('brand');
 
     const field = container.querySelector<HTMLElement>('[data-testid="color-field-swatch"]')!;
-    act(() => { field.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
-    const lightness = container.querySelector<HTMLElement>('[role="slider"][aria-label="Lightness"]')!;
+    act(() => {
+      field.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    const lightness = container.querySelector<HTMLElement>(
+      '[role="slider"][aria-label="Lightness"]',
+    )!;
     fireKey(lightness, 'ArrowUp');
     expect(onChange.mock.calls.some((call) => call[1] === 'brand-blue')).toBe(true);
     expect(onChange.mock.calls.some((call) => call[1] === 'brand-blue-strong')).toBe(false);
@@ -1028,7 +1128,10 @@ describe('PaletteEditView — readonly palette entries (#626)', () => {
     firePointer(node, 'pointerdown', { pointerId: 21, clientY: clientYForL(52) });
     firePointer(svg, 'pointermove', { pointerId: 21, clientY: clientYForL(57) });
     firePointer(svg, 'pointerup', { pointerId: 21, clientY: clientYForL(57) });
-    expect(onCommitBatch).toHaveBeenLastCalledWith('brand', expect.objectContaining({ 'brand-blue': expect.any(String) }));
+    expect(onCommitBatch).toHaveBeenLastCalledWith(
+      'brand',
+      expect.objectContaining({ 'brand-blue': expect.any(String) }),
+    );
     expect(onCommitBatch.mock.calls.at(-1)?.[1]['brand-blue-strong']).toBeUndefined();
 
     onCommitBatch.mockClear();
@@ -1039,7 +1142,9 @@ describe('PaletteEditView — readonly palette entries (#626)', () => {
 
     onCommitBatch.mockClear();
     svg = primeChannelSvg('l');
-    const hitLine = container.querySelector<SVGPolylineElement>('[data-testid="palette-chart-hit-line-l"]')!;
+    const hitLine = container.querySelector<SVGPolylineElement>(
+      '[data-testid="palette-chart-hit-line-l"]',
+    )!;
     stubPointerCapture(hitLine);
     firePointer(hitLine, 'pointerdown', { pointerId: 22, clientY: clientYForL(50) });
     firePointer(svg, 'pointermove', { pointerId: 22, clientY: clientYForL(55) });
@@ -1052,7 +1157,9 @@ describe('PaletteEditView — readonly palette entries (#626)', () => {
     renderView({ tab: READONLY_TAB, onChange });
     openGroup('brand');
     const svg = primeChannelSvg('l');
-    const hitLine = container.querySelector<SVGPolylineElement>('[data-testid="palette-chart-hit-line-l"]')!;
+    const hitLine = container.querySelector<SVGPolylineElement>(
+      '[data-testid="palette-chart-hit-line-l"]',
+    )!;
     stubPointerCapture(hitLine);
     firePointer(hitLine, 'pointerdown', { pointerId: 23, clientY: clientYForL(50) });
     firePointer(svg, 'pointermove', { pointerId: 23, clientY: clientYForL(55) });
@@ -1072,8 +1179,14 @@ describe('PaletteEditView — readonly palette entries (#626)', () => {
     });
     openGroup('brand');
     openGroup('effective');
-    expect(container.querySelector('[data-testid="palette-edit-swatch-override-valid"]')?.getAttribute('aria-pressed')).toBe('true');
-    expect(container.querySelector('[data-testid="palette-readout-token"]')?.textContent).toContain('--override-valid');
+    expect(
+      container
+        .querySelector('[data-testid="palette-edit-swatch-override-valid"]')
+        ?.getAttribute('aria-pressed'),
+    ).toBe('true');
+    expect(container.querySelector('[data-testid="palette-readout-token"]')?.textContent).toContain(
+      '--override-valid',
+    );
   });
 
   it('keeps an all-readonly tier static, inspectable, and callback-free', () => {
@@ -1081,16 +1194,22 @@ describe('PaletteEditView — readonly palette entries (#626)', () => {
     const onCommitBatch = vi.fn();
     renderView({ tab: READONLY_TAB, onChange, onCommitBatch });
     openGroup('locked');
-    expect(container.querySelector('[data-testid="palette-edit-editor-locked"]')?.textContent).toContain('all steps are locked');
+    expect(
+      container.querySelector('[data-testid="palette-edit-editor-locked"]')?.textContent,
+    ).toContain('all steps are locked');
     expect(container.querySelector('[data-testid="palette-edit-channels"]')).toBeNull();
     expect(container.querySelector('[data-testid="color-field-swatch"]')).toBeNull();
     expect(container.querySelector('[data-node-hit]')).toBeNull();
     expect(container.querySelector('[data-hit-line]')).toBeNull();
     expect(container.querySelectorAll('[data-node-index]').length).toBe(6);
 
-    const locked1 = container.querySelector<HTMLElement>('[data-testid="palette-edit-swatch-locked-1"]')!;
+    const locked1 = container.querySelector<HTMLElement>(
+      '[data-testid="palette-edit-swatch-locked-1"]',
+    )!;
     fireKey(locked1, 'Enter');
-    expect(container.querySelector('[data-testid="palette-readout-token"]')?.textContent).toContain('--locked-1');
+    expect(container.querySelector('[data-testid="palette-readout-token"]')?.textContent).toContain(
+      '--locked-1',
+    );
     fireKey(locked1, ' ');
     expect(onChange).not.toHaveBeenCalled();
     expect(onCommitBatch).not.toHaveBeenCalled();
@@ -1101,14 +1220,20 @@ describe('PaletteEditView — readonly palette entries (#626)', () => {
     renderView({ tab: READONLY_TAB, onChange });
     openGroup('brand');
     const field = container.querySelector<HTMLElement>('[data-testid="color-field-swatch"]')!;
-    act(() => { field.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
-    const staleLightness = container.querySelector<HTMLElement>('[role="slider"][aria-label="Lightness"]')!;
+    act(() => {
+      field.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    const staleLightness = container.querySelector<HTMLElement>(
+      '[role="slider"][aria-label="Lightness"]',
+    )!;
 
     const readonlyBrandTab: TabConfig = {
       ...READONLY_TAB,
-      tiers: READONLY_TAB.tiers.map((tier) => tier.id === 'brand'
-        ? { ...tier, items: tier.items.map((item) => ({ ...item, readonly: true })) }
-        : tier),
+      tiers: READONLY_TAB.tiers.map((tier) =>
+        tier.id === 'brand'
+          ? { ...tier, items: tier.items.map((item) => ({ ...item, readonly: true })) }
+          : tier,
+      ),
     };
     renderView({ tab: readonlyBrandTab, onChange });
     expect(container.querySelector('[data-testid="color-field-swatch"]')).toBeNull();
@@ -1121,23 +1246,39 @@ describe('PaletteEditView — readonly palette entries (#626)', () => {
     renderView({ tab: READONLY_TAB, onChange });
     openGroup('brand');
     const field = container.querySelector<HTMLElement>('[data-testid="color-field-swatch"]')!;
-    act(() => { field.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
-    const staleLightness = container.querySelector<HTMLElement>('[role="slider"][aria-label="Lightness"]')!;
+    act(() => {
+      field.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    const staleLightness = container.querySelector<HTMLElement>(
+      '[role="slider"][aria-label="Lightness"]',
+    )!;
 
     const replacementTab: TabConfig = {
       ...READONLY_TAB,
-      tiers: READONLY_TAB.tiers.map((tier) => tier.id === 'brand'
-        ? {
-            ...tier,
-            items: [{
-              id: 'replacement-blue', cssVar: '--replacement-blue', label: 'Replacement blue',
-              default: 'oklch(60% 0.1 250)', type: { kind: 'color', format: 'oklch' },
-            }, ...tier.items.slice(1)],
-          }
-        : tier),
+      tiers: READONLY_TAB.tiers.map((tier) =>
+        tier.id === 'brand'
+          ? {
+              ...tier,
+              items: [
+                {
+                  id: 'replacement-blue',
+                  cssVar: '--replacement-blue',
+                  label: 'Replacement blue',
+                  default: 'oklch(60% 0.1 250)',
+                  type: { kind: 'color', format: 'oklch' },
+                },
+                ...tier.items.slice(1),
+              ],
+            }
+          : tier,
+      ),
     };
     renderView({ tab: replacementTab, onChange });
-    expect(container.querySelector('[data-testid="palette-edit-swatch-replacement-blue"]')?.getAttribute('aria-pressed')).toBe('true');
+    expect(
+      container
+        .querySelector('[data-testid="palette-edit-swatch-replacement-blue"]')
+        ?.getAttribute('aria-pressed'),
+    ).toBe('true');
     fireKey(staleLightness, 'ArrowUp');
     expect(onChange).not.toHaveBeenCalled();
   });
@@ -1147,13 +1288,17 @@ describe('PaletteEditView — readonly palette entries (#626)', () => {
     renderView({ tab: READONLY_TAB, onChange });
     openGroup('brand');
     const field = container.querySelector<HTMLElement>('[data-testid="color-field-swatch"]')!;
-    act(() => { field.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
-    const staleLightness = container.querySelector<HTMLElement>('[role="slider"][aria-label="Lightness"]')!;
+    act(() => {
+      field.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    const staleLightness = container.querySelector<HTMLElement>(
+      '[role="slider"][aria-label="Lightness"]',
+    )!;
     const reorderedTab: TabConfig = {
       ...READONLY_TAB,
-      tiers: READONLY_TAB.tiers.map((tier) => tier.id === 'brand'
-        ? { ...tier, items: [...tier.items].reverse() }
-        : tier),
+      tiers: READONLY_TAB.tiers.map((tier) =>
+        tier.id === 'brand' ? { ...tier, items: [...tier.items].reverse() } : tier,
+      ),
     };
     renderView({ tab: reorderedTab, onChange });
     fireKey(staleLightness, 'ArrowUp');
@@ -1172,9 +1317,9 @@ describe('PaletteEditView — readonly palette entries (#626)', () => {
 
     const reorderedTab: TabConfig = {
       ...READONLY_TAB,
-      tiers: READONLY_TAB.tiers.map((tier) => tier.id === 'brand'
-        ? { ...tier, items: [...tier.items].reverse() }
-        : tier),
+      tiers: READONLY_TAB.tiers.map((tier) =>
+        tier.id === 'brand' ? { ...tier, items: [...tier.items].reverse() } : tier,
+      ),
     };
     renderView({ tab: reorderedTab, onCommitBatch });
     firePointer(svg, 'pointerup', { pointerId: 25, clientY: clientYForL(65) });
@@ -1192,14 +1337,18 @@ describe('PaletteEditView — readonly palette entries (#626)', () => {
     firePointer(svg, 'pointermove', { pointerId: 26, clientY: clientYForL(65) });
     const replacementTab: TabConfig = {
       ...READONLY_TAB,
-      tiers: READONLY_TAB.tiers.map((tier) => tier.id === 'brand'
-        ? {
-            ...tier,
-            items: tier.items.map((item, index) => index === 0
-              ? { ...item, id: 'replacement-blue', cssVar: '--replacement-blue' }
-              : item),
-          }
-        : tier),
+      tiers: READONLY_TAB.tiers.map((tier) =>
+        tier.id === 'brand'
+          ? {
+              ...tier,
+              items: tier.items.map((item, index) =>
+                index === 0
+                  ? { ...item, id: 'replacement-blue', cssVar: '--replacement-blue' }
+                  : item,
+              ),
+            }
+          : tier,
+      ),
     };
     renderView({ tab: replacementTab, onCommitBatch });
     firePointer(svg, 'pointerup', { pointerId: 26, clientY: clientYForL(65) });
@@ -1220,13 +1369,19 @@ describe('PaletteEditView — readonly palette entries (#626)', () => {
 
     const readonlyBrandTab: TabConfig = {
       ...READONLY_TAB,
-      tiers: READONLY_TAB.tiers.map((tier) => tier.id === 'brand'
-        ? { ...tier, items: tier.items.map((item) => ({ ...item, readonly: true })) }
-        : tier),
+      tiers: READONLY_TAB.tiers.map((tier) =>
+        tier.id === 'brand'
+          ? { ...tier, items: tier.items.map((item) => ({ ...item, readonly: true })) }
+          : tier,
+      ),
     };
     renderView({ tab: readonlyBrandTab, onChange, onCommitBatch });
     expect(container.querySelector('[data-node-hit="0"]')).toBeNull();
-    expect(container.querySelector('[data-testid="palette-edit-swatch-brand-blue"]')?.getAttribute('aria-disabled')).toBeNull();
+    expect(
+      container
+        .querySelector('[data-testid="palette-edit-swatch-brand-blue"]')
+        ?.getAttribute('aria-disabled'),
+    ).toBeNull();
     expect(container.querySelector('[data-testid="color-field-swatch"]')).toBeNull();
     firePointer(svg, 'pointermove', { pointerId: 24, clientY: clientYForL(80) });
     firePointer(svg, 'pointerup', { pointerId: 24, clientY: clientYForL(80) });
@@ -1236,19 +1391,39 @@ describe('PaletteEditView — readonly palette entries (#626)', () => {
 
   it('keeps an all-invalid non-readonly tier in unsupported/N/A semantics', () => {
     const invalidTab: TabConfig = {
-      id: 'invalid-palette', label: 'Invalid palette', tiers: [{
-        id: 'invalid', label: 'Invalid', items: [
-          { id: 'context-a', cssVar: '--context-a', label: 'Context A', default: 'var(--a)', type: { kind: 'color', format: 'oklch' } },
-          { id: 'context-b', cssVar: '--context-b', label: 'Context B', default: 'color-mix(in srgb, red, blue)', type: { kind: 'color', format: 'oklch' } },
-        ],
-      }],
+      id: 'invalid-palette',
+      label: 'Invalid palette',
+      tiers: [
+        {
+          id: 'invalid',
+          label: 'Invalid',
+          items: [
+            {
+              id: 'context-a',
+              cssVar: '--context-a',
+              label: 'Context A',
+              default: 'var(--a)',
+              type: { kind: 'color', format: 'oklch' },
+            },
+            {
+              id: 'context-b',
+              cssVar: '--context-b',
+              label: 'Context B',
+              default: 'color-mix(in srgb, red, blue)',
+              type: { kind: 'color', format: 'oklch' },
+            },
+          ],
+        },
+      ],
     };
     renderView({ tab: invalidTab });
     openGroup('invalid');
     const editor = container.querySelector('[data-testid="palette-edit-editor-invalid"]')!;
     expect(editor.textContent).toContain('no supported colors');
     expect(editor.textContent).not.toContain('all steps are locked');
-    expect(container.querySelector('[data-testid="palette-edit-direct"]')?.textContent).toContain('N/A · unsupported color');
+    expect(container.querySelector('[data-testid="palette-edit-direct"]')?.textContent).toContain(
+      'N/A · unsupported color',
+    );
     expect(container.querySelector('[data-testid="palette-readout-invalid-value"]')).not.toBeNull();
     expect(container.querySelector('[data-readonly-blocker]')).toBeNull();
   });

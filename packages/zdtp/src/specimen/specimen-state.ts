@@ -35,12 +35,12 @@ export function loadSpecimenState(cfg: PanelConfig): SpecimenState {
     const value = JSON.parse(raw) as Record<string, unknown>;
     const preset = isPreset(value.preset) ? value.preset : DEFAULT_SPECIMEN_STATE.preset;
     const overridden = value.overridden === true;
-    const width = typeof value.width === 'number' && Number.isFinite(value.width)
-      ? Math.min(720, Math.max(240, value.width))
-      : DEFAULT_SPECIMEN_STATE.width;
-    const text = overridden && typeof value.text === 'string'
-      ? value.text
-      : SPECIMEN_PRESETS[preset];
+    const width =
+      typeof value.width === 'number' && Number.isFinite(value.width)
+        ? Math.min(720, Math.max(240, value.width))
+        : DEFAULT_SPECIMEN_STATE.width;
+    const text =
+      overridden && typeof value.text === 'string' ? value.text : SPECIMEN_PRESETS[preset];
     return { text, preset, overridden, width };
   } catch {
     return DEFAULT_SPECIMEN_STATE;

@@ -12,7 +12,11 @@ import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import { act, renderZr, unmountZrIn } from '../zr/test-utils';
 
 import DesignTokenTweakPanel from '../panel';
-import { getActivePrimaryCluster, initColorFromScheme, loadPersistedState } from '../state/tweak-state';
+import {
+  getActivePrimaryCluster,
+  initColorFromScheme,
+  loadPersistedState,
+} from '../state/tweak-state';
 import { getOpenKey, getPositionKey, getSizeKey } from '../state/tweak-state';
 import { buildApplyOverrides } from '../apply/build-apply-overrides';
 import { deserialize, SCHEMA_V3, serialize } from '../utils/design-token-serde';
@@ -96,7 +100,9 @@ function fullState(color: ColorTweakState): TweakState {
 }
 
 function semanticRow(): HTMLElement {
-  const row = container.querySelector<HTMLElement>('[data-testid="tokenpanel-semantic-literal-bg"]');
+  const row = container.querySelector<HTMLElement>(
+    '[data-testid="tokenpanel-semantic-literal-bg"]',
+  );
   if (!row) throw new Error('semantic bg row not found');
   return row;
 }
@@ -148,11 +154,13 @@ function moveLightnessUp(): void {
   const slider = picker().querySelector<HTMLElement>('[role="slider"][aria-label="Lightness"]');
   if (!slider) throw new Error('lightness slider not found');
   act(() => {
-    slider.dispatchEvent(new KeyboardEvent('keydown', {
-      key: 'ArrowUp',
-      bubbles: true,
-      cancelable: true,
-    }));
+    slider.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'ArrowUp',
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
   });
 }
 
@@ -260,9 +268,13 @@ describe('issue #878 reference-aware semantic picker', () => {
       literal: { light: LIGHT_SOURCE, dark: DARK_SOURCE },
     });
 
-    const roundTrip = deserialize(JSON.parse(JSON.stringify(exported)), {
-      colorDefaults: initialColor,
-    }, CONFIG);
+    const roundTrip = deserialize(
+      JSON.parse(JSON.stringify(exported)),
+      {
+        colorDefaults: initialColor,
+      },
+      CONFIG,
+    );
     expect(roundTrip.unknownTokens).toEqual([]);
     expect(roundTrip.warnings).toEqual([]);
     expect(roundTrip.state.color.semanticMappings.bg).toEqual({

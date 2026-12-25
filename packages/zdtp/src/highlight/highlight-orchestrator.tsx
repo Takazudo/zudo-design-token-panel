@@ -48,34 +48,44 @@ import { peekable } from '../zr/live';
 import { useMountPortal } from '../zr/portal';
 import { isDocumentUsable } from '../utils/document-liveness';
 import type { TierValueKind } from '../tokens/tier-model';
-import { buildTokenIndex, tokenAddressKey, type TokenAddress, type TokenIndex } from '../utils/token-index';
+import {
+  buildTokenIndex,
+  tokenAddressKey,
+  type TokenAddress,
+  type TokenIndex,
+} from '../utils/token-index';
 
 // ---------------------------------------------------------------------------
 // Kind helpers
 // ---------------------------------------------------------------------------
 
-export function tierKindToProbeKind(
-  t: TierValueKind | undefined,
-): FindElementsOptions['kind'] {
+export function tierKindToProbeKind(t: TierValueKind | undefined): FindElementsOptions['kind'] {
   if (!t) return undefined;
   switch (t.kind) {
-    case 'color': return 'color';
+    case 'color':
+      return 'color';
     case 'length':
-    case 'number': return numericProbeKind(t.kind, t.unit);
+    case 'number':
+      return numericProbeKind(t.kind, t.unit);
     // 'text' is a string-valued catch-all in this repo (ref-tier identifiers,
     // easing functions, font families, animation names, etc.). Fall back to
     // auto-detect so the resolved value picks the right probe ('easing' for
     // cubic-bezier/keywords, 'text' for arbitrary idents).
-    case 'text': return undefined;
-    case 'select': return undefined; // select can hold any type — fall back to auto-detect
+    case 'text':
+      return undefined;
+    case 'select':
+      return undefined; // select can hold any type — fall back to auto-detect
     // cursor/content/mask-image: pass the explicit hint through so find-elements
     // uses the matching probe config in TOKEN_TYPES. Auto-detect cannot route
     // url()-valued tokens to 'cursor' or 'mask-image' (it falls back to 'text'
     // with a warning), so honoring the manifest hint is required for consumers
     // of those properties to be found.
-    case 'cursor': return 'cursor';
-    case 'content': return 'content';
-    case 'mask-image': return 'mask-image';
+    case 'cursor':
+      return 'cursor';
+    case 'content':
+      return 'content';
+    case 'mask-image':
+      return 'mask-image';
   }
 }
 
@@ -304,7 +314,11 @@ export function useHighlightController(
     return count;
   }
 
-  let lastResolved: { state: HighlightState; versions: readonly [number, number]; value: Resolved } | null = null;
+  let lastResolved: {
+    state: HighlightState;
+    versions: readonly [number, number];
+    value: Resolved;
+  } | null = null;
   const resolved = computed((): Resolved => {
     const current = state.value;
     const currentVersions = versions();

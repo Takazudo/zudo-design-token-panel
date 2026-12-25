@@ -396,11 +396,13 @@ describe('loadPersistedState — v1→v3 and v2→v3 migrations', () => {
     // the spacing override was discarded, and the stale v3 key was left on disk.
     // Post-fix: the palette gets its 17th color from the defaults;
     // spacing/typography/size/tabs survive; v3 is rewritten with that palette.
-    const palette16: string[] = Array.from({ length: 16 }, (_, i) =>
-      `#${i.toString(16).padStart(2, '0').repeat(3)}`,
+    const palette16: string[] = Array.from(
+      { length: 16 },
+      (_, i) => `#${i.toString(16).padStart(2, '0').repeat(3)}`,
     );
-    const palette17: string[] = Array.from({ length: 17 }, (_, i) =>
-      `#${i.toString(16).padStart(2, '0').repeat(3)}`,
+    const palette17: string[] = Array.from(
+      { length: 17 },
+      (_, i) => `#${i.toString(16).padStart(2, '0').repeat(3)}`,
     );
 
     const cluster17: ColorClusterDataConfig = {
@@ -1046,7 +1048,7 @@ describe('loadPersistedState — stale numeric semanticMappings rejected against
   });
 });
 
-describe('loadPersistedState — secondary slice validated against the SECONDARY cluster\'s own paletteSize (#497/#503)', () => {
+describe("loadPersistedState — secondary slice validated against the SECONDARY cluster's own paletteSize (#497/#503)", () => {
   const SECONDARY_PALETTE_SIZE = 4;
   const SECONDARY_TAB: TabConfig = {
     id: 'color-secondary',
@@ -1238,7 +1240,7 @@ describe('loadPersistedState / savePersistedState — v4 per-scheme envelope (#5
     expect(JSON.parse(storage.entries[STORAGE_KEY_V3]).color.shikiTheme).toBe('v3-theme');
   });
 
-  it('merge-save overwrites the active slot while preserving an inactive identity\'s slot', () => {
+  it("merge-save overwrites the active slot while preserving an inactive identity's slot", () => {
     const storage = makeStorage({
       [STORAGE_KEY_V4]: JSON.stringify({
         color: { 'other-scheme': makeV1({ shikiTheme: 'other' }) },

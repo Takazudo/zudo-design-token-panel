@@ -62,7 +62,16 @@ export interface FindElementsResult {
 
 export interface FindElementsOptions {
   /** Explicit token type. Skips auto-detection when supplied. */
-  kind?: 'color' | 'length' | 'number' | 'text' | 'easing' | 'time' | 'cursor' | 'content' | 'mask-image';
+  kind?:
+    | 'color'
+    | 'length'
+    | 'number'
+    | 'text'
+    | 'easing'
+    | 'time'
+    | 'cursor'
+    | 'content'
+    | 'mask-image';
   /**
    * Probe mode.
    *   equality (default): single sentinel; fast; misses calc/min/max/clamp.
@@ -136,12 +145,7 @@ const TOKEN_TYPES: Record<string, TokenTypeConfig> = {
       'stroke',
       'column-rule-color',
     ],
-    compounds: [
-      'box-shadow',
-      'text-shadow',
-      'background-image',
-      'border-image-source',
-    ],
+    compounds: ['box-shadow', 'text-shadow', 'background-image', 'border-image-source'],
   },
   length: {
     // Small + weird so it survives min()/clamp() ceilings (typical 20–60px)
@@ -152,27 +156,55 @@ const TOKEN_TYPES: Record<string, TokenTypeConfig> = {
     sentinelA: '7.13795px',
     sentinelB: '83.26541px',
     longhands: [
-      'padding-top', 'padding-right', 'padding-bottom', 'padding-left',
-      'margin-top', 'margin-right', 'margin-bottom', 'margin-left',
-      'top', 'right', 'bottom', 'left',
-      'width', 'height',
-      'min-width', 'max-width', 'min-height', 'max-height',
-      'border-top-width', 'border-right-width', 'border-bottom-width', 'border-left-width',
-      'border-top-left-radius', 'border-top-right-radius',
-      'border-bottom-left-radius', 'border-bottom-right-radius',
-      'outline-width', 'outline-offset',
-      'row-gap', 'column-gap',
+      'padding-top',
+      'padding-right',
+      'padding-bottom',
+      'padding-left',
+      'margin-top',
+      'margin-right',
+      'margin-bottom',
+      'margin-left',
+      'top',
+      'right',
+      'bottom',
+      'left',
+      'width',
+      'height',
+      'min-width',
+      'max-width',
+      'min-height',
+      'max-height',
+      'border-top-width',
+      'border-right-width',
+      'border-bottom-width',
+      'border-left-width',
+      'border-top-left-radius',
+      'border-top-right-radius',
+      'border-bottom-left-radius',
+      'border-bottom-right-radius',
+      'outline-width',
+      'outline-offset',
+      'row-gap',
+      'column-gap',
       'font-size',
       'line-height',
-      'letter-spacing', 'word-spacing', 'text-indent',
-      'column-width', 'column-rule-width',
-      'text-decoration-thickness', 'text-underline-offset',
+      'letter-spacing',
+      'word-spacing',
+      'text-indent',
+      'column-width',
+      'column-rule-width',
+      'text-decoration-thickness',
+      'text-underline-offset',
     ],
     compounds: [
-      'box-shadow', 'text-shadow',
-      'background-position', 'background-size',
-      'transform', 'transform-origin',
-      'perspective-origin', 'mask-position',
+      'box-shadow',
+      'text-shadow',
+      'background-position',
+      'background-size',
+      'transform',
+      'transform-origin',
+      'perspective-origin',
+      'mask-position',
       'translate',
     ],
   },
@@ -184,11 +216,12 @@ const TOKEN_TYPES: Record<string, TokenTypeConfig> = {
     sentinelA: '0.12346',
     sentinelB: '0.98765',
     longhands: [
-      'line-height',     // unitless — equality mode won't hit in Chrome (px used value); differential does
+      'line-height', // unitless — equality mode won't hit in Chrome (px used value); differential does
       'opacity',
       'z-index',
       'font-weight',
-      'flex-grow', 'flex-shrink',
+      'flex-grow',
+      'flex-shrink',
       'order',
       'column-count',
       'tab-size',
@@ -233,22 +266,12 @@ const TOKEN_TYPES: Record<string, TokenTypeConfig> = {
     // 5 decimal places matches Chrome's computed-value serialization precision.
     sentinelA: '7.13721s',
     sentinelB: '83.26519s',
-    longhands: [
-      'transition-duration',
-      'transition-delay',
-      'animation-duration',
-      'animation-delay',
-    ],
+    longhands: ['transition-duration', 'transition-delay', 'animation-duration', 'animation-delay'],
     // Same properties as compounds so the substring check catches
     // comma-separated multi-value lists like
     // `transition-duration: 0.15s, var(--dur)`, where Chrome serializes the
     // computed value as a list containing the sentinel.
-    compounds: [
-      'transition-duration',
-      'transition-delay',
-      'animation-duration',
-      'animation-delay',
-    ],
+    compounds: ['transition-duration', 'transition-delay', 'animation-duration', 'animation-delay'],
   },
   cursor: {
     // Chrome computed-style drops url() from cursor values: a cursor with
@@ -284,8 +307,8 @@ const TOKEN_TYPES: Record<string, TokenTypeConfig> = {
     // Chrome preserves url() values in computed mask-image (unlike cursor).
     // needleA/needleB are the substrings to search for because Chrome may
     // normalise quote characters around the url() parameter (single→double).
-    sentinelA: "url(\"data:image/svg+xml,__zdtp_probe_mask_AAA__\")",
-    sentinelB: "url(\"data:image/svg+xml,__zdtp_probe_mask_BBB__\")",
+    sentinelA: 'url("data:image/svg+xml,__zdtp_probe_mask_AAA__")',
+    sentinelB: 'url("data:image/svg+xml,__zdtp_probe_mask_BBB__")',
     needleA: '__zdtp_probe_mask_AAA__',
     needleB: '__zdtp_probe_mask_BBB__',
     longhands: ['mask-image'],
@@ -320,8 +343,7 @@ const ON_PAGE_SPECIMEN_SELECTOR = '[data-zdtp-specimen]';
  * specimen). Exported so picker features can skip the same surfaces when
  * resolving the element under the cursor.
  */
-export const PANEL_EXCLUSION_SELECTOR =
-  `.tokenpanel-shell, [data-design-token-panel-modal], .tokenpanel-chain-popover, #${HIGHLIGHT_PORTAL_MOUNT_ID}, #${ELPATH_PORTAL_MOUNT_ID}, #${DOM_TWEAKER_PORTAL_MOUNT_ID}, #${ELEMENT_INSPECT_PORTAL_MOUNT_ID}, ${ON_PAGE_SPECIMEN_SELECTOR}`;
+export const PANEL_EXCLUSION_SELECTOR = `.tokenpanel-shell, [data-design-token-panel-modal], .tokenpanel-chain-popover, #${HIGHLIGHT_PORTAL_MOUNT_ID}, #${ELPATH_PORTAL_MOUNT_ID}, #${DOM_TWEAKER_PORTAL_MOUNT_ID}, #${ELEMENT_INSPECT_PORTAL_MOUNT_ID}, ${ON_PAGE_SPECIMEN_SELECTOR}`;
 
 // ---------------------------------------------------------------------------
 // Type detection
@@ -407,9 +429,7 @@ function detectKind(
   cssVar: string,
   warnings: string[],
 ): 'color' | 'length' | 'number' | 'text' | 'easing' | 'time' | 'content' {
-  const resolved = getComputedStyle(document.documentElement)
-    .getPropertyValue(cssVar)
-    .trim();
+  const resolved = getComputedStyle(document.documentElement).getPropertyValue(cssVar).trim();
 
   if (!resolved) {
     warnings.push(
@@ -418,7 +438,11 @@ function detectKind(
     return 'color';
   }
 
-  if (FUNCTIONAL_COLOR_RE.test(resolved) || HEX_COLOR_RE.test(resolved) || NAMED_COLOR_RE.test(resolved)) {
+  if (
+    FUNCTIONAL_COLOR_RE.test(resolved) ||
+    HEX_COLOR_RE.test(resolved) ||
+    NAMED_COLOR_RE.test(resolved)
+  ) {
     return 'color';
   }
   if (LENGTH_RE.test(resolved)) {
@@ -621,7 +645,10 @@ function findFirstChange(
 function normalizeCssVar(cssVar: string): string {
   let normalized = cssVar.trim();
   if (normalized.startsWith('var(')) {
-    normalized = normalized.replace(/^var\(\s*/, '').replace(/\s*\)$/, '').trim();
+    normalized = normalized
+      .replace(/^var\(\s*/, '')
+      .replace(/\s*\)$/, '')
+      .trim();
   }
   return normalized;
 }
@@ -631,11 +658,7 @@ function normalizeCssVar(cssVar: string): string {
  * actually respond to a token. Unlike the whole-document finder, this keeps
  * property identity so callers can reject losing declarations independently.
  */
-export function probeElementForToken(
-  el: Element,
-  cssVar: string,
-  kind: ProbeTokenKind,
-): string[] {
+export function probeElementForToken(el: Element, cssVar: string, kind: ProbeTokenKind): string[] {
   const normalized = normalizeCssVar(cssVar);
   const warnings: string[] = [];
   const normalizedKind = kind === 'select' ? detectKind(normalized, warnings) : kind;
@@ -736,8 +759,16 @@ export function findElementsUsingToken(
   const mode = options?.mode ?? 'equality';
 
   // Phase 1: determine token type
-  const kind: 'color' | 'length' | 'number' | 'text' | 'easing' | 'time' | 'cursor' | 'content' | 'mask-image' =
-    options?.kind ?? detectKind(normalized, warnings);
+  const kind:
+    | 'color'
+    | 'length'
+    | 'number'
+    | 'text'
+    | 'easing'
+    | 'time'
+    | 'cursor'
+    | 'content'
+    | 'mask-image' = options?.kind ?? detectKind(normalized, warnings);
 
   const conf = TOKEN_TYPES[kind] ?? TOKEN_TYPES.color;
 
@@ -815,7 +846,10 @@ export function findElementsUsingToken(
 
     const snapsA = new Map<Element, Array<Record<string, string> | null>>();
     for (const el of candidates) {
-      snapsA.set(el, PSEUDOS.map((p) => snapshotComputed(el, p, propsToCheck)));
+      snapsA.set(
+        el,
+        PSEUDOS.map((p) => snapshotComputed(el, p, propsToCheck)),
+      );
     }
     restoreOverride(normalized, overA);
 

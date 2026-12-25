@@ -29,7 +29,10 @@ export default {
     // Limit removal to those generated tags; fail on any other script so a
     // future framework/route change cannot silently ship client behavior here.
     const staticHtml = html
-      .replace(/<script\b[^>]*\bsrc=["'][^"']*\/assets\/islands(?:-[^"']+)?\.js["'][^>]*>\s*<\/script>/gi, '')
+      .replace(
+        /<script\b[^>]*\bsrc=["'][^"']*\/assets\/islands(?:-[^"']+)?\.js["'][^>]*>\s*<\/script>/gi,
+        '',
+      )
       .replace(/<link\b[^>]*\bhref=["'][^"']*\/assets\/styles(?:-[^"']+)?\.css["'][^>]*>/gi, '');
     if (/<script\b/i.test(staticHtml)) {
       throw new Error('Unexpected script in static dashboard output.');

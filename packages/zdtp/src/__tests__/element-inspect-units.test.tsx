@@ -33,7 +33,9 @@ async function mountToken(type: TierValueKind, value: string) {
   const tier = { id: 'raw', label: 'Raw', items: [item] };
   const tab = { id: 'spacing', label: 'Spacing', tiers: [tier] };
   const registry = (stored: string): TokenControllerRegistry => ({
-    entries: new Map([[tokenAddressKey(address), { address, tab, tier, item, value: stored, kind: type.kind }]]),
+    entries: new Map([
+      [tokenAddressKey(address), { address, tab, tier, item, value: stored, kind: type.kind }],
+    ]),
     setValue: (_address, next) => {
       written.push(next);
       tokens.value = registry(next);
@@ -46,43 +48,59 @@ async function mountToken(type: TierValueKind, value: string) {
     armed: signal(false),
     pinned: signal<Element | null>(inspected),
     result: signal({
-      own: [{
-        property: 'padding-top',
-        matches: [{
+      own: [
+        {
           property: 'padding-top',
-          cssVar: item.cssVar,
-          expression: `var(${item.cssVar})`,
-          selector: '.x',
-          addresses: [address],
-          kind: type.kind,
-          changedProperties: ['padding-top'],
-          confirmed: true,
-        }],
-      }],
+          matches: [
+            {
+              property: 'padding-top',
+              cssVar: item.cssVar,
+              expression: `var(${item.cssVar})`,
+              selector: '.x',
+              addresses: [address],
+              kind: type.kind,
+              changedProperties: ['padding-top'],
+              confirmed: true,
+            },
+          ],
+        },
+      ],
       inherited: [],
       warnings: [],
     }),
     tokens,
-    arm: vi.fn(), disarm: vi.fn(), toggle: vi.fn(), pin: vi.fn(), clear: vi.fn(),
+    arm: vi.fn(),
+    disarm: vi.fn(),
+    toggle: vi.fn(),
+    pin: vi.fn(),
+    clear: vi.fn(),
   } as unknown as ElementInspectController;
   act(() => {
-    renderZr(() => <ElementInspectView inspect={inspect} onJumpToColorTab={() => undefined} />, container);
+    renderZr(
+      () => <ElementInspectView inspect={inspect} onJumpToColorTab={() => undefined} />,
+      container,
+    );
   });
   await flushEffects();
   return {
     written,
     store: async (next: string) => {
-      act(() => { tokens.value = registry(next); });
+      act(() => {
+        tokens.value = registry(next);
+      });
       await flushEffects();
     },
     type: async (text: string) => {
-      const input = container.querySelector<HTMLInputElement>('.tokenpanel-element-inspect-number-input')!;
+      const input = container.querySelector<HTMLInputElement>(
+        '.tokenpanel-element-inspect-number-input',
+      )!;
       input.value = text;
       input.dispatchEvent(new Event('input', { bubbles: true }));
       await flushEffects();
     },
     shown: () => ({
-      number: container.querySelector<HTMLInputElement>('.tokenpanel-element-inspect-number-input')!.value,
+      number: container.querySelector<HTMLInputElement>('.tokenpanel-element-inspect-number-input')!
+        .value,
       unit: container.querySelector('.tokenpanel-element-inspect-unit')?.textContent ?? null,
     }),
   };
@@ -108,12 +126,15 @@ describe('Inspect editor units', () => {
   it.each<[string, TierValueKind, string, string]>([
     ['length', { kind: 'length', step: 1, unit: 'rem' }, '16px', '17px'],
     ['number', { kind: 'number', step: 1, unit: 's' }, '120ms', '17ms'],
-  ])('keeps a stored unit that a %s token does not declare', async (_kind, type, stored, expected) => {
-    const row = await mountToken(type, stored);
-    await row.type('17');
-    expect(row.written).toEqual([expected]);
-    expect(row.shown()).toEqual({ number: '17', unit: expected.slice(2) });
-  });
+  ])(
+    'keeps a stored unit that a %s token does not declare',
+    async (_kind, type, stored, expected) => {
+      const row = await mountToken(type, stored);
+      await row.type('17');
+      expect(row.written).toEqual([expected]);
+      expect(row.shown()).toEqual({ number: '17', unit: expected.slice(2) });
+    },
+  );
 
   it('falls back to the manifest for a stored value without a unit', async () => {
     const row = await mountToken(REM_OR_PX, '16');

@@ -35,18 +35,21 @@ export default function SpecimenToolbar(props: SpecimenToolbarProps) {
       </label>
       <div class="tokenpanel-specimen-presets" aria-label="Preview text presets">
         {PRESET_OPTIONS.map(([preset, label]) => {
-          const activate = () => onChange({
-            ...state.value,
-            preset,
-            text: SPECIMEN_PRESETS[preset],
-            overridden: false,
-          });
+          const activate = () =>
+            onChange({
+              ...state.value,
+              preset,
+              text: SPECIMEN_PRESETS[preset],
+              overridden: false,
+            });
           const active = computed(() => state.value.preset === preset && !state.value.overridden);
           return (
             <div
               role="button"
               tabindex={0}
-              class={computed(() => `tokenpanel-specimen-preset${active.value ? ' is-active' : ''}`)}
+              class={computed(
+                () => `tokenpanel-specimen-preset${active.value ? ' is-active' : ''}`,
+              )}
               aria-pressed={active}
               on:click={activate}
               on:keydown={(event: KeyboardEvent) => {
@@ -71,7 +74,9 @@ export default function SpecimenToolbar(props: SpecimenToolbarProps) {
               attrs={{ min: 240, max: 720, 'aria-label': 'Line-height specimen width' }}
               onInput={(width) => onChange({ ...state.value, width: Number(width) })}
             />
-            <span class="tokenpanel-specimen-width-value">{computed(() => `${state.value.width}px`)}</span>
+            <span class="tokenpanel-specimen-width-value">
+              {computed(() => `${state.value.width}px`)}
+            </span>
           </label>
         )}
       </Show>

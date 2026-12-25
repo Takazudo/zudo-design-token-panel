@@ -77,17 +77,18 @@ function renderChain(
 
 function setAnchorRect(anchor: HTMLElement | null): void {
   if (!anchor) return;
-  anchor.getBoundingClientRect = () => ({
-    top: 10,
-    left: 20,
-    width: 16,
-    height: 16,
-    right: 36,
-    bottom: 26,
-    x: 20,
-    y: 10,
-    toJSON: () => ({}),
-  }) as DOMRect;
+  anchor.getBoundingClientRect = () =>
+    ({
+      top: 10,
+      left: 20,
+      width: 16,
+      height: 16,
+      right: 36,
+      bottom: 26,
+      x: 20,
+      y: 10,
+      toJSON: () => ({}),
+    }) as DOMRect;
 }
 
 let container: HTMLDivElement;
@@ -135,15 +136,17 @@ describe('TokenChainButton', () => {
       'palette/base/base-2': 3,
       'color/semantic/surface': 4,
     };
-    const requestMatchCount = vi.fn((address: { tabId: string; tierId: string; itemId: string }) =>
-      counts[tokenAddressKey(address)] ?? 0,
+    const requestMatchCount = vi.fn(
+      (address: { tabId: string; tierId: string; itemId: string }) =>
+        counts[tokenAddressKey(address)] ?? 0,
     );
     const literalAddress = { tabId: 'color', tierId: 'semantic', itemId: 'info' };
     renderChain(container, literalAddress, requestMatchCount);
 
     setAnchorRect(container.querySelector<HTMLElement>('.tokenpanel-chain-button'));
     act(() => {
-      container.querySelector<HTMLElement>('.tokenpanel-chain-button')!
+      container
+        .querySelector<HTMLElement>('.tokenpanel-chain-button')!
         .dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
 
@@ -155,7 +158,8 @@ describe('TokenChainButton', () => {
     expect(popover?.textContent).toContain('—');
 
     act(() => {
-      container.querySelector<HTMLElement>('.tokenpanel-chain-button')!
+      container
+        .querySelector<HTMLElement>('.tokenpanel-chain-button')!
         .dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
 
@@ -166,7 +170,8 @@ describe('TokenChainButton', () => {
     act(() => {
       renderChain(container, paletteAddress, requestMatchCount);
       setAnchorRect(container.querySelector<HTMLElement>('.tokenpanel-chain-button'));
-      container.querySelector<HTMLElement>('.tokenpanel-chain-button')!
+      container
+        .querySelector<HTMLElement>('.tokenpanel-chain-button')!
         .dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
     popover = document.querySelector<HTMLElement>('.tokenpanel-chain-popover');
@@ -187,7 +192,8 @@ describe('TokenChainButton', () => {
 
     setAnchorRect(container.querySelector<HTMLElement>('.tokenpanel-chain-button'));
     act(() => {
-      container.querySelector<HTMLElement>('.tokenpanel-chain-button')!
+      container
+        .querySelector<HTMLElement>('.tokenpanel-chain-button')!
         .dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
     const chip = document.querySelector<HTMLElement>('.tokenpanel-chain-chip');

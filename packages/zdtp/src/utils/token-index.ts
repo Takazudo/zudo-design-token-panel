@@ -68,16 +68,18 @@ export function buildTokenIndex(cfg: PanelConfig): TokenIndex {
 
   for (const tab of cfg.tabs) {
     // A custom tab keeps its values as single tokens, also when it carries `colorExtras`.
-    const cluster = tab.id === 'color' || tab.id === 'color-secondary'
-      ? resolveColorClusterFromTab(tab, cfg.tabs)
-      : undefined;
+    const cluster =
+      tab.id === 'color' || tab.id === 'color-secondary'
+        ? resolveColorClusterFromTab(tab, cfg.tabs)
+        : undefined;
     const paletteTier = findPaletteTier(tab);
 
     for (const tier of tab.tiers) {
       const isPalette = cluster !== undefined && tier === paletteTier;
       const isSemanticTier =
         cluster !== undefined &&
-        (tier.semantic === true || (paletteTier !== undefined && tier.referencesTier === paletteTier.id));
+        (tier.semantic === true ||
+          (paletteTier !== undefined && tier.referencesTier === paletteTier.id));
 
       for (let itemIndex = 0; itemIndex < tier.items.length; itemIndex++) {
         const item = tier.items[itemIndex];
@@ -85,11 +87,7 @@ export function buildTokenIndex(cfg: PanelConfig): TokenIndex {
         const isSemantic =
           isSemanticTier ||
           (cluster !== undefined && !isPalette && Object.hasOwn(cluster.semanticCssNames, item.id));
-        const source: TokenSource = isPalette
-          ? 'palette-slot'
-          : isSemantic
-            ? 'semantic'
-            : 'item';
+        const source: TokenSource = isPalette ? 'palette-slot' : isSemantic ? 'semantic' : 'item';
         const entry: TokenIndexEntry = {
           address: { tabId: tab.id, tierId: tier.id, itemId: item.id },
           tabLabel: tab.label,

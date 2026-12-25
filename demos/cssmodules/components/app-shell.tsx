@@ -22,12 +22,16 @@ export function AppShell({ title, activePath, children }: AppShellProps) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{title}</title>
         <script
-          rawHtml={"try{var t=localStorage.getItem('zdtp-demo-cssmodules-theme');if(t==='dark'||t==='light'){document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t}}catch(e){}"}
+          rawHtml={
+            "try{var t=localStorage.getItem('zdtp-demo-cssmodules-theme');if(t==='dark'||t==='light'){document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t}}catch(e){}"
+          }
         />
       </head>
       <body>
         <header class={shell.topbar}>
-          <a class={shell.brand} href="/">zdtp css modules</a>
+          <a class={shell.brand} href="/">
+            zdtp css modules
+          </a>
           <Island when="load" ssrFallback={<span aria-hidden="true" />}>
             <DemoControls
               controlsClass={shell.controls}

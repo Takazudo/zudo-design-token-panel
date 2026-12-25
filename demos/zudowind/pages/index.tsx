@@ -16,9 +16,8 @@ export default function HomePage() {
           <h1 class="zfb-page-title">Explore the workspace panel with zudo-wind.</h1>
           <p class="zfb-lede">
             This Wind demo exercises the workspace panel on a ZFB site. Card padding, radius,
-            surface, and ink go through zudo-wind utilities. The same tokens in CSS Modules live
-            at the{' '}
-            <a href="https://zdtp-demo-cssmodules.zudolab.dev/">CSS Modules demo</a>.
+            surface, and ink go through zudo-wind utilities. The same tokens in CSS Modules live at
+            the <a href="https://zdtp-demo-cssmodules.zudolab.dev/">CSS Modules demo</a>.
           </p>
         </section>
 
@@ -26,12 +25,11 @@ export default function HomePage() {
           <p class="zfb-eyebrow">TRY THE PANEL</p>
           <h2 class="zfb-section-title">Change a token and watch the page respond</h2>
           <p>
-            Press <strong>Open token panel</strong>, then experiment with the Color and
-            Palette tabs or adjust the typography roles. Every component here uses the{' '}
-            <code>--demo-*</code> tokens that the panel controls. The English and Japanese prose
-            pages are useful for seeing those choices across longer content.
-            The card uses <code>p-card</code>, <code>rounded-card</code>, <code>bg-surface</code>,
-            and <code>text-ink</code>.
+            Press <strong>Open token panel</strong>, then experiment with the Color and Palette tabs
+            or adjust the typography roles. Every component here uses the <code>--demo-*</code>{' '}
+            tokens that the panel controls. The English and Japanese prose pages are useful for
+            seeing those choices across longer content. The card uses <code>p-card</code>,{' '}
+            <code>rounded-card</code>, <code>bg-surface</code>, and <code>text-ink</code>.
           </p>
           <p class="p-4">Numeric padding on this line is fixed decoration.</p>
         </section>
@@ -40,9 +38,9 @@ export default function HomePage() {
           <p class="zfb-eyebrow">STATIC TOKEN REFERENCE</p>
           <h2 class="zfb-section-title">Read the defaults on a plain page</h2>
           <p>
-            The <a href="/dashboard/">token dashboard</a> lists the same manifest as a
-            static zudo-react page, with light and dark inventories and a compact embedded example.
-            It shows declared defaults and references, independently of saved panel edits.
+            The <a href="/dashboard/">token dashboard</a> lists the same manifest as a static
+            zudo-react page, with light and dark inventories and a compact embedded example. It
+            shows declared defaults and references, independently of saved panel edits.
           </p>
         </section>
 
@@ -51,17 +49,20 @@ export default function HomePage() {
             <p class="zfb-eyebrow">DEFAULT MANIFEST</p>
             <h2 class="zfb-section-title">A compact tour of every control</h2>
             <p>
-              The playground manifest is designed for exploration. It exposes the main control
-              kinds and connects them directly to the tokens used by this page.
+              The playground manifest is designed for exploration. It exposes the main control kinds
+              and connects them directly to the tokens used by this page.
             </p>
           </article>
           <article class="zfb-card bg-surface text-ink p-card rounded-card">
             <p class="zfb-eyebrow">ZUDO-DOC MANIFEST</p>
             <h2 class="zfb-section-title">A real consumer configuration</h2>
             <p>
-              Open <a href="/?manifest=zudo-doc"><code>?manifest=zudo-doc</code></a> to run the real,
-              vendored zudo-doc <code>PanelConfig</code>. Use it to inspect a production-scale token
-              model instead of the playground tour.
+              Open{' '}
+              <a href="/?manifest=zudo-doc">
+                <code>?manifest=zudo-doc</code>
+              </a>{' '}
+              to run the real, vendored zudo-doc <code>PanelConfig</code>. Use it to inspect a
+              production-scale token model instead of the playground tour.
             </p>
           </article>
         </section>
@@ -70,10 +71,10 @@ export default function HomePage() {
           <p class="zfb-eyebrow">APPLY IS LOCAL DEV ONLY</p>
           <h2 class="zfb-section-title">Why Apply is disabled here</h2>
           <p>
-            Apply writes token changes to source files through a local development sidecar. A
-            static host has no sidecar or writable source tree, so this deployed demo disables the
-            action. Clone the repository and run <code>pnpm demo:wind</code> to try the complete write-to-disk
-            workflow. The{' '}
+            Apply writes token changes to source files through a local development sidecar. A static
+            host has no sidecar or writable source tree, so this deployed demo disables the action.
+            Clone the repository and run <code>pnpm demo:wind</code> to try the complete
+            write-to-disk workflow. The{' '}
             <a href="https://zdtp.zudolab.dev/docs/recipes/apply-pipeline-setup/">
               Apply pipeline setup guide
             </a>{' '}
@@ -97,7 +98,8 @@ export default function HomePage() {
             color and detaches it from the ramp. Reset restores the configured defaults.{' '}
             <a href="https://github.com/Takazudo/zudo-design-token-panel/issues/878">
               Reference-aware picker tracking
-            </a>.
+            </a>
+            .
           </p>
           <div class="zfb-palette">
             {paletteGroups.map((group) => (
@@ -124,10 +126,10 @@ export default function HomePage() {
           <p class="zfb-eyebrow">KEEP EXPLORING</p>
           <h2 class="zfb-section-title">Documentation and source</h2>
           <p>
-            Read the <a href="https://zdtp.zudolab.dev/">zdtp documentation</a>{' '}
-            for installation and API guidance, or browse the{' '}
-            <a href="https://github.com/Takazudo/zudo-design-token-panel">GitHub repository</a> behind
-            this demo.
+            Read the <a href="https://zdtp.zudolab.dev/">zdtp documentation</a> for installation and
+            API guidance, or browse the{' '}
+            <a href="https://github.com/Takazudo/zudo-design-token-panel">GitHub repository</a>{' '}
+            behind this demo.
           </p>
         </section>
       </div>

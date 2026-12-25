@@ -69,21 +69,31 @@ describe('dashboard package boundary', () => {
     });
     expect(pkg.exports?.['./dashboard/styles.css']).toBe('./dist/dashboard/styles.css');
     requireDist(ctx);
-    expect(readFileSync(`${packageRoot}/dist/dashboard/styles.css`, 'utf8')).toContain('.zdtp-dashboard');
+    expect(readFileSync(`${packageRoot}/dist/dashboard/styles.css`, 'utf8')).toContain(
+      '.zdtp-dashboard',
+    );
     expect(readFileSync(`${packageRoot}/dist/zdtp.css`, 'utf8')).not.toContain('.zdtp-dashboard');
     expect(readFileSync(`${packageRoot}/dist/dashboard/index.d.ts`, 'utf8')).not.toContain('.css');
   });
 
   it('imports and server-renders the built dashboard in plain Node without browser globals', (ctx) => {
     requireDist(ctx);
-    const result = spawnSync(process.execPath, ['--input-type=module', '-e', `
+    const result = spawnSync(
+      process.execPath,
+      [
+        '--input-type=module',
+        '-e',
+        `
       import { h } from '@takazudo/zfb/zudo-react';
       import { renderToString } from '@takazudo/zfb/zudo-react/server';
       import { TokenDashboard } from '@takazudo/zdtp/dashboard';
       if (typeof window !== 'undefined' || typeof document !== 'undefined') throw new Error('Expected Node');
       const html = renderToString(h(TokenDashboard, { tabs: [] }));
       if (!html.includes('No tokens declared.')) throw new Error('Missing static HTML');
-    `], { cwd: packageRoot, encoding: 'utf8' });
+    `,
+      ],
+      { cwd: packageRoot, encoding: 'utf8' },
+    );
     expect(result.error).toBeUndefined();
     expect(result.status, result.stdout + result.stderr).toBe(0);
   });
@@ -150,7 +160,9 @@ describe('main entry — TweakState + emptyOverrides re-exports (#49)', () => {
     expect(
       indexSource,
       'main entry must contain `export type { TweakState } ...` so consumers can import the type from the package root',
-    ).toMatch(/export\s+type\s*\{[^}]*\bTweakState\b[^}]*\}\s+from\s+['"]\.\/state\/tweak-state['"]/);
+    ).toMatch(
+      /export\s+type\s*\{[^}]*\bTweakState\b[^}]*\}\s+from\s+['"]\.\/state\/tweak-state['"]/,
+    );
     expect(
       indexSource,
       'main entry must contain `export { emptyOverrides } ...` so consumers can use the runtime factory from the package root',

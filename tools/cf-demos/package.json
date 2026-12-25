@@ -3,5 +3,7 @@
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.30.1",
-  "dependencies": { "cf": "1.4.0" }
+  "dependencies": {
+    "cf": "1.4.0"
+  }
 }

@@ -3,34 +3,104 @@
 import { act } from '../zr/test-utils';
 import { afterEach, beforeEach, expect, it } from 'vite-plus/test';
 import { __resetInstanceBindingsForTests } from '../index';
-import { configurePanel, __resetPanelConfigForTests, panelRootId, type PanelConfig } from '../config/panel-config';
+import {
+  configurePanel,
+  __resetPanelConfigForTests,
+  panelRootId,
+  type PanelConfig,
+} from '../config/panel-config';
 import { __resetHostMutationsForTests } from '../host/host-mutations';
 import { flushEffects } from './_test-helpers';
 import type { TabConfig } from '../tokens/tier-model';
 
 const tab: TabConfig = {
-  id: 'font', label: 'Font', tiers: [
-    { id: 'family', label: 'Family', preview: 'family', items: [
-      { id: 'family', label: 'Family', cssVar: '--spec-family', default: 'serif', type: { kind: 'text' } },
-    ] },
-    { id: 'weight', label: 'Weight', preview: 'weight', items: [
-      { id: 'weight', label: 'Weight', cssVar: '--spec-weight', default: '400', type: { kind: 'number', step: 100 } },
-    ] },
-    { id: 'scale', label: 'Scale', preview: 'size', items: [
-      { id: 'size', label: 'Size', cssVar: '--spec-size', default: '40px', type: { kind: 'length', unit: 'px', step: 1 } },
-    ] },
-    { id: 'semantic', label: 'Semantic', preview: 'size', referencesTier: 'scale', items: [
-      { id: 'body', label: 'Body', cssVar: '--spec-body', default: 'size', type: { kind: 'text' } },
-    ] },
-    { id: 'leading', label: 'Leading', preview: 'line-height', items: [
-      { id: 'leading', label: 'Leading', cssVar: '--spec-leading', default: '1.5', type: { kind: 'number', step: 0.1 } },
-    ] },
+  id: 'font',
+  label: 'Font',
+  tiers: [
+    {
+      id: 'family',
+      label: 'Family',
+      preview: 'family',
+      items: [
+        {
+          id: 'family',
+          label: 'Family',
+          cssVar: '--spec-family',
+          default: 'serif',
+          type: { kind: 'text' },
+        },
+      ],
+    },
+    {
+      id: 'weight',
+      label: 'Weight',
+      preview: 'weight',
+      items: [
+        {
+          id: 'weight',
+          label: 'Weight',
+          cssVar: '--spec-weight',
+          default: '400',
+          type: { kind: 'number', step: 100 },
+        },
+      ],
+    },
+    {
+      id: 'scale',
+      label: 'Scale',
+      preview: 'size',
+      items: [
+        {
+          id: 'size',
+          label: 'Size',
+          cssVar: '--spec-size',
+          default: '40px',
+          type: { kind: 'length', unit: 'px', step: 1 },
+        },
+      ],
+    },
+    {
+      id: 'semantic',
+      label: 'Semantic',
+      preview: 'size',
+      referencesTier: 'scale',
+      items: [
+        {
+          id: 'body',
+          label: 'Body',
+          cssVar: '--spec-body',
+          default: 'size',
+          type: { kind: 'text' },
+        },
+      ],
+    },
+    {
+      id: 'leading',
+      label: 'Leading',
+      preview: 'line-height',
+      items: [
+        {
+          id: 'leading',
+          label: 'Leading',
+          cssVar: '--spec-leading',
+          default: '1.5',
+          type: { kind: 'number', step: 0.1 },
+        },
+      ],
+    },
   ],
 };
 
 function config(prefix: string, applySink?: PanelConfig['applySink']): PanelConfig {
-  return { storagePrefix: prefix, consoleNamespace: prefix, modalClassPrefix: prefix,
-    schemaId: `${prefix}/v1`, exportFilenameBase: prefix, tabs: [tab], applySink };
+  return {
+    storagePrefix: prefix,
+    consoleNamespace: prefix,
+    modalClassPrefix: prefix,
+    schemaId: `${prefix}/v1`,
+    exportFilenameBase: prefix,
+    tabs: [tab],
+    applySink,
+  };
 }
 
 // @ts-ignore — Vite's inline CSS query is not part of the package tsconfig.
@@ -48,7 +118,9 @@ beforeEach(() => {
   const host = document.createElement('style');
   fixtureStyles = host;
   host.id = 'specimen-host-vars';
-  host.textContent = panelCss + ':root { --spec-size: 40px; --spec-body: 40px; --spec-family: serif; --spec-weight: 400; }';
+  host.textContent =
+    panelCss +
+    ':root { --spec-size: 40px; --spec-body: 40px; --spec-family: serif; --spec-weight: 400; }';
   document.head.appendChild(host);
 });
 
@@ -64,7 +136,9 @@ afterEach(async () => {
 });
 
 async function edit(root: HTMLElement, id: string, value: string) {
-  const input = root.querySelector<HTMLInputElement>(`[data-testid="tier-item-${id}"] input:not([type="checkbox"])`)!;
+  const input = root.querySelector<HTMLInputElement>(
+    `[data-testid="tier-item-${id}"] input:not([type="checkbox"])`,
+  )!;
   expect(input).not.toBeNull();
   await act(() => {
     input.value = value;
@@ -85,26 +159,39 @@ function assertSamples(root: Element, page: boolean, size: string, family: strin
     expect(getComputedStyle(sample).fontWeight).toBe(weight);
     expect(sample.getAttribute('style')).not.toContain('var(');
   }
-  const leading = root.querySelector<HTMLElement>(page
-    ? '.tokenpanel-on-page-specimen-line-height-text' : '.tokenpanel-specimen-line-height-text')!;
-  expect(Number.parseFloat(getComputedStyle(leading).lineHeight)).toBeCloseTo(Number.parseFloat(getComputedStyle(leading).fontSize) * 1.5);
+  const leading = root.querySelector<HTMLElement>(
+    page
+      ? '.tokenpanel-on-page-specimen-line-height-text'
+      : '.tokenpanel-specimen-line-height-text',
+  )!;
+  expect(Number.parseFloat(getComputedStyle(leading).lineHeight)).toBeCloseTo(
+    Number.parseFloat(getComputedStyle(leading).fontSize) * 1.5,
+  );
   expect(getComputedStyle(leading).fontFamily).toBe(family);
   expect(getComputedStyle(leading).fontWeight).toBe(weight);
 }
 
 function report(stage: string, a: Element, b: Element, portal?: Element) {
   function measure(root: Element, page = false) {
-    const sample = root.querySelector(page
-      ? '[data-testid="on-page-specimen-size-size"] .tokenpanel-on-page-specimen-size-text'
-      : '[data-testid="specimen-size-size"]')!;
+    const sample = root.querySelector(
+      page
+        ? '[data-testid="on-page-specimen-size-size"] .tokenpanel-on-page-specimen-size-text'
+        : '[data-testid="specimen-size-size"]',
+    )!;
     const style = getComputedStyle(sample);
     return { size: style.fontSize, family: style.fontFamily, weight: style.fontWeight };
   }
-  return JSON.stringify({ stage, A: measure(a), B: measure(b),
-    ...(portal ? { BPortal: measure(portal, true) } : {}) });
+  return JSON.stringify({
+    stage,
+    A: measure(a),
+    B: measure(b),
+    ...(portal ? { BPortal: measure(portal, true) } : {}),
+  });
 }
 
-it('keeps both renderers on their own configured instance, including a mounted sink portal', async ({ annotate }) => {
+it('keeps both renderers on their own configured instance, including a mounted sink portal', async ({
+  annotate,
+}) => {
   const iframe = document.createElement('iframe');
   sinkFrame = iframe;
   // Wait for the iframe's own document before capturing its root: initial
@@ -119,9 +206,12 @@ it('keeps both renderers on their own configured instance, including a mounted s
     for (const [name, value] of pairs) iframeRoot.style.setProperty(name, value);
   };
   const a = config('specimen-a');
-  const b = config('specimen-b', { apply, clear: (names) => {
-    for (const name of names) iframeRoot.style.removeProperty(name);
-  } });
+  const b = config('specimen-b', {
+    apply,
+    clear: (names) => {
+      for (const name of names) iframeRoot.style.removeProperty(name);
+    },
+  });
   const handleA = configurePanel(a);
   const handleB = configurePanel(b);
   handleA.open();
@@ -139,7 +229,9 @@ it('keeps both renderers on their own configured instance, including a mounted s
   assertSamples(rootA, false, '40px', 'serif', '400');
   expect(iframeRoot).toBe(iframe.contentDocument!.documentElement);
   expect(iframeRoot.style.getPropertyValue('--spec-size')).toBe('80px');
-  expect(iframe.contentWindow!.getComputedStyle(iframeRoot).getPropertyValue('--spec-size').trim()).toBe('80px');
+  expect(
+    iframe.contentWindow!.getComputedStyle(iframeRoot).getPropertyValue('--spec-size').trim(),
+  ).toBe('80px');
   expect(document.documentElement.style.getPropertyValue('--spec-size')).not.toBe('80px');
 
   await annotate(report('sink edited, in panel', rootA, rootB), 'measurement');
@@ -173,9 +265,15 @@ it('keeps both renderers on their own configured instance, including a mounted s
   assertSamples(rootB, false, '48px', 'sans-serif', '900');
   assertSamples(portal, true, '48px', 'sans-serif', '900');
   await annotate(report('host edited, retained portal', rootA, rootB, portal), 'measurement');
-  expect(iframe.contentWindow!.getComputedStyle(iframeRoot).getPropertyValue('--spec-size').trim()).toBe('48px');
-  expect(iframe.contentWindow!.getComputedStyle(iframeRoot).getPropertyValue('--spec-family').trim()).toBe('sans-serif');
-  expect(iframe.contentWindow!.getComputedStyle(iframeRoot).getPropertyValue('--spec-weight').trim()).toBe('900');
+  expect(
+    iframe.contentWindow!.getComputedStyle(iframeRoot).getPropertyValue('--spec-size').trim(),
+  ).toBe('48px');
+  expect(
+    iframe.contentWindow!.getComputedStyle(iframeRoot).getPropertyValue('--spec-family').trim(),
+  ).toBe('sans-serif');
+  expect(
+    iframe.contentWindow!.getComputedStyle(iframeRoot).getPropertyValue('--spec-weight').trim(),
+  ).toBe('900');
   handleA.destroy();
   handleB.destroy();
   iframe.remove();

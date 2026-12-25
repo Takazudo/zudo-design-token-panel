@@ -7,7 +7,8 @@ vi.mock('../../highlight/find-elements', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../highlight/find-elements')>()),
   probeElementForToken: (_el: Element, cssVar: string, kind: string) => {
     if (cssVar.includes('inline')) return ['margin-left', 'margin-right'];
-    if (cssVar.includes('space')) return ['padding-top', 'padding-right', 'padding-bottom', 'padding-left'];
+    if (cssVar.includes('space'))
+      return ['padding-top', 'padding-right', 'padding-bottom', 'padding-left'];
     if (cssVar.includes('color')) return ['color'];
     if (cssVar.includes('radius')) return ['border-top-left-radius', 'border-top-right-radius'];
     if (cssVar.includes('duration') && kind === 'time') return ['transition-duration'];
@@ -23,10 +24,11 @@ function indexFor(entries: TokenIndexEntry[]): TokenIndex {
     entries,
     tracked: entries,
     entry(address: TokenAddress) {
-      return entries.find(({ address: candidate }) =>
-        candidate.tabId === address.tabId &&
-        candidate.tierId === address.tierId &&
-        candidate.itemId === address.itemId,
+      return entries.find(
+        ({ address: candidate }) =>
+          candidate.tabId === address.tabId &&
+          candidate.tierId === address.tierId &&
+          candidate.itemId === address.itemId,
       );
     },
     addressesForCssVar(cssVar: string) {
@@ -94,10 +96,7 @@ describe('findTokensForElement', () => {
       'transition-timing-function',
       'margin-inline',
     ]);
-    expect(result.own[0].matches.map(({ cssVar }) => cssVar)).toEqual([
-      '--space-y',
-      '--space-x',
-    ]);
+    expect(result.own[0].matches.map(({ cssVar }) => cssVar)).toEqual(['--space-y', '--space-x']);
     expect(result.own[0].matches.every(({ confirmed }) => confirmed)).toBe(true);
     expect(result.own.slice(2, 5).map(({ matches }) => matches[0].confirmed)).toEqual([
       true,

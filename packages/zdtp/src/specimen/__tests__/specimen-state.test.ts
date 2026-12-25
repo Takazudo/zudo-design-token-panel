@@ -30,12 +30,15 @@ describe('specimen state', () => {
   });
 
   it('refreshes non-overridden text from its preset and clamps width', () => {
-    localStorage.setItem(storageKey_specimen(CFG), JSON.stringify({
-      text: 'stale preset copy',
-      preset: 'mixed',
-      overridden: false,
-      width: 999,
-    }));
+    localStorage.setItem(
+      storageKey_specimen(CFG),
+      JSON.stringify({
+        text: 'stale preset copy',
+        preset: 'mixed',
+        overridden: false,
+        width: 999,
+      }),
+    );
     expect(loadSpecimenState(CFG)).toEqual({
       text: SPECIMEN_PRESETS.mixed,
       preset: 'mixed',

@@ -53,11 +53,11 @@ run-name: ${{ inputs.dry_run && format('Release {0} (dry run)', github.ref_name)
 on:
   push:
     tags:
-      - "v*"
+      - 'v*'
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Build only; no npm publication and no GitHub Release"
+        description: 'Build only; no npm publication and no GitHub Release'
         type: boolean
         default: false
 

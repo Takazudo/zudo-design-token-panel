@@ -72,8 +72,11 @@ function InspectorValue({
   if (type.kind === 'length' || type.kind === 'number') {
     const units = type.kind === 'length' ? type.units : undefined;
     // A stored value can have a unit that the manifest doesn't offer, e.g. after an import.
-    const unit = computed(() => splitLengthValue(value.value)?.suffix
-      || deriveCyclableUnit(type.unit ?? '', units, value.value).effectiveUnit);
+    const unit = computed(
+      () =>
+        splitLengthValue(value.value)?.suffix ||
+        deriveCyclableUnit(type.unit ?? '', units, value.value).effectiveUnit,
+    );
     const draft = signal(parseNumber(value.value));
     let lastValue = value.value;
     const shown = computed(() => {
@@ -120,7 +123,9 @@ function InspectorValue({
         aria-label={`${entry.item.cssVar} value`}
         onChange={(next) => controller.value.setValue(next)}
       >
-        {type.options.map((option) => <option value={option}>{option}</option>)}
+        {type.options.map((option) => (
+          <option value={option}>{option}</option>
+        ))}
       </ControlledSelect>
     );
   }
@@ -153,9 +158,11 @@ function InspectorTokenRow({
   const from = match.inheritedFrom ? ` · from ${buildSummary(match.inheritedFrom)}` : '';
   return (
     <div
-      class={match.confirmed
-        ? 'tokenpanel-element-inspect-row'
-        : 'tokenpanel-element-inspect-row is-unconfirmed'}
+      class={
+        match.confirmed
+          ? 'tokenpanel-element-inspect-row'
+          : 'tokenpanel-element-inspect-row is-unconfirmed'
+      }
       data-testid="element-inspect-token-row"
       data-css-var={item.cssVar}
       data-address={flatTokenAddressKey(address)}
@@ -170,7 +177,9 @@ function InspectorTokenRow({
         <span class="tokenpanel-element-inspect-expression" title={match.expression}>
           {`${match.expression}${from}`}
         </span>
-        {!match.confirmed ? <span class="tokenpanel-element-inspect-not-confirmed">not confirmed</span> : null}
+        {!match.confirmed ? (
+          <span class="tokenpanel-element-inspect-not-confirmed">not confirmed</span>
+        ) : null}
       </div>
       <InspectorValue controller={controller} onJumpToColorTab={onJumpToColorTab} />
     </div>
@@ -194,16 +203,29 @@ function MatchSection({
     group.matches.flatMap((match) => {
       const address = tokenAddressFor(match);
       return address
-        ? [<InspectorTokenRow match={match} address={address} inspect={inspect} onJumpToColorTab={onJumpToColorTab} />]
+        ? [
+            <InspectorTokenRow
+              match={match}
+              address={address}
+              inspect={inspect}
+              onJumpToColorTab={onJumpToColorTab}
+            />,
+          ]
         : [];
     }),
   );
   return (
     <div class="tokenpanel-element-inspect-section">
-      <div role="heading" aria-level={3} class="tokenpanel-element-inspect-section-heading">{title}</div>
-      {rows.length > 0
-        ? <div class="tokenpanel-element-inspect-rows">{rows}</div>
-        : <div class="tokenpanel-element-inspect-empty">{emptyMessage ?? 'No token-backed declarations found.'}</div>}
+      <div role="heading" aria-level={3} class="tokenpanel-element-inspect-section-heading">
+        {title}
+      </div>
+      {rows.length > 0 ? (
+        <div class="tokenpanel-element-inspect-rows">{rows}</div>
+      ) : (
+        <div class="tokenpanel-element-inspect-empty">
+          {emptyMessage ?? 'No token-backed declarations found.'}
+        </div>
+      )}
     </div>
   );
 }
@@ -232,9 +254,11 @@ function PinnedView({
           const isPinned = element === pinned;
           return (
             <RoleButton
-              class={isPinned
-                ? 'tokenpanel-element-inspect-crumb is-pinned'
-                : 'tokenpanel-element-inspect-crumb'}
+              class={
+                isPinned
+                  ? 'tokenpanel-element-inspect-crumb is-pinned'
+                  : 'tokenpanel-element-inspect-crumb'
+              }
               ariaProps={isPinned ? { 'aria-current': 'location' } : undefined}
               title={isPinned ? breadcrumb : `Pin ${buildSummary(element)}`}
               onClick={() => inspect.pin(element)}
@@ -297,15 +321,23 @@ export function ElementInspectView({ inspect, onJumpToColorTab }: ElementInspect
   });
   return (
     <Rebuild value={stable}>
-      {({ pinned, result }) => (!pinned || !result ? (
-        <div class="tokenpanel-element-inspect-view">
-          <div class="tokenpanel-element-inspect-empty tokenpanel-element-inspect-empty--start">
-            Press <span class="tokenpanel-element-inspect-kbd">I</span> or click the inspect icon, then click any element on the page.
+      {({ pinned, result }) =>
+        !pinned || !result ? (
+          <div class="tokenpanel-element-inspect-view">
+            <div class="tokenpanel-element-inspect-empty tokenpanel-element-inspect-empty--start">
+              Press <span class="tokenpanel-element-inspect-kbd">I</span> or click the inspect icon,
+              then click any element on the page.
+            </div>
           </div>
-        </div>
-      ) : (
-        <PinnedView pinned={pinned} result={result} inspect={inspect} onJumpToColorTab={onJumpToColorTab} />
-      ))}
+        ) : (
+          <PinnedView
+            pinned={pinned}
+            result={result}
+            inspect={inspect}
+            onJumpToColorTab={onJumpToColorTab}
+          />
+        )
+      }
     </Rebuild>
   );
 }

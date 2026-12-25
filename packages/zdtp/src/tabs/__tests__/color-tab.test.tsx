@@ -122,18 +122,22 @@ const PRIMARY_COLOR_TAB: TabConfig = {
 
 const MODES_PRIMARY_COLOR_TAB: TabConfig = {
   ...PRIMARY_COLOR_TAB,
-  tiers: PRIMARY_COLOR_TAB.tiers.map((tier) => tier.id === 'palette'
-    ? {
-        ...tier,
-        items: tier.items.map((item, index) => index === 0
-          ? {
-              ...item,
-              type: { kind: 'text' as const },
-              modes: { light: '#f8f8f8', dark: '#181818' },
-            }
-          : item),
-      }
-    : tier),
+  tiers: PRIMARY_COLOR_TAB.tiers.map((tier) =>
+    tier.id === 'palette'
+      ? {
+          ...tier,
+          items: tier.items.map((item, index) =>
+            index === 0
+              ? {
+                  ...item,
+                  type: { kind: 'text' as const },
+                  modes: { light: '#f8f8f8', dark: '#181818' },
+                }
+              : item,
+          ),
+        }
+      : tier,
+  ),
 };
 
 /** Minimal color state for PALETTE_SIZE=3 */
@@ -159,10 +163,7 @@ function makeHighlightState(overrides: Partial<HighlightState> = {}): HighlightS
   };
 }
 
-function makeCtx(
-  state: HighlightState,
-  toggle: (cssVar: string) => void,
-): HighlightContextValue {
+function makeCtx(state: HighlightState, toggle: (cssVar: string) => void): HighlightContextValue {
   return { state, toggle };
 }
 
@@ -193,16 +194,22 @@ function renderColorTab(
     tabOverrides,
   } = opts;
   act(() => {
-    renderZr(() => <ColorTab services={createTestServices(ctx)}
-            tab={tab}
-            state={colorState}
-            persistColor={persistColor}
-            secondaryTab={secondaryTab}
-            secondaryState={secondaryState}
-            persistSecondary={persistSecondary}
-            instanceConfig={instanceConfig}
-            tabOverrides={tabOverrides}
-          />, container,);
+    renderZr(
+      () => (
+        <ColorTab
+          services={createTestServices(ctx)}
+          tab={tab}
+          state={colorState}
+          persistColor={persistColor}
+          secondaryTab={secondaryTab}
+          secondaryState={secondaryState}
+          persistSecondary={persistSecondary}
+          instanceConfig={instanceConfig}
+          tabOverrides={tabOverrides}
+        />
+      ),
+      container,
+    );
   });
 }
 
@@ -254,7 +261,9 @@ describe('ColorTab mode palette rows (#949)', () => {
     });
 
     const grid = container.querySelector<HTMLElement>('.tokenpanel-color-palette-grid')!;
-    const row = grid.querySelector<HTMLElement>('[data-testid="tokenpanel-color-modes-fixture-p0"]');
+    const row = grid.querySelector<HTMLElement>(
+      '[data-testid="tokenpanel-color-modes-fixture-p0"]',
+    );
     expect(row).not.toBeNull();
     expect(row?.classList.contains('tokenpanel-row--modes')).toBe(true);
     expect(row?.classList.contains('tokenpanel-row--editor-disabled')).toBe(true);
@@ -329,14 +338,20 @@ describe('ColorTab — no <button> elements (hostile-host policy)', () => {
   it('renders no <button> elements without HighlightContext (null context)', () => {
     // Render with TooltipProvider but without HighlightContext — toggles should silently not render
     act(() => {
-      renderZr(() => <ColorTab services={createTestServices()}
+      renderZr(
+        () => (
+          <ColorTab
+            services={createTestServices()}
             tab={PRIMARY_COLOR_TAB}
             state={makeColorState()}
             persistColor={noop}
             secondaryTab={null}
             secondaryState={null}
             persistSecondary={noop}
-          />, container,);
+          />
+        ),
+        container,
+      );
     });
 
     expect(container.querySelector('button')).toBeNull();
@@ -378,8 +393,20 @@ const SECONDARY_TAB: TabConfig = {
       id: 'palette',
       label: 'Palette',
       items: [
-        { id: 'sec-p0', cssVar: '--sec-p0', label: 'sec-p0', default: '#000000', type: { kind: 'color' as const } },
-        { id: 'sec-p1', cssVar: '--sec-p1', label: 'sec-p1', default: '#ffffff', type: { kind: 'color' as const } },
+        {
+          id: 'sec-p0',
+          cssVar: '--sec-p0',
+          label: 'sec-p0',
+          default: '#000000',
+          type: { kind: 'color' as const },
+        },
+        {
+          id: 'sec-p1',
+          cssVar: '--sec-p1',
+          label: 'sec-p1',
+          default: '#ffffff',
+          type: { kind: 'color' as const },
+        },
       ],
     },
     {
@@ -387,7 +414,13 @@ const SECONDARY_TAB: TabConfig = {
       label: 'Semantic',
       referencesTier: 'palette',
       items: [
-        { id: 'highlight', cssVar: '--sec-semantic-highlight', label: 'Highlight', default: 'sec-p0', type: { kind: 'color' as const } },
+        {
+          id: 'highlight',
+          cssVar: '--sec-semantic-highlight',
+          label: 'Highlight',
+          default: 'sec-p0',
+          type: { kind: 'color' as const },
+        },
       ],
     },
   ],
@@ -433,7 +466,9 @@ describe('ColorTab secondary cluster rows — eye toggle present', () => {
     const secPaletteSection = container.querySelector(
       '[data-testid="tokenpanel-secondary-palette-section"]',
     ) as HTMLElement;
-    const firstToggle = secPaletteSection.querySelector('.tokenpanel-highlight-toggle') as HTMLElement;
+    const firstToggle = secPaletteSection.querySelector(
+      '.tokenpanel-highlight-toggle',
+    ) as HTMLElement;
     act(() => firstToggle.click());
 
     expect(toggle).toHaveBeenCalledWith('--sec-p0');
@@ -464,7 +499,9 @@ describe('ColorTab secondary cluster rows — eye toggle present', () => {
     const secSemanticSection = container.querySelector(
       '[data-testid="tokenpanel-secondary-semantic-section"]',
     ) as HTMLElement;
-    const toggleEl = secSemanticSection.querySelector('.tokenpanel-highlight-toggle') as HTMLElement;
+    const toggleEl = secSemanticSection.querySelector(
+      '.tokenpanel-highlight-toggle',
+    ) as HTMLElement;
     act(() => toggleEl.click());
 
     expect(toggle).toHaveBeenCalledWith('--sec-semantic-highlight');
@@ -562,7 +599,9 @@ describe('S3c — swatch label-row class is present', () => {
     renderColorTab(ctx);
 
     const paletteGrid = container.querySelector('.tokenpanel-color-palette-grid') as HTMLElement;
-    const firstLabelRow = paletteGrid.querySelector('.tokenpanel-color-swatch-label-row') as HTMLElement;
+    const firstLabelRow = paletteGrid.querySelector(
+      '.tokenpanel-color-swatch-label-row',
+    ) as HTMLElement;
     expect(firstLabelRow.querySelector('.tokenpanel-color-swatch-label')).not.toBeNull();
     expect(firstLabelRow.querySelector('.tokenpanel-highlight-toggle')).not.toBeNull();
   });
@@ -734,7 +773,9 @@ describe('S4 — no native title attribute on tooltip triggers', () => {
     const ctx = makeCtx(makeHighlightState(), vi.fn());
     renderColorTab(ctx);
 
-    const triggerLabel = container.querySelector('.tokenpanel-palette-trigger-label') as HTMLElement;
+    const triggerLabel = container.querySelector(
+      '.tokenpanel-palette-trigger-label',
+    ) as HTMLElement;
     expect(triggerLabel.hasAttribute('title')).toBe(false);
   });
 
@@ -791,8 +832,20 @@ const OKLCH_SECONDARY_TAB: TabConfig = {
       id: 'palette',
       label: 'Palette',
       items: [
-        { id: 'sec-p0', cssVar: '--sec-p0', label: 'sec-p0', default: 'oklch(0.5 0.1 250)', type: { kind: 'color' as const, format: 'oklch' as const } },
-        { id: 'sec-p1', cssVar: '--sec-p1', label: 'sec-p1', default: 'oklch(0.7 0.05 120)', type: { kind: 'color' as const, format: 'oklch' as const } },
+        {
+          id: 'sec-p0',
+          cssVar: '--sec-p0',
+          label: 'sec-p0',
+          default: 'oklch(0.5 0.1 250)',
+          type: { kind: 'color' as const, format: 'oklch' as const },
+        },
+        {
+          id: 'sec-p1',
+          cssVar: '--sec-p1',
+          label: 'sec-p1',
+          default: 'oklch(0.7 0.05 120)',
+          type: { kind: 'color' as const, format: 'oklch' as const },
+        },
       ],
     },
     SECONDARY_TAB.tiers[1],
@@ -852,9 +905,7 @@ describe('ColorTab — palette format:"oklch" routing (#436)', () => {
 
     expect(container.querySelector('[role="dialog"]')).not.toBeNull();
     // OKLCH editor → Lightness/Chroma/Hue sliders are present.
-    expect(
-      container.querySelector('[role="slider"][aria-label="Lightness"]'),
-    ).not.toBeNull();
+    expect(container.querySelector('[role="slider"][aria-label="Lightness"]')).not.toBeNull();
   });
 
   it('editing an oklch palette swatch persists an oklch(...) string, not hex', () => {
@@ -1160,7 +1211,9 @@ describe('ColorTab — literal semantic rows render as editable OKLCH swatches (
     renderColorTab(ctx, { tab: LITERAL_SEMANTIC_TAB, colorState: makeLiteralColorState() });
 
     expect(container.querySelector('button')).toBeNull();
-    expect(container.querySelector('h1,h2,h3,h4,h5,h6,ul,ol,li,table,a,details,summary')).toBeNull();
+    expect(
+      container.querySelector('h1,h2,h3,h4,h5,h6,ul,ol,li,table,a,details,summary'),
+    ).toBeNull();
   });
 });
 
@@ -1589,9 +1642,9 @@ describe('ColorTab — semantic-row cleanup (#544)', () => {
       secondaryState: makeSecondaryState(),
     });
 
-    const headings = Array.from(
-      container.querySelectorAll<HTMLElement>('[role="heading"]'),
-    ).filter((heading) => heading.textContent?.includes('Semantic Tokens'));
+    const headings = Array.from(container.querySelectorAll<HTMLElement>('[role="heading"]')).filter(
+      (heading) => heading.textContent?.includes('Semantic Tokens'),
+    );
     expect(headings).toHaveLength(2);
     for (const heading of headings) {
       expect(heading.classList.contains('tokenpanel-tab-section-heading--with-help')).toBe(true);
@@ -1837,7 +1890,9 @@ describe('S9 follow-up — Scheme preset load seeds against `instanceConfig`, no
     });
 
     expect(persistColor).toHaveBeenCalledTimes(1);
-    const updater = persistColor.mock.calls.at(-1)![0] as (prev: ColorTweakState) => ColorTweakState;
+    const updater = persistColor.mock.calls.at(-1)![0] as (
+      prev: ColorTweakState,
+    ) => ColorTweakState;
     const newState = updater({
       palette: [],
       background: 0,

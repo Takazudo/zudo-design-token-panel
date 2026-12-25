@@ -293,10 +293,7 @@ function makeHighlightState(): HighlightState {
   };
 }
 
-function makeCtx(
-  state: HighlightState,
-  toggle: (cssVar: string) => void,
-): HighlightContextValue {
+function makeCtx(state: HighlightState, toggle: (cssVar: string) => void): HighlightContextValue {
   return { state, toggle };
 }
 
@@ -340,21 +337,29 @@ function renderColorTab(
   } = opts;
   const ctx = makeCtx(makeHighlightState(), vi.fn());
   act(() => {
-    renderZr(() => <ColorTab services={createTestServices(ctx)}
-            tab={PRIMARY_COLOR_TAB}
-            state={colorState}
-            persistColor={persistColor}
-            secondaryTab={secondaryTab}
-            secondaryState={secondaryState}
-            persistSecondary={persistSecondary}
-          />, container,);
+    renderZr(
+      () => (
+        <ColorTab
+          services={createTestServices(ctx)}
+          tab={PRIMARY_COLOR_TAB}
+          state={colorState}
+          persistColor={persistColor}
+          secondaryTab={secondaryTab}
+          secondaryState={secondaryState}
+          persistSecondary={persistSecondary}
+        />
+      ),
+      container,
+    );
   });
 }
 
 /** Open the first palette swatch picker. */
 function openFirstPaletteSwatch(section?: HTMLElement): void {
   const root = section ?? container;
-  const grid = root.querySelector('.tokenpanel-color-palette-grid,.tokenpanel-color-palette-grid--secondary') as HTMLElement;
+  const grid = root.querySelector(
+    '.tokenpanel-color-palette-grid,.tokenpanel-color-palette-grid--secondary',
+  ) as HTMLElement;
   const btn = grid.querySelector('.tokenpanel-color-swatch-button') as HTMLElement;
   expect(btn).not.toBeNull();
   act(() => {
@@ -540,9 +545,7 @@ describe('localStorage persist → hydrate preserves oklch() byte-for-byte', () 
     const cluster = getActivePrimaryCluster();
     const loaded = loadPersistedState(storage, colorState, cluster);
 
-    expect(loaded!.color.palette[WIDE_GAMUT_INDEX]).toBe(
-      OKLCH_PALETTE_STRINGS[WIDE_GAMUT_INDEX],
-    );
+    expect(loaded!.color.palette[WIDE_GAMUT_INDEX]).toBe(OKLCH_PALETTE_STRINGS[WIDE_GAMUT_INDEX]);
     // Sanity: nothing got collapsed to black anywhere in the palette
     expect(loaded!.color.palette.every((c) => c !== '#000000')).toBe(true);
   });
@@ -580,9 +583,7 @@ describe('localStorage persist → hydrate preserves oklch() byte-for-byte', () 
 
     expect(loaded).not.toBeNull();
     expect(loaded!.color.palette).toEqual([...OKLCH_PALETTE_STRINGS]);
-    expect(loaded!.color.palette[WIDE_GAMUT_INDEX]).toBe(
-      OKLCH_PALETTE_STRINGS[WIDE_GAMUT_INDEX],
-    );
+    expect(loaded!.color.palette[WIDE_GAMUT_INDEX]).toBe(OKLCH_PALETTE_STRINGS[WIDE_GAMUT_INDEX]);
   });
 });
 
@@ -627,9 +628,7 @@ describe('SerDe JSON round-trip (serialize → deserialize) preserves oklch()', 
     const json = serialize(fullState, { includeDefaults: true, colorDefaults: colorState }, cfg);
     const palette = json.tabs!['color']!['palette'] as Record<string, string>;
 
-    expect(palette[`--oklch-p${WIDE_GAMUT_INDEX}`]).toBe(
-      OKLCH_PALETTE_STRINGS[WIDE_GAMUT_INDEX],
-    );
+    expect(palette[`--oklch-p${WIDE_GAMUT_INDEX}`]).toBe(OKLCH_PALETTE_STRINGS[WIDE_GAMUT_INDEX]);
   });
 
   it('deserialize restores oklch() palette from v2 JSON', () => {
@@ -720,9 +719,7 @@ describe('ColorTab swatch edit → persistColor emits oklch()', () => {
     openFirstPaletteSwatch();
 
     expect(container.querySelector('[role="dialog"]')).not.toBeNull();
-    expect(
-      container.querySelector('[role="slider"][aria-label="Lightness"]'),
-    ).not.toBeNull();
+    expect(container.querySelector('[role="slider"][aria-label="Lightness"]')).not.toBeNull();
   });
 
   it('editing an oklch palette swatch emits oklch(...) string via persistColor', () => {

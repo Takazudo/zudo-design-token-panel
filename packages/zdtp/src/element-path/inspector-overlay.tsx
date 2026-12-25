@@ -104,7 +104,9 @@ export function InspectorOverlay(props: Reactive<InspectorOverlayProps, 'onArmin
       zIndex={Z.inspectorBox}
     />,
     <Rebuild value={toast}>
-      {(current) => (current ? <ElementPathToast message={current.message} ok={current.ok} /> : null)}
+      {(current) =>
+        current ? <ElementPathToast message={current.message} ok={current.ok} /> : null
+      }
     </Rebuild>,
   ];
 }

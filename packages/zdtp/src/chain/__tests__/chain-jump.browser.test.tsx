@@ -24,7 +24,10 @@ const CONFIG: PanelConfig = {
       ...EXAMPLE_COLOR_TAB,
       tiers: EXAMPLE_COLOR_TAB.tiers.map((tier) => ({
         ...tier,
-        referencesRamps: [{ tab: 'ramps', tier: 'base' }, { tab: 'ramps', tier: 'accent' }],
+        referencesRamps: [
+          { tab: 'ramps', tier: 'base' },
+          { tab: 'ramps', tier: 'accent' },
+        ],
       })),
     },
   ],
@@ -67,8 +70,12 @@ const changedOnly = (panel: HTMLElement) =>
 
 /** Open the chain of `cssVar` on the Ramps tab and press the chip for `target`. */
 async function pressChip(panel: HTMLElement, cssVar: string, target: string): Promise<void> {
-  await click(panel.querySelector<HTMLElement>(`.tokenpanel-chain-button[aria-label$=" ${cssVar}"]`));
-  await click(popover()?.querySelector<HTMLElement>(`.tokenpanel-chain-chip[aria-label="Jump to ${target}"]`));
+  await click(
+    panel.querySelector<HTMLElement>(`.tokenpanel-chain-button[aria-label$=" ${cssVar}"]`),
+  );
+  await click(
+    popover()?.querySelector<HTMLElement>(`.tokenpanel-chain-chip[aria-label="Jump to ${target}"]`),
+  );
 }
 
 /** The address of the row that has the focus, and whether the row is in view. */
@@ -76,7 +83,10 @@ function focusedRow(panel: HTMLElement) {
   const row = panel.querySelector<HTMLElement>('[data-address]:focus-within');
   const body = panel.querySelector('.tokenpanel-body')!.getBoundingClientRect();
   const { top, bottom } = row?.getBoundingClientRect() ?? { top: 0, bottom: 0 };
-  return { address: row?.dataset.address, inView: bottom > body.top && top < body.bottom && bottom > top };
+  return {
+    address: row?.dataset.address,
+    inView: bottom > body.top && top < body.bottom && bottom > top,
+  };
 }
 
 beforeEach(async () => {
@@ -119,7 +129,10 @@ describe('a chip in the chain popover', () => {
     localStorage.setItem(
       getStorageKeyV4(CONFIG),
       JSON.stringify({
-        color: {}, spacing: {}, typography: {}, size: {},
+        color: {},
+        spacing: {},
+        typography: {},
+        size: {},
         tabs: { ramps: { base: { 'base-2': 'oklch(0.72 0.08 220)' } } },
       }),
     );
@@ -129,7 +142,9 @@ describe('a chip in the chain popover', () => {
     search.dispatchEvent(new Event('input', { bubbles: true }));
     changedOnly(panel).click();
     await flushEffects();
-    expect(panel.querySelectorAll('[role="tabpanel"]:not([hidden]) [data-address]')).toHaveLength(1);
+    expect(panel.querySelectorAll('[role="tabpanel"]:not([hidden]) [data-address]')).toHaveLength(
+      1,
+    );
 
     await pressChip(panel, '--palette-base-2', '--zd-surface');
     expect(focusedRow(panel)).toEqual({ address: 'color/semantic/surface', inView: true });

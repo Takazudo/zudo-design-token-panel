@@ -36,7 +36,12 @@ const numberItem = (id: string, cssVar: string, defaultVal: string): TierItem =>
   type: { kind: 'number', step: 1 },
 });
 
-const selectItem = (id: string, cssVar: string, defaultVal: string, options: string[]): TierItem => ({
+const selectItem = (
+  id: string,
+  cssVar: string,
+  defaultVal: string,
+  options: string[],
+): TierItem => ({
   id,
   cssVar,
   label: id,
@@ -125,37 +130,55 @@ const EMPTY_OVERRIDES: TabOverrides = {};
 describe('resolveTierItemValue — manifest modes', () => {
   const pair = { light: 'rgb(10, 20, 30)', dark: 'oklch(0.8 0.1 240)' };
   const tab: TabConfig = {
-    id: 'palette', label: 'Palette', tiers: [
-      { id: 'raw', label: 'Raw', items: [
-        { ...colorItem('surface', '--surface', '#fff'), modes: pair },
-      ] },
-      { id: 'semantic', label: 'Semantic', referencesTier: 'raw', items: [
-        { ...rawItem('text', '--text', 'surface'), modes: pair },
-      ] },
+    id: 'palette',
+    label: 'Palette',
+    tiers: [
+      {
+        id: 'raw',
+        label: 'Raw',
+        items: [{ ...colorItem('surface', '--surface', '#fff'), modes: pair }],
+      },
+      {
+        id: 'semantic',
+        label: 'Semantic',
+        referencesTier: 'raw',
+        items: [{ ...rawItem('text', '--text', 'surface'), modes: pair }],
+      },
     ],
   };
 
-  it.each([['raw', 'surface'], ['semantic', 'text']])(
-    'resolves an unmodified modes row in %s as a literal', (tier, item) => {
-      expect(resolveTierItemValue(tab, tier, item, {})).toEqual({
-        kind: 'literal', value: 'light-dark(rgb(10, 20, 30), oklch(0.8 0.1 240))',
-      });
-    },
-  );
-
-  it('keeps an existing literal override, including the ordinary fallback default', () => {
-    expect(resolveTierItemValue(tab, 'raw', 'surface', { raw: { surface: '#fff' } }))
-      .toEqual({ kind: 'literal', value: '#fff' });
+  it.each([
+    ['raw', 'surface'],
+    ['semantic', 'text'],
+  ])('resolves an unmodified modes row in %s as a literal', (tier, item) => {
+    expect(resolveTierItemValue(tab, tier, item, {})).toEqual({
+      kind: 'literal',
+      value: 'light-dark(rgb(10, 20, 30), oklch(0.8 0.1 240))',
+    });
   });
 
-  it.each([['raw', 'surface'], ['semantic', 'text']])('keeps a stored pair in %s as a literal', (tier, item) => {
+  it('keeps an existing literal override, including the ordinary fallback default', () => {
+    expect(resolveTierItemValue(tab, 'raw', 'surface', { raw: { surface: '#fff' } })).toEqual({
+      kind: 'literal',
+      value: '#fff',
+    });
+  });
+
+  it.each([
+    ['raw', 'surface'],
+    ['semantic', 'text'],
+  ])('keeps a stored pair in %s as a literal', (tier, item) => {
     const value = 'light-dark(red, blue)';
-    expect(resolveTierItemValue(tab, tier, item, { [tier]: { [item]: value } })).toEqual({ kind: 'literal', value });
+    expect(resolveTierItemValue(tab, tier, item, { [tier]: { [item]: value } })).toEqual({
+      kind: 'literal',
+      value,
+    });
   });
 
   it('keeps the established reference semantics for an existing override', () => {
-    expect(resolveTierItemValue(tab, 'semantic', 'text', { semantic: { text: 'surface' } }))
-      .toEqual({ kind: 'ref', targetCssVar: '--surface' });
+    expect(
+      resolveTierItemValue(tab, 'semantic', 'text', { semantic: { text: 'surface' } }),
+    ).toEqual({ kind: 'ref', targetCssVar: '--surface' });
   });
 });
 
@@ -269,9 +292,9 @@ describe('resolveTierItemValue — item.default fallback precedence', () => {
           id: 'scale',
           label: 'Scale',
           items: [
-            rawItem('nx-scale-xs', '--nx-scale-xs', '0.25rem'),  // items[0] — should NOT win
-            rawItem('nx-scale-sm', '--nx-scale-sm', '0.5rem'),   // itemId match — should NOT win
-            rawItem('nx-scale-md', '--nx-scale-md', '1rem'),     // item.default — SHOULD win
+            rawItem('nx-scale-xs', '--nx-scale-xs', '0.25rem'), // items[0] — should NOT win
+            rawItem('nx-scale-sm', '--nx-scale-sm', '0.5rem'), // itemId match — should NOT win
+            rawItem('nx-scale-md', '--nx-scale-md', '1rem'), // item.default — SHOULD win
           ],
         },
         {
@@ -308,8 +331,8 @@ describe('resolveTierItemValue — item.default fallback precedence', () => {
           id: 'scale',
           label: 'Scale',
           items: [
-            rawItem('nx-scale-xs', '--nx-scale-xs', '0.25rem'),  // items[0]
-            rawItem('nx-scale-md', '--nx-scale-md', '1rem'),     // item.default target
+            rawItem('nx-scale-xs', '--nx-scale-xs', '0.25rem'), // items[0]
+            rawItem('nx-scale-md', '--nx-scale-md', '1rem'), // item.default target
           ],
         },
         {
@@ -388,9 +411,9 @@ describe('resolveTierItemValue — broken referencesTier config', () => {
         },
       ],
     };
-    expect(() =>
-      resolveTierItemValue(brokenTab, 'semantic', 'item-a', EMPTY_OVERRIDES),
-    ).toThrow(/missing-tier-xyz/);
+    expect(() => resolveTierItemValue(brokenTab, 'semantic', 'item-a', EMPTY_OVERRIDES)).toThrow(
+      /missing-tier-xyz/,
+    );
   });
 });
 
@@ -457,7 +480,13 @@ describe('resolveTierItemValue — every TierValueKind', () => {
     const tab: TabConfig = {
       id: 'test',
       label: 'Test',
-      tiers: [{ id: 'raw', label: 'Raw', items: [numberItem('opacity-hover', '--zd-opacity-hover', '0.8')] }],
+      tiers: [
+        {
+          id: 'raw',
+          label: 'Raw',
+          items: [numberItem('opacity-hover', '--zd-opacity-hover', '0.8')],
+        },
+      ],
     };
     const result = resolveTierItemValue(tab, 'raw', 'opacity-hover', EMPTY_OVERRIDES);
     expect(result).toMatchInlineSnapshot(`
@@ -476,7 +505,9 @@ describe('resolveTierItemValue — every TierValueKind', () => {
         {
           id: 'raw',
           label: 'Raw',
-          items: [selectItem('fw-bold', '--zd-font-weight-bold', '700', ['400', '500', '700', '900'])],
+          items: [
+            selectItem('fw-bold', '--zd-font-weight-bold', '700', ['400', '500', '700', '900']),
+          ],
         },
       ],
     };
@@ -677,18 +708,16 @@ describe('resolveRefToCssVar — cross-tab ramp reference (#467)', () => {
 
   it('throws TierResolverError when the target tab does not exist', () => {
     expect(() =>
-      resolveRefToCssVar(
-        { tab: 'no-such-tab', tier: 'base', item: 'base-3' },
+      resolveRefToCssVar({ tab: 'no-such-tab', tier: 'base', item: 'base-3' }, SEMANTIC_COLOR_TAB, [
         SEMANTIC_COLOR_TAB,
-        [SEMANTIC_COLOR_TAB, PALETTE_TAB],
-      ),
+        PALETTE_TAB,
+      ]),
     ).toThrow(TierResolverError);
     expect(() =>
-      resolveRefToCssVar(
-        { tab: 'no-such-tab', tier: 'base', item: 'base-3' },
+      resolveRefToCssVar({ tab: 'no-such-tab', tier: 'base', item: 'base-3' }, SEMANTIC_COLOR_TAB, [
         SEMANTIC_COLOR_TAB,
-        [SEMANTIC_COLOR_TAB, PALETTE_TAB],
-      ),
+        PALETTE_TAB,
+      ]),
     ).toThrow(/no-such-tab/);
   });
 
@@ -704,11 +733,10 @@ describe('resolveRefToCssVar — cross-tab ramp reference (#467)', () => {
 
   it('throws TierResolverError when the target item does not exist', () => {
     expect(() =>
-      resolveRefToCssVar(
-        { tab: 'palette', tier: 'base', item: 'base-99' },
+      resolveRefToCssVar({ tab: 'palette', tier: 'base', item: 'base-99' }, SEMANTIC_COLOR_TAB, [
         SEMANTIC_COLOR_TAB,
-        [SEMANTIC_COLOR_TAB, PALETTE_TAB],
-      ),
+        PALETTE_TAB,
+      ]),
     ).toThrow(/base-99/);
   });
 });

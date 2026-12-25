@@ -352,9 +352,7 @@ describe('nested :root skipped', () => {
       ':root {\n  --c: old;\n}\n@supports (display: grid) {\n  :root {\n    --c: nested;\n  }\n}\n';
     const { updated, changed } = applyTokenOverrides(src, { '--c': 'new' });
     expect(changed).toEqual(['--c']);
-    expect(updated).toContain(
-      '@supports (display: grid) {\n  :root {\n    --c: nested;\n  }\n}',
-    );
+    expect(updated).toContain('@supports (display: grid) {\n  :root {\n    --c: nested;\n  }\n}');
   });
 
   it('returns unknown when only a nested :root exists and there is no top-level one', () => {
@@ -798,8 +796,7 @@ describe('unknownOutsideBlock diagnostic (#508)', () => {
   });
 
   it('mixes genuinely-absent and outside-block keys correctly in the same call', () => {
-    const src =
-      ':root {\n  --a: 1;\n}\n@media screen {\n  :root {\n    --outside: 2;\n  }\n}\n';
+    const src = ':root {\n  --a: 1;\n}\n@media screen {\n  :root {\n    --outside: 2;\n  }\n}\n';
     const { unknown, unknownOutsideBlock } = applyTokenOverrides(src, {
       '--a': '9',
       '--outside': '3',

@@ -603,7 +603,9 @@ export function configurePanel(config: PanelConfig): PanelInstanceHandle {
   // Fresh instance for this prefix. Merge any registry-level pending presets
   // (parked before ANY instance was configured) into this first instance.
   const presets = registry.pendingColorPresets;
-  const installedConfig: PanelConfig = presets ? { ...config, colorPresets: presets } : { ...config };
+  const installedConfig: PanelConfig = presets
+    ? { ...config, colorPresets: presets }
+    : { ...config };
   registry.pendingColorPresets = null;
   // Drain any hooks parked before this (the first-configured) instance existed.
   // Only the FIRST instance to be configured adopts the parked pre-configure
@@ -1083,10 +1085,7 @@ export function installZdtpGlobalAlias(api: ZdtpGlobalApi): void {
   const win = window as unknown as Record<string, unknown>;
   const existing = win.zdtp;
   if (existing !== undefined) {
-    if (
-      isPackageInstalledZdtpGlobalAlias(existing) ||
-      isShapeCompatibleZdtpGlobalAlias(existing)
-    ) {
+    if (isPackageInstalledZdtpGlobalAlias(existing) || isShapeCompatibleZdtpGlobalAlias(existing)) {
       return;
     }
     console.warn(
@@ -1251,12 +1250,12 @@ function assertValidTabs(tabs: unknown): void {
     }
     const t = tab as Record<string, unknown>;
     if (typeof t.id !== 'string' || t.id.length === 0) {
-      throw new Error('[design-token-panel] PanelConfig.tabs: each tab must have a non-empty string id');
+      throw new Error(
+        '[design-token-panel] PanelConfig.tabs: each tab must have a non-empty string id',
+      );
     }
     if (tabIds.has(t.id)) {
-      throw new Error(
-        `[design-token-panel] PanelConfig.tabs: duplicate tab id "${t.id}"`,
-      );
+      throw new Error(`[design-token-panel] PanelConfig.tabs: duplicate tab id "${t.id}"`);
     }
     tabIds.add(t.id);
     // Pass the full (raw, untyped) tabs array down so a tab can validate
@@ -1310,9 +1309,7 @@ function isValidSemanticValueShape(v: unknown): boolean {
  */
 function assertValidTab(tabId: string, tab: Record<string, unknown>, allTabs: unknown[]): void {
   if (!Array.isArray(tab.tiers)) {
-    throw new Error(
-      `[design-token-panel] PanelConfig.tabs["${tabId}"].tiers must be an array`,
-    );
+    throw new Error(`[design-token-panel] PanelConfig.tabs["${tabId}"].tiers must be an array`);
   }
 
   // Rule: every tier.id is unique within a tab
@@ -1354,7 +1351,13 @@ function assertValidTab(tabId: string, tab: Record<string, unknown>, allTabs: un
     }
 
     const previews = new Set([
-      'size', 'line-height', 'family', 'weight', 'bar', 'radius', 'duration',
+      'size',
+      'line-height',
+      'family',
+      'weight',
+      'bar',
+      'radius',
+      'duration',
     ]);
     if (ti.preview !== undefined && !previews.has(ti.preview as string)) {
       throw new Error(
@@ -1363,7 +1366,9 @@ function assertValidTab(tabId: string, tab: Record<string, unknown>, allTabs: un
     }
     if (
       ti.previewBase !== undefined &&
-      (typeof ti.previewBase !== 'string' || !ti.previewBase.startsWith('--') || ti.previewBase.length <= 2)
+      (typeof ti.previewBase !== 'string' ||
+        !ti.previewBase.startsWith('--') ||
+        ti.previewBase.length <= 2)
     ) {
       throw new Error(
         `[design-token-panel] PanelConfig.tabs["${tabId}"].tiers["${ti.id}"].previewBase must be a CSS custom property name`,
@@ -1452,15 +1457,12 @@ function assertValidTab(tabId: string, tab: Record<string, unknown>, allTabs: un
       // at the trust boundary so a malformed host manifest cannot make a
       // length/number editor carry an invalid mode pair.
       if (it.modes !== undefined) {
-        const modesPath =
-          `[design-token-panel] PanelConfig.tabs["${tabId}"].tiers["${tierId}"].items["${it.id}"].modes`;
+        const modesPath = `[design-token-panel] PanelConfig.tabs["${tabId}"].tiers["${tierId}"].items["${it.id}"].modes`;
         if (it.modes === null || typeof it.modes !== 'object' || Array.isArray(it.modes)) {
           throw new Error(`${modesPath} must be a plain object`);
         }
         const kind =
-          itType !== null &&
-          typeof itType === 'object' &&
-          !Array.isArray(itType)
+          itType !== null && typeof itType === 'object' && !Array.isArray(itType)
             ? (itType as Record<string, unknown>).kind
             : undefined;
         if (kind !== 'color' && kind !== 'text') {
@@ -1574,15 +1576,17 @@ function assertValidTab(tabId: string, tab: Record<string, unknown>, allTabs: un
     const preview = ti.preview;
     if (preview === undefined) continue;
     const kind = tierKinds.get(tierId);
-    const refKind = typeof ti.referencesTier === 'string'
-      ? tierKinds.get(ti.referencesTier)
-      : undefined;
+    const refKind =
+      typeof ti.referencesTier === 'string' ? tierKinds.get(ti.referencesTier) : undefined;
     const fail = (expected: string) => {
       throw new Error(
         `[design-token-panel] PanelConfig.tabs["${tabId}"].tiers["${tierId}"].preview "${preview}" requires ${expected}`,
       );
     };
-    if (preview === 'size' && (ti.referencesTier === undefined ? kind !== 'length' : refKind !== 'length')) {
+    if (
+      preview === 'size' &&
+      (ti.referencesTier === undefined ? kind !== 'length' : refKind !== 'length')
+    ) {
       fail('a length tier or a reference tier resolving to length');
     }
     if (preview === 'line-height' && kind !== 'number') fail('a number tier');
@@ -1594,15 +1598,17 @@ function assertValidTab(tabId: string, tab: Record<string, unknown>, allTabs: un
       fail('a length tier');
     }
     if (preview === 'duration') {
-      if (kind !== 'length' && kind !== 'number') fail('a length or number tier with unit "ms" or "s"');
+      if (kind !== 'length' && kind !== 'number')
+        fail('a length or number tier with unit "ms" or "s"');
       for (const rawItem of ti.items as unknown[]) {
         if (rawItem === null || typeof rawItem !== 'object' || Array.isArray(rawItem)) {
           continue;
         }
         const type = (rawItem as Record<string, unknown>).type;
-        const unit = type !== null && typeof type === 'object' && !Array.isArray(type)
-          ? (type as Record<string, unknown>).unit
-          : undefined;
+        const unit =
+          type !== null && typeof type === 'object' && !Array.isArray(type)
+            ? (type as Record<string, unknown>).unit
+            : undefined;
         if (unit !== 'ms' && unit !== 's') fail('a length or number tier with unit "ms" or "s"');
       }
     }

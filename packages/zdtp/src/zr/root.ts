@@ -62,7 +62,9 @@ export function mountOwnedRoot<P extends object>(
     for (const [name] of IDENTITY_ATTRIBUTES) wrapper.removeAttribute(name);
   }
   if (root === null) {
-    const detail = failure ? `${failure.code}: ${failure.actual}` : String(thrown ?? 'unknown failure');
+    const detail = failure
+      ? `${failure.code}: ${failure.actual}`
+      : String(thrown ?? 'unknown failure');
     throw new OwnedRootError(`zudo-react mount failed (${detail})`, failure, { cause: thrown });
   }
   mounted = true;

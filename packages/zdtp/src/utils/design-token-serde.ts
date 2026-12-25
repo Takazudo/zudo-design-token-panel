@@ -106,7 +106,11 @@ import {
 } from '../state/tweak-state';
 import { getPanelConfig, type PanelConfig } from '../config/panel-config';
 import { resolvePaletteCssVar, type BaseRoleKey } from '../config/cluster-config';
-import { emitTierItemCssValue, resolveRefToCssVar, resolveTierItemValue } from '../apply/tier-resolver';
+import {
+  emitTierItemCssValue,
+  resolveRefToCssVar,
+  resolveTierItemValue,
+} from '../apply/tier-resolver';
 import { flatOverrideChanged, semanticMappingsEqual } from './token-diff';
 import type { TabConfig, TierConfig, TierItem } from '../tokens/tier-model';
 import { splitLightDark } from '../tokens/mode-dependence';
@@ -147,7 +151,11 @@ function getTabItems(tabId: string, cfg: PanelConfig = getPanelConfig()): readon
 }
 
 function readonlyColorVars(cfg: PanelConfig): ReadonlySet<string> {
-  return new Set(getTabItems('color', cfg).filter((item) => item.readonly).map((item) => item.cssVar));
+  return new Set(
+    getTabItems('color', cfg)
+      .filter((item) => item.readonly)
+      .map((item) => item.cssVar),
+  );
 }
 
 /**
@@ -602,11 +610,7 @@ function resolveIndexMapping(v: number | 'bg' | 'fg', bg: number, fg: number): n
  * behavior); the `{ literal }` / `{ ref }` variants pass through verbatim —
  * they're already plain-JSON-serializable shapes.
  */
-function toSemanticExternalValue(
-  v: SemanticValue,
-  bg: number,
-  fg: number,
-): SemanticExternalValue {
+function toSemanticExternalValue(v: SemanticValue, bg: number, fg: number): SemanticExternalValue {
   if (isIndexMapping(v)) return resolveIndexMapping(v, bg, fg);
   if (isPerModeLiteral(v)) return { literal: { light: v.literal.light, dark: v.literal.dark } };
   if (isLiteralMapping(v)) return { literal: v.literal as string };
@@ -707,7 +711,9 @@ export function deserialize(
 ): DeserializeResult {
   const obj = validateImportDocument(input);
   const selected = new Set(
-    cfg.tabs.filter((tab) => opts.tabs === undefined || opts.tabs.includes(tab.id)).map((tab) => tab.id),
+    cfg.tabs
+      .filter((tab) => opts.tabs === undefined || opts.tabs.includes(tab.id))
+      .map((tab) => tab.id),
   );
   if (selected.size === 0 && opts.current) {
     return { state: opts.current, applied: [], unknownTokens: [], warnings: [] };
@@ -716,14 +722,14 @@ export function deserialize(
   const scoped = scopeImportDocument(obj, selected, opts, cfg);
   // Color is a complete state rather than an override map. Using current as
   // the merge baseline preserves individual missing palette/semantic entries.
-  const parseOptions = opts.strategy === 'merge' && opts.current
-    ? { colorDefaults: opts.current.color }
-    : opts;
+  const parseOptions =
+    opts.strategy === 'merge' && opts.current ? { colorDefaults: opts.current.color } : opts;
   const baseline = parseOptions.colorDefaults ?? neutralColorDefaults(cfg);
   const report: ImportReport = { applied: new Map(), unknownTokens: [], warnings: [] };
-  const imported = obj.$schema === SCHEMA_V1
-    ? deserializeV1(scoped, baseline, cfg, report)
-    : deserializeTabs(normalizeTabsRaw(scoped.tabs), obj.$schema, baseline, cfg, report);
+  const imported =
+    obj.$schema === SCHEMA_V1
+      ? deserializeV1(scoped, baseline, cfg, report)
+      : deserializeTabs(normalizeTabsRaw(scoped.tabs), obj.$schema, baseline, cfg, report);
 
   return {
     state: opts.current
@@ -777,7 +783,12 @@ function normalizeTabsRaw(tabs: unknown): Record<string, unknown> {
 function importTabs(obj: Record<string, unknown>): Record<string, unknown> {
   if (obj.$schema !== SCHEMA_V1) return normalizeTabsRaw(obj.tabs);
   const tabs: Record<string, unknown> = {};
-  for (const [key, id] of [['color', 'color'], ['spacing', 'spacing'], ['typography', 'font'], ['size', 'size']]) {
+  for (const [key, id] of [
+    ['color', 'color'],
+    ['spacing', 'spacing'],
+    ['typography', 'font'],
+    ['size', 'size'],
+  ]) {
     if (Object.hasOwn(obj, key)) tabs[id] = key === 'color' ? obj[key] : { raw: obj[key] };
   }
   return tabs;
@@ -811,7 +822,11 @@ export function analyzeDesignTokenJson(
   const tabs: ImportAnalysis['tabs'] = [];
   for (const [id, raw] of Object.entries(importTabs(obj))) {
     const known = cfg.tabs.some((tab) => tab.id === id);
-    const knownVars = new Set(getTabItems(id, cfg).filter((item) => !item.readonly).map((item) => item.cssVar));
+    const knownVars = new Set(
+      getTabItems(id, cfg)
+        .filter((item) => !item.readonly)
+        .map((item) => item.cssVar),
+    );
     let entries = 0;
     let perModeEntries = 0;
     const count = (key: string, value: unknown, tokenKnown: boolean): void => {
@@ -868,14 +883,20 @@ function semanticSides(
   if (mapping === undefined) return null;
   if (isIndexMapping(mapping)) {
     const cluster = getActivePrimaryCluster(cfg);
-    const index = mapping === 'bg' ? color?.background ?? cluster.baseDefaults.background
-      : mapping === 'fg' ? color?.foreground ?? cluster.baseDefaults.foreground : mapping;
+    const index =
+      mapping === 'bg'
+        ? (color?.background ?? cluster.baseDefaults.background)
+        : mapping === 'fg'
+          ? (color?.foreground ?? cluster.baseDefaults.foreground)
+          : mapping;
     if (index === undefined) return null;
     const live = valueSides(color?.palette[index]);
     if (live) return live;
     const cssVar = resolvePaletteCssVar(cluster, index);
-    const paletteItem = cfg.tabs.find((tab) => tab.id === 'color')?.tiers
-      .flatMap((tier) => tier.items).find((item) => item.cssVar === cssVar);
+    const paletteItem = cfg.tabs
+      .find((tab) => tab.id === 'color')
+      ?.tiers.flatMap((tier) => tier.items)
+      .find((item) => item.cssVar === cssVar);
     return paletteItem?.modes ?? valueSides(paletteItem?.default);
   }
   if (isRefMapping(mapping)) {
@@ -903,40 +924,65 @@ function retainedModeSides(
   const item = tier?.items.find((item) => item.cssVar === cssVar);
   if (tabId === 'color') {
     const referencedItem = tier?.referencesTier
-      ? tab?.tiers.find((target) => target.id === tier.referencesTier)?.items.find((target) => target.id === item?.default)
+      ? tab?.tiers
+          .find((target) => target.id === tier.referencesTier)
+          ?.items.find((target) => target.id === item?.default)
       : undefined;
-    const manifestSides = item?.modes ?? (referencedItem
-      ? valueSides(`var(${referencedItem.cssVar})`)
-      : valueSides(item?.default));
+    const manifestSides =
+      item?.modes ??
+      (referencedItem ? valueSides(`var(${referencedItem.cssVar})`) : valueSides(item?.default));
     const cluster = getActivePrimaryCluster(cfg);
     if (tierId === 'palette') {
-      const index = Array.from({ length: cluster.paletteSize }, (_, i) => resolvePaletteCssVar(cluster, i)).indexOf(cssVar);
-      return valueSides(opts.current?.color.palette[index])
-        ?? valueSides(opts.colorDefaults?.palette[index])
-        ?? manifestSides;
+      const index = Array.from({ length: cluster.paletteSize }, (_, i) =>
+        resolvePaletteCssVar(cluster, i),
+      ).indexOf(cssVar);
+      return (
+        valueSides(opts.current?.color.palette[index]) ??
+        valueSides(opts.colorDefaults?.palette[index]) ??
+        manifestSides
+      );
     }
     if (tierId === 'semantic') {
-      const key = Object.keys(cluster.semanticCssNames).find((key) => cluster.semanticCssNames[key] === cssVar);
+      const key = Object.keys(cluster.semanticCssNames).find(
+        (key) => cluster.semanticCssNames[key] === cssVar,
+      );
       if (key === undefined) return manifestSides;
-      return semanticSides(opts.current?.color.semanticMappings[key], opts.current?.color, cfg)
-        ?? semanticSides(opts.colorDefaults?.semanticMappings[key], opts.colorDefaults, cfg)
-        ?? item?.modes
-        ?? semanticSides(cluster.semanticDefaults[key], opts.colorDefaults ?? opts.current?.color, cfg)
-        ?? manifestSides;
+      return (
+        semanticSides(opts.current?.color.semanticMappings[key], opts.current?.color, cfg) ??
+        semanticSides(opts.colorDefaults?.semanticMappings[key], opts.colorDefaults, cfg) ??
+        item?.modes ??
+        semanticSides(
+          cluster.semanticDefaults[key],
+          opts.colorDefaults ?? opts.current?.color,
+          cfg,
+        ) ??
+        manifestSides
+      );
     }
     return manifestSides;
   }
   if (!tab || !tier || !item) return null;
-  const flat = tabId === 'spacing' ? opts.current?.spacing
-    : tabId === 'font' ? opts.current?.typography
-      : tabId === 'size' ? opts.current?.size
-        : opts.current?.tabs?.[tabId]?.[tier.id];
+  const flat =
+    tabId === 'spacing'
+      ? opts.current?.spacing
+      : tabId === 'font'
+        ? opts.current?.typography
+        : tabId === 'size'
+          ? opts.current?.size
+          : opts.current?.tabs?.[tabId]?.[tier.id];
   const currentValue = flat?.[item.id];
   try {
     // Resolve like the page does: a reference row stores an item id, not CSS.
-    return valueSides(emitTierItemCssValue(resolveTierItemValue(
-      tab, tier.id, item.id, currentValue ? { [tier.id]: { [item.id]: currentValue } } : {},
-    )));
+    return valueSides(
+      emitTierItemCssValue(
+        resolveTierItemValue(
+          tab,
+          tier.id,
+          item.id,
+          currentValue ? { [tier.id]: { [item.id]: currentValue } } : {},
+        ),
+      ),
+    );
   } catch {
     return null;
   }
@@ -951,13 +997,19 @@ function mapImportModeValue(
   const pair = importModePair(value);
   if (!pair) return value;
   const previous = mode === 'light-only' || mode === 'dark-only' ? retained() : null;
-  const mapped = mode === 'swap' ? { light: pair.dark, dark: pair.light }
-    : mode === 'light-to-both' ? { light: pair.light, dark: pair.light }
-      : mode === 'light-only' ? { light: pair.light, dark: previous?.dark ?? pair.dark }
-        : { light: previous?.light ?? pair.light, dark: pair.dark };
+  const mapped =
+    mode === 'swap'
+      ? { light: pair.dark, dark: pair.light }
+      : mode === 'light-to-both'
+        ? { light: pair.light, dark: pair.light }
+        : mode === 'light-only'
+          ? { light: pair.light, dark: previous?.dark ?? pair.dark }
+          : { light: previous?.light ?? pair.light, dark: pair.dark };
   const css = `light-dark(${mapped.light}, ${mapped.dark})`;
-  return typeof value === 'string' ? css
-    : typeof normalizeTabsRaw(value).literal === 'string' ? { literal: css }
+  return typeof value === 'string'
+    ? css
+    : typeof normalizeTabsRaw(value).literal === 'string'
+      ? { literal: css }
       : { literal: mapped };
 }
 
@@ -968,21 +1020,42 @@ function scopeImportDocument(
   opts: DeserializeOptions,
   cfg: PanelConfig,
 ): Record<string, unknown> {
-  const tabs = Object.fromEntries(Object.entries(importTabs(obj)).filter(([id]) => selected.has(id)).map(([id, raw]) => {
-    if (opts.modeSides === undefined || opts.modeSides === 'as-is' || !isPlainObject(raw)) return [id, raw];
-    const entry = Object.fromEntries(Object.entries(raw).map(([tier, map]) => {
-      const mapValue = (cssVar: string, value: unknown): unknown => mapImportModeValue(
-        value, opts.modeSides, () => retainedModeSides(id, tier, cssVar, opts, cfg),
-      );
-      if (obj.$schema === SCHEMA_V1 && id === 'color' && tier === 'palette' && Array.isArray(map)) {
-        const cluster = getActivePrimaryCluster(cfg);
-        return [tier, map.map((value, index) => mapValue(resolvePaletteCssVar(cluster, index), value))];
-      }
-      if (map === null || typeof map !== 'object' || Array.isArray(map)) return [tier, map];
-      return [tier, Object.fromEntries(Object.entries(map).map(([cssVar, value]) => [cssVar, mapValue(cssVar, value)]))];
-    }));
-    return [id, entry];
-  }));
+  const tabs = Object.fromEntries(
+    Object.entries(importTabs(obj))
+      .filter(([id]) => selected.has(id))
+      .map(([id, raw]) => {
+        if (opts.modeSides === undefined || opts.modeSides === 'as-is' || !isPlainObject(raw))
+          return [id, raw];
+        const entry = Object.fromEntries(
+          Object.entries(raw).map(([tier, map]) => {
+            const mapValue = (cssVar: string, value: unknown): unknown =>
+              mapImportModeValue(value, opts.modeSides, () =>
+                retainedModeSides(id, tier, cssVar, opts, cfg),
+              );
+            if (
+              obj.$schema === SCHEMA_V1 &&
+              id === 'color' &&
+              tier === 'palette' &&
+              Array.isArray(map)
+            ) {
+              const cluster = getActivePrimaryCluster(cfg);
+              return [
+                tier,
+                map.map((value, index) => mapValue(resolvePaletteCssVar(cluster, index), value)),
+              ];
+            }
+            if (map === null || typeof map !== 'object' || Array.isArray(map)) return [tier, map];
+            return [
+              tier,
+              Object.fromEntries(
+                Object.entries(map).map(([cssVar, value]) => [cssVar, mapValue(cssVar, value)]),
+              ),
+            ];
+          }),
+        );
+        return [id, entry];
+      }),
+  );
   if (obj.$schema !== SCHEMA_V1) return { ...obj, tabs };
   return {
     ...obj,
@@ -1001,9 +1074,16 @@ function combineImportedState(
 ): TweakState {
   const state: TweakState = { ...current, ...imported };
   if (!selected.has('color')) state.color = current.color;
-  for (const [tabId, slice] of [['spacing', 'spacing'], ['font', 'typography'], ['size', 'size']] as const) {
-    state[slice] = !selected.has(tabId) ? current[slice]
-      : merge ? { ...current[slice], ...imported[slice] } : imported[slice];
+  for (const [tabId, slice] of [
+    ['spacing', 'spacing'],
+    ['font', 'typography'],
+    ['size', 'size'],
+  ] as const) {
+    state[slice] = !selected.has(tabId)
+      ? current[slice]
+      : merge
+        ? { ...current[slice], ...imported[slice] }
+        : imported[slice];
   }
   const tabs = { ...current.tabs };
   for (const id of selected) {
@@ -1045,9 +1125,13 @@ function readTierMap(
   out: Record<string, Record<string, string>>,
   report: ImportReport,
 ): void {
-  const byVar = new Map(tab.tiers.flatMap((tier) => tier.items
-    .filter((item) => !item.readonly)
-    .map((item) => [item.cssVar, { tier, item }] as const)));
+  const byVar = new Map(
+    tab.tiers.flatMap((tier) =>
+      tier.items
+        .filter((item) => !item.readonly)
+        .map((item) => [item.cssVar, { tier, item }] as const),
+    ),
+  );
   for (const [cssVar, value] of Object.entries(readMap(map, label, report))) {
     const hit = byVar.get(cssVar);
     if (!hit) {
@@ -1101,7 +1185,11 @@ function deserializeTabs(
   report: ImportReport,
 ): TweakState {
   const color = (schema === SCHEMA_V2 ? deserializeColorV2 : deserializeColorV3)(
-    readColorMaps(tabsRaw['color'], report), baseline, getActivePrimaryCluster(cfg), cfg, report,
+    readColorMaps(tabsRaw['color'], report),
+    baseline,
+    getActivePrimaryCluster(cfg),
+    cfg,
+    report,
   );
   const spacing = flattenTabOverrides(readTab('spacing', tabsRaw['spacing'], cfg, report));
   const typography = flattenTabOverrides(readTab('font', tabsRaw['font'], cfg, report));
@@ -1119,11 +1207,15 @@ function deserializeTabs(
     if (Object.keys(overrides).length > 0) tabs[tab.id] = overrides;
   }
   for (const id of ['color-secondary', 'notes']) {
-    if (tabsRaw[id] !== undefined) report.warnings.push(`${id} is not part of the import format; ignored.`);
+    if (tabsRaw[id] !== undefined)
+      report.warnings.push(`${id} is not part of the import format; ignored.`);
   }
 
   return {
-    color, spacing, typography, size,
+    color,
+    spacing,
+    typography,
+    size,
     ...(Object.keys(tabs).length > 0 ? { tabs } : {}),
   };
 }
@@ -1226,7 +1318,9 @@ function deserializePaletteTier(
   report: ImportReport,
 ): string[] {
   const newPalette = [...baseline.palette];
-  const cssVars = Array.from({ length: cluster.paletteSize }, (_, i) => resolvePaletteCssVar(cluster, i));
+  const cssVars = Array.from({ length: cluster.paletteSize }, (_, i) =>
+    resolvePaletteCssVar(cluster, i),
+  );
   for (const [cssVar, val] of Object.entries(paletteMap)) {
     if (!cssVars.includes(cssVar)) {
       report.warnings.push(`color.palette: unknown cssVar "${cssVar}"; skipped.`);
@@ -1355,7 +1449,9 @@ function deserializeColorV2(
       semanticMappings[key] = val;
       countApplied(report, 'color');
     } else {
-      report.warnings.push(`color.semantic.${cssName} has non-number value ${JSON.stringify(val)}; kept baseline.`);
+      report.warnings.push(
+        `color.semantic.${cssName} has non-number value ${JSON.stringify(val)}; kept baseline.`,
+      );
     }
   }
 

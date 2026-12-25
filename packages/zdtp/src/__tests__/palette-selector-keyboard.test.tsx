@@ -54,14 +54,20 @@ function makeColorState(): ColorTweakState {
 function renderColorTab(): void {
   const ctx: HighlightContextValue = { state: makeHighlightState(), toggle: vi.fn() };
   act(() => {
-    renderZr(() => <ColorTab services={createTestServices(ctx)}
-            tab={COLOR_TAB}
-            state={makeColorState()}
-            persistColor={persistColor as unknown as PersistColor}
-            secondaryTab={null}
-            secondaryState={null}
-            persistSecondary={vi.fn()}
-          />, container,);
+    renderZr(
+      () => (
+        <ColorTab
+          services={createTestServices(ctx)}
+          tab={COLOR_TAB}
+          state={makeColorState()}
+          persistColor={persistColor as unknown as PersistColor}
+          secondaryTab={null}
+          secondaryState={null}
+          persistSecondary={vi.fn()}
+        />
+      ),
+      container,
+    );
   });
 }
 
