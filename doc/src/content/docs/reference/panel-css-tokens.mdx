@@ -153,14 +153,18 @@ band used by the runtime.
 
 | Z token | Value |
 | --- | ---: |
-| `--tokentweak-z-overlay` | `2147482990` |
-| `--tokentweak-z-shell` | `2147482991` |
-| `--tokentweak-z-settings-popover` | `2147482992` |
-| `--tokentweak-z-color-picker` | `2147482993` |
-| `--tokentweak-z-tooltip` | `2147482994` |
-| `--tokentweak-z-command-palette` | `2147482995` |
-| `--tokentweak-z-inspector-box` | `2147483000` |
-| `--tokentweak-z-toast` | `2147483001` |
+| `--tokentweak-z-overlay` | `2147400000` |
+| `--tokentweak-z-shell` | `2147410000` |
+| `--tokentweak-z-settings-popover` | `2147420000` |
+| `--tokentweak-z-color-picker` | `2147430000` |
+| `--tokentweak-z-tooltip` | `2147440000` |
+| `--tokentweak-z-command-palette` | `2147450000` |
+| `--tokentweak-z-inspector-box` | `2147470000` |
+| `--tokentweak-z-toast` | `2147480000` |
+
+The values are at least 10,000 apart, because some CSS minifiers (Lightning CSS,
+the default in Vite 8) round a number in a custom property to six digits. If you
+override them with numbers of this size, keep the same distance.
 
 ## Dock and page-specimen variables
 

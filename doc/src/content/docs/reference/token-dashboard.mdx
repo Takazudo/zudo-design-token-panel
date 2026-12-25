@@ -106,7 +106,8 @@ an individual dashboard when a page needs a different chrome palette:
 
 The dashboard declares these four names as inherited values so an ancestor can
 override them without being shadowed by the component. `--zdtp-dashboard-bg`
-and `--zdtp-dashboard-fg` select the light or dark pair with `light-dark()`.
+and `--zdtp-dashboard-fg` select the light or dark pair with `light-dark()`;
+a browser without `light-dark()` shows the light one.
 Muted text and borders use `color-mix()` between that pair (58% foreground for
 muted text, 16% light / 22% dark foreground for borders). Card backgrounds mix
 20% white into light backgrounds and 8% black into dark backgrounds. Diagnostic,
