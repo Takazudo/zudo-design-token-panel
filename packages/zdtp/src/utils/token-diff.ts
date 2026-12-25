@@ -6,7 +6,7 @@ import {
   resolvePaletteCssVar,
   type BaseRoleKey,
 } from '../config/cluster-config';
-import type { ColorTweakState, SemanticValue, TweakState } from '../state/tweak-state';
+import type { ColorSlice, ColorTweakState, SemanticValue, TweakState } from '../state/tweak-state';
 import {
   isIndexMapping,
   isLiteralMapping,
@@ -306,6 +306,39 @@ function restoreEntry(
  */
 export function revertEntry(entry: TokenIndexEntry, baseline: ColorBaseline, cfg: PanelConfig): TweakStateUpdater {
   return restoreEntry(entry, baseline, cfg, false);
+}
+
+/**
+ * Let semantic tokens follow their base role again when an edit has taken the role back to its
+ * default. While the role is changed, the revert of such a token stores a fixed slot. The token
+ * would keep it at the next change of the role, although the panel calls it unchanged.
+ *
+ * @param isPicked Whether the user has selected the slot of a semantic token. Such a slot stays.
+ */
+export function followBaseRoles(
+  before: TweakState,
+  after: TweakState,
+  baseline: ColorBaseline,
+  isPicked: (slice: ColorSlice, itemId: string) => boolean,
+): TweakState {
+  const follow = (slice: ColorSlice) => {
+    const previous = before[slice];
+    const current = after[slice];
+    const original = baselineSlice(baseline, slice === 'color' ? 'color' : 'color-secondary');
+    if (!previous || !current || !original) return current;
+    const links = Object.entries(original.semanticMappings).filter(([itemId, alias]) => {
+      if (alias !== 'bg' && alias !== 'fg') return false;
+      const slot = mappedSlot(alias, original);
+      const isBack = mappedSlot(alias, previous) !== slot && mappedSlot(alias, current) === slot;
+      return isBack && current.semanticMappings[itemId] === slot && !isPicked(slice, itemId);
+    });
+    if (links.length === 0) return current;
+    return { ...current, semanticMappings: { ...current.semanticMappings, ...Object.fromEntries(links) } };
+  };
+  const color = follow('color') ?? after.color;
+  const secondary = follow('secondary');
+  if (color === after.color && secondary === after.secondary) return after;
+  return { ...after, color, ...(secondary && { secondary }) };
 }
 
 /** Give tokens their defaults back for Apply, which takes back the base roles that they follow. */

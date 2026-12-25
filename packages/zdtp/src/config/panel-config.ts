@@ -1909,10 +1909,13 @@ function assertValidTab(tabId: string, tab: Record<string, unknown>, allTabs: un
     // Verify that each palette item's cssVar matches the template derived from
     // the first item at its expected 0-based index. A mismatch means the host
     // used 1-based or non-numbered cssVars, which causes palette writes to land
-    // on the wrong variables at runtime. A `semantic: true` tier is no palette
-    // (#461) — it legitimately holds named, non-contiguous cssVars (e.g.
-    // `--zd-danger`) since its items are SemanticValue mappings, not palette slots.
-    const paletteTier = findPaletteTier(tab as unknown as TabConfig);
+    // on the wrong variables at runtime. Only the two color clusters are written
+    // that way; a custom tab writes each item to its own cssVar. A
+    // `semantic: true` tier is no palette (#461) — it legitimately holds named,
+    // non-contiguous cssVars (e.g. `--zd-danger`) since its items are
+    // SemanticValue mappings, not palette slots.
+    const isCluster = tabId === 'color' || tabId === 'color-secondary';
+    const paletteTier = isCluster ? findPaletteTier(tab as unknown as TabConfig) : undefined;
     if (paletteTier) {
       const { id: paletteTierId, items: paletteItems } = paletteTier;
       const firstCssVar = paletteItems[0].cssVar;

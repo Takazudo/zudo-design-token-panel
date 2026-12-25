@@ -650,8 +650,9 @@ trust boundary:
   tier are rejected).
 - `referencesTier` must name an existing tier in the same tab, and the
   referencing tier's kind must match the referenced tier's kind.
-- In a tab with `colorExtras`, the variables of a palette tier (§4) with more than
-  one item must share one prefix and be numbered from 0 in tier order.
+- In the `color` and `color-secondary` tabs, the variables of a palette tier (§4)
+  with more than one item must share one prefix and be numbered from 0 in tier
+  order.
 
 ### 3.5 Apply behaviour for ref-tier items
 

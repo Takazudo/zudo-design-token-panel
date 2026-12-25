@@ -60,7 +60,7 @@ import { claimHostDock, releaseHostMutations } from './host/host-mutations';
 import { onPageSpecimenMutationOwner } from './specimen/on-page-specimen';
 import { createTweakHistory } from './state/history';
 import { createPersist } from './state/persist';
-import { createTweakStateTransaction } from './state/transaction';
+import { createTweakStateTransaction, type CommitTweakState } from './state/transaction';
 import { createPanelServices } from './zr/panel-services';
 import { Checkbox } from './zr/form-controls';
 import { Rebuild } from './zr/rebuild';
@@ -69,6 +69,7 @@ import { toZrStyle } from './zr/style';
 import { ZDTP_VERSION } from './version';
 import {
   type TweakState,
+  type ColorSlice,
   type ColorTweakState,
   type PanelDensity,
   type DockMode,
@@ -111,6 +112,7 @@ import {
 } from './state/tweak-state';
 import {
   changedCounts,
+  followBaseRoles,
   isChanged,
   revertEntry,
   type ColorBaseline,
@@ -301,8 +303,17 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
   });
   const historySnapshot = storeSignal(history);
   const { snapshots, save: saveSnapshotSlot } = createSnapshotStore(instanceConfig);
+  // A slot without an entry, for example after a reload, counts as reverted: the user can pick it
+  // again, but no row offers the link to the base role.
+  const isPicked = (slice: ColorSlice, itemId: string) =>
+    history.lastSemanticEdit(slice, itemId)?.reason === 'persist';
+  const commitEdit: CommitTweakState = (reason, next, opts) =>
+    commitTweakState(reason, next, {
+      ...opts,
+      settle: (before, edited) => followBaseRoles(before, edited, changedBaseline.value, isPicked),
+    });
   const { persistColor, persistSpacing, persistFont, persistSize, persistSecondary, persistTab } =
-    createPersist(commitTweakState);
+    createPersist(commitEdit);
 
   const identityOf = (slice: 'color' | 'secondary') =>
     computed(() => {
@@ -970,7 +981,7 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
   });
 
   const handleApplied = (writtenCssVars: string[]) => {
-    commitTweakState('apply', (current) => {
+    commitEdit('apply', (current) => {
       const next = reconcileApplied(current, writtenCssVars, instanceConfig, colorDefaults.value, secondaryDefaults.value);
       // Disk now contains the written subset; retained overrides remain
       // browser-only and therefore intentionally compare dirty against {}.
@@ -1063,7 +1074,7 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
     if (!stateNow) return;
     const entry = searchIndex.entry(address);
     if (!entry) return;
-    commitTweakState('revert', revertEntry(entry, changedBaseline.value, instanceConfig), {
+    commitEdit('revert', revertEntry(entry, changedBaseline.value, instanceConfig), {
       address: tokenAddressKey(address),
     });
   };

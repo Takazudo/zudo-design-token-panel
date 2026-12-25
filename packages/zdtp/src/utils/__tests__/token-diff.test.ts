@@ -11,6 +11,7 @@ import type { TabConfig } from '../../tokens/tier-model';
 import {
   changedCounts,
   changedEntries,
+  followBaseRoles,
   formatCssDeclarations,
   isChanged,
   revertEntries,
@@ -171,6 +172,29 @@ describe('canonical token diff', () => {
     // Apply writes the token itself and takes the role back separately.
     state.color.background = 3;
     expect(revertEntries([accent], original, FIXTURE_PANEL_CONFIG)(state).color.semanticMappings.accent).toBe('bg');
+  });
+
+  it('lets tokens follow a base role again when it is back at its default', () => {
+    const original = { ...baseline, semanticMappings: { surface: 'bg', text: 'fg', accent: 6 } as const };
+    const at = (background: number, semanticMappings: ColorTweakState['semanticMappings']) =>
+      ({ ...original, background, semanticMappings });
+    const pinned = { surface: 0, text: 15, accent: 0 };
+    const follow = (before: ColorTweakState, after: ColorTweakState, picked?: string) => {
+      const [first, second] = [before, after].map((color) => ({ ...makeState(), color, secondary: color }));
+      const { color, secondary } = followBaseRoles(
+        first, second, { color: original, secondary: original }, (...token) => token.join('.') === picked,
+      );
+      return [color.semanticMappings, secondary?.semanticMappings];
+    };
+    const linked = { ...pinned, surface: 'bg' };
+    expect(follow(at(3, pinned), at(0, pinned))).toEqual([linked, linked]);
+    expect(follow(at(3, pinned), at(0, pinned), 'secondary.surface')).toEqual([linked, pinned]);
+
+    // Another slot is a change of its own, and a role that has not moved changes no link.
+    const other = { ...pinned, surface: 4 };
+    expect(follow(at(3, other), at(0, other))).toEqual([other, other]);
+    expect(follow(at(0, pinned), at(0, pinned))).toEqual([pinned, pinned]);
+    expect(follow(at(3, pinned), at(5, pinned))).toEqual([pinned, pinned]);
   });
 
   it.each(['color', 'text'] as const)('counts the changes of a %s palette with light/dark pairs', (kind) => {

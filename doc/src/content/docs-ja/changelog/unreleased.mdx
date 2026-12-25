@@ -7,7 +7,7 @@ sidebar_position: 104
 ### 破壊的変更
 
 - `zdtp-server` は、ルーティング先が `--write-root` の外に解決される場合や `.css` ファイルでない場合に、該当するプレフィックスとパスを示して起動時に終了コード `1` で終了するようになりました。以前はそのようなルーティングでも通常どおり起動し、最初の apply で `Path not allowed` になって初めて失敗していました。**移行方法**: すべてのルーティングエントリーを `--write-root` 内の `.css` ファイルへ向けるか、そのファイルを含むように `--write-root` を広げてください。([#1205](https://github.com/Takazudo/zudo-design-token-panel/issues/1205))
-- `configurePanel` は、light／dark のペア（`modes`）を持つ `text` アイテムのパレットについても、`color` アイテムのパレットと同じように CSS 変数名を検証するようになりました。アイテムが 2 つ以上ある場合は、すべての変数に同じ接頭辞を使い、0 から番号を付ける必要があります。以前はほかの名前も受け付けていましたが、色が誤った変数に書き込まれていました。**移行方法**: ティア内の順序どおりに、変数に番号を付けてください（`--pal-0`、`--pal-1` など）。そのティアのスロットを選ぶトークンがほかにない場合は、代わりにティアに `semantic: true` を指定すれば、名前をそのまま使えます。([#1222](https://github.com/Takazudo/zudo-design-token-panel/issues/1222))
+- `configurePanel` は、カラークラスターのパレットのアイテムが light／dark のペア（`modes`）を持つ `text` の場合も、`color` の場合と同じように CSS 変数名を検証するようになりました。アイテムが 2 つ以上ある場合は、すべての変数に同じ接頭辞を使い、0 から番号を付ける必要があります。以前はほかの名前も受け付けていましたが、色が誤った変数に書き込まれていました。**移行方法**: ティア内の順序どおりに、変数に番号を付けてください（`--pal-0`、`--pal-1` など）。そのティアのスロットを選ぶトークンがほかにない場合は、代わりにティアに `semantic: true` を指定すれば、名前をそのまま使えます。カスタムタブでは各アイテムが自身の変数に書き込まれるため、この検証は行われなくなりました。([#1222](https://github.com/Takazudo/zudo-design-token-panel/issues/1222))
 
 ### 機能
 
@@ -37,5 +37,5 @@ sidebar_position: 104
 - Color タブのベースロール（background、foreground、cursor、選択範囲の背景色と文字色）の変更が、変更済みトークンとして数えられるようになりました。行にはマーカーと **Revert** が付き、**Copy diff** にも含まれます。以前は、フッターに「No changes」と表示され、**Revert all** も無効のままでした。CSS 変数を持つ cursor と選択範囲のロールの行も表示されるようになりました。**Apply** と JSON エクスポートには、これまでどおりベースロールは含まれません。([#1222](https://github.com/Takazudo/zudo-design-token-panel/issues/1222))
 - セカンダリのカラークラスターの変更が、そのクラスターを表示している Color タブの件数に含まれるようになりました。以前は、タブのバッジと検索の件数に含まれず、コマンドパレットの **Reset Color** を実行しても残っていました。また、`color-secondary` エントリー用の別のタブは表示されなくなりました。以前は、このタブで編集してもページに反映されませんでした。([#1222](https://github.com/Takazudo/zudo-design-token-panel/issues/1222))
 - 次の行の変更が、件数に含まれ、元に戻せるようになりました。light／dark のペア（`modes`）を持つ `text` アイテムのパレット、Color タブのほかのティアにある light／dark の行、`colorExtras` を持つカスタムタブの行です。以前は、まったく数えられていませんでした。静的ダッシュボードは、このような `text` のパレットを、色見本を連ねたパレットとして表示するようになりました。([#1222](https://github.com/Takazudo/zudo-design-token-panel/issues/1222))
-- `bg` または `fg` に追従するセマンティックトークンの **Revert** が、そのベースロールを変更している間も機能するようになりました。トークンには、ロールが既定で選ぶパレットスロットが設定されます。以前は、押しても何も起きませんでした。([#1222](https://github.com/Takazudo/zudo-design-token-panel/issues/1222))
-- 履歴の最初の行が **Session start** という名前になりました。この行を選ぶとその時点の状態に戻り、それより前に保存されていたオーバーライドも残るためです。以前は「manifest defaults」と表示されていました。また、元に戻したトークンと Inspect タブでの編集について、内部のキーと「— → —」の代わりに、トークンのパスと変更前後の値が履歴に表示されるようになりました。([#1222](https://github.com/Takazudo/zudo-design-token-panel/issues/1222))
+- `bg` または `fg` に追従するセマンティックトークンの **Revert** が、そのベースロールを変更している間も機能するようになりました。トークンには、ロールが既定で選ぶパレットスロットが設定され、ロールがそのスロットに戻ると、再びロールに追従します。以前は、押しても何も起きませんでした。([#1222](https://github.com/Takazudo/zudo-design-token-panel/issues/1222))
+- 履歴の最初の行が **Session start** という名前になりました。この行を選ぶとその時点の状態に戻り、それより前に保存されていたオーバーライドも残るためです。以前は「manifest defaults」と表示されていました。また、Revert、Inspect タブでの編集、カスタムタブでの最初の編集についても、トークンのパスと変更前後の値が履歴に表示されるようになりました。以前は、内部のキーや `tabs` のような親の名前が表示されていました。([#1222](https://github.com/Takazudo/zudo-design-token-panel/issues/1222))

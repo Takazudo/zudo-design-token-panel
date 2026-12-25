@@ -1109,6 +1109,15 @@ describe('panel-config — assertValidPanelConfig host-tabs validation', () => {
     expect(validate({ ...named, tiers: [{ ...named.tiers[0], items }] })).not.toThrow();
   });
 
+  it('F4: accepts named variables in a custom tab, which writes each item to its own', () => {
+    const { tiers, ...tab } = makeColorTab(['--card', '--sheet']);
+    const items = tiers[0].items.map((item) => ({
+      ...item, type: { kind: 'text' as const }, modes: { light: '#fff', dark: '#000' },
+    }));
+    const custom: TabConfig = { ...tab, id: 'brand', tiers: [{ ...tiers[0], items }] };
+    expect(() => assertValidPanelConfig(makeBaseConfig({ tabs: [custom] }))).not.toThrow();
+  });
+
   it('F4: accepts a single-slot palette with a non-numbered cssVar', () => {
     // A 1-item palette requires no index, so a bare cssVar is valid.
     const tab = makeColorTab(['--brand-accent']);

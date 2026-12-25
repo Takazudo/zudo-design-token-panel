@@ -4,7 +4,6 @@ import { computed, type ReadonlySignal } from '@takazudo/zfb/zudo-react';
 import { RoleButton } from '../controls/role-button';
 import { Rebuild } from '../zr/rebuild';
 import type { TweakHistoryEntry, TweakHistorySnapshot } from '../state/history';
-import { changedLeafAddress } from '../state/transaction';
 import type { SnapshotSlot, SnapshotSlots, TweakSnapshot } from './snapshots';
 
 function relativeTime(timestamp: number): string {
@@ -16,10 +15,10 @@ function relativeTime(timestamp: number): string {
   return `${hours}h ago`;
 }
 
-function readPath(value: unknown, path: string | undefined): unknown {
+function readPath(value: unknown, path: TweakHistoryEntry['path']): unknown {
   if (!path) return undefined;
   let current: unknown = value;
-  for (const segment of path.split('.')) {
+  for (const segment of path) {
     if (typeof current !== 'object' || current === null) return undefined;
     current = (current as Record<string, unknown>)[segment];
   }
@@ -38,14 +37,9 @@ function formatValue(value: unknown): string {
   }
 }
 
-/** Where the state holds the token of an entry. The `address` of an entry can have another form. */
-function changedPath(entry: TweakHistoryEntry): string | undefined {
-  return entry.address && changedLeafAddress(entry.before, entry.after);
-}
-
-function formatEntry(entry: TweakHistoryEntry, path: string | undefined): string {
-  const before = formatValue(readPath(entry.before, path));
-  const after = formatValue(readPath(entry.after, path));
+function formatEntry(entry: TweakHistoryEntry): string {
+  const before = formatValue(readPath(entry.before, entry.path));
+  const after = formatValue(readPath(entry.after, entry.path));
   return `${before} → ${after} · ${relativeTime(entry.timestamp)}`;
 }
 
@@ -143,21 +137,21 @@ function HistoryEntries({
         const isCurrent = index === currentIndex;
         const isFuture = index >= history.cursor;
         const identityMismatch = entry.identity !== activeIdentity;
-        const path = changedPath(entry);
+        const token = entry.path?.join('.');
         return (
           <RoleButton
             class={`tokenpanel-history-entry${isCurrent ? ' is-current' : ''}${isFuture ? ' is-future' : ''}`}
             onClick={() => onJumpTo(index)}
-            aria-label={`${entry.reason}${path ? ` ${path}` : ''}`}
+            aria-label={`${entry.reason}${token ? ` ${token}` : ''}`}
             ariaProps={{ 'aria-current': isCurrent ? 'step' : null }}
           >
             <span class="tokenpanel-history-entry-address">
-              {path ?? entry.reason}
+              {token ?? entry.reason}
             </span>
             <span class="tokenpanel-history-entry-reason">
               {`${entry.reason}${identityMismatch ? ` · inactive identity "${entry.identity}"` : ''}`}
             </span>
-            <span class="tokenpanel-history-entry-detail">{formatEntry(entry, path)}</span>
+            <span class="tokenpanel-history-entry-detail">{formatEntry(entry)}</span>
           </RoleButton>
         );
       }),

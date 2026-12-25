@@ -28,6 +28,8 @@ export type TweakStateUpdater = TweakState | ((previous: TweakState) => TweakSta
 
 export interface CommitTweakStateOptions {
   address?: string;
+  /** Adjusts what the edit leaves behind. The history entry is still named after the edit alone. */
+  settle?: (before: TweakState, edited: TweakState) => TweakState;
   record?: boolean;
   forceRecord?: boolean;
   resetHistory?: boolean;
@@ -37,34 +39,32 @@ export interface CommitTweakStateOptions {
   save?: false | ((next: TweakState) => void);
 }
 
-/** The dotted path of the one value that differs between two states, if it is only one. */
-export function changedLeafAddress(before: unknown, after: unknown, path = ''): string | undefined {
-  if (structuralEqual(before, after)) return undefined;
-  if (
-    before === null ||
-    after === null ||
-    typeof before !== 'object' ||
-    typeof after !== 'object' ||
-    Array.isArray(before) !== Array.isArray(after)
-  ) {
-    return path || undefined;
-  }
-  const keys = new Set([
-    ...Object.keys(before as Record<string, unknown>),
-    ...Object.keys(after as Record<string, unknown>),
-  ]);
-  let found: string | undefined;
-  for (const key of keys) {
-    const child = changedLeafAddress(
-      (before as Record<string, unknown>)[key],
-      (after as Record<string, unknown>)[key],
-      path ? `${path}.${key}` : key,
-    );
-    if (child === undefined) continue;
-    if (found !== undefined) return undefined;
-    found = child;
-  }
-  return found;
+type StatePath = readonly string[];
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null;
+
+/**
+ * The places where two states differ. A part that only one of them has counts as one place, unless
+ * it holds a single value.
+ */
+function changedPaths(before: unknown, after: unknown, path: StatePath = []): StatePath[] {
+  if (structuralEqual(before, after)) return [];
+  const a = before ?? {};
+  const b = after ?? {};
+  if (!isRecord(a) || !isRecord(b) || Array.isArray(a) !== Array.isArray(b)) return [path];
+  const inner = [...new Set([...Object.keys(a), ...Object.keys(b)])].flatMap((key) =>
+    changedPaths(a[key], b[key], [...path, key]),
+  );
+  // The value of a semantic token can have parts, such as a light and a dark side.
+  const isSemanticValue = path.length === 3 && path[1] === 'semanticMappings';
+  return inner.length > 1 && (a !== before || b !== after || isSemanticValue) ? [path] : inner;
+}
+
+/** The place of the one value that differs between two states, if it is only one. */
+function changedPath(before: TweakState, after: TweakState): StatePath | undefined {
+  const paths = changedPaths(before, after);
+  return paths.length === 1 ? paths[0] : undefined;
 }
 
 export interface TweakStateTransactionOptions {
@@ -203,8 +203,9 @@ export function createTweakStateTransaction({
   const commitTweakState: CommitTweakState = (reason, updaterOrState, opts = {}) => {
     const before = getState();
     if (!before && typeof updaterOrState === 'function') return;
-    const next =
+    const edited =
       typeof updaterOrState === 'function' ? updaterOrState(before as TweakState) : updaterOrState;
+    const next = before && opts.settle ? opts.settle(before, edited) : edited;
 
     opts.beforeApply?.();
     if (opts.apply === undefined) applyTransition(before, next);
@@ -214,11 +215,13 @@ export function createTweakStateTransaction({
     setState(next);
 
     if (before && opts.record !== false) {
+      const isTokenEdit = opts.address !== undefined || reason === 'persist';
+      const path = isTokenEdit ? changedPath(before, edited) : undefined;
       history.record(
         {
           reason,
-          address:
-            opts.address ?? (reason === 'persist' ? changedLeafAddress(before, next) : undefined),
+          address: opts.address ?? path?.join('.'),
+          path,
           ...recordIdentities(cfg),
           before,
           after: next,
