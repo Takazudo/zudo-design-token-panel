@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The Color tab shows the secondary color cluster too, so what the tab counts, finds and resets
 // includes it, and the cluster has no tab of its own.
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import { __resetInstanceBindingsForTests } from '../index';
 import { __resetPanelConfigForTests, configurePanel, type PanelConfig } from '../config/panel-config';
 import { getStorageKeyV4, type PersistedEnvelopeV4 } from '../state/tweak-state';

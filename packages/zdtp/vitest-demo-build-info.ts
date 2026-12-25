@@ -1,5 +1,5 @@
 import path from 'node:path';
-import type { Plugin } from 'vite';
+import type { Plugin } from 'vite-plus';
 
 export const GENERATOR_PATH = path.resolve(import.meta.dirname, '../../scripts/generate-example-build-info.mjs');
 export const DEMO_BUILD_INFO_PATH = path.resolve(import.meta.dirname, '.cache/test/demo-build-info.generated.ts');

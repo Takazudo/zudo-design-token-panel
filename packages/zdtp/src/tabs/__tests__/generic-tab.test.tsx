@@ -16,7 +16,7 @@
  *     after W3-S2 merges.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { act, cleanupZr, createTestServices, renderZr, unmountZrIn } from '../../zr/test-utils';
 import GenericTab from '../generic-tab';
 import type { ColorFieldProps } from '../../components/color-picker/color-field';

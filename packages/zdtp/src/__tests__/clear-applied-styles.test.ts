@@ -15,7 +15,7 @@
  * vars so a regression that re-broadens the scheme-change wipe is caught.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import { __resetPanelConfigForTests } from '../config/panel-config';
 import { FIXTURE_CLUSTER, installFixturePanelConfig } from './_test-helpers';
 import {

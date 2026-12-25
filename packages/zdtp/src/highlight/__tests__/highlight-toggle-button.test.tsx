@@ -19,7 +19,7 @@
  * - Spacing/Font/Size tab rows expose the button.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { signal } from '@takazudo/zfb/zudo-react';
 import { act, cleanupZr, renderZr, unmountZrIn } from '../../zr/test-utils';
 import { createPanelServices } from '../../zr/panel-services';

@@ -8,7 +8,7 @@
  *  - colorRefToIndex: alpha ignored for similarity search.
  *  - setCssVar: 8-digit hex round-trip via document.documentElement.style.
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect } from 'vite-plus/test';
 import { cssColorToHex, colorRefToIndex, setCssVar } from '../state/tweak-state';
 
 describe('cssColorToHex — 8-digit and 4-char alpha support', () => {

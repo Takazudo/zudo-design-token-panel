@@ -1,6 +1,6 @@
 // @vitest-environment browser
 // A chip in the chain popover opens the row of its token, in the panel that the chip belongs to.
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import { act, renderZr, unmountZrIn } from '../../zr/test-utils';
 import DesignTokenTweakPanel from '../../panel';
 import type { PanelConfig } from '../../config/panel-config';

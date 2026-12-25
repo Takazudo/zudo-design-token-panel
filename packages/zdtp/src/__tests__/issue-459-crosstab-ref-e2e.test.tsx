@@ -35,7 +35,7 @@
  * `configurePanel` exactly as a real host would.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { act, createTestServices, renderZr, unmountZrIn } from '../zr/test-utils';
 
 import ColorTab from '../tabs/color-tab';

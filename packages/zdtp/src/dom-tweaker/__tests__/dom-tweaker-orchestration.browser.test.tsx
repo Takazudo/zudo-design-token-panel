@@ -1,6 +1,6 @@
 // @vitest-environment browser
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { act, renderZr, unmountZrIn } from '../../zr/test-utils';
 import type { Child } from '@takazudo/zfb/zudo-react';
 import DesignTokenTweakPanel from '../../panel';

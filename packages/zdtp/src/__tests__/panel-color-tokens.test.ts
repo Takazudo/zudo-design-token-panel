@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { converter, wcagContrast } from 'culori';
 import { DOM_TWEAKER_PORTAL_MOUNT_ID } from '../highlight/find-elements';
 

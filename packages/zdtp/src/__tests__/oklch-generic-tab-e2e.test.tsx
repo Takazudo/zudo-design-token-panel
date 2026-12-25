@@ -12,7 +12,7 @@
  *   - Existing hex {kind:'color'} consumers are unaffected
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { act, createTestServices, renderZr, unmountZrIn } from '../zr/test-utils';
 import GenericTab from '../tabs/generic-tab';
 import type { TabConfig } from '../tokens/tier-model';

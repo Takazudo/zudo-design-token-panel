@@ -28,7 +28,7 @@
  *     have driven B. Proves the order-sensitivity bug is fixed.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import {
   __resetPanelConfigForTests,
   configurePanel,

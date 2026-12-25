@@ -27,7 +27,7 @@
  *   ..." warnings must not appear before configurePanel runs.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import type {
   configurePanel as ConfigurePanelFn,
   __resetPanelConfigForTests as ResetFn,

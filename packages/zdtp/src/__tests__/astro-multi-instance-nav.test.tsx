@@ -14,7 +14,7 @@
  *   3. Existing lifecycle/host-adapter tests remain green (verified separately).
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { act } from '../zr/test-utils';
 import { __resetInstanceBindingsForTests } from '../index';
 import {

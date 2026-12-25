@@ -1,5 +1,5 @@
 // The browser decides where a value ends and which declaration counts. Apply has to agree.
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vite-plus/test';
 import { applyTokenOverrides } from '../apply-token-overrides';
 import { normalizeValue } from '../css-scanner';
 import { AMBIGUOUS_VALUES, HOSTILE_VALUES, WHOLE_VALUES } from './_css-values';

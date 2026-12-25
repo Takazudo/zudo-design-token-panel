@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vite-plus/test';
 import {
   ZDTP_LEGACY_TYPOGRAPHY_RENAME_MAP,
   activeColorSlots,

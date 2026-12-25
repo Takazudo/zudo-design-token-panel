@@ -5,7 +5,7 @@
  * range of hues and saturations so that any systematic conversion error is
  * likely to be caught.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import {
   oklchaToCss,
   hexToOklcha,

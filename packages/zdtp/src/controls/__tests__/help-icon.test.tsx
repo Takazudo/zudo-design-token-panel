@@ -12,7 +12,7 @@
  *     Escape unpins it.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import { act, cleanupZr, renderZr } from '../../zr/test-utils';
 import { HelpIcon } from '../help-icon';
 import { createTooltipController } from '../tooltip-controller';

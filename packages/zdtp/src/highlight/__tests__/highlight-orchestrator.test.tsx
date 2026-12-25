@@ -34,7 +34,7 @@ globalThis.requestAnimationFrame = (cb: (time: number) => void): number => {
 };
 globalThis.cancelAnimationFrame = (): void => { /* no-op safety net */ };
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { getScope, Show, signal, type ReadonlySignal } from '@takazudo/zfb/zudo-react';
 import { act, renderZr, unmountZrIn } from '../../zr/test-utils';
 import { HighlightOrchestrator, tierKindToProbeKind } from '../highlight-orchestrator';

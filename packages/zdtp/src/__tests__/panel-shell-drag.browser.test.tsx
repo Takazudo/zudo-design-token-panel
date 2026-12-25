@@ -25,7 +25,7 @@
  *    no wait needed before the localStorage assertions.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import { act, renderZr, unmountZrIn } from '../zr/test-utils';
 import DesignTokenTweakPanel from '../panel';
 import { getOpenKey, getPositionKey, getSizeKey, VISIBLE_MIN, MIN_PANEL_WIDTH, MIN_PANEL_HEIGHT } from '../state/tweak-state';

@@ -26,7 +26,7 @@
 
 import type { Child } from '@takazudo/zfb/zudo-react';
 import { act, cleanupZr, renderZr } from '../zr/test-utils';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import type { PanelConfig } from '../config/panel-config';
 import { __resetDismissLayersForTests } from '../controls/dismiss-layer';
 import { DOM_TWEAKER_PORTAL_MOUNT_ID } from '../highlight/find-elements';

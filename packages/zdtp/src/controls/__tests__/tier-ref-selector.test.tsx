@@ -18,7 +18,7 @@
  *     `role="listbox"`/`role="option"`, no `<button>`.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import type { Child } from '@takazudo/zfb/zudo-react';
 import { act, cleanupZr, renderZr } from '../../zr/test-utils';
 import TierRefSelector, {

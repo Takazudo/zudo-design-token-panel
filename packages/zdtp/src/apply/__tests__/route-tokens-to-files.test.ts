@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { TOKEN_SOURCE_FILES, routeTokensToFiles, type RouteResult } from '../route-tokens-to-files';
 
 describe('TOKEN_SOURCE_FILES', () => {

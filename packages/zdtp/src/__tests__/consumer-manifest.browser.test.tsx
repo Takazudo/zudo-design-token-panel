@@ -1,5 +1,5 @@
 import { act, renderZr, unmountZrIn } from '../zr/test-utils';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { zudoDocConfigs } from '../../../../demos/zudowind/config/zudo-doc-manifest.generated';
 import DesignTokenTweakPanel from '../panel';
 import { assertValidPanelConfig, type PanelConfig } from '../config/panel-config';

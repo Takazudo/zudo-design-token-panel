@@ -13,7 +13,7 @@
  * (background base-role selector → persistColor).
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { act, createTestServices, renderZr, unmountZrIn } from '../zr/test-utils';
 import ColorTab from '../tabs/color-tab';
 import type { HighlightContextValue } from '../highlight/highlight-context';

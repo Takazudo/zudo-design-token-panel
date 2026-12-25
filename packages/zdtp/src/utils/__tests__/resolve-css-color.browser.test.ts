@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import panelTokens from '../../styles/panel-tokens.css?inline';
 import { resolveCssColorInHost } from '../resolve-css-color';
 

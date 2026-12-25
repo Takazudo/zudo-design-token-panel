@@ -11,7 +11,7 @@
  *  - An already-consumed Escape is ignored.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import {
   pushDismissLayer,
   dismissLayerCount,

@@ -97,20 +97,20 @@
     "pnpm": ">=10.0.0"
   },
   "scripts": {
-    "build": "vite build && tsc -p tsconfig.build.json && node scripts/normalize-declarations.mjs && node scripts/copy-astro-assets.mjs && chmod +x dist/bin/server.js && node scripts/check-exports.mjs",
+    "build": "vp build && tsc -p tsconfig.build.json && node scripts/normalize-declarations.mjs && node scripts/copy-astro-assets.mjs && chmod +x dist/bin/server.js && node scripts/check-exports.mjs",
     "// prepublishOnly": "build-only gate. The full test suite needs Playwright Chromium (browser tests) and is run upstream in ci.yml on every PR and main push, not at publish time.",
     "prepublishOnly": "pnpm build",
-    "test": "node --test scripts/normalize-declarations.test.mjs && vitest run",
-    "test:unit": "node --test scripts/normalize-declarations.test.mjs && vitest run --project node",
-    "test:browser": "vitest run --project browser",
-    "test:unit:watch": "vitest --project node",
-    "test:watch": "vitest",
+    "test": "node --test scripts/normalize-declarations.test.mjs && vp test run",
+    "test:unit": "node --test scripts/normalize-declarations.test.mjs && vp test run --project node",
+    "test:browser": "vp test run --project browser",
+    "test:unit:watch": "vp test watch --project node",
+    "test:watch": "vp test watch",
     "test:e2e": "playwright test --config playwright.e2e.config.ts",
     "test:pack": "node scripts/pack-smoke.mjs",
     "test:vrt": "playwright test",
     "test:vrt:update": "playwright test --update-snapshots",
     "typecheck": "tsc --noEmit",
-    "lint": "oxlint src"
+    "lint": "vp lint src"
   },
   "dependencies": {
     "@tailwindcss/browser": "4.3.5",
@@ -122,14 +122,13 @@
     "@takazudo/zfb": "10.1.0",
     "@types/culori": "^4.0.1",
     "@types/node": "^26.6.12",
-    "@vitest/browser-playwright": "5.1.2",
+    "@vitest/browser-playwright": "catalog:",
     "jsdom": "^31.3.0",
-    "oxlint": "^1.99.0",
     "playwright": "^1.66.1",
     "typescript": "^7.1.2",
     "typescript6": "npm:typescript@^6.0.3",
-    "vite": "^8.4.6",
-    "vitest": "^5.1.2"
+    "vite-plus": "catalog:",
+    "vitest": "catalog:"
   },
   "peerDependencies": {
     "@takazudo/zfb": "^9.0.1 || ^10.0.0"

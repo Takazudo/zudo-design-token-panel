@@ -15,7 +15,7 @@
  *  6. flattenPaletteTiers / groupPaletteTiers helpers work correctly.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import { act, cleanupZr, renderZr } from '../../zr/test-utils';
 import PaletteTab from '../palette/palette-tab';
 import { flattenPaletteTiers, groupPaletteTiers } from '../palette/palette-tab';

@@ -36,7 +36,7 @@
 
 import DesignTokenTweakPanel from './panel';
 import { mountOwnedRoot, type RootHandle } from './zr/root';
-// Side-effect import: kept so `vite build` keeps co-emitting
+// Side-effect import: kept so `vp build` keeps co-emitting
 // `dist/zdtp.css` and the `./styles` / `./styles.css`
 // package exports stay valid for backward compatibility. Vite library mode
 // strips this import from the emitted `dist/index.js`, so it does NOT load

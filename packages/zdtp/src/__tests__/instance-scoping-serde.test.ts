@@ -27,7 +27,7 @@
  *  - instance-scoping-state.test.tsx — persist / apply / reset / init scoping.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import {
   __resetPanelConfigForTests,
   configurePanel,

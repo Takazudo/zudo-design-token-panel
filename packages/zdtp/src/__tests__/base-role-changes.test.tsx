@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // A changed base role (background, foreground, …) is counted, copied and reverted like any token.
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { __resetInstanceBindingsForTests } from '../index';
 import { __resetPanelConfigForTests, configurePanel, type PanelConfig } from '../config/panel-config';
 import { getStorageKeyV4, type PersistedEnvelopeV4 } from '../state/tweak-state';

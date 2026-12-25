@@ -1,7 +1,7 @@
 /**
  * Tests for the click-to-cycle unit suffix helpers (#519).
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { splitLengthValue, nextCyclableUnit, deriveCyclableUnit } from '../unit-cycle';
 
 // ---------------------------------------------------------------------------

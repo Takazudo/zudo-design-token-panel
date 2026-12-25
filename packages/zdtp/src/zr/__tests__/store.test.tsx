@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /** @jsxImportSource @takazudo/zfb/zudo-react */
 import { computed } from '@takazudo/zfb/zudo-react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vite-plus/test';
 
 import { storeSignal, type ExternalStore } from '../store';
 import { cleanupZr, renderZr, settle } from '../test-utils';

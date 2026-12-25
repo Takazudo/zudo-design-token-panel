@@ -1,5 +1,5 @@
 import { act, createTestServices, renderZr, unmountZrIn } from '../zr/test-utils';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import type { PanelConfig } from '../config/panel-config';
 import type { TabConfig } from '../tokens/tier-model';
 import FontTab from '../tabs/font-tab';

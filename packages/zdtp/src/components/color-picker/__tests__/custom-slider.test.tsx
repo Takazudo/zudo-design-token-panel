@@ -27,7 +27,7 @@ if (typeof PointerEvent === 'undefined') {
   (globalThis as any).PointerEvent = PointerEventShim;
 }
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { signal, type Signal } from '@takazudo/zfb/zudo-react';
 import { cleanupZr, renderZr, settle } from '../../../zr/test-utils';
 import { CustomSlider } from '../custom-slider';

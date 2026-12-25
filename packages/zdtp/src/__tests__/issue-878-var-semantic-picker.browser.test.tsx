@@ -8,7 +8,7 @@
  * resolver's host-context boundary rather than a panel-painted value.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import { act, renderZr, unmountZrIn } from '../zr/test-utils';
 
 import DesignTokenTweakPanel from '../panel';

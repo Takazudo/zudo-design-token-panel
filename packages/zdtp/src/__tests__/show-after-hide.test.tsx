@@ -27,7 +27,7 @@
  * programmatic `show`/`hide` API.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import { getOpenKey } from '../state/tweak-state';
 import { __resetPanelConfigForTests, getPanelConfig, panelRootId } from '../config/panel-config';
 import { flushEffects } from './_test-helpers';

@@ -12,7 +12,7 @@
  *  5. Accepts a custom className override.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import { act, cleanupZr, renderZr } from '../../zr/test-utils';
 import { createTooltipController } from '../tooltip-controller';
 import TokenLabel from '../token-label';
