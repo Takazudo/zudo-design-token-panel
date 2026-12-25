@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { PanelConfig } from '../../config/panel-config';
 import { EXAMPLE_PANEL_CONFIG } from '../../__tests__/_example-ramp-native-tier2';
-import { FIXTURE_PANEL_CONFIG } from '../../__tests__/_test-helpers';
+import { FIXTURE_PANEL_CONFIG, FIXTURE_TABS } from '../../__tests__/_test-helpers';
+import type { ColorClusterExtras, TabConfig } from '../../tokens/tier-model';
 import { buildTokenIndex } from '../token-index';
 
 describe('buildTokenIndex', () => {
@@ -44,5 +45,63 @@ describe('buildTokenIndex', () => {
       { tabId: 'one', tierId: 'raw', itemId: 'a' },
       { tabId: 'two', tierId: 'raw', itemId: 'b' },
     ]);
+  });
+});
+
+/** The fixture config with its color tab changed by `change`, and `more` tabs behind it. */
+function colorConfig(change: (tab: TabConfig) => TabConfig, ...more: TabConfig[]): PanelConfig {
+  return {
+    ...FIXTURE_PANEL_CONFIG,
+    tabs: [...FIXTURE_TABS.map((tab) => (tab.id === 'color' ? change(tab) : tab)), ...more],
+  };
+}
+
+const withRoles = (baseRoles: ColorClusterExtras['baseRoles']) => (tab: TabConfig): TabConfig => ({
+  ...tab,
+  colorExtras: { ...tab.colorExtras!, baseRoles },
+});
+
+describe('the color tab of the index', () => {
+  it('lists an item with a light/dark pair as semantic, also in a tier of its own', () => {
+    const index = buildTokenIndex(colorConfig((tab) => ({
+      ...tab,
+      tiers: [
+        ...tab.tiers,
+        { id: 'surfaces', label: 'Surfaces', items: [
+          { id: 'card', cssVar: '--card', label: 'Card', default: '#fff', type: { kind: 'text' }, modes: { light: '#fff', dark: '#000' } },
+          { id: 'shade', cssVar: '--shade', label: 'Shade', default: 'none', type: { kind: 'text' } },
+        ] },
+      ],
+    })));
+    const entry = (itemId: string) => index.entry({ tabId: 'color', tierId: 'surfaces', itemId });
+    expect(entry('card')).toMatchObject({
+      source: 'semantic', tierLabel: 'Surfaces', default: { literal: { light: '#fff', dark: '#000' } },
+    });
+    // Without a pair the color tab doesn't show or apply it.
+    expect(entry('shade')?.source).toBe('item');
+  });
+
+  it('tracks the base roles of the primary cluster behind its palette', () => {
+    const secondary: TabConfig = { ...FIXTURE_TABS.at(-1)!, id: 'color-secondary', label: 'Second' };
+    const index = buildTokenIndex(colorConfig(withRoles({ background: '--page', cursor: '--caret' }), secondary));
+    const roles = index.tracked.filter((entry) => entry.source === 'base-role');
+    expect(roles.map((entry) => [entry.address.tabId, entry.address.itemId, entry.label, entry.cssVar])).toEqual([
+      ['color', 'background', 'background (bg)', '--page'],
+      ['color', 'foreground', 'foreground (fg)', ''],
+      ['color', 'cursor', 'cursor', '--caret'],
+    ]);
+    const at = index.tracked.indexOf(roles[0]);
+    expect([index.tracked[at - 1], index.tracked[at + 3]].map((entry) => entry.address.itemId)).toEqual([
+      'fixture-p15', 'accent',
+    ]);
+
+    // They aren't items of the manifest, which search, Inspect and Apply work with.
+    expect(index.tracked.filter((entry) => entry.source !== 'base-role')).toEqual(index.entries);
+    expect(index.addressesForCssVar('--page')).toEqual([]);
+    expect(index.entry(roles[0].address)).toBe(roles[0]);
+  });
+
+  it('tracks no base roles without a palette to select from', () => {
+    expect(buildTokenIndex(EXAMPLE_PANEL_CONFIG).tracked.some((entry) => entry.source === 'base-role')).toBe(false);
   });
 });

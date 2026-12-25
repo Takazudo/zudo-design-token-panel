@@ -106,6 +106,38 @@ describe('TweakHistory', () => {
     expect(history.getSnapshot().lastSkippedReason).toContain('inactive identity');
   });
 
+  it('finds the last edit of a semantic color of the active scheme', () => {
+    const history = createTweakHistory();
+    let current = state('1px');
+    let scheme = 'light';
+    history.configure({
+      restore: (next) => (current = next),
+      getCurrentState: () => current,
+      getIdentities: () => ({ color: scheme, secondary: scheme }),
+    });
+    const edit = (reason: string, slice: string, itemId: string, identity = 'light') => {
+      const next = state(`${reason} ${slice} ${itemId} ${identity}`);
+      const path = [slice, 'semanticMappings', itemId];
+      history.record(entry(current, next, 1, { reason, path, identity }));
+      current = next;
+    };
+    const last = () => history.lastSemanticEdit('color', 'surface')?.reason;
+    expect(last()).toBeUndefined();
+
+    edit('persist', 'color', 'surface');
+    edit('revert', 'color', 'surface');
+    edit('persist', 'color', 'accent');
+    edit('persist', 'secondary', 'surface');
+    edit('persist', 'color', 'surface', 'dark');
+    expect(last()).toBe('revert');
+    scheme = 'dark';
+    expect(last()).toBe('persist');
+
+    scheme = 'light';
+    history.jumpTo(0);
+    expect(last()).toBe('persist');
+  });
+
   it('can force a no-op Apply entry while resetting earlier history', () => {
     const history = createTweakHistory();
     const unchanged = state('1px');

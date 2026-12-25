@@ -119,9 +119,9 @@ async function type(label: string, value: string) {
 }
 const editSpacing = (value: string) => type('--zd-spacing-vgap-sm value', value);
 
-/** Give a palette color of the tab `tab` another value, through its color picker. */
-async function editColor(value: string, cssVar = '--m0', tab = 'color') {
-  await press(`[role="tab"][id$="-${tab}"]`);
+/** Give a palette color another value, through its color picker. */
+async function editColor(value: string, cssVar = '--m0') {
+  await press('[role="tab"][id$="-color"]');
   const swatch = `.tokenpanel-color-swatch-button[aria-label^="${cssVar}:"]`;
   await press(swatch);
   await type('Hex color value', value);
@@ -266,7 +266,7 @@ describe('Undo and Redo of a removal under the other color scheme', () => {
     await undo();
     expect(document.querySelector('.tokenpanel-changed-summary')?.textContent).toMatch(/^1 token changed/);
 
-    await editColor('#abcdef', '--s0', 'color-secondary');
+    await editColor('#abcdef', '--s0');
     expect(document.documentElement.style.getPropertyValue('--s0')).toBe('#abcdef');
   });
 });
@@ -311,6 +311,31 @@ describe('the history list', () => {
 
     await press('.tokenpanel-history-start');
     expect(savedValues()).toEqual({ colors: { L: '#111111', D: '#222222' }, spacing: { 'hsp-md': '24px' } });
+  });
+
+  it('names its first row after what it restores, which includes saved changes', async () => {
+    await openPanel(SAVED);
+    await editSpacing('20px');
+    await press('[aria-label="History rail"]');
+    const start = document.querySelector('.tokenpanel-history-start')!;
+    expect([start.textContent, start.getAttribute('aria-label')]).toEqual(['● Session start', 'Session start']);
+
+    await press('.tokenpanel-history-start');
+    expect(savedValues()).toEqual({ colors: { L: '#111111', D: '#222222' }, spacing: { 'hsp-md': '24px' } });
+  });
+
+  it('names a reverted token like an edited one, with both values', async () => {
+    await openPanel(SAVED);
+    await editSpacing('20px');
+    await press('.tokenpanel-changed-revert[aria-label="Revert --zd-spacing-vgap-sm"]');
+    await press('[aria-label="History rail"]');
+    const rows = [...document.querySelectorAll('.tokenpanel-history-entry')].map((row) =>
+      [...row.children].map((part) => part.textContent?.split(' · ')[0]));
+    expect(rows).toEqual([
+      ['spacing.vsp-sm', 'revert', '20px → —'],
+      ['spacing.vsp-sm', 'persist', '— → 20px'],
+      ['● Session start'],
+    ]);
   });
 
   it('shows the colors that the active scheme had, also on a jump across an entry of the other one', async () => {

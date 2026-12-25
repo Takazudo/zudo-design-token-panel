@@ -15,10 +15,10 @@ function relativeTime(timestamp: number): string {
   return `${hours}h ago`;
 }
 
-function readPath(value: unknown, path: string | undefined): unknown {
+function readPath(value: unknown, path: TweakHistoryEntry['path']): unknown {
   if (!path) return undefined;
   let current: unknown = value;
-  for (const segment of path.split('.')) {
+  for (const segment of path) {
     if (typeof current !== 'object' || current === null) return undefined;
     current = (current as Record<string, unknown>)[segment];
   }
@@ -38,8 +38,8 @@ function formatValue(value: unknown): string {
 }
 
 function formatEntry(entry: TweakHistoryEntry): string {
-  const before = formatValue(readPath(entry.before, entry.address));
-  const after = formatValue(readPath(entry.after, entry.address));
+  const before = formatValue(readPath(entry.before, entry.path));
+  const after = formatValue(readPath(entry.after, entry.path));
   return `${before} → ${after} · ${relativeTime(entry.timestamp)}`;
 }
 
@@ -137,15 +137,16 @@ function HistoryEntries({
         const isCurrent = index === currentIndex;
         const isFuture = index >= history.cursor;
         const identityMismatch = entry.identity !== activeIdentity;
+        const token = entry.path?.join('.');
         return (
           <RoleButton
             class={`tokenpanel-history-entry${isCurrent ? ' is-current' : ''}${isFuture ? ' is-future' : ''}`}
             onClick={() => onJumpTo(index)}
-            aria-label={`${entry.reason}${entry.address ? ` ${entry.address}` : ''}`}
+            aria-label={`${entry.reason}${token ? ` ${token}` : ''}`}
             ariaProps={{ 'aria-current': isCurrent ? 'step' : null }}
           >
             <span class="tokenpanel-history-entry-address">
-              {entry.address ?? entry.reason}
+              {token ?? entry.reason}
             </span>
             <span class="tokenpanel-history-entry-reason">
               {`${entry.reason}${identityMismatch ? ` · inactive identity "${entry.identity}"` : ''}`}
@@ -158,10 +159,10 @@ function HistoryEntries({
       <RoleButton
         class={`tokenpanel-history-entry tokenpanel-history-start${history.cursor === 0 ? ' is-current' : ''}`}
         onClick={() => onJumpTo(-1)}
-        aria-label="Manifest defaults (start)"
+        aria-label="Session start"
         ariaProps={{ 'aria-current': history.cursor === 0 ? 'step' : null }}
       >
-        <span class="tokenpanel-history-entry-detail">● manifest defaults (start)</span>
+        <span class="tokenpanel-history-entry-detail">● Session start</span>
       </RoleButton>
     ) : null,
   ];

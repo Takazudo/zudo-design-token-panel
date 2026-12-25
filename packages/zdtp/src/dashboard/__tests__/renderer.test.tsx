@@ -343,6 +343,21 @@ describe('token-specific list layouts', () => {
     expect(container.querySelectorAll('[role="listitem"]')).toHaveLength(5);
   });
 
+  it('shows the palette of a color tab as colors when its tokens are text with light/dark pairs', () => {
+    const pair = (id: string, light: string, dark: string) => item(id, light, { modes: { light, dark } });
+    const { container } = render({ mode: 'dark', tabs: [{
+      id: 'color',
+      label: 'Color',
+      colorExtras: {
+        id: 'main', baseRoles: {}, baseDefaults: {}, defaultShikiTheme: 'dracula', colorSchemes: {},
+        panelSettings: { colorScheme: 'default', colorMode: false },
+      },
+      tiers: [{ id: 'palette', label: 'Palette', items: [pair('p0', '#fff', '#000'), pair('p1', '#eee', '#111')] }],
+    }] });
+    expect([...container.querySelectorAll('.zdtp-dashboard__palette .zdtp-dashboard__sample--color')]
+      .map((sample) => sample.getAttribute('style'))).toEqual(['background-color:#000;', 'background-color:#111;']);
+  });
+
   it('uses wide multiline typography with escaped custom and explicitly empty text', () => {
     const data = inventory([item('size', '24px')], { preview: 'size' });
     const defaults = render({ tabs: data }).container;

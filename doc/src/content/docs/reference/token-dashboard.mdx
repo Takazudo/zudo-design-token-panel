@@ -157,9 +157,10 @@ injected. Ordering follows the input tabs, tiers, and items.
 `DashboardPreviewKind` is `'bar' | 'size' | 'line-height' | 'family' | 'weight' |
 'radius' | 'duration' | 'color' | 'shadow' | 'text'`.
 Selection uses `previewOverrides[cssVar]`, then `TierConfig.preview`, then a
-color sample for color-editor rows or text for other rows. `duration` and `text`
-keep the readable value without an animated or visual sample. `previewBase`
-can supply the font-size token for line-height samples when present and resolved.
+color sample for color-editor rows and for the stops of a palette strip, or text
+for other rows. `duration` and `text` keep the readable value without an
+animated or visual sample. `previewBase` can supply the font-size token for
+line-height samples when present and resolved.
 
 Chrome appearance follows `chrome`: `'light'` (the default) and `'dark'` fix
 its appearance, while `'host'` inherits the host's effective `color-scheme`.
@@ -237,11 +238,14 @@ unsupported expressions retain their declaration with a ruler-unavailable
 explanation. Missing references also retain their diagnostics.
 
 A nonsemantic, non-reference tier whose source items are all colors becomes a
-discrete palette strip. Stops stay in declared order, with every label and value
-visible; narrow containers scroll horizontally. Grouping uses tier structure,
-not name matching or generated intermediate colors. Semantic and reference tiers
-keep independent color samples. Per-variable preview overrides remain authoritative
-and retain each token's slot and order, including mixed overrides within a strip.
+discrete palette strip. So does the
+[palette tier](./color-cluster.mdx#color-tab-tabconfig-structure-palette-tier) of a color tab when its items
+are `text` with light/dark pairs. Stops stay in declared order, with every label
+and value visible; narrow containers scroll horizontally. Grouping uses tier
+structure, not name matching or generated intermediate colors. Semantic and
+reference tiers keep independent color samples. Per-variable preview overrides
+remain authoritative and retain each token's slot and order, including mixed
+overrides within a strip.
 
 `size`, `family`, `weight`, and `line-height` use wide, multiline specimens with
 auto height outside palette strips. Overrides inside a palette retain their stop slot. The baseline is 18px text with 1.6 line height; each sample changes

@@ -1,8 +1,12 @@
 /** Canonical UI-facing changed-token evaluation and revert helpers. */
 
 import type { PanelConfig } from '../config/panel-config';
-import { resolveColorClusterFromTab, resolvePaletteCssVar } from '../config/cluster-config';
-import type { ColorTweakState, SemanticValue, TweakState } from '../state/tweak-state';
+import {
+  resolveColorClusterFromTab,
+  resolvePaletteCssVar,
+  type BaseRoleKey,
+} from '../config/cluster-config';
+import type { ColorSlice, ColorTweakState, SemanticValue, TweakState } from '../state/tweak-state';
 import {
   isIndexMapping,
   isLiteralMapping,
@@ -12,7 +16,7 @@ import {
 } from '../state/tweak-state';
 import { emitTierItemCssValue, resolveRefToCssVar, resolveTierItemValue } from '../apply/tier-resolver';
 import { structuralEqual } from './structural-equal';
-import { paletteSlotIndex, type TokenIndexEntry } from './token-index';
+import { paletteSlotIndex, shownTabId, type TokenIndexEntry } from './token-index';
 
 export type ColorBaseline =
   | ColorTweakState
@@ -55,6 +59,12 @@ export function flatOverrideChanged(value: string | undefined, defaultValue: str
   return typeof value === 'string' && value.length > 0 && value !== defaultValue;
 }
 
+/** The palette slot that an index mapping selects. */
+function mappedSlot(mapping: number | 'bg' | 'fg', color: ColorTweakState | undefined): number {
+  if (typeof mapping === 'number') return mapping;
+  return mapping === 'bg' ? color?.background ?? 0 : color?.foreground ?? 1;
+}
+
 /**
  * Compare semantic mappings by the CSS value they resolve to. Role aliases
  * and numeric indices are equal when they select the same palette slot;
@@ -67,9 +77,7 @@ export function semanticMappingsEqual(
   originalColor: ColorTweakState | undefined,
 ): boolean {
   if (isIndexMapping(current) && isIndexMapping(original)) {
-    const resolve = (value: number | 'bg' | 'fg', color: ColorTweakState | undefined): number =>
-      typeof value === 'number' ? value : value === 'bg' ? color?.background ?? 0 : color?.foreground ?? 1;
-    return resolve(current, currentColor) === resolve(original, originalColor);
+    return mappedSlot(current, currentColor) === mappedSlot(original, originalColor);
   }
   if (isIndexMapping(current) !== isIndexMapping(original)) return false;
   return structuralEqual(current, original);
@@ -86,6 +94,9 @@ export function currentTokenValue(
   }
   if (entry.source === 'semantic') {
     return colorSlice(state, entry.address.tabId)?.semanticMappings[entry.address.itemId] ?? entry.default;
+  }
+  if (entry.source === 'base-role') {
+    return colorSlice(state, entry.address.tabId)?.[entry.address.itemId as BaseRoleKey] ?? entry.default;
   }
   const flat = flatOverrides(state, entry.address.tabId);
   if (flat) return flat[entry.address.itemId] ?? entry.default;
@@ -113,6 +124,10 @@ export function isChanged(
     if (original === undefined) return true;
     return !semanticMappingsEqual(current, original, currentColor, originalColor);
   }
+  if (entry.source === 'base-role') {
+    const original = baselineSlice(baseline, entry.address.tabId)?.[entry.address.itemId as BaseRoleKey];
+    return currentTokenValue(entry, state) !== (original ?? entry.default);
+  }
   const overrides = flatOverrides(state, entry.address.tabId);
   const value = overrides
     ? overrides[entry.address.itemId]
@@ -129,6 +144,7 @@ export function changedEntries(
   return entries.filter((entry) => isChanged(entry, state, baseline, cfg));
 }
 
+/** The number of changed tokens per tab, on the tab that shows them. */
 export function changedCounts(
   entries: readonly TokenIndexEntry[],
   state: TweakState,
@@ -138,7 +154,8 @@ export function changedCounts(
   const counts: Record<string, number> = {};
   for (const entry of entries) {
     if (isChanged(entry, state, baseline, cfg)) {
-      counts[entry.address.tabId] = (counts[entry.address.tabId] ?? 0) + 1;
+      const tabId = shownTabId(entry.address);
+      counts[tabId] = (counts[tabId] ?? 0) + 1;
     }
   }
   return counts;
@@ -188,6 +205,18 @@ export function formatCssDeclarations(
     } else if (entry.source === 'palette-slot') {
       const current = currentTokenValue(entry, state, cfg);
       value = typeof current === 'string' ? current : undefined;
+    } else if (entry.source === 'base-role') {
+      const role = entry.address.itemId as BaseRoleKey;
+      const color = colorSlice(state, entry.address.tabId);
+      if (!color) continue;
+      if (!entry.cssVar) {
+        const slot = semanticCssValue(color[role], color, entry, cfg);
+        lines.push(`/* Base role "${role}" has no CSS variable. It selects ${slot}. */`);
+        continue;
+      }
+      // The color that the page gets. A `var()` would refer to itself where the role shares the
+      // variable of the slot.
+      value = color.palette[safeIndex(color[role], color.palette.length)];
     } else {
       const tab = cfg.tabs.find((candidate) => candidate.id === entry.address.tabId);
       if (!tab) continue;
@@ -215,10 +244,19 @@ function deleteFlatKey(map: Record<string, string>, itemId: string): Record<stri
   return next;
 }
 
-export function revertEntry(entry: TokenIndexEntry, baseline: ColorBaseline, cfg: PanelConfig): TweakStateUpdater {
+/**
+ * @param followRoles Whether a semantic token whose default follows a base role does so again while
+ * that role is changed.
+ */
+function restoreEntry(
+  entry: TokenIndexEntry,
+  baseline: ColorBaseline,
+  cfg: PanelConfig,
+  followRoles: boolean,
+): TweakStateUpdater {
   return (state) => {
     const { tabId, tierId, itemId } = entry.address;
-    if (entry.source === 'palette-slot' || entry.source === 'semantic') {
+    if (entry.source !== 'item') {
       const current = colorSlice(state, tabId);
       const original = baselineSlice(baseline, tabId);
       if (!current || !original) return state;
@@ -228,11 +266,18 @@ export function revertEntry(entry: TokenIndexEntry, baseline: ColorBaseline, cfg
         if (index < 0 || original.palette[index] === undefined) return state;
         next.palette = [...current.palette];
         next.palette[index] = original.palette[index];
+      } else if (entry.source === 'base-role') {
+        const role = itemId as BaseRoleKey;
+        next[role] = original[role];
       } else {
         next.semanticMappings = { ...current.semanticMappings };
         const value = original.semanticMappings[itemId];
         if (value === undefined) delete next.semanticMappings[itemId];
-        else next.semanticMappings[itemId] = value;
+        else if (followRoles || !isIndexMapping(value)) next.semanticMappings[itemId] = value;
+        else {
+          const unmoved = semanticMappingsEqual(value, value, current, original);
+          next.semanticMappings[itemId] = unmoved ? value : mappedSlot(value, original);
+        }
       }
       return tabId === 'color' ? { ...state, color: next } : { ...state, secondary: next };
     }
@@ -255,10 +300,53 @@ export function revertEntry(entry: TokenIndexEntry, baseline: ColorBaseline, cfg
   };
 }
 
+/**
+ * Give one token its default value back. While the base role that a semantic token follows is
+ * changed, the token gets the slot that the role selects by default.
+ */
+export function revertEntry(entry: TokenIndexEntry, baseline: ColorBaseline, cfg: PanelConfig): TweakStateUpdater {
+  return restoreEntry(entry, baseline, cfg, false);
+}
+
+/**
+ * Let semantic tokens follow their base role again when an edit has taken the role back to its
+ * default. While the role is changed, the revert of such a token stores a fixed slot. The token
+ * would keep it at the next change of the role, although the panel calls it unchanged.
+ *
+ * @param isPicked Whether the user has selected the slot of a semantic token. Such a slot stays.
+ */
+export function followBaseRoles(
+  before: TweakState,
+  after: TweakState,
+  baseline: ColorBaseline,
+  isPicked: (slice: ColorSlice, itemId: string) => boolean,
+): TweakState {
+  const follow = (slice: ColorSlice) => {
+    const previous = before[slice];
+    const current = after[slice];
+    const original = baselineSlice(baseline, slice === 'color' ? 'color' : 'color-secondary');
+    if (!previous || !current || !original) return current;
+    const links = Object.entries(original.semanticMappings).filter(([itemId, alias]) => {
+      if (alias !== 'bg' && alias !== 'fg') return false;
+      const slot = mappedSlot(alias, original);
+      const isBack = mappedSlot(alias, previous) !== slot && mappedSlot(alias, current) === slot;
+      return isBack && current.semanticMappings[itemId] === slot && !isPicked(slice, itemId);
+    });
+    if (links.length === 0) return current;
+    return { ...current, semanticMappings: { ...current.semanticMappings, ...Object.fromEntries(links) } };
+  };
+  const color = follow('color') ?? after.color;
+  const secondary = follow('secondary');
+  if (color === after.color && secondary === after.secondary) return after;
+  return { ...after, color, ...(secondary && { secondary }) };
+}
+
+/** Give tokens their defaults back for Apply, which takes back the base roles that they follow. */
 export function revertEntries(
   entries: readonly TokenIndexEntry[],
   baseline: ColorBaseline,
   cfg: PanelConfig,
 ): TweakStateUpdater {
-  return (state) => entries.reduce((next, entry) => revertEntry(entry, baseline, cfg)(next), state);
+  return (state) =>
+    entries.reduce((next, entry) => restoreEntry(entry, baseline, cfg, true)(next), state);
 }

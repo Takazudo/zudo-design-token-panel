@@ -60,7 +60,7 @@ export interface DashboardTier {
   key: string;
   id: string;
   label: string;
-  /** Nonsemantic, non-reference, color-only source tier. */
+  /** The palette of a color tab, or another nonsemantic, non-reference tier of plain colors. */
   palette?: boolean;
   preview?: TierConfig['preview'];
   previewBase?: string;

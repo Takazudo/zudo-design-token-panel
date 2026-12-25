@@ -12,10 +12,12 @@ const constantsSource = fileURLToPath(new URL('./src/constants.ts', import.meta.
 const dashboardDirectory = fileURLToPath(new URL('./src/dashboard/', import.meta.url));
 const dashboardClientSource = fileURLToPath(new URL('./src/dashboard/client.ts', import.meta.url));
 const dashboardStyles = fileURLToPath(new URL('./src/dashboard/styles.css', import.meta.url));
-// Pure mode-detection helpers are part of the public dashboard entry as well
-// as the main panel entry. Keep this one shared source allowed without opening
-// the dashboard bundle to panel/runtime dependencies.
-const modeDependenceSource = fileURLToPath(new URL('./src/tokens/mode-dependence.ts', import.meta.url));
+// The pure helpers of the token model are part of the public dashboard entry as
+// well as the main panel entry. Keep these shared sources allowed without
+// opening the dashboard bundle to panel/runtime dependencies.
+const tokenModelSources = ['mode-dependence', 'tier-model'].map((name) =>
+  fileURLToPath(new URL(`./src/tokens/${name}.ts`, import.meta.url)),
+);
 
 // The dashboard renders with the host's zudo-react runtime (an optional peer);
 // the panel bundles its own copy so imperative hosts keep a zero-peer install.
@@ -31,7 +33,7 @@ function normalizeModuleId(id: string): string {
 
 function isAllowedDashboardSource(source: string): boolean {
   return (
-    source === modeDependenceSource ||
+    tokenModelSources.includes(source) ||
     (source.startsWith(dashboardDirectory) && /\.(?:ts|tsx)$/.test(source))
   );
 }
@@ -133,7 +135,7 @@ function staticDashboard(): Plugin {
           const source = normalizeModuleId(id);
           if (source === dashboardClientSource || !isAllowedDashboardSource(source)) {
             this.error(
-              `Static dashboard must contain only its renderer source, the pure mode helper, and external zudo-react; found ${id}.`,
+              `Static dashboard must contain only its renderer source, the pure token model helpers, and external zudo-react; found ${id}.`,
             );
           }
         }
