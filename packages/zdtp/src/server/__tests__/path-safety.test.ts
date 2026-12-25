@@ -162,6 +162,11 @@ describe('validateAndSanitizeTokens', () => {
     });
   });
 
+  it('keeps an escaped line break in a string', () => {
+    const result = validateAndSanitizeTokens({ '--a': '"one\\\r\ntwo \\66\nthree"' });
+    expect(result.sanitized).toEqual({ '--a': '"one\\\ntwo \\66 three"' });
+  });
+
   it('names the token whose value is not one whole CSS value', () => {
     const result = validateAndSanitizeTokens({ '--a': 'red', '--b': 'red; --c: 1' });
     expect(result.error).toContain('--b');

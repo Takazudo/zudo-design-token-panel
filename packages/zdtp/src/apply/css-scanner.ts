@@ -218,13 +218,16 @@ function joinPrelude(css: string, components: readonly Component[]): string {
     .join('');
 }
 
-/** A newline means the same as a space, but not in a string, where it stands only after a `\`. */
+/** A newline means the same as a space, except after a `\` in a string. */
 function joinLines(value: string): string {
   let joined = '';
   for (let at = 0; at < value.length; ) {
     const { end } = readToken(value, at);
     const token = value.slice(at, end);
-    joined += /^["']/.test(token) ? token : token.replace(/\r\n|[\n\r\f]/g, ' ');
+    const isString = /^["']/.test(token);
+    joined += token.replace(/\r\n|[\n\r\f]/g, (_, offset: number) =>
+      isString && token[offset - 1] === '\\' ? '\n' : ' ',
+    );
     at = end;
   }
   return joined;
