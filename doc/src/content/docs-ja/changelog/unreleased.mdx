@@ -7,6 +7,8 @@ sidebar_position: 104
 ### 破壊的変更
 
 - `zdtp-server` は、ルーティング先が `--write-root` の外に解決される場合や `.css` ファイルでない場合に、該当するプレフィックスとパスを示して起動時に終了コード `1` で終了するようになりました。以前はそのようなルーティングでも通常どおり起動し、最初の apply で `Path not allowed` になって初めて失敗していました。**移行方法**: すべてのルーティングエントリーを `--write-root` 内の `.css` ファイルへ向けるか、そのファイルを含むように `--write-root` を広げてください。([#1205](https://github.com/Takazudo/zudo-design-token-panel/issues/1205))
+- `zdtp-server` と `createApplyHandler` は、値がそれだけで完結した 1 つの CSS 値でない場合に、トークンの名前を示して `400` を返し、何も書き込まないようになりました。文字列、コメント、括弧が閉じていない値や、それらの外に `;` や `!` がある値が該当します。`validateAndSanitizeTokens` は、このような値に対して `error` を返します。以前は、すべての値から `\`、`;`、`{`、`}`、改行を取り除き、残りを書き込んでいました。**移行方法**: 末尾の `;` と `!important` を付けずに、値だけを送ってください。スペース、引用符、括弧を含む URL は `url("...")` と書いてください。ファイル内の `!important` はそのまま残ります。([#1218](https://github.com/Takazudo/zudo-design-token-panel/issues/1218))
+- ルーティング先がシンボリックリンクの場合、リンク先のファイルとして扱われるようになりました。リンク先が `--write-root` の外にある場合や `.css` ファイルでない場合、`zdtp-server` は起動時に終了コード `1` で終了し、Apply は `400` を返します。以前は、Apply がこのようなシンボリックリンクを通常のファイルに置き換えていました。**移行方法**: 実際のファイルを `--write-root` 内に置くか、そのファイルがあるフォルダーへ `--write-root` とルーティングを向けてください。([#1218](https://github.com/Takazudo/zudo-design-token-panel/issues/1218))
 - `configurePanel` は、カラークラスターのパレットのアイテムが light／dark のペア（`modes`）を持つ `text` の場合も、`color` の場合と同じように CSS 変数名を検証するようになりました。アイテムが 2 つ以上ある場合は、すべての変数に同じ接頭辞を使い、0 から番号を付ける必要があります。以前はほかの名前も受け付けていましたが、色が誤った変数に書き込まれていました。**移行方法**: ティア内の順序どおりに、変数に番号を付けてください（`--pal-0`、`--pal-1` など）。そのティアのスロットを選ぶトークンがほかにない場合は、代わりにティアに `semantic: true` を指定すれば、名前をそのまま使えます。カスタムタブでは各アイテムが自身の変数に書き込まれるため、この検証は行われなくなりました。([#1222](https://github.com/Takazudo/zudo-design-token-panel/issues/1222))
 
 ### 機能
@@ -24,6 +26,14 @@ sidebar_position: 104
 - 0.11.x で保存した色は、スナップショット A と B のものも含めて、これまでどおり読み込まれます。0.11.x が保存したグレーは、クラスター自身の色に置き換えられます。プライマリに light／dark のペアがあり、セカンダリのスキームが 1 つだけの場合、セカンダリにはアクティブなテーマ用に保存した色が残ります。([#1217](https://github.com/Takazudo/zudo-design-token-panel/issues/1217))
 - `color-secondary` タブのないページで保存しても、同じ `storagePrefix` を使うほかのページが保存したセカンダリの色が削除されなくなりました。以前は、保存するたびに、アクティブなスキームのセカンダリの色が削除されていました。([#1217](https://github.com/Takazudo/zudo-design-token-panel/issues/1217))
 - スキームのエントリー数より多くのアイテムを持つパレットティアで、すべてのアイテムが表示されるようになりました。スキームにエントリーがないアイテムは `default` から始まります。以前は、Color タブに表示されていませんでした。([#1217](https://github.com/Takazudo/zudo-design-token-panel/issues/1217))
+- Apply が値をそのまま書き込むようになりました（改行はスペースになります）。以前は `\`、`;`、`{`、`}`、改行を取り除いていたため、`"\201C"` は `"201C"` になり、データ URL は `;` を失っていました。([#1218](https://github.com/Takazudo/zudo-design-token-panel/issues/1218))
+- Apply が置き換えるのは、宣言の値だけになりました。値の前後のコメントと `!important` は残り、文字列や `url()` の中の `;`、`}`、`/*` は値の一部として扱われ、ブロックの最後の宣言には `;` がなくてもかまいません。以前は、このようなコメントや `!important` を削除したり、値を途中で切ったり、宣言を見つけられなかったりすることがありました。([#1218](https://github.com/Takazudo/zudo-design-token-panel/issues/1218))
+- ブロック内でトークンが 2 回宣言されている場合、Apply は最後の宣言（`!important` 付きの宣言があれば、そのうち最後のもの）を書き換えるようになりました。ブラウザーが使うのはこの宣言だからです。以前は最初の宣言を書き換えていたため、ページは変わりませんでした。([#1218](https://github.com/Takazudo/zudo-design-token-panel/issues/1218))
+- `:root` や `@theme` のブロック内にネストされたルールと、通常の `:root` ブロックより前にある `.dark:root` ブロックを、Apply が書き換えなくなりました。ネストされたルールだけで宣言されているトークンは、`unknown` と `unknownOutsideBlock` で報告されます。([#1218](https://github.com/Takazudo/zudo-design-token-panel/issues/1218))
+- Apply が CSS ファイルのパーミッションを維持し、シンボリックリンクの場合はリンク先のファイルに書き込むようになりました。以前はパーミッションがリセットされ、シンボリックリンクは通常のファイルに置き換えられていたため、リンク先のファイルは更新されませんでした。([#1218](https://github.com/Takazudo/zudo-design-token-panel/issues/1218))
+- Apply のプレビューが、複数行にわたる宣言の全体を表示するようになりました。以前は最初の行だけを表示していました。([#1218](https://github.com/Takazudo/zudo-design-token-panel/issues/1218))
+- プレビューに失敗すると、Apply ダイアログがその理由と、チェックボックス付きのトークンの一覧を表示するようになりました。サーバーに拒否されたトークンだけを外せます。以前はプレビューを利用できないことだけを表示し、その後プレビューに成功してもメッセージが残っていました。([#1218](https://github.com/Takazudo/zudo-design-token-panel/issues/1218))
+- Chromium 系のブラウザーで、キーボードでチェックボックスを切り替えても、Apply、Export、Import の各ダイアログが閉じなくなりました。([#1218](https://github.com/Takazudo/zudo-design-token-panel/issues/1218))
 - ルーティングファイルを読み込めなかったときに、`zdtp-server` のログのプレフィックスが二重に表示されなくなりました（`[design-token-panel] Failed to load routing: [design-token-panel] loadRoutingFromFile: ...`）。([#1205](https://github.com/Takazudo/zudo-design-token-panel/issues/1205))
 - 「used on page」とページ上のハイライトで、時間のトークンが見つかるようになりました。以前は `length`／`number` トークンの単位を見ていなかったため、`ms` や `s` のトークンはトランジションやアニメーションの中から探されず、件数は常に 0 でした。長さの単位を持つ `number` トークンも、`length` トークンと同じように探されるようになりました。([#1219](https://github.com/Takazudo/zudo-design-token-panel/issues/1219))
 - 要素が `transition` や `animation` のショートハンドで時間のトークンを使っていても、Inspect タブに「not confirmed」と表示されなくなりました。([#1219](https://github.com/Takazudo/zudo-design-token-panel/issues/1219))

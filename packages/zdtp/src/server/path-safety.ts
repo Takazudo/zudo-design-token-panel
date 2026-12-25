@@ -1,5 +1,6 @@
+import { realpathSync } from 'node:fs';
 import { isAbsolute, relative, sep } from 'node:path';
-import { sanitizeCssValue } from '../controls/sanitize-css-value';
+import { normalizeValue } from '../apply/css-scanner';
 
 // ----- Validation patterns ----------------------------------------------------
 
@@ -35,13 +36,28 @@ export function isPathSafe(writeRoot: string, resolvedPath: string): boolean {
 }
 
 /**
+ * The file that a write to `resolvedPath` changes, with symlinks followed, or
+ * null when Apply must not write there. The startup check of the bin, the dry
+ * run and the write all use this, so that they agree.
+ */
+export function resolveWriteTarget(writeRoot: string, resolvedPath: string): string | null {
+  if (!isPathSafe(writeRoot, resolvedPath)) return null;
+  let target: { root: string; path: string };
+  try {
+    target = { root: realpathSync(writeRoot), path: realpathSync(resolvedPath) };
+  } catch {
+    // The file is missing. Reading it fails later, so nothing is written.
+    return resolvedPath;
+  }
+  return isPathSafe(target.root, target.path) ? target.path : null;
+}
+
+/**
  * Validate the incoming `tokens` map and return a sanitized copy.
  *
  * - Keys must match `CSS_VAR_NAME_RE` (`--[a-zA-Z0-9_-]+`).
- * - Values must be strings. Each value runs through `sanitizeCssValue`.
- *   If sanitization changed the value, we still accept the sanitized form —
- *   rejecting here would surface as a confusing 400 for callers whose color
- *   picker briefly emits a trailing newline.
+ * - Values must be strings that hold one whole CSS value (`normalizeValue`).
+ *   They come back as they are, only trimmed and on one line.
  *
  * Returns `{ sanitized }` on success, or `{ error }` describing the first
  * offending key.
@@ -58,7 +74,16 @@ export function validateAndSanitizeTokens(tokens: Record<string, unknown>): {
     if (typeof rawValue !== 'string') {
       return { error: `Value for ${key} must be a string` };
     }
-    sanitized[key] = sanitizeCssValue(rawValue);
+    const value = normalizeValue(rawValue);
+    if (value === null) {
+      return {
+        error:
+          `Value for ${key} is not one whole CSS value. Close every string, comment and ` +
+          `bracket, use ";" and "!" only inside of them, and put quotes around a URL with ` +
+          `spaces or brackets.`,
+      };
+    }
+    sanitized[key] = value;
   }
   return { sanitized };
 }

@@ -1,9 +1,11 @@
+import { findDeclaration, readTokenBlocks } from './apply-token-overrides';
+
 /** A single CSS custom-property change suitable for an apply preview. */
 export interface ApplyHunk {
   cssVar: string;
   /** One-based line number of the declaration in the proposed file. */
   line: number;
-  /** Complete declaration line before the rewrite. */
+  /** Complete declaration line before the rewrite. All its lines, when the value spans several. */
   before: string;
   /** Complete declaration line after the rewrite. */
   after: string;
@@ -14,69 +16,18 @@ export interface ApplyHunk {
   };
 }
 
-interface LinePair {
-  beforeIndex: number | null;
-  afterIndex: number | null;
-}
-
-const MAX_LCS_CELLS = 4_000_000;
-
-function escapeRegExp(value: string): string {
-  return value.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
-}
-
-function containsDeclaration(line: string, cssVar: string): boolean {
-  return new RegExp(`(?:^|[;{])\\s*${escapeRegExp(cssVar)}\\s*:`).test(line);
-}
-
-function maskCommentsPreservingLines(source: string): string {
-  return source.replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\r\n]/g, ' '));
-}
-
-/**
- * Align source lines. Normal token edits do not add/remove lines, so avoid
- * allocating an LCS matrix for that overwhelmingly common case. The fallback
- * keeps declaration locations stable when a replacement contains a newline.
- */
-function alignLines(before: string[], after: string[]): LinePair[] {
-  if (before.length === after.length) {
-    return before.map((_, index) => ({ beforeIndex: index, afterIndex: index }));
-  }
-
-  const rows = before.length + 1;
-  const cols = after.length + 1;
-  // The request body and target files are host-controlled. Avoid turning a
-  // pathological many-line replacement into an unbounded quadratic
-  // allocation; direct declaration lookup below remains correct without an
-  // alignment map when this defensive ceiling is crossed.
-  if (rows * cols > MAX_LCS_CELLS) return [];
-  const lcs = Array.from({ length: rows }, () => new Uint32Array(cols));
-  for (let i = before.length - 1; i >= 0; i--) {
-    for (let j = after.length - 1; j >= 0; j--) {
-      lcs[i][j] =
-        before[i] === after[j] ? lcs[i + 1][j + 1] + 1 : Math.max(lcs[i + 1][j], lcs[i][j + 1]);
-    }
-  }
-
-  const pairs: LinePair[] = [];
-  let i = 0;
-  let j = 0;
-  while (i < before.length || j < after.length) {
-    if (i < before.length && j < after.length && before[i] === after[j]) {
-      pairs.push({ beforeIndex: i++, afterIndex: j++ });
-    } else if (j < after.length && (i === before.length || lcs[i][j + 1] >= lcs[i + 1][j])) {
-      pairs.push({ beforeIndex: null, afterIndex: j++ });
-    } else {
-      pairs.push({ beforeIndex: i++, afterIndex: null });
-    }
-  }
-  return pairs;
-}
-
-function findDeclarationLine(lines: string[], maskedLines: string[], cssVar: string): number {
-  return maskedLines.findIndex(
-    (line, index) => containsDeclaration(line, cssVar) && lines[index] !== undefined,
-  );
+/** Returns a function that finds the lines of the declaration that Apply rewrites. */
+function createLineFinder(source: string) {
+  const blocks = readTokenBlocks(source);
+  const lines = source.split('\n');
+  const lineAt = (offset: number) => source.slice(0, offset).split('\n').length - 1;
+  return (cssVar: string) => {
+    const declaration = findDeclaration(blocks, cssVar);
+    if (!declaration) return null;
+    const first = lineAt(declaration.start);
+    const end = lineAt(declaration.valueEnd) + 1;
+    return { lines, first, end, text: lines.slice(first, end).join('\n') };
+  };
 }
 
 /**
@@ -92,35 +43,24 @@ export function computeHunks(
   changedCssVars: readonly string[],
   contextLineCount = 1,
 ): ApplyHunk[] {
-  const beforeLines = beforeSource.split('\n');
-  const afterLines = afterSource.split('\n');
-  const maskedBeforeLines = maskCommentsPreservingLines(beforeSource).split('\n');
-  const maskedAfterLines = maskCommentsPreservingLines(afterSource).split('\n');
-  const alignment = alignLines(beforeLines, afterLines);
+  const findBefore = createLineFinder(beforeSource);
+  const findAfter = createLineFinder(afterSource);
   const contextSize = Math.max(0, Math.floor(contextLineCount));
 
   return changedCssVars.flatMap((cssVar): ApplyHunk[] => {
-    const beforeIndex = findDeclarationLine(beforeLines, maskedBeforeLines, cssVar);
-    const afterIndex = findDeclarationLine(afterLines, maskedAfterLines, cssVar);
-    if (beforeIndex === -1 || afterIndex === -1) return [];
-
-    // Consult the alignment in the fallback case. A changed declaration is
-    // normally an unmatched pair, but surrounding LCS matches establish the
-    // proposed-file line number even after earlier inserted/deleted lines.
-    const alignedAfterIndex = alignment.find(
-      (pair) => pair.beforeIndex === beforeIndex && pair.afterIndex !== null,
-    )?.afterIndex;
-    const lineIndex = alignedAfterIndex ?? afterIndex;
-
+    const before = findBefore(cssVar);
+    const after = findAfter(cssVar);
+    if (!before || !after) return [];
+    const { lines, first, end } = after;
     return [
       {
         cssVar,
-        line: lineIndex + 1,
-        before: beforeLines[beforeIndex],
-        after: afterLines[afterIndex],
+        line: first + 1,
+        before: before.text,
+        after: after.text,
         context: {
-          before: afterLines.slice(Math.max(0, lineIndex - contextSize), lineIndex),
-          after: afterLines.slice(lineIndex + 1, lineIndex + 1 + contextSize),
+          before: lines.slice(Math.max(0, first - contextSize), first),
+          after: lines.slice(end, end + contextSize),
         },
       },
     ];

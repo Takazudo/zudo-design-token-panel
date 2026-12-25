@@ -140,14 +140,14 @@ export function ApplyModal(props: Reactive<ApplyModalProps, 'onClose' | 'onAppli
       const data = await response.json() as ApiResponse;
       if (id !== requestId) return null;
       if (!response.ok) throw new Error(data.error ?? `Preview failed (${response.status})`);
-      previewResult = data; preview.value = data; if (nextNotice !== undefined) notice.value = nextNotice;
+      previewResult = data; preview.value = data; notice.value = nextNotice ?? null;
       catalog.value = catalog.value ?? data;
       const current = selectedFile.value;
       selectedFile.value = current && data.files?.some((file) => file.file === current) ? current : data.files?.[0]?.file ?? null;
       return data;
-    } catch {
+    } catch (error) {
       if (id !== requestId) return null;
-      preview.value = null; notice.value = 'Live diff preview is unavailable; showing the routing-only preview.';
+      preview.value = null; notice.value = `Live diff preview is unavailable; showing the routing-only preview. Reason: ${error instanceof Error ? error.message : String(error)}`;
       return null;
     } finally {
       if (id === requestId) {
@@ -201,9 +201,8 @@ export function ApplyModal(props: Reactive<ApplyModalProps, 'onClose' | 'onAppli
       const data = await response.json() as ApiResponse;
       if (response.status === 409 && data.reason === 'stale-file') {
         catalog.value = null;
-        notice.value = 'Files changed on disk. Review the refreshed preview before writing.';
         phase.value = { kind: 'preview' };
-        previewPromise = loadPreview(tokens);
+        previewPromise = loadPreview(tokens, 'Files changed on disk. Review the refreshed preview before writing.');
         await previewPromise;
         return;
       }
@@ -287,6 +286,8 @@ function Preview({ cls, configured, overrides, files, activeFile, selected, reje
 }) {
   const empty = computed(() => Object.keys(overrides.value).length === 0);
   const hunks = computed(() => activeFile.value?.hunks ?? []);
+  // The first request for a preview has neither an answer nor a notice yet.
+  const isWithoutHunks = computed(() => activeFile.value !== undefined && hunks.value.length === 0 && (!loading.value || notice.value !== null));
   const unknownOutsideBlock = computed(() => activeFile.value?.unknownOutsideBlock ?? []);
   // Keyed by position: a routing map can list the same file more than once.
   const indexedFiles = computed(() => files.value.map((file, index) => ({ file, index })));
@@ -311,20 +312,28 @@ function Preview({ cls, configured, overrides, files, activeFile, selected, reje
     </div><div class="tokenpanel-apply-preview-diff"><Show when={loading}>{() => <div class={cls.hint} role="status">Refreshing preview…</div>}</Show>
       <Show when={computed(() => unknownOutsideBlock.value.length > 0)}>{() => <div class={cls.warning}>{computed(() => `Found outside the rewritable block: ${unknownOutsideBlock.value.join(', ')}`)}</div>}</Show>
       <For each={hunks} by={(hunk) => hunk.cssVar}>{(hunk) => {
-        const on = computed(() => selected.value.has(hunk.value.cssVar));
-        const input: { current: HTMLInputElement | null } = { current: null };
-        getScope().effect(() => { const checked = on.value; if (input.current) input.current.checked = checked; });
+        const cssVar = computed(() => hunk.value.cssVar);
         const contextBefore = computed(() => numbered(hunk.value.context?.before));
         const contextAfter = computed(() => numbered(hunk.value.context?.after));
-        return <div class={computed(() => `tokenpanel-apply-preview-hunk${on.value ? '' : ' is-off'}`)}>
-          <label class="tokenpanel-apply-preview-hunk-header"><input ref={input} type="checkbox" on:change={(event) => toggle([hunk.value.cssVar], event.currentTarget.checked)} />{computed(() => ` @@ line ${hunk.value.line} · ${hunk.value.cssVar}`)}</label>
+        return <div class={computed(() => `tokenpanel-apply-preview-hunk${selected.value.has(cssVar.value) ? '' : ' is-off'}`)}>
+          <TokenCheckbox cssVar={cssVar} selected={selected} toggle={toggle}>{computed(() => ` @@ line ${hunk.value.line} · ${cssVar.value}`)}</TokenCheckbox>
           <For each={contextBefore} by={(line) => line.index}>{(line) => <Line kind="context" number={computed(() => hunk.value.line - contextBefore.value.length + line.value.index)} text={computed(() => line.value.text)} />}</For>
           <Line kind="delete" number={computed(() => hunk.value.line)} text={computed(() => `- ${hunk.value.before}`)} /><Line kind="add" number={computed(() => hunk.value.line)} text={computed(() => `+ ${hunk.value.after}`)} />
-          <For each={contextAfter} by={(line) => line.index}>{(line) => <Line kind="context" number={computed(() => hunk.value.line + line.value.index + 1)} text={computed(() => line.value.text)} />}</For>
+          <For each={contextAfter} by={(line) => line.index}>{(line) => <Line kind="context" number={computed(() => hunk.value.line + hunk.value.after.split('\n').length + line.value.index)} text={computed(() => line.value.text)} />}</For>
         </div>;
       }}</For>
-      <Show when={computed(() => !loading.value && activeFile.value !== undefined && (activeFile.value.hunks?.length ?? 0) === 0)}>{() => <div class={cls.hint}>Exact line preview unavailable for this file.</div>}</Show>
+      <Show when={isWithoutHunks}>{() => <div><div class={cls.hint}>Exact line preview unavailable for this file.</div>
+        <For each={computed(() => activeFile.value?.changed ?? [])} by={(cssVar) => cssVar}>{(cssVar) => <div class="tokenpanel-apply-preview-hunk">
+          <TokenCheckbox cssVar={cssVar} selected={selected} toggle={toggle}>{computed(() => ` ${cssVar.value}: ${overrides.value[cssVar.value]}`)}</TokenCheckbox></div>}</For></div>}</Show>
     </div></div></div>}>{() => <div class={cls.warning}>No overrides to apply — make a change first, then come back.</div>}</Show>;
+}
+
+function TokenCheckbox({ cssVar, selected, toggle, children }: {
+  cssVar: ReadonlySignal<string>; selected: ReadonlySignal<Set<string>>; toggle: (vars: readonly string[], checked: boolean) => void; children: Child;
+}) {
+  const input: { current: HTMLInputElement | null } = { current: null };
+  getScope().effect(() => { const checked = selected.value.has(cssVar.value); if (input.current) input.current.checked = checked; });
+  return <label class="tokenpanel-apply-preview-hunk-header"><input ref={input} type="checkbox" on:change={(event) => toggle([cssVar.value], event.currentTarget.checked)} />{children}</label>;
 }
 
 function numbered(lines: string[] | undefined): { index: number; text: string }[] {

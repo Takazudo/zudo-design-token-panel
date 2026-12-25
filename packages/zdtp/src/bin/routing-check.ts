@@ -1,5 +1,5 @@
 import { resolve } from 'node:path';
-import { isPathSafe } from '../server/path-safety';
+import { resolveWriteTarget } from '../server/path-safety';
 import type { ApplyRoutingMap } from '../server/load-routing';
 
 export interface UnsafeRoutingTarget {
@@ -10,7 +10,7 @@ export interface UnsafeRoutingTarget {
 /**
  * Return every routing entry the apply handler would reject with
  * "Path not allowed". Resolution mirrors `createApplyHandler`: each target is
- * resolved against `rootDir` and checked with `isPathSafe(writeRoot, ...)`.
+ * resolved against `rootDir` and checked with `resolveWriteTarget(writeRoot, ...)`.
  */
 export function findUnsafeRoutingTargets(
   routing: ApplyRoutingMap,
@@ -18,7 +18,7 @@ export function findUnsafeRoutingTargets(
   writeRoot: string,
 ): UnsafeRoutingTarget[] {
   return Object.entries(routing)
-    .filter(([, path]) => !isPathSafe(writeRoot, resolve(rootDir, path)))
+    .filter(([, path]) => resolveWriteTarget(writeRoot, resolve(rootDir, path)) === null)
     .map(([prefix, path]) => ({ prefix, path }));
 }
 
@@ -29,7 +29,8 @@ export function formatUnsafeRoutingTargets(
   const lines = unsafe.map(({ prefix, path }) => `  - "${prefix}" -> ${path}`);
   return (
     `routing has ${unsafe.length} target(s) outside --write-root (${writeRoot}) ` +
-    `or not ending in .css; apply would reject them:\n${lines.join('\n')}`
+    `or not ending in .css (a symlink counts as the file it leads to); ` +
+    `apply would reject them:\n${lines.join('\n')}`
   );
 }
 
