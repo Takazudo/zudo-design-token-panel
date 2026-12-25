@@ -49,11 +49,9 @@ import './styles/panel.css';
 // is visually self-contained and consumers need no separate CSS import.
 import panelCss from './styles/panel.css?inline';
 import {
-  applyFullState,
   applyManifestModeDefaults,
-  applyNonColorSlices,
+  applyRestoredState,
   getActivePrimaryCluster,
-  hasActiveColorSlot,
   getOpenKey,
   getStorageKeyV2,
   getStorageKeyV3,
@@ -886,7 +884,7 @@ export function __reapplyFromStorageForTests(): void {
  */
 export function reapplyPersistedOverrides(): void {
   if (typeof window === 'undefined') return;
-  // Straggler guard — see showInstance. applyFullState writes to
+  // Straggler guard — see showInstance. applyRestoredState writes to
   // document.documentElement; a torn-down document has nothing to paint.
   if (!isDocumentUsable()) return;
   // Loop ALL registered instances: a hidden instance's persisted overrides are
@@ -900,22 +898,8 @@ export function reapplyPersistedOverrides(): void {
     try {
       const cluster = getActivePrimaryCluster(cfg);
       const persisted = loadPersistedState(undefined, undefined, cluster, cfg);
-      if (persisted) {
-        // Gate color on whether the active (scheme, mode) identity has a
-        // persisted color slot. A v4 envelope saved under a DIFFERENT identity
-        // must not paint synthesized config-default colors here — apply only the
-        // scheme-independent non-color tweaks and let the active scheme's own
-        // stylesheet colors show through (#509 audit; mirrors the scheme-change
-        // handler's missing-slot behavior). This is the most common real-world
-        // trigger of the bug — it runs at adapter init + every astro:page-load.
-        if (hasActiveColorSlot(cfg, cluster)) {
-          applyFullState(persisted, cfg);
-        } else {
-          applyNonColorSlices(persisted, cfg);
-        }
-      } else {
-        applyManifestModeDefaults(cfg);
-      }
+      if (persisted) applyRestoredState(persisted, cfg);
+      else applyManifestModeDefaults(cfg);
     } catch {
       /* ignore — stylesheet defaults paint instead */
     }

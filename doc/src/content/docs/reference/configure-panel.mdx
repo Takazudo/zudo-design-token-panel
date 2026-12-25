@@ -324,7 +324,7 @@ window.dispatchEvent(new CustomEvent('my-custom-event'));
 
 | Logical key | Derivation | Purpose |
 | --- | --- | --- |
-| `state-v4` | `${storagePrefix}-state-v4` | Current unified envelope. Same slices as v3, EXCEPT `color` (and optional secondary cluster slice) is an identity-keyed map — one slot per active (scheme, mode) identity — instead of a single flat object. See "Per-scheme color persistence" below. |
+| `state-v4` | `${storagePrefix}-state-v4` | Current unified envelope. Same slices as v3, EXCEPT `color` (and the optional `secondary` slice) is an identity-keyed map — one slot per (scheme, mode) identity of that cluster — instead of a single flat object. See "Per-scheme color persistence" below. |
 | `state-v3` | `${storagePrefix}-state-v3` | Legacy pre-v4 envelope (flat, single-slot `color`). Migrated into `state-v4` on first load; left in place (not deleted) so a downgrade can still read it. |
 | `state-v2` | `${storagePrefix}-state-v2` | v2 envelope — migrated to v3 (and from there into v4) on first load, then deleted. |
 | `state-v1` | `${storagePrefix}-state` | Pre-v2 flat-state format (Color-only). Migrated to v3 (and from there into v4) on first load, then deleted. |
@@ -336,8 +336,8 @@ window.dispatchEvent(new CustomEvent('my-custom-event'));
 | `density` | `${storagePrefix}-density` | Tab-grid density preference (`0`, `1`, or `2`). |
 | `ghost` | `${storagePrefix}-ghost` | Ghost-idle preference (`'1'` when enabled); fading is a presentation preference, not token state. |
 | `specimen` | `${storagePrefix}-specimen` | Font specimen toolbar JSON: `{ text, preset, overridden, width }`; width is clamped to 240–720. |
-| `snapshot-a` | `${storagePrefix}-snapshot-a` | Persisted A snapshot: `{ state, identity, savedAt, edits }`. |
-| `snapshot-b` | `${storagePrefix}-snapshot-b` | Persisted B snapshot: `{ state, identity, savedAt, edits }`. |
+| `snapshot-a` | `${storagePrefix}-snapshot-a` | Persisted A snapshot: `{ state, identity, secondaryIdentity, savedAt, edits }`. |
+| `snapshot-b` | `${storagePrefix}-snapshot-b` | Persisted B snapshot: `{ state, identity, secondaryIdentity, savedAt, edits }`. |
 | `last-applied` | `${storagePrefix}-last-applied` | Flat CSS-variable comparison baseline; after a successful apply the current implementation stores `{}` while retaining only unconfirmed overrides in live state. |
 | `visible` | `${storagePrefix}:visible` | Adapter-level visibility-intent flag. |
 | `autoload` | `${storagePrefix}:autoload` | Owner autoload provenance: `'1'` (explicit) or `'auto'` (auto-remember). |
@@ -356,7 +356,11 @@ uses `-`. This is a historical artifact preserved for storage-key continuity.
 
 Color/secondary tweaks are persisted **per (scheme, mode) identity** inside the single `state-v4` key — there is no per-scheme key fan-out. The identity is the active scheme name the panel already resolves for seeding; a cluster without `colorMode` resolves one constant identity (one slot), while a light/dark cluster resolves a distinct identity per side, so a light tweak and a dark tweak occupy independent slots in the same envelope and each **survives** a round-trip through the other scheme. The `spacing` / `typography` / `size` / `tabs` slices stay global and unkeyed, exactly as in v1–v3 — a scheme/mode toggle never touches them. Editing color under one identity only ever overwrites that identity's slot; every other identity's slot is preserved untouched on save. A host-owned inline `color-scheme` (e.g. a site-level theme toggle) is never cleared by the panel — only a `color-scheme` value the panel itself applied is ever removed.
 
-When the host dispatches a `color-scheme-changed` event on `window` (for example from its light/dark toggle), the panel clears the previous identity's inline color overrides and re-seeds the live color state for the newly active identity: from its persisted slot when one exists, otherwise from that scheme's defaults. Do not delete the tweak keys yourself on a scheme toggle; the envelope also holds the scheme-independent `spacing` / `typography` / `size` overrides.
+The primary and the secondary cluster each have their own identity, so a light/dark pair on one of them does not switch the other. A secondary cluster with neither `colorSchemes` nor a `colorMode` pair has no scheme of its own and uses the primary's identity. A page without a `color-secondary` tab leaves the saved secondary slots as they are.
+
+The envelope has a `revision` number. One without it was saved by 0.11.x or older. The panel converts it while reading: secondary slots move from the primary's scheme name to the secondary's own, and a generated gray palette that those releases had saved gives way to the [starting colors](./color-cluster.mdx#starting-colors) of the cluster.
+
+When the host dispatches a `color-scheme-changed` event on `window` (for example from its light/dark toggle), the panel clears the previous identity's inline color overrides and re-seeds the live color state of each cluster for its newly active identity: from its persisted slot when one exists, otherwise from the cluster's [starting colors](./color-cluster.mdx#starting-colors) for that scheme. Do not delete the tweak keys yourself on a scheme toggle; the envelope also holds the scheme-independent `spacing` / `typography` / `size` overrides.
 
 ### `legacyIdRenameMap` migration
 

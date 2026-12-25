@@ -52,6 +52,8 @@ class MemoryStorage implements StorageLike {
   }
 }
 
+const DARK = { color: 'dark', secondary: 'dark' };
+
 function snapshot(value: TweakState, identity = 'light', edits = 1): TweakSnapshot {
   return { state: value, identity, savedAt: 100, edits };
 }
@@ -79,7 +81,7 @@ describe('history snapshots', () => {
   it('restores non-color slices while retaining current colors for another identity', () => {
     const current = state('current', '#dark');
     const saved = snapshot(state('saved', '#light'), 'light');
-    const restored = restoreSnapshotState(saved, current, 'dark', 'B');
+    const restored = restoreSnapshotState(saved, current, DARK, 'B');
 
     expect(restored.state.spacing.gap).toBe('saved');
     expect(restored.state.color).toBe(current.color);
@@ -90,9 +92,43 @@ describe('history snapshots', () => {
   it('restores colors when identities match', () => {
     const current = state('current', '#dark');
     const saved = snapshot(state('saved', '#dark'), 'dark');
-    const restored = restoreSnapshotState(saved, current, 'dark', 'A');
+    const restored = restoreSnapshotState(saved, current, DARK, 'A');
 
     expect(restored.state).toBe(saved.state);
     expect(restored.skippedReason).toBeUndefined();
+  });
+
+  describe('with a secondary cluster', () => {
+    const withAccent = (main: string, accent: string): TweakState => ({
+      ...state('1px', main),
+      secondary: state('', accent).color,
+    });
+    const colors = ({ color, secondary }: TweakState) => [color.palette[0], secondary?.palette[0]];
+    const current = withAccent('#current', '#current-accent');
+    const saved = snapshot(withAccent('#saved', '#saved-accent'), 'main');
+
+    it.each([
+      ['both schemes', { color: 'main', secondary: 'accent' }, ['#saved', '#saved-accent']],
+      ['the primary scheme only', { color: 'main', secondary: 'x' }, ['#saved', '#current-accent']],
+      ['the secondary scheme only', { color: 'x', secondary: 'accent' }, ['#current', '#saved-accent']],
+      ['no scheme', { color: 'x', secondary: 'x' }, ['#current', '#current-accent']],
+    ])('restores the colors of %s that it shares with the page', (_name, active, expected) => {
+      const taken = { ...saved, secondaryIdentity: 'accent' };
+      expect(colors(restoreSnapshotState(taken, current, active).state)).toEqual(expected);
+    });
+
+    it('names the scheme that it skipped', () => {
+      const taken = { ...saved, secondaryIdentity: 'accent' };
+      const { skippedReason } = restoreSnapshotState(taken, current, { color: 'main', secondary: 'x' });
+      expect(skippedReason).toContain('"accent"; color state was kept from "x"');
+    });
+
+    it('files both clusters of a snapshot of 0.11.x under the primary scheme', () => {
+      const active = { color: 'main', secondary: 'accent' };
+      expect(colors(restoreSnapshotState(saved, current, active).state)).toEqual([
+        '#saved',
+        '#saved-accent',
+      ]);
+    });
   });
 });

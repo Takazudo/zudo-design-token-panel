@@ -329,7 +329,7 @@ State is persisted to `localStorage` under `${storagePrefix}-state-v4`. On first
 
 | Storage key | Contents | Lifecycle |
 | --- | --- | --- |
-| `${storagePrefix}-state-v4` | Current unified envelope. Same slices as v3, except `color` (and any secondary cluster slice) is keyed by active (scheme, mode) identity — one slot per identity — rather than a single flat object. | Live; written on every change. See [Per-scheme color persistence](./configure-panel.mdx#storage-key-derivation-per-scheme-color-persistence-v4-envelope). |
+| `${storagePrefix}-state-v4` | Current unified envelope. Same slices as v3, except `color` (and any secondary cluster slice) is keyed by the active (scheme, mode) identity of its cluster — one slot per identity — rather than a single flat object. | Live; written on every change. See [Per-scheme color persistence](./configure-panel.mdx#storage-key-derivation-per-scheme-color-persistence-v4-envelope). |
 | Previous v3 key | v3 envelope (flat, single-slot `color`) — migrated into v4 on first load. Left in place (not deleted) so a downgrade can still read it. | Transitional — see [Storage-key derivation](./configure-panel.mdx#storage-key-derivation). |
 | Previous v2 key | v2 envelope — migrated to v3 (and from there into v4) on first load, then deleted. | Transitional. |
 | `${storagePrefix}-state` | Pre-v2 flat state (color-only). Migrated to v3 (and from there into v4) on first load, then deleted. | Legacy. |

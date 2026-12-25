@@ -90,7 +90,7 @@ export const EXAMPLE_COLOR_TAB: TabConfig = {
     colorSchemes: {},
     // A non-empty colorScheme is required by assertValidPanelConfig even
     // though it is functionally unused here (colorSchemes is empty, so
-    // initColorFromScheme short-circuits to initSecondaryDefaults).
+    // initColorFromScheme short-circuits to initColorFromDefaults).
     panelSettings: { colorScheme: 'default', colorMode: false },
   },
   tiers: [

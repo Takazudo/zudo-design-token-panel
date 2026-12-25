@@ -4,13 +4,18 @@ import {
   storageKey_snapshot,
   type PanelConfig,
 } from '../config/panel-config';
-import type { TweakState } from '../state/tweak-state';
+import {
+  inactiveColors,
+  replaceColors,
+  type ColorIdentities,
+  type RecordedIdentities,
+  type TweakState,
+} from '../state/tweak-state';
 
 export type SnapshotSlot = 'A' | 'B';
 
-export interface TweakSnapshot {
+export interface TweakSnapshot extends RecordedIdentities {
   state: TweakState;
-  identity: string;
   savedAt: number;
   edits: number;
 }
@@ -83,6 +88,7 @@ function isSnapshot(value: unknown): value is TweakSnapshot {
     isRecord(value) &&
     isSnapshotState(value.state) &&
     typeof value.identity === 'string' &&
+    (value.secondaryIdentity === undefined || typeof value.secondaryIdentity === 'string') &&
     typeof value.savedAt === 'number' &&
     Number.isFinite(value.savedAt) &&
     typeof value.edits === 'number' &&
@@ -165,21 +171,21 @@ function removeSnapshot(
 export function restoreSnapshotState(
   snapshot: TweakSnapshot,
   current: TweakState,
-  activeIdentity: string,
+  active: ColorIdentities,
   slot?: SnapshotSlot,
 ): SnapshotRestoreResult {
-  if (snapshot.identity === activeIdentity) return { state: snapshot.state };
+  const inactive = inactiveColors(snapshot, active);
+  if (!inactive.color && !inactive.secondary) return { state: snapshot.state };
 
-  const { secondary: _snapshotSecondary, ...snapshotWithoutSecondary } = snapshot.state;
+  const { identity, secondaryIdentity = identity } = snapshot;
+  const [saved, kept] = inactive.color
+    ? [identity, active.color]
+    : [secondaryIdentity, active.secondary];
   return {
-    state: {
-      ...snapshotWithoutSecondary,
-      color: current.color,
-      ...(current.secondary === undefined ? {} : { secondary: current.secondary }),
-    },
+    state: replaceColors(snapshot.state, current, inactive),
     skippedReason:
       `Snapshot${slot ? ` ${slot}` : ''} was saved under inactive color identity ` +
-      `"${snapshot.identity}"; color state was kept from "${activeIdentity}".`,
+      `"${saved}"; color state was kept from "${kept}".`,
   };
 }
 
@@ -190,15 +196,25 @@ export function restoreSnapshotState(
  */
 export function createSnapshotStore(cfg: PanelConfig): {
   snapshots: ReadonlySignal<SnapshotSlots>;
-  save: (slot: SnapshotSlot, state: TweakState, identity: string, edits: number) => TweakSnapshot;
+  save: (
+    slot: SnapshotSlot,
+    state: TweakState,
+    identities: RecordedIdentities,
+    edits: number,
+  ) => TweakSnapshot;
   remove: (slot: SnapshotSlot) => void;
 } {
   const snapshots = signal<SnapshotSlots>(loadSnapshots(cfg));
 
-  const save = (slot: SnapshotSlot, state: TweakState, identity: string, edits: number): TweakSnapshot => {
+  const save = (
+    slot: SnapshotSlot,
+    state: TweakState,
+    identities: RecordedIdentities,
+    edits: number,
+  ): TweakSnapshot => {
     const snapshot: TweakSnapshot = {
       state,
-      identity,
+      ...identities,
       savedAt: Date.now(),
       edits: Math.max(0, Math.floor(edits)),
     };

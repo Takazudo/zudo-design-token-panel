@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
   ZDTP_LEGACY_TYPOGRAPHY_RENAME_MAP,
+  activeColorSlots,
   clearPersistedState,
   getActivePrimaryCluster,
   getStorageKeyV1,
@@ -9,9 +10,8 @@ import {
   getStorageKeyV4,
   getDockKey,
   getDockSizeKey,
-  hasActiveColorSlot,
+  initColorFromDefaults,
   initColorFromSchemeData,
-  initSecondaryDefaults,
   type ColorTweakState,
   type PersistedEnvelopeV4,
   type StorageLike,
@@ -394,8 +394,8 @@ describe('loadPersistedState — v1→v3 and v2→v3 migrations', () => {
     //
     // Pre-fix: hydrateV2OrV3Object returned null (isValidColorShape failed),
     // the spacing override was discarded, and the stale v3 key was left on disk.
-    // Post-fix: color falls back to defaults.palette; spacing/typography/size/tabs
-    // survive; v3 is rewritten to drop the stale palette.
+    // Post-fix: the palette gets its 17th color from the defaults;
+    // spacing/typography/size/tabs survive; v3 is rewritten with that palette.
     const palette16: string[] = Array.from({ length: 16 }, (_, i) =>
       `#${i.toString(16).padStart(2, '0').repeat(3)}`,
     );
@@ -439,7 +439,7 @@ describe('loadPersistedState — v1→v3 and v2→v3 migrations', () => {
     expect(result!.spacing['hsp-md']).toBe('88px');
     expect(result!.size['radius-lg']).toBe('4px');
 
-    // Color slice falls back to defaults when palette size mismatches.
+    // The saved colors are the first 16 of the defaults, and the last one is added.
     expect(result!.color.palette).toEqual(palette17);
 
     // v3 key must have been rewritten (stale 16-slot palette gone).
@@ -740,9 +740,9 @@ describe('#488 — initColorFromSchemeData no-ops for a palette-less (paletteSiz
     expect(warnSpy.mock.calls[0]?.[0]).toContain('lone-semantic-fixture');
   });
 
-  it('matches initSecondaryDefaults(cluster) exactly — a scheme load is indistinguishable from no scheme', () => {
+  it('matches initColorFromDefaults(cluster) exactly — a scheme load is indistinguishable from no scheme', () => {
     const state = initColorFromSchemeData(fullScheme, loneSemanticCluster);
-    const noSchemeState = initSecondaryDefaults(loneSemanticCluster);
+    const noSchemeState = initColorFromDefaults(loneSemanticCluster);
     expect(state).toEqual(noSchemeState);
   });
 });
@@ -1282,12 +1282,12 @@ describe('loadPersistedState / savePersistedState — v4 per-scheme envelope (#5
     expect(result!.spacing).toEqual({ 'hsp-md': '5px' });
   });
 
-  it('hasActiveColorSlot reflects whether the active identity has a persisted slot', () => {
+  it('activeColorSlots reflects whether the active identity has a persisted slot', () => {
     const storage = makeStorage();
-    expect(hasActiveColorSlot(undefined, undefined, storage)).toBe(false);
+    expect(activeColorSlots(undefined, undefined, storage).color).toBe(false);
 
     savePersistedState({ color: defaults, spacing: {}, typography: {}, size: {} }, storage);
-    expect(hasActiveColorSlot(undefined, undefined, storage)).toBe(true);
+    expect(activeColorSlots(undefined, undefined, storage).color).toBe(true);
   });
 
   it('a malformed v4 blob falls through to the legacy chain and is re-migrated', () => {

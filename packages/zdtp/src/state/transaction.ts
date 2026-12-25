@@ -5,17 +5,20 @@ import {
   applyColorSlices,
   applyFullState,
   applyManifestModeDefaults,
-  applyNonColorSlices,
+  applyRestoredState,
   clearAppliedColorStyles,
   clearAppliedStyles,
   clearDroppedGenericTabOverrides,
+  colorEdits,
   freshTweakState,
-  getActiveColorIdentity,
+  getActiveColorIdentities,
   getActivePrimaryCluster,
-  hasActiveColorSlot,
   loadPersistedState,
+  overriddenColors,
+  recordIdentities,
   replacePersistedSlots,
   savePersistedState,
+  type ColorSlice,
   type RemovalScope,
   type SavedColorSlots,
   type TweakState,
@@ -109,82 +112,83 @@ export function createTweakStateTransaction({
     setState(next);
   };
 
-  const activeIdentity = () => getActiveColorIdentity(getActivePrimaryCluster(cfg), cfg);
-
   history.configure({
     restore,
     getCurrentState: getState,
-    getIdentity: activeIdentity,
+    getIdentities: () => getActiveColorIdentities(cfg),
   });
-
-  const hasColorEdits = ({ color, secondary }: TweakState) => {
-    const seed = freshTweakState(cfg);
-    return (
-      !structuralEqual(color, seed.color) ||
-      (secondary !== undefined && !structuralEqual(secondary, seed.secondary))
-    );
-  };
-
-  /** False when the page shows the stylesheet's own colors, as on a load without a saved slot. */
-  const showsPanelColors = (state: TweakState) => hasActiveColorSlot(cfg) || hasColorEdits(state);
 
   const removeOverrides: TweakStateTransaction['removeOverrides'] = (reason, scope) => {
     const before = getState();
     if (!before) return;
-    const identity = activeIdentity();
+    const identities = getActiveColorIdentities(cfg);
+    const isSameScheme = (slice: ColorSlice) =>
+      getActiveColorIdentities(cfg)[slice] === identities[slice];
+    const overridden = overriddenColors(before, cfg);
     // Slots saved after the removal. Undo replaces them, so redo has to put them back.
     let savedLater: SavedColorSlots = { color: {} };
 
-    /** `state` with the active scheme's colors: its slot if `slots` has one, otherwise `colors`. */
-    const withColors = (state: TweakState, slots: SavedColorSlots, colors: TweakState) => {
-      const saved = slots.color[activeIdentity()]
-        ? loadPersistedState(undefined, undefined, getActivePrimaryCluster(cfg), cfg)
-        : null;
-      const { color, secondary = colors.secondary } = saved ?? colors;
-      return { ...state, color, secondary };
+    /** The colors in `slots`, which storage has just got, of the schemes that are active now. */
+    const activeColors = ({ color, secondary = {} }: SavedColorSlots) => {
+      const active = getActiveColorIdentities(cfg);
+      const saved = loadPersistedState(undefined, undefined, getActivePrimaryCluster(cfg), cfg);
+      return {
+        color: Object.hasOwn(color, active.color) ? saved?.color : undefined,
+        secondary: Object.hasOwn(secondary, active.secondary) ? saved?.secondary : undefined,
+      };
     };
 
     const remove = () => {
       const fresh = freshTweakState(cfg);
-      const slots = replacePersistedSlots(scope, identity, savedLater, fresh, undefined, cfg);
+      const slots = replacePersistedSlots(scope, identities, savedLater, fresh, undefined, cfg);
+      const later = activeColors(savedLater);
       // Revert all, redone under another scheme, leaves the colors of that scheme alone.
-      const isCovered = scope === 'all-schemes' || identity === activeIdentity();
-      const next = withColors(fresh, savedLater, isCovered ? fresh : (getState() ?? fresh));
+      const other = scope === 'active-scheme' ? overriddenColors(getState() ?? fresh, cfg) : {};
+      const color = later.color ?? (isSameScheme('color') ? undefined : other.color);
+      const secondary =
+        later.secondary ?? (isSameScheme('secondary') ? undefined : other.secondary);
+      const next = {
+        ...fresh,
+        color: color ?? fresh.color,
+        secondary: secondary ?? fresh.secondary,
+      };
       clearAppliedStyles(undefined, cfg);
       applyManifestModeDefaults(cfg);
-      if (next.color !== fresh.color && showsPanelColors(next)) {
-        applyColorSlices(next.color, next.secondary, cfg);
-      }
+      if (color || secondary) applyColorSlices(color, secondary, cfg);
       setState(next);
       return { next, slots };
     };
 
     const { next: after, slots: removed } = remove();
+    // Storage lacks the latest edits when it is blocked or full.
+    if (overridden.color) removed.color[identities.color] = overridden.color;
+    if (overridden.secondary) removed.secondary[identities.secondary] = overridden.secondary;
 
     const putBack = () => {
       const current = getState() ?? before;
-      const active = activeIdentity();
-      savedLater = replacePersistedSlots(scope, identity, removed, before, undefined, cfg);
+      const active = getActiveColorIdentities(cfg);
+      const edits = colorEdits(current, cfg);
+      savedLater = replacePersistedSlots(scope, identities, removed, before, undefined, cfg);
       // An undone color edit leaves a slot of default values, which redo must not bring back.
-      if (!hasColorEdits(current)) {
-        delete savedLater.color[active];
-        delete savedLater.secondary?.[active];
-      }
-      const next = identity === active ? before : withColors(before, removed, current);
+      if (!edits.color) delete savedLater.color[active.color];
+      if (!edits.secondary) delete savedLater.secondary?.[active.secondary];
+      const own = activeColors(removed);
+      const next = {
+        ...before,
+        color: isSameScheme('color') ? before.color : (own.color ?? current.color),
+        secondary: isSameScheme('secondary')
+          ? before.secondary
+          : (own.secondary ?? current.secondary),
+      };
       clearAppliedStyles(undefined, cfg);
-      if (showsPanelColors(next)) {
-        applyFullState(next, cfg);
-        savePersistedState(next, undefined, cfg);
-      } else {
-        applyNonColorSlices(next, cfg);
-      }
+      applyRestoredState(next, cfg);
       setState(next);
     };
 
     history.record(
       {
         reason,
-        identity,
+        ...recordIdentities(cfg),
         before,
         after,
         timestamp: Date.now(),
@@ -214,7 +218,7 @@ export function createTweakStateTransaction({
           reason,
           address:
             opts.address ?? (reason === 'persist' ? changedLeafAddress(before, next) : undefined),
-          identity: activeIdentity(),
+          ...recordIdentities(cfg),
           before,
           after: next,
           timestamp: opts.timestamp ?? Date.now(),

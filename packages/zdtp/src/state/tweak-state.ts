@@ -87,6 +87,7 @@ import {
 } from '../apply/tier-resolver';
 import { cssToOklcha, type Oklcha } from '../utils/color-oklch';
 import { splitLightDark } from '../tokens/mode-dependence';
+import { structuralEqual } from '../utils/structural-equal';
 
 // Re-export the cluster types under their historical names so existing call
 // sites (build-apply-overrides.ts, apply-modal.tsx, tests) keep compiling.
@@ -764,22 +765,20 @@ export interface TweakState {
 /**
  * On-disk v4 persist envelope (#500/#509). Same top-level slices as the runtime
  * `TweakState`, EXCEPT the `color` and `secondary` slices are identity-keyed
- * sub-objects: one `ColorTweakState` slot per active-color IDENTITY (see
- * `getActiveColorIdentity`). This is what lets a per-scheme color tweak survive
+ * sub-objects: one `ColorTweakState` slot per scheme of the cluster (see
+ * `getActiveColorIdentities`). This is what lets a per-scheme color tweak survive
  * a scheme toggle — editing under scheme A never touches scheme B's slot.
  *
  * The non-color slices (`spacing` / `typography` / `size` / `tabs`) stay global
  * and unkeyed, exactly as in v1–v3: a light/dark toggle does not change them.
  *
- * `secondary` slots are keyed by the SAME primary identity — the secondary
- * cluster has no scheme of its own but reseeds on the same `color-scheme-changed`
- * event, so it follows the primary's identity.
- *
- * `loadPersistedState` selects the active identity's slots into a runtime
+ * `loadPersistedState` selects the active identities' slots into a runtime
  * `TweakState`; `savePersistedState` merge-saves the active slots while
  * preserving every inactive identity's slot.
  */
 export interface PersistedEnvelopeV4 {
+  /** Missing in envelopes of 0.11.x and older, see `upgradeV4Envelope`. */
+  revision?: number;
   color: Record<string, ColorTweakState>;
   secondary?: Record<string, ColorTweakState>;
   spacing: TokenOverrides;
@@ -789,9 +788,10 @@ export interface PersistedEnvelopeV4 {
 }
 
 /** Saved color slots of one or more schemes, filed as in the v4 envelope. */
-export type SavedColorSlots = Pick<PersistedEnvelopeV4, 'color' | 'secondary'>;
+export type SavedColorSlots = Pick<PersistedEnvelopeV4, 'revision' | 'color' | 'secondary'>;
+type ReplacedColorSlots = SavedColorSlots & Required<Pick<SavedColorSlots, 'secondary'>>;
 
-type SchemeIndependentOverrides = Omit<TweakState, 'color' | 'secondary'>;
+type SchemeIndependentOverrides = Omit<TweakState, ColorSlice>;
 
 /** Produce an empty overrides map — `TweakState` default for new tabs. */
 export function emptyOverrides(): TokenOverrides {
@@ -844,36 +844,12 @@ export function getActivePrimaryCluster(
 }
 
 /**
- * Produce a fresh `ColorTweakState` for a secondary color cluster.
- * Generalises the no-scheme seed path: the palette length, semantic
- * defaults, and shikiTheme all derive from the supplied cluster, so any
- * host-supplied secondary cluster (any paletteSize, any semantic
- * vocabulary) gets a deterministic neutral grayscale seed when the cluster
- * does not ship its own scheme registry.
- *
- * Palette seed strategy:
- *  - Synthesise a deterministic neutral grayscale palette of
- *    `cluster.paletteSize` slots. Index 0 → black, last → white, middle
- *    slots interpolate. Functional but visually flat; hosts wanting a
- *    designed seed should ship a scheme registry on the cluster and call
- *    `initColorFromScheme(cluster)` instead.
- *  - A cluster with `paletteSize: 0` (a lone `semantic: true` tier with no
- *    palette sibling, #458/#466) seeds an EMPTY palette — there is nothing
- *    to ramp. Forcing a 1-slot grayscale floor here produced a phantom
- *    `--zudo-stub-p0` swatch/token with no backing tier; see #466.
- *
- * The base-role indices are kept on the state shape for envelope-round-trip
- * compatibility but are inert — `applyColorState` only writes a base role
- * when the cluster declares the corresponding `baseRoles` entry.
+ * The palette of slots that nothing gives a color: a gray ramp from black to
+ * white, or the light/dark pair of an item with `modes`.
  */
-export function initSecondaryDefaults(cluster: ColorClusterDataConfig): ColorTweakState {
-  // Deterministic grayscale ramp. Index 0 → black, last → white, middle
-  // slots interpolate. Functional but visually flat; hosts wanting a
-  // designed seed should ship a scheme registry on the cluster.
-  // `paletteSize: 0` seeds an empty palette rather than flooring to 1 slot
-  // (no Math.max(1, ...) floor) — see #466.
+function grayPalette(cluster: ColorClusterDataConfig): string[] {
   const size = cluster.paletteSize;
-  const palette: string[] = Array.from({ length: size }, (_, i) => {
+  return Array.from({ length: size }, (_, i) => {
     const modes = cluster.paletteModes?.[i];
     if (modes) return `light-dark(${modes.light}, ${modes.dark})`;
     if (size === 1) return '#808080';
@@ -881,6 +857,23 @@ export function initSecondaryDefaults(cluster: ColorClusterDataConfig): ColorTwe
     const hex = v.toString(16).padStart(2, '0');
     return `#${hex}${hex}${hex}`;
   });
+}
+
+/**
+ * The colors a cluster starts with when it has no scheme: the light/dark pair
+ * or the `default` of each palette item. Only a slot that has neither gets a
+ * generated gray. Defaults are kept as written, because they stand for what the
+ * stylesheet says (`var(...)`, wide-gamut colors), and the first edit on any tab
+ * paints them.
+ *
+ * A cluster with `paletteSize: 0` (a lone `semantic: true` tier) gets an EMPTY
+ * palette. A 1-slot floor here produced a phantom `--zudo-stub-p0` swatch with
+ * no backing tier (#466).
+ */
+export function initColorFromDefaults(cluster: ColorClusterDataConfig): ColorTweakState {
+  const palette = grayPalette(cluster).map((value, i) =>
+    cluster.paletteModes?.[i] ? value : cluster.paletteDefaults?.[i] || value,
+  );
   return {
     palette,
     background: cluster.baseDefaults.background ?? 0,
@@ -894,18 +887,17 @@ export function initSecondaryDefaults(cluster: ColorClusterDataConfig): ColorTwe
 }
 
 /**
- * Convenience helper used by `panel.tsx` and tests: seed a fresh secondary
- * `ColorTweakState` from the panel config's secondary cluster.
- * Returns `undefined` when the host opted out of the secondary cluster
- * (`secondaryColorCluster: null` or omitted).
+ * The colors the host's secondary cluster starts with under its own active
+ * scheme, or `undefined` when the host has no secondary cluster. The first
+ * open, a scheme change, the "changed" baseline and the Apply diff all use it.
  *
  * `cfg` scopes the secondary-cluster lookup to a specific panel instance
  * (multi-instance, #357). Omitting it resolves the default instance, preserving
  * the single-panel path.
  */
 export function initSecondaryFromConfig(cfg?: PanelConfig): ColorTweakState | undefined {
-  const secondary = resolveSecondaryColorCluster(cfg);
-  return secondary ? initSecondaryDefaults(secondary) : undefined;
+  const cluster = resolveSecondaryColorCluster(cfg);
+  return cluster ? initSecondaryForScheme(cluster, getActiveSchemeName(cluster, cfg)) : undefined;
 }
 
 /**
@@ -1146,18 +1138,24 @@ export function getActiveSchemeName(
   cluster: ColorClusterDataConfig = getActivePrimaryCluster(),
   cfg?: PanelConfig,
 ): string {
-  const settings = cluster.panelSettings;
+  return schemeNameForTheme(cluster, activeTheme(cfg));
+}
+
+/** The host page's `data-theme`, or null for a sink instance and without a document. */
+function activeTheme(cfg?: PanelConfig): string | null {
   // Sink instances must NOT read the host document's data-theme — the host
   // theme attribute targets the host's own :root, which is irrelevant to a
-  // panel routed to a different sink target. Fall back to the static
-  // colorScheme declared in the cluster's panelSettings instead.
-  const isSinkInstance = cfg !== undefined && cfg.applySink !== undefined;
-  if (settings.colorMode && !isSinkInstance) {
-    const theme = document.documentElement.getAttribute('data-theme');
-    if (theme === 'light') return settings.colorMode.lightScheme;
-    if (theme === 'dark') return settings.colorMode.darkScheme;
-  }
-  return settings.colorScheme;
+  // panel routed to a different sink target. They use the static colorScheme
+  // declared in the cluster's panelSettings instead.
+  if (cfg?.applySink !== undefined || typeof document === 'undefined') return null;
+  return document.documentElement?.getAttribute('data-theme') ?? null;
+}
+
+function schemeNameForTheme(cluster: ColorClusterDataConfig, theme: string | null): string {
+  const { colorMode, colorScheme } = cluster.panelSettings;
+  if (colorMode && theme === 'light') return colorMode.lightScheme;
+  if (colorMode && theme === 'dark') return colorMode.darkScheme;
+  return colorScheme;
 }
 
 /**
@@ -1165,10 +1163,8 @@ export function getActiveSchemeName(
  * cluster. Defaults to the host's primary cluster (derived from the color
  * TabConfig).
  *
- * Reads the scheme registry from `cluster.colorSchemes`. Clusters that ship
- * no schemes should not call this directly — they use
- * `initSecondaryDefaults(cluster)` instead because there is no scheme to
- * seed from.
+ * Reads the scheme registry from `cluster.colorSchemes`. A cluster that ships
+ * no schemes starts from its palette items (`initColorFromDefaults`).
  *
  * @param cfg - The panel instance config. When provided and the config has
  *   `applySink`, the host's `data-theme` attribute is ignored and the scheme
@@ -1180,43 +1176,102 @@ export function initColorFromScheme(
   cluster: ColorClusterDataConfig = getActivePrimaryCluster(),
   cfg?: PanelConfig,
 ): ColorTweakState {
-  const schemes = cluster.colorSchemes;
-  // No schemes → fall back to the deterministic neutral seed. This keeps the
-  // package boot-able when no host has called `configurePanel` (the bundled
-  // stub cluster ships zero schemes), and it matches the documented contract
-  // for cluster-shaped data without a scheme registry.
-  if (Object.keys(schemes).length === 0) {
-    return initSecondaryDefaults(cluster);
-  }
   // Pass cfg so getActiveSchemeName can detect sink instances and avoid reading
   // the host document's data-theme (which belongs to the host, not this panel).
-  const schemeName = getActiveSchemeName(cluster, cfg);
-  const scheme = schemes[schemeName] ?? Object.values(schemes)[0];
-  return initColorFromSchemeData(scheme, cluster);
+  const scheme = findScheme(cluster, getActiveSchemeName(cluster, cfg));
+  return scheme ? initColorFromSchemeData(scheme, cluster) : initColorFromDefaults(cluster);
+}
+
+/** The scheme that the cluster starts from: `name`, else its first one. None without a palette. */
+function findScheme(cluster: ColorClusterDataConfig, name: string): ColorScheme | undefined {
+  if (cluster.paletteSize === 0) return undefined;
+  return cluster.colorSchemes[name] ?? Object.values(cluster.colorSchemes)[0];
 }
 
 /**
- * Derive the active-color IDENTITY — the key under which the v4 envelope files
- * this instance's `color` / `secondary` slots (#500/#509).
+ * Derive a cluster's active-color IDENTITY — the key under which the v4 envelope
+ * files its colors (#500/#509).
  *
- * The identity is EXACTLY the active scheme name `initColorFromScheme` resolves
- * for the primary cluster via `getActiveSchemeName` (the active scheme, with the
- * light/dark mode already folded into the resolved name where the cluster
+ * The identity is EXACTLY the active scheme name that `initColorFromScheme`
+ * resolves via `getActiveSchemeName` (the active scheme, with the light/dark
+ * mode already folded into the resolved name where the cluster
  * `panelSettings.colorMode` distinguishes modes). This is deliberate: the same
  * inputs whose change triggers a reseed today produce the identity, so the
  * invariant holds — *the same identity that causes a reseed selects its own
  * persisted slot*. A colorMode-less cluster resolves a constant identity (one
  * slot); a light/dark cluster resolves distinct identities per side.
- *
- * The secondary cluster has no scheme concept of its own but reseeds on the same
- * `color-scheme-changed` event, so its slots are keyed by this SAME primary
- * identity — callers pass the PRIMARY cluster here for both slices.
  */
 export function getActiveColorIdentity(
   cluster: ColorClusterDataConfig = getActivePrimaryCluster(),
   cfg?: PanelConfig,
 ): string {
   return getActiveSchemeName(cluster, cfg);
+}
+
+/** The primary and the secondary cluster, named after their parts of `TweakState`. */
+export type ColorSlice = 'color' | 'secondary';
+
+/** The schemes whose colors the two clusters show and save. */
+export type ColorIdentities = Record<ColorSlice, string>;
+
+/**
+ * The active identities of the primary and the secondary cluster. They are
+ * independent: a light/dark pair on one cluster doesn't switch the other one.
+ */
+export function getActiveColorIdentities(
+  cfg: PanelConfig = getPanelConfig(),
+  primary: ColorClusterDataConfig = getActivePrimaryCluster(cfg),
+): ColorIdentities {
+  const color = getActiveColorIdentity(primary, cfg);
+  const secondary = resolveSecondaryColorCluster(cfg);
+  return {
+    color,
+    secondary: secondary && hasOwnScheme(secondary) ? getActiveColorIdentity(secondary, cfg) : color,
+  };
+}
+
+/** A secondary cluster without schemes and without a light/dark pair follows the primary's scheme. */
+function hasOwnScheme({ panelSettings, colorSchemes }: ColorClusterDataConfig): boolean {
+  return Boolean(panelSettings.colorMode) || Object.keys(colorSchemes).length > 0;
+}
+
+/** The schemes that the colors of a state kept in the history or in a snapshot belong to. */
+export interface RecordedIdentities {
+  /** The primary cluster's. */
+  identity: string;
+  /** Missing in snapshots of 0.11.x, which file both clusters under `identity`. */
+  secondaryIdentity?: string;
+}
+
+export function recordIdentities(cfg: PanelConfig): Required<RecordedIdentities> {
+  const { color, secondary } = getActiveColorIdentities(cfg);
+  return { identity: color, secondaryIdentity: secondary };
+}
+
+/** Which colors of a recorded state belong to a scheme that isn't active. */
+export function inactiveColors(
+  recorded: RecordedIdentities,
+  active: ColorIdentities,
+): Record<ColorSlice, boolean> {
+  const color = recorded.identity !== active.color;
+  const { secondaryIdentity } = recorded;
+  return {
+    color,
+    secondary: secondaryIdentity === undefined ? color : secondaryIdentity !== active.secondary,
+  };
+}
+
+/** `state` with the colors of `source` for the clusters marked in `slices`. */
+export function replaceColors(
+  state: TweakState,
+  source: TweakState,
+  slices: Record<ColorSlice, boolean>,
+): TweakState {
+  return {
+    ...state,
+    ...(slices.color ? { color: source.color } : {}),
+    ...(slices.secondary ? { secondary: source.secondary } : {}),
+  };
 }
 
 /**
@@ -1257,63 +1312,86 @@ export function initColorFromSchemeData(
       `[tweak] Scheme/preset load ignored for palette-less cluster "${cluster.id}" ` +
         '(paletteSize: 0) — schemes cannot seed a tier with no palette.',
     );
-    return initSecondaryDefaults(cluster);
+    return initColorFromDefaults(cluster);
   }
+  return seedFromScheme(scheme, scheme.palette, cluster);
+}
+
+/**
+ * The secondary cluster's colors under the given scheme of its own. They have
+ * exactly one entry per palette slot, because loading rejects a saved secondary
+ * slot of another length, while a scheme always has 16 entries.
+ */
+function initSecondaryForScheme(cluster: ColorClusterDataConfig, schemeName: string): ColorTweakState {
+  const scheme = findScheme(cluster, schemeName);
+  if (!scheme) return initColorFromDefaults(cluster);
+  return seedFromScheme(scheme, scheme.palette.slice(0, cluster.paletteSize), cluster);
+}
+
+/** The number of palette colors in a `ColorScheme`. A palette tier can have fewer or more items. */
+const SCHEME_PALETTE_SIZE = 16;
+
+/**
+ * `saved` as a palette with the slots of `seed`, or null when it was made for another palette.
+ * With a scheme, the entries after the scheme's own ones stand for further items of the tier.
+ * The host can add or remove such items without costing the user the other colors.
+ */
+export function fitPalette(
+  saved: readonly string[],
+  seed: readonly string[],
+  cluster: ColorClusterDataConfig,
+): string[] | null {
+  const hasScheme = Object.keys(cluster.colorSchemes).length > 0;
+  const fits =
+    saved.length === seed.length ||
+    (hasScheme && Math.min(saved.length, seed.length) >= SCHEME_PALETTE_SIZE);
+  return fits ? seed.map((own, i) => saved[i] ?? own) : null;
+}
+
+/** `schemePalette` is the part of the scheme's palette that the cluster uses. */
+function seedFromScheme(
+  scheme: ColorScheme,
+  schemePalette: string[],
+  cluster: ColorClusterDataConfig,
+): ColorTweakState {
+  const defaults = initColorFromDefaults(cluster);
   // Preserve raw `oklch(...)` losslessly (wide-gamut chroma survives; never
   // collapses to '#000000' under jsdom). Every other entry is sanitised through
   // cssColorToHex() exactly as before this OKLCH work — canonicalises valid
   // hex/rgb and turns invalid bundled-scheme strings (e.g. Default Dark's "18")
   // into a safe '#000000' instead of leaking them to apply. sRGB clamping for
   // oklch still happens only at a true hex-conversion boundary.
-  const palette = scheme.palette.map(normalizeSchemePaletteEntry);
-  for (const [index, modes] of Object.entries(cluster.paletteModes ?? {})) {
-    palette[Number(index)] = `light-dark(${modes.light}, ${modes.dark})`;
-  }
+  const own = schemePalette.map(normalizeSchemePaletteEntry);
+  // An item's light/dark pair wins over the scheme, and a slot that the scheme
+  // has no entry for starts from the item.
+  const palette = Array.from({ length: Math.max(own.length, cluster.paletteSize) }, (_, i) =>
+    cluster.paletteModes?.[i] || own[i] === undefined ? defaults.palette[i] : own[i],
+  );
+  // A role or a mapping can point beyond the palette, when the scheme was made
+  // for a cluster with more slots. The cluster's own default applies then.
+  const role = (key: BaseRoleKey): number => {
+    const index = colorRefToIndex(scheme[key], schemePalette, defaults[key]);
+    return index < palette.length ? index : defaults[key];
+  };
   const semanticMappings: Record<string, SemanticValue> = {};
   for (const [key, defaultVal] of Object.entries(cluster.semanticDefaults)) {
     const schemeVal = scheme.semantic?.[key as keyof typeof scheme.semantic];
-    if (schemeVal === undefined) {
-      // The scheme doesn't override this key — seed the cluster default
-      // verbatim. `defaultVal` may be a `{ literal }` / `{ literal: { light,
-      // dark } }` / `{ ref }` SemanticValue (config-time defaults, #499), not
-      // just a palette index; collapsing it to index 0 here would silently
-      // destroy those rows (#499's fix for the stale claim that every default
-      // this function has ever produced is a plain palette-index number).
-      semanticMappings[key] = defaultVal;
-    } else if (typeof schemeVal === 'number') {
-      semanticMappings[key] = schemeVal;
-    } else {
-      // String value — find in palette or nearest match. A scheme's semantic
-      // override is always index-or-string, so only a numeric default is a
-      // meaningful fallback here; a non-numeric default falls back to 0.
-      const indexDefault = typeof defaultVal === 'number' ? defaultVal : 0;
-      semanticMappings[key] = colorRefToIndex(schemeVal, scheme.palette, indexDefault);
-    }
+    // A key that the scheme doesn't override keeps the cluster default verbatim.
+    // It may be a `{ literal }` / `{ literal: { light, dark } }` / `{ ref }`
+    // SemanticValue (config-time defaults, #499), not just a palette index, and
+    // collapsing it to index 0 would destroy it. A scheme's own value is always
+    // an index or a color string, so only a numeric default is a fallback there.
+    const indexDefault = typeof defaultVal === 'number' ? defaultVal : 0;
+    const index = colorRefToIndex(schemeVal, schemePalette, indexDefault);
+    semanticMappings[key] = schemeVal === undefined || index >= palette.length ? defaultVal : index;
   }
-
   return {
     palette,
-    background: colorRefToIndex(
-      scheme.background,
-      scheme.palette,
-      cluster.baseDefaults.background ?? 0,
-    ),
-    foreground: colorRefToIndex(
-      scheme.foreground,
-      scheme.palette,
-      cluster.baseDefaults.foreground ?? 0,
-    ),
-    cursor: colorRefToIndex(scheme.cursor, scheme.palette, cluster.baseDefaults.cursor ?? 0),
-    selectionBg: colorRefToIndex(
-      scheme.selectionBg,
-      scheme.palette,
-      cluster.baseDefaults.selectionBg ?? 0,
-    ),
-    selectionFg: colorRefToIndex(
-      scheme.selectionFg,
-      scheme.palette,
-      cluster.baseDefaults.selectionFg ?? 0,
-    ),
+    background: role('background'),
+    foreground: role('foreground'),
+    cursor: role('cursor'),
+    selectionBg: role('selectionBg'),
+    selectionFg: role('selectionFg'),
     semanticMappings,
     shikiTheme: String(scheme.shikiTheme ?? cluster.defaultShikiTheme),
   };
@@ -1513,18 +1591,16 @@ function hasManifestModes(tabs: readonly TabConfig[]): boolean {
 }
 
 /**
- * Apply only explicit manifest mode pairs, without painting scheme seeds or
- * changing other host declarations. Used at cold start and after Reset All.
- * `colorOnly` restores color defaults when the active scheme has no saved slot;
- * the independent generic-tab overrides remain applied by their normal path.
+ * Apply only the explicit mode pairs of `tabs`, without painting scheme seeds or
+ * changing other host declarations. Used at cold start and after Reset All, and
+ * for the tab of a color cluster that shows the stylesheet's colors.
  */
 export function applyManifestModeDefaults(
   cfg: PanelConfig = getPanelConfig(),
-  colorOnly = false,
+  tabs: readonly TabConfig[] = cfg.tabs,
 ): void {
   const pairs: [string, string][] = [];
-  for (const tab of cfg.tabs) {
-    if (colorOnly && tab.id !== 'color' && tab.id !== 'color-secondary') continue;
+  for (const tab of tabs) {
     for (const tier of tab.tiers) {
       for (const item of tier.items) {
         if (item.readonly || !item.modes) continue;
@@ -1687,7 +1763,8 @@ export function applyColorState(
 /**
  * Apply ONLY the color slices — primary color cluster + optional secondary
  * cluster + the aggregate `color-scheme` decision — leaving spacing / font /
- * size / generic-tab vars untouched.
+ * size / generic-tab vars untouched. A cluster passed as `undefined` keeps the
+ * stylesheet's colors: only its manifest mode pairs are written.
  *
  * Extracted from `applyFullState` (#500/#509) so the scheme-change handler can
  * re-paint the new identity's persisted color overrides after
@@ -1712,44 +1789,46 @@ export function applyColorState(
  * pass resolves whether those rows have active single-color overrides.
  */
 export function applyColorSlices(
-  color: ColorTweakState,
+  color: ColorTweakState | undefined,
   secondary: ColorTweakState | undefined,
   cfg?: PanelConfig,
   preserveNonColorModes = true,
 ) {
   const config = cfg ?? getPanelConfig();
   const sink = config.applySink;
-  // Primary color cluster is derived from the color TabConfig. Thread the
-  // color tab + the full tabs array through so a cross-tab `{ ref }` semantic
-  // mapping (#468) resolves against a ramp tier living in another tab (e.g.
-  // the grouped Palette tab).
-  const colorTab = config.tabs.find((t) => t.id === 'color');
-  const primaryCluster = getActivePrimaryCluster(config);
-  applyColorState(color, primaryCluster, sink, colorTab, config.tabs, config.storagePrefix);
-  // The secondary cluster is host-driven via the 'color-secondary' tab.
-  // When no such tab is configured, skip the secondary apply pass entirely.
-  const secondaryCluster = resolveSecondaryColorCluster(config);
-  let secondaryHasPerMode = false;
-  if (secondaryCluster && secondary) {
-    const secondaryColorTab = config.tabs.find((t) => t.id === 'color-secondary');
-    applyColorState(
-      secondary,
-      secondaryCluster,
-      sink,
-      secondaryColorTab,
-      config.tabs,
-      config.storagePrefix,
-    );
-    secondaryHasPerMode = hasPerModeColorValues(secondary, secondaryCluster);
-  }
+  /** Returns whether the values it wrote need `color-scheme: light dark`. */
+  const applyCluster = (
+    cluster: ColorClusterDataConfig | null,
+    tabId: string,
+    state: ColorTweakState | undefined,
+  ): boolean => {
+    if (!cluster) return false;
+    // Thread the cluster's tab + the full tabs array through so a cross-tab
+    // `{ ref }` semantic mapping (#468) resolves against a ramp tier living in
+    // another tab (e.g. the grouped Palette tab).
+    const tab = config.tabs.find((t) => t.id === tabId);
+    if (!state) {
+      const own = tab ? [tab] : [];
+      applyManifestModeDefaults(config, own);
+      return hasManifestModes(own);
+    }
+    applyColorState(state, cluster, sink, tab, config.tabs, config.storagePrefix);
+    return hasPerModeColorValues(state, cluster);
+  };
+  const primaryNeedsScheme = applyCluster(getActivePrimaryCluster(config), 'color', color);
+  const secondaryNeedsScheme = applyCluster(
+    resolveSecondaryColorCluster(config),
+    'color-secondary',
+    secondary,
+  );
   // #482 D3 — clear the aggregate `color-scheme` exactly when NEITHER
-  // cluster needs it. When either does, that cluster's own `applyColorState`
-  // call already set it above (see the docstring above for why this can't
-  // be a per-cluster decision).
+  // cluster needs it. When either does, that cluster's own pass already set it
+  // above (see the docstring above for why this can't be a per-cluster
+  // decision).
   const nonColorNeedsScheme = preserveNonColorModes && hasManifestModes(
     config.tabs.filter((tab) => tab.id !== 'color' && tab.id !== 'color-secondary'),
   );
-  if (!hasPerModeColorValues(color, primaryCluster) && !secondaryHasPerMode && !nonColorNeedsScheme) {
+  if (!primaryNeedsScheme && !secondaryNeedsScheme && !nonColorNeedsScheme) {
     if (sink) {
       // Sink targets (shadow root / iframe) are panel-owned, so the sink clear
       // stays unconditional — but drop the ownership claim to keep it honest.
@@ -1795,22 +1874,48 @@ export function applyFullState(state: TweakState, cfg?: PanelConfig) {
 const BUILTIN_TAB_IDS = new Set(['color', 'color-secondary', 'spacing', 'font', 'size']);
 
 /**
- * Apply the non-color slices (spacing / typography / size / generic-tab
- * overrides), plus explicit manifest color mode defaults. Dense scheme seeds
- * remain untouched, while mode pairs receive the required color-scheme fallback.
- *
- * Extracted (#509 audit) so the persisted-overrides reapply paths
- * (`reapplyPersistedOverrides`, the panel first-open effect) can, when a v4
- * envelope exists but the ACTIVE (scheme, mode) identity has no color slot,
- * still apply the scheme-INDEPENDENT non-color tweaks while leaving the active
- * scheme's own stylesheet colors to show through — instead of painting the
- * synthesized config-default colors inline. This mirrors the scheme-change
- * handler's missing-slot behavior (gated on `hasActiveColorSlot`).
+ * Whether the colors of `state` differ from the ones each cluster starts with
+ * under its active scheme.
  */
-export function applyNonColorSlices(state: TweakState, cfg?: PanelConfig) {
-  const config = cfg ?? getPanelConfig();
-  applyManifestModeDefaults(config, true);
-  applyNonColorSlicesImpl(state, config);
+export function colorEdits(
+  state: TweakState,
+  cfg: PanelConfig = getPanelConfig(),
+): Record<ColorSlice, boolean> {
+  const seed = freshTweakState(cfg);
+  return {
+    color: !structuralEqual(state.color, seed.color),
+    secondary:
+      state.secondary !== undefined && !structuralEqual(state.secondary, seed.secondary),
+  };
+}
+
+/**
+ * The colors of `state` that the page has to show. A cluster is left out when
+ * its active scheme has no saved slot: `state` then holds the colors it starts
+ * with, and painting those inline would replace the ones the host's stylesheet
+ * has for that scheme (#509). Edits count without a slot too, because storage
+ * can be blocked.
+ */
+export function overriddenColors(
+  state: TweakState,
+  cfg: PanelConfig = getPanelConfig(),
+): Partial<Pick<TweakState, ColorSlice>> {
+  const slots = activeColorSlots(cfg);
+  const edits = colorEdits(state, cfg);
+  return {
+    ...(slots.color || edits.color ? { color: state.color } : {}),
+    ...(slots.secondary || edits.secondary ? { secondary: state.secondary } : {}),
+  };
+}
+
+/**
+ * Apply a state that was loaded, or restored after a removal: everything but
+ * the colors of a cluster that has no overrides, see `overriddenColors`.
+ */
+export function applyRestoredState(state: TweakState, cfg: PanelConfig = getPanelConfig()) {
+  const { color, secondary } = overriddenColors(state, cfg);
+  applyColorSlices(color, secondary, cfg, false);
+  applyNonColorSlicesImpl(state, cfg);
 }
 
 function applyNonColorSlicesImpl(state: TweakState, config: PanelConfig) {
@@ -2363,39 +2468,30 @@ function hydrateSemanticMappings(
 /**
  * Fill missing fields on a `ColorTweakState`-shaped object using defaults.
  *
- * `paletteSize` must be the LIVE cluster's palette size, passed explicitly
- * by every caller — it is NOT inferred from `defaults.palette.length`,
- * because that invariant (defaults sized to match the live cluster) is not
- * enforced anywhere the callers below construct `defaults` (#497).
+ * `cluster` must be the LIVE one, passed explicitly by every caller. Its palette
+ * size is NOT inferred from `defaults.palette.length`, because that invariant
+ * (defaults sized to match the live cluster) is not enforced anywhere the
+ * callers below construct `defaults` (#497).
  */
 function hydrateColorState(
   partial: Partial<ColorTweakState>,
   defaults: ColorTweakState,
-  paletteSize: number,
+  cluster: ColorClusterDataConfig,
 ): ColorTweakState {
   // palette is loaded from untrusted persisted
   // storage. Validate that every element is a string before casting; a
   // single non-string element would otherwise reach `style.setProperty` and
   // either crash or silently coerce. Falling back to defaults on bad data
   // keeps the panel functional and surfaces the corruption via console.error.
-  const paletteRaw = Array.isArray(partial.palette) ? partial.palette : null;
-  let palette: string[];
-  if (
-    paletteRaw &&
-    paletteRaw.length === defaults.palette.length &&
-    paletteRaw.every((v) => typeof v === 'string')
-  ) {
-    palette = paletteRaw as string[];
-  } else {
-    if (paletteRaw && paletteRaw.some((v) => typeof v !== 'string')) {
-      console.error(
-        '[design-token-panel] Persisted palette contained non-string elements; falling back to defaults.',
-      );
-    }
-    palette = defaults.palette;
+  const paletteRaw = Array.isArray(partial.palette) ? partial.palette : [];
+  const isText = paletteRaw.every((v) => typeof v === 'string');
+  if (!isText) {
+    console.error(
+      '[design-token-panel] Persisted palette contained non-string elements; falling back to defaults.',
+    );
   }
   return {
-    palette,
+    palette: (isText && fitPalette(paletteRaw, defaults.palette, cluster)) || defaults.palette,
     background: typeof partial.background === 'number' ? partial.background : defaults.background,
     foreground: typeof partial.foreground === 'number' ? partial.foreground : defaults.foreground,
     cursor: typeof partial.cursor === 'number' ? partial.cursor : defaults.cursor,
@@ -2406,7 +2502,7 @@ function hydrateColorState(
     semanticMappings: hydrateSemanticMappings(
       partial.semanticMappings,
       defaults.semanticMappings,
-      paletteSize,
+      cluster.paletteSize,
     ),
     shikiTheme:
       typeof partial.shikiTheme === 'string' && partial.shikiTheme.length > 0
@@ -2456,7 +2552,7 @@ export interface StorageLike {
  *
  * The `text-micro: null` entry exists because dropping is the only way to
  * keep an obsolete legacy id from persisting indefinitely as dead
- * localStorage data: `applyNonColorSlices` silently ignores unknown ids,
+ * localStorage data: `applyTabOverridesFlat` silently ignores unknown ids,
  * but every save round-trips the dead key back to disk.
  *
  * Spacing + size manifest ids were NOT renamed (hsp-/vsp- ids kept their
@@ -2477,7 +2573,7 @@ export const ZDTP_LEGACY_TYPOGRAPHY_RENAME_MAP: Readonly<Record<string, string |
  * Narrow a stored value into a `TokenOverrides` map. Accepts any plain object
  * whose values are strings; unknown keys pass through so we don't silently
  * drop overrides when the manifest grows at runtime (they'll just be ignored
- * by `applyNonColorSlices`).
+ * by `applyTabOverridesFlat`).
  */
 function hydrateOverrides(raw: unknown): TokenOverrides {
   if (!raw || typeof raw !== 'object') return {};
@@ -2581,9 +2677,9 @@ function hydrateV2OrV3Object(
   // Return null only when color is completely absent or not an object-shaped
   // value. A palette-size mismatch (common during a supported config evolution
   // where the host grows/shrinks paletteSize) is tolerated: hydrateColorState
-  // falls back to defaults.palette for the color slice and the non-color slices
-  // (spacing/typography/size/tabs) the user set under the previous config are
-  // preserved.
+  // fits the palette or falls back to defaults.palette for the color slice, and
+  // the non-color slices (spacing/typography/size/tabs) the user set under the
+  // previous config are preserved.
   if (!obj.color || typeof obj.color !== 'object') return null;
 
   const defaults = colorDefaults ?? tryInitColorFromScheme(cluster, cfg);
@@ -2595,7 +2691,7 @@ function hydrateV2OrV3Object(
   // map.
   const renameMap = cfg.legacyIdRenameMap ?? {};
   const next: TweakState = {
-    color: hydrateColorState(obj.color as Partial<ColorTweakState>, defaults, cluster.paletteSize),
+    color: hydrateColorState(obj.color as Partial<ColorTweakState>, defaults, cluster),
     // New sections added after v1 migration — tolerate their absence so
     // older v2 payloads (Color-only) still load cleanly.
     spacing: hydrateOverrides(obj.spacing),
@@ -2611,18 +2707,16 @@ function hydrateV2OrV3Object(
   // secondary cluster to validate against, so we skip hydration
   // entirely — the apply path also skips secondary writes, and the
   // JSON envelope simply omits the slice for opt-out hosts. Defaults
-  // come from `initSecondaryDefaults(cluster)`.
+  // come from `initSecondaryFromConfig(cfg)`.
   const secondaryCluster = resolveSecondaryColorCluster(cfg);
+  const secondaryDefaults = initSecondaryFromConfig(cfg);
   if (
     secondaryCluster &&
+    secondaryDefaults &&
     obj.secondary &&
     isValidColorShape(obj.secondary, secondaryCluster.paletteSize)
   ) {
-    next.secondary = hydrateColorState(
-      obj.secondary as Partial<ColorTweakState>,
-      initSecondaryDefaults(secondaryCluster),
-      secondaryCluster.paletteSize,
-    );
+    next.secondary = hydrateColorState(obj.secondary, secondaryDefaults, secondaryCluster);
   }
   // v3 extension: generic tab overrides keyed by tab id.
   const tabs = hydrateTabs(obj.tabs);
@@ -2673,9 +2767,9 @@ function loadLegacyPersistedState(
         //     opt-in rename map regresses every user back to non-applying
         //     overrides.
         // (b) The stored color palette length differs from the current
-        //     cluster.paletteSize. hydrateColorState already fell back to
-        //     defaults.palette in that case; we rewrite v3 so the stale
-        //     palette is replaced and `hasPersistedOverrides` stays accurate.
+        //     cluster.paletteSize. hydrateColorState already fitted or replaced
+        //     the palette in that case; we rewrite v3 so the stale palette is
+        //     replaced and `hasPersistedOverrides` stays accurate.
         const typographySlice = obj.typography !== undefined ? obj.typography : obj.font;
         const typographyChanged =
           JSON.stringify(typographySlice ?? {}) !== JSON.stringify(next.typography);
@@ -2738,7 +2832,7 @@ function loadLegacyPersistedState(
       if (!partial.shikiTheme) {
         partial.shikiTheme = defaults.shikiTheme;
       }
-      const color = hydrateColorState(partial, defaults, cluster.paletteSize);
+      const color = hydrateColorState(partial, defaults, cluster);
       const migrated: TweakState = {
         color,
         spacing: emptyOverrides(),
@@ -2776,6 +2870,7 @@ function loadLegacyPersistedState(
  * are untrusted until run through the hardened hydrator (#503).
  */
 interface PersistedEnvelopeV4Raw {
+  revision?: number;
   color: Record<string, unknown>;
   secondary?: unknown;
   spacing?: unknown;
@@ -2783,6 +2878,111 @@ interface PersistedEnvelopeV4Raw {
   font?: unknown;
   size?: unknown;
   tabs?: unknown;
+}
+
+/** The `revision` of the v4 envelopes written today. */
+const ENVELOPE_REVISION = 2;
+/** The `revision` of an envelope whose secondary slots are still those of 0.11.x. */
+const OLD_SECONDARY_REVISION = 1;
+
+/**
+ * Read an envelope of 0.11.x or older, which has no `revision`, in today's terms.
+ * The next save stores it that way. Those releases
+ *  - filed the secondary slots under the primary's scheme name, and
+ *  - started the secondary cluster, and a primary one without schemes, from a
+ *    gray ramp, without looking at the cluster's own colors. The first edit on
+ *    any tab saved it.
+ */
+function upgradeV4Envelope(
+  envelope: PersistedEnvelopeV4Raw,
+  primary: ColorClusterDataConfig,
+  cfg: PanelConfig,
+): PersistedEnvelopeV4Raw {
+  const { revision } = envelope;
+  if (revision === ENVELOPE_REVISION) return envelope;
+  const color =
+    revision === OLD_SECONDARY_REVISION
+      ? envelope.color
+      : upgradePrimarySlots(envelope.color, primary);
+  const saved = readSecondaryMap(envelope);
+  if (!saved) return { ...envelope, revision: ENVELOPE_REVISION, color };
+  const cluster = resolveSecondaryColorCluster(cfg);
+  // Another page with this storage key can have the secondary cluster, and only
+  // that page can convert its slots.
+  if (!cluster) return { ...envelope, revision: OLD_SECONDARY_REVISION, color };
+  const secondary = upgradeSecondarySlots(saved, cluster, primary, cfg);
+  return { ...envelope, revision: ENVELOPE_REVISION, color, secondary };
+}
+
+function upgradePrimarySlots(
+  saved: Record<string, unknown>,
+  cluster: ColorClusterDataConfig,
+): Record<string, unknown> {
+  const upgraded: Record<string, unknown> = {};
+  for (const [name, slot] of Object.entries(saved)) {
+    const scheme = findScheme(cluster, name);
+    const seed = scheme ? initColorFromSchemeData(scheme, cluster) : initColorFromDefaults(cluster);
+    const start = scheme
+      ? { ...seed, palette: seed.palette.slice(0, scheme.palette.length) }
+      : grayState(cluster);
+    upgraded[name] = replaceStartValues(slot, start, seed);
+  }
+  return upgraded;
+}
+
+function upgradeSecondarySlots(
+  saved: Record<string, unknown>,
+  cluster: ColorClusterDataConfig,
+  primary: ColorClusterDataConfig,
+  cfg: PanelConfig,
+): Record<string, unknown> {
+  // One slot can serve several schemes and the other way round. The active
+  // theme comes first, so its colors stay when only one slot is left.
+  const renamed: [string, unknown][] = hasOwnScheme(cluster)
+    ? [activeTheme(cfg), null, 'light', 'dark'].map((theme) => [
+        schemeNameForTheme(cluster, theme),
+        saved[schemeNameForTheme(primary, theme)],
+      ])
+    : Object.entries(saved);
+  const upgraded: Record<string, unknown> = {};
+  for (const [name, slot] of renamed) {
+    if (slot === undefined || Object.hasOwn(upgraded, name)) continue;
+    const seed = initSecondaryForScheme(cluster, name);
+    upgraded[name] = replaceStartValues(slot, grayState(cluster), seed);
+  }
+  return upgraded;
+}
+
+/** What 0.11.x started a cluster with when it had no scheme, and the secondary one always. */
+function grayState(cluster: ColorClusterDataConfig): ColorTweakState {
+  return { ...initColorFromDefaults(cluster), palette: grayPalette(cluster) };
+}
+
+/**
+ * `slot` with the values of `seed` wherever it still has those of `start`, the
+ * state that its cluster once started with: they were saved, but never chosen.
+ * Palette slots that `start` didn't have yet come from `seed` too.
+ */
+function replaceStartValues(slot: unknown, start: ColorTweakState, seed: ColorTweakState): unknown {
+  if (!isValidColorShape(slot, start.palette.length)) return slot;
+  const saved = slot as ColorTweakState;
+  const choose = <T>(value: T, was: T, own: T): T => (structuralEqual(value, was) ? own : value);
+  const field = <K extends keyof ColorTweakState>(key: K) =>
+    choose(saved[key], start[key], seed[key]);
+  const semanticMappings = { ...saved.semanticMappings };
+  for (const [key, own] of Object.entries(seed.semanticMappings)) {
+    semanticMappings[key] = choose(semanticMappings[key], start.semanticMappings[key], own);
+  }
+  return {
+    palette: seed.palette.map((own, i) => choose(saved.palette[i], start.palette[i], own)),
+    background: field('background'),
+    foreground: field('foreground'),
+    cursor: field('cursor'),
+    selectionBg: field('selectionBg'),
+    selectionFg: field('selectionFg'),
+    semanticMappings,
+    shikiTheme: field('shikiTheme'),
+  } satisfies ColorTweakState;
 }
 
 /**
@@ -2797,7 +2997,11 @@ interface PersistedEnvelopeV4Raw {
  * guard still keeps a real v3-shaped blob (array `palette`) from being mis-read
  * as v4 (it falls through to the legacy chain + re-migration instead).
  */
-function readV4Envelope(storage: StorageLike, cfg: PanelConfig): PersistedEnvelopeV4Raw | null {
+function readV4Envelope(
+  storage: StorageLike,
+  cfg: PanelConfig,
+  primary: ColorClusterDataConfig = getActivePrimaryCluster(cfg),
+): PersistedEnvelopeV4Raw | null {
   const raw = safeGet(storage, getStorageKeyV4(cfg));
   if (raw === null) return null;
   const parsed = safeParse(raw);
@@ -2810,7 +3014,7 @@ function readV4Envelope(storage: StorageLike, cfg: PanelConfig): PersistedEnvelo
   // literally "palette", and then it is a ColorTweakState OBJECT. Discriminate
   // on the array shape so that valid v4 envelope is not misread as legacy v3.
   if (Array.isArray((color as Record<string, unknown>).palette)) return null;
-  return obj as unknown as PersistedEnvelopeV4Raw;
+  return upgradeV4Envelope(obj as unknown as PersistedEnvelopeV4Raw, primary, cfg);
 }
 
 /** Extract the validated identity→ColorTweakState `color` map, or undefined. */
@@ -2838,8 +3042,8 @@ function readSecondaryMap(
  * into a runtime `TweakState`, reusing the hardened v2/v3 hydrator (#503 palette
  * + semantic validation, typography rename, secondary-cluster validation, tabs).
  *
- * When the active identity has no slot (never persisted under this scheme), the
- * color slice reseeds from config defaults (`colorDefaults` / the active
+ * When the active identity of a cluster has no slot (never persisted under this
+ * scheme), its slice reseeds from config defaults (`colorDefaults` / the active
  * scheme) — the same cold-seed the panel uses today — while the GLOBAL non-color
  * slices still load. Never returns null: `color` is always an object here.
  */
@@ -2849,19 +3053,14 @@ function selectV4ActiveState(
   colorDefaults: ColorTweakState | undefined,
   cfg: PanelConfig,
 ): TweakState {
-  const identity = getActiveColorIdentity(cluster, cfg);
-  const rawColorSlot = readColorMap(envelope)?.[identity];
-  const colorSlot =
-    rawColorSlot && typeof rawColorSlot === 'object' && !Array.isArray(rawColorSlot)
-      ? (rawColorSlot as Partial<ColorTweakState>)
-      : undefined;
-  const secondarySlot = readSecondaryMap(envelope)?.[identity];
+  const identities = getActiveColorIdentities(cfg, cluster);
+  const rawColorSlot = readColorMap(envelope)?.[identities.color];
   // Seed once and thread it as `colorDefaults` so hydrateV2OrV3Object does not
   // re-seed (avoids a double tryInitColorFromScheme call).
   const seededColor = colorDefaults ?? tryInitColorFromScheme(cluster, cfg);
   const shaped = {
-    color: colorSlot ?? seededColor,
-    secondary: secondarySlot,
+    color: isColorSlot(rawColorSlot) ? rawColorSlot : seededColor,
+    secondary: readSecondaryMap(envelope)?.[identities.secondary],
     spacing: envelope.spacing,
     typography: envelope.typography,
     font: envelope.font,
@@ -2869,34 +3068,46 @@ function selectV4ActiveState(
     tabs: envelope.tabs,
   };
   // `color` is always an object → hydrateV2OrV3Object never returns null here.
-  return hydrateV2OrV3Object(shaped, cluster, seededColor, cfg) as TweakState;
+  const state = hydrateV2OrV3Object(shaped, cluster, seededColor, cfg) as TweakState;
+  const secondary = state.secondary ?? initSecondaryFromConfig(cfg);
+  return secondary ? { ...state, secondary } : state;
+}
+
+function isColorSlot(slot: unknown): boolean {
+  return typeof slot === 'object' && slot !== null && !Array.isArray(slot);
 }
 
 /**
- * True when the v4 envelope holds a color slot for the CURRENTLY active
- * identity. The scheme-change handler uses this to decide whether to hydrate +
+ * Whether the v4 envelope holds a slot for the CURRENTLY active identity of each
+ * cluster. The scheme-change handler uses this to decide whether to hydrate +
  * apply persisted overrides for the new scheme (slot present) or reseed from
  * config defaults WITHOUT applying (slot absent — the pre-#500 behavior that
  * lets the new scheme's stylesheet show through).
  */
-export function hasActiveColorSlot(
+export function activeColorSlots(
   cfg: PanelConfig = getPanelConfig(),
   cluster: ColorClusterDataConfig = getActivePrimaryCluster(cfg),
   storage: StorageLike = defaultStorage(),
-): boolean {
-  const envelope = readV4Envelope(storage, cfg);
-  if (!envelope) return false;
-  const identity = getActiveColorIdentity(cluster, cfg);
-  const slot = readColorMap(envelope)?.[identity];
-  return !!slot && typeof slot === 'object' && !Array.isArray(slot);
+): Record<ColorSlice, boolean> {
+  const envelope = readV4Envelope(storage, cfg, cluster);
+  const identities = getActiveColorIdentities(cfg, cluster);
+  const secondarySize = resolveSecondaryColorCluster(cfg)?.paletteSize;
+  return {
+    color: isColorSlot(readColorMap(envelope)?.[identities.color]),
+    // Loading ignores a secondary slot that doesn't fit the cluster.
+    secondary:
+      secondarySize !== undefined &&
+      isValidColorShape(readSecondaryMap(envelope)?.[identities.secondary], secondarySize),
+  };
 }
 
 /**
  * Merge-save `state` into the v4 envelope: overwrite the ACTIVE identity's
  * color/secondary slots while PRESERVING every inactive identity's slot (the
  * drift guard at the heart of #500 — an edit under scheme A must never mutate
- * scheme B's stored color). The global non-color slices are taken wholesale
- * from the runtime snapshot (they carry the full current value, same as v1–v3).
+ * scheme B's stored color). A page without the secondary cluster keeps all of
+ * its slots. The global non-color slices are taken wholesale from the runtime
+ * snapshot (they carry the full current value, same as v1–v3).
  *
  * `existing` is the pre-read envelope whose inactive slots are preserved; pass
  * `null` to start fresh (the migration path, which overwrites any malformed v4).
@@ -2908,20 +3119,15 @@ function writeMergedV4(
   cluster: ColorClusterDataConfig,
   cfg: PanelConfig,
 ): void {
-  const identity = getActiveColorIdentity(cluster, cfg);
+  const identities = getActiveColorIdentities(cfg, cluster);
   const colorMap: Record<string, ColorTweakState> = {
     ...readColorMap(existing),
-    [identity]: state.color,
+    [identities.color]: state.color,
   };
-  // Secondary: preserve inactive slots; set-or-delete the active slot to mirror
-  // the runtime (an opt-out host has `state.secondary === undefined`).
   const secondaryMap: Record<string, ColorTweakState> = { ...readSecondaryMap(existing) };
-  if (state.secondary !== undefined) {
-    secondaryMap[identity] = state.secondary;
-  } else {
-    delete secondaryMap[identity];
-  }
-  writeV4Envelope({ color: colorMap, secondary: secondaryMap }, state, storage, cfg);
+  if (state.secondary !== undefined) secondaryMap[identities.secondary] = state.secondary;
+  const slots = { revision: existing?.revision, color: colorMap, secondary: secondaryMap };
+  writeV4Envelope(slots, state, storage, cfg);
 }
 
 function writeV4Envelope(
@@ -2931,6 +3137,7 @@ function writeV4Envelope(
   cfg: PanelConfig,
 ): void {
   const envelope: PersistedEnvelopeV4 = {
+    revision: slots.revision ?? ENVELOPE_REVISION,
     color: slots.color,
     spacing: overrides.spacing,
     typography: overrides.typography,
@@ -2959,7 +3166,7 @@ function writeV4Envelope(
  * Order:
  *   1. v4 present → select the active identity's color/secondary slots.
  *   2. else run the legacy v1/v2/v3 chain (unchanged) → migrate that state into
- *      a v4 envelope filed under the identity active at load, WITHOUT deleting
+ *      a v4 envelope filed under the identities active at load, WITHOUT deleting
  *      the legacy key (v4 wins on every future load via step 1). This is why the
  *      pre-existing v1/v2/v3 migration tests keep passing: the legacy chain still
  *      writes/keeps the v3 key exactly as before; v4 is layered on top.
@@ -2974,7 +3181,7 @@ export function loadPersistedState(
   cfg: PanelConfig = getPanelConfig(),
 ): TweakState | null {
   // 1. v4 wins — select the active identity's slots.
-  const envelope = readV4Envelope(storage, cfg);
+  const envelope = readV4Envelope(storage, cfg, cluster);
   if (envelope !== null) {
     return selectV4ActiveState(envelope, cluster, colorDefaults, cfg);
   }
@@ -2988,8 +3195,43 @@ export function loadPersistedState(
   if (legacy === null) return null;
 
   // 3. Migrate: file the loaded color/secondary under the identity active NOW.
-  writeMergedV4(legacy, null, storage, cluster, cfg);
-  return legacy;
+  const recorded = { identity: getActiveColorIdentity(cluster, cfg) };
+  const migrated = fileRecordedState(legacy, recorded, cluster, cfg);
+  writeV4Envelope(migrated as SavedColorSlots, legacy, storage, cfg);
+  return selectV4ActiveState(migrated, cluster, colorDefaults, cfg);
+}
+
+/**
+ * A state that was saved whole, as an envelope in today's terms. Without a
+ * `secondaryIdentity` it comes from 0.11.x or older.
+ */
+function fileRecordedState(
+  { color, secondary, ...overrides }: TweakState,
+  { identity, secondaryIdentity }: RecordedIdentities,
+  cluster: ColorClusterDataConfig,
+  cfg: PanelConfig,
+): PersistedEnvelopeV4Raw {
+  const envelope: PersistedEnvelopeV4Raw = {
+    ...overrides,
+    ...(secondaryIdentity === undefined ? {} : { revision: ENVELOPE_REVISION }),
+    color: { [identity]: color },
+    ...(secondary ? { secondary: { [secondaryIdentity ?? identity]: secondary } } : {}),
+  };
+  return upgradeV4Envelope(envelope, cluster, cfg);
+}
+
+/**
+ * Read the state of a snapshot the way a saved one is read. The colors of a
+ * cluster whose scheme in `recorded` isn't active are the ones it starts with.
+ */
+export function loadRecordedState(
+  state: TweakState,
+  recorded: RecordedIdentities,
+  cfg: PanelConfig,
+): TweakState {
+  const cluster = getActivePrimaryCluster(cfg);
+  const envelope = fileRecordedState(state, recorded, cluster, cfg);
+  return selectV4ActiveState(envelope, cluster, undefined, cfg);
 }
 
 /**
@@ -3006,7 +3248,7 @@ export function savePersistedState(
   cfg: PanelConfig = getPanelConfig(),
 ) {
   const cluster = getActivePrimaryCluster(cfg);
-  const existing = readV4Envelope(storage, cfg);
+  const existing = readV4Envelope(storage, cfg, cluster);
   writeMergedV4(state, existing, storage, cluster, cfg);
 }
 
@@ -3045,29 +3287,32 @@ export type RemovalScope = 'all-schemes' | 'active-scheme';
 
 /**
  * File `slots` in place of the saved color slots of every scheme, or of the
- * scheme `identity` alone, and save the scheme-independent part of `state`.
+ * schemes in `identities` alone, and save the scheme-independent part of `state`.
  * Returns the slots that were replaced, so that they can be put back.
  *
  * When nothing is left to save, every key goes. A remaining v1–v3 key would be
  * migrated back on the next load, and a slot of default values would count as a
- * saved override (`hasActiveColorSlot`).
+ * saved override (`activeColorSlots`).
  */
 export function replacePersistedSlots(
   scope: RemovalScope,
-  identity: string,
+  identities: ColorIdentities,
   slots: SavedColorSlots,
   state: TweakState,
   storage: StorageLike = defaultStorage(),
   cfg: PanelConfig = getPanelConfig(),
-): SavedColorSlots {
+): ReplacedColorSlots {
   const envelope = readV4Envelope(storage, cfg);
+  // The primary slots are the same in both revisions.
+  const { revision } = envelope?.secondary ? envelope : slots;
   const color = { ...readColorMap(envelope) };
   const secondary = { ...readSecondaryMap(envelope) };
-  const replaced: Required<SavedColorSlots> = { color: {}, secondary: {} };
-  for (const [saved, taken] of [
-    [color, replaced.color],
-    [secondary, replaced.secondary],
-  ]) {
+  const replaced: ReplacedColorSlots = { revision, color: {}, secondary: {} };
+  const hasSecondary = resolveSecondaryColorCluster(cfg) !== null;
+  for (const [saved, taken, identity] of [
+    [color, replaced.color, identities.color],
+    [secondary, replaced.secondary, hasSecondary ? identities.secondary : undefined],
+  ] as const) {
     for (const key of Object.keys(saved)) {
       if (scope === 'active-scheme' && key !== identity) continue;
       taken[key] = saved[key];
@@ -3081,7 +3326,7 @@ export function replacePersistedSlots(
     (part) => Object.keys(part ?? {}).length === 0,
   );
   if (isEmpty) clearPersistedState(storage, cfg);
-  else writeV4Envelope({ color, secondary }, overrides, storage, cfg);
+  else writeV4Envelope({ revision, color, secondary }, overrides, storage, cfg);
   return replaced;
 }
 

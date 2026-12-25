@@ -133,9 +133,9 @@ export const myTabs: readonly TabConfig[] = [colorTab];
 ```
 
 <Info>
-**Palette length invariant.** `ColorScheme.palette.length` MUST equal the
-number of items in the palette tier. Add or remove palette items and scheme
-arrays together or the panel will reject the config at init time.
+**Palette length.** `ColorScheme.palette` always has 16 entries. A palette tier
+with fewer items uses the first ones, one per item. See
+[Palette length](../reference/color-cluster.mdx#colorscheme-palette-length).
 </Info>
 
 ## 2. Plug it into `configurePanel`

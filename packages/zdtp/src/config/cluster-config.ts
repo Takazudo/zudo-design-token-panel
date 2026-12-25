@@ -70,6 +70,8 @@ export interface ColorClusterDataConfig {
   paletteSize: number;
   /** Manifest mode pairs keyed by palette slot; used to seed dense state. */
   paletteModes?: Record<number, { light: string; dark: string }>;
+  /** The palette items' `default`s by slot, the seed where no scheme covers a slot. */
+  paletteDefaults?: readonly string[];
   /** Map of base-role name → CSS custom-property name. Partial: a cluster
    *  declares only the roles it actually has. */
   baseRoles: Partial<Record<BaseRoleKey, string>>;
@@ -404,6 +406,7 @@ export function resolveColorClusterFromTab(
     label: extras.label,
     paletteSize,
     ...(Object.keys(paletteModes).length > 0 ? { paletteModes } : {}),
+    paletteDefaults: paletteItems.map((item) => item.default),
     baseRoles: extras.baseRoles,
     paletteCssVarTemplate,
     semanticDefaults,

@@ -1,13 +1,19 @@
-import type { TweakState } from './tweak-state';
+import {
+  inactiveColors,
+  replaceColors,
+  type ColorIdentities,
+  type ColorSlice,
+  type RecordedIdentities,
+  type TweakState,
+} from './tweak-state';
 import { structuralEqual } from '../utils/structural-equal';
 
 export const HISTORY_LIMIT = 100;
 const HISTORY_COALESCE_MS = 500;
 
-export interface TweakHistoryEntry {
+export interface TweakHistoryEntry extends RecordedIdentities {
   reason: string;
   address?: string;
-  identity: string;
   before: TweakState;
   after: TweakState;
   timestamp: number;
@@ -36,9 +42,10 @@ type HistorySide = 'before' | 'after';
 
 type Restore = (state: TweakState) => void;
 
-function nonColorState(state: TweakState): Omit<TweakState, 'color' | 'secondary'> {
-  const { color: _color, secondary: _secondary, ...rest } = state;
-  return rest;
+/** A missing `secondary` equals an `undefined` one, unlike in `structuralEqual`. */
+function isSameState(a: TweakState, b: TweakState): boolean {
+  const parts = ({ color, secondary, ...rest }: TweakState) => [color, secondary, rest];
+  return structuralEqual(parts(a), parts(b));
 }
 
 /** In-memory, identity-aware history for one mounted panel instance. */
@@ -47,18 +54,18 @@ export class TweakHistory {
   private cursor = 0;
   private restore: Restore = () => {};
   private getCurrentState: () => TweakState | null = () => null;
-  private getIdentity: () => string = () => '';
+  private getIdentities: () => ColorIdentities = () => ({ color: '', secondary: '' });
   private listeners = new Set<() => void>();
   private lastSkippedReason: string | null = null;
 
   configure(options: {
     restore: Restore;
     getCurrentState: () => TweakState | null;
-    getIdentity: () => string;
+    getIdentities: () => ColorIdentities;
   }): void {
     this.restore = options.restore;
     this.getCurrentState = options.getCurrentState;
-    this.getIdentity = options.getIdentity;
+    this.getIdentities = options.getIdentities;
   }
 
   getSnapshot(): TweakHistorySnapshot {
@@ -97,6 +104,7 @@ export class TweakHistory {
       entry.address !== undefined &&
       previous?.address === entry.address &&
       previous.identity === entry.identity &&
+      previous.secondaryIdentity === entry.secondaryIdentity &&
       entry.timestamp - previous.timestamp <= HISTORY_COALESCE_MS
     ) {
       this.items = [
@@ -170,13 +178,16 @@ export class TweakHistory {
       return { entry: null, skippedReason: this.lastSkippedReason };
     }
 
-    const activeIdentity = this.getIdentity();
-    let restored = target;
+    const inactive = inactiveColors(entry, this.getIdentities());
+    const restored = replaceColors(target, current, inactive);
+    const isSkipped = (slice: ColorSlice) =>
+      inactive[slice] && !structuralEqual(entry.before[slice], entry.after[slice]);
     let skippedReason: string | undefined;
-    if (entry.identity !== activeIdentity) {
-      restored = { ...target, color: current.color, secondary: current.secondary };
-      skippedReason = `Skipped color state for inactive identity "${entry.identity}".`;
-      if (structuralEqual(nonColorState(restored), nonColorState(current))) {
+    if (isSkipped('color') || isSkipped('secondary')) {
+      const { identity, secondaryIdentity = identity } = entry;
+      const skipped = isSkipped('color') ? identity : secondaryIdentity;
+      skippedReason = `Skipped color state for inactive identity "${skipped}".`;
+      if (isSameState(restored, current)) {
         this.lastSkippedReason = skippedReason;
         this.emit();
         return { entry: null, skippedReason };
