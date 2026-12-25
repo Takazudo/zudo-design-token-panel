@@ -106,7 +106,7 @@ import '@takazudo/zdtp/styles';
 
 ### 公開範囲
 
-ホストは、パネル chrome のテーマを変更するために、同じスコープ上で次のパネル専用変数をオーバーライド**できます**。
+ホストは、パネル chrome のテーマを変更するために、次のパネル専用変数をオーバーライド**できます**。指定する場所については、[ホスト向けのオーバーライド範囲](#ホスト向けのオーバーライド範囲)を参照してください。
 
 | 変数 | デフォルト | 役割 |
 | --- | --- | --- |
@@ -127,19 +127,36 @@ import '@takazudo/zdtp/styles';
 
 ### ホスト向けのオーバーライド範囲
 
-別の chrome テーマを使いたいホストは、`.tokenpanel-shell`、`[data-design-token-panel-modal]`、または任意の祖先要素で `--tokentweak-*` 名へ直接値を割り当てます（パネルのスコープは `:where()` を使用するため詳細度は 0 です）。
+別の chrome テーマを使いたいホストは、パネルを構成する各要素で `--tokentweak-*` 名に値を割り当てます。
 
 ```css
-:root {
+.tokenpanel-shell,
+.tokenpanel-mini-pill,
+[data-design-token-panel-modal],
+.tokenpanel-highlight-settings-popover,
+.tokenpanel-chain-popover,
+.tokenpanel-color-picker,
+.tokenpanel-tooltip,
+.tokenpanel-elpath-label,
+.tokenpanel-elpath-toast,
+.tokenpanel-element-inspect-box,
+.tokenpanel-element-inspect-label,
+.tokenpanel-element-inspect-view,
+#tokenpanel-domtweaker-mount {
   --tokentweak-color-bg: #102030;
   --tokentweak-color-fg: #eef;
   --tokentweak-color-accent: #ffb74d;
 }
 ```
 
+`:root`、`body`、その他の祖先要素に値を割り当てても効果はありません。各要素がこれらの名前を自身で宣言しており、要素自身の宣言は継承した値より優先されるためです。DOM Tweaker は例外で、これらの名前を宣言せずに継承します。
+
+- **リストは省略せずに使ってください。** リストから外した要素はデフォルトのテーマのままになります。シェル内のカラーピッカーのように、別の要素の内側にある場合も同じです。
+- **このルールをカスケードレイヤー（`@layer`）に入れないでください。** パネル自身のルールはレイヤーに属していないため、レイヤー内のどのルールよりも優先されます。スタイルシートの順序は影響しません。パネルのルールは `:where()` を使っており、詳細度が 0 だからです。
+
 これが、パネル chrome に関するホストのオーバーライド契約のすべてです。`--color-*` と `--font-mono` はオーバーライド範囲に**含まれません**。ホストページ上でこれらへ値を割り当てても、パネルには影響しません。
 
-ホストは `--tokentweak-palette-base-*` の各段階をオーバーライドし、その段階を参照するすべてのセマンティックロールをまとめて変更することもできます。パネルのデフォルトは詳細度 0 の `:where()` で定義されるため、`--tokentweak-color-*` への直接指定は引き続き優先されます。`--tokentweak-color-muted` が影響するのは補助テキストだけになりました。これまでこの変数でテキストと 1px の区切り線をまとめて変更していたホストは、`--tokentweak-color-border` も指定してください。
+ホストは `--tokentweak-palette-base-*` の各段階をオーバーライドし、その段階を参照するすべてのセマンティックロールをまとめて変更することもできます。ただし、DOM Tweaker はセマンティックな名前だけを読み取るため、段階のオーバーライドは反映されません。パネルのデフォルトは詳細度 0 の `:where()` で定義されるため、`--tokentweak-color-*` への直接指定は引き続き優先されます。`--tokentweak-color-muted` が影響するのは補助テキストだけになりました。これまでこの変数でテキストと 1px の区切り線をまとめて変更していたホストは、`--tokentweak-color-border` も指定してください。
 
 色以外のトークンスケールは具体的なピクセル値です。`--tokentweak-pad-*` は `2xs/xs/sm/md/lg/xl/2xl` に対して `2/6/8/12/16/24/32px`、`--tokentweak-gap-*` は同じ段階に対して `7/14/20/24/28/40/56px`、`--tokentweak-text-*` は `micro/caption/small/body/subheading/heading/display` に対して `12/14/16/19/22/48/60px` です。共有の角丸は `--radius-tokentweak: 4px` です。セマンティック z-index 値は、ランタイムが使う高い整数値域にある `--tokentweak-z-overlay`、`shell`、`settings-popover`、`color-picker`、`tooltip`、`command-palette`、`inspector-box`、`toast` として公開されます。
 

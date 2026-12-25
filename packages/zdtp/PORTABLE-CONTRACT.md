@@ -1591,9 +1591,12 @@ chrome assigns directly to the `--tokentweak-color-*` /
 `--tokentweak-font-mono` names on `.tokenpanel-shell`,
 `.tokenpanel-mini-pill`, `[data-design-token-panel-modal]`, the highlight
 settings and chain popovers, the color picker, tooltip, element-path label and
-toast, or an element-inspect surface (or any ancestor). `:where()` keeps
-specificity at 0. This single name layer is the entire host-override contract
-for panel chrome — `--color-*` reads are not part of it.
+toast, and the element-inspect surfaces. Each of them declares the names itself,
+so a value on an ancestor such as `:root` has no effect. `:where()` keeps
+specificity at 0. The DOM Tweaker declares none of these names and inherits
+them, for example from its mount `#tokenpanel-domtweaker-mount`. This single
+name layer is the entire host-override contract for panel chrome — `--color-*`
+reads are not part of it.
 
 Hosts may instead override a `--tokentweak-palette-base-*` stop to update all
 roles that alias it; a direct semantic `--tokentweak-color-*` assignment still

@@ -33,12 +33,10 @@
  * ---------------------
  * A host that wants to retheme the panel chrome assigns to a semantic
  * `--tokentweak-color-*` role, a shared `--tokentweak-palette-base-*` stop,
- * or the `--tokentweak-font-mono` / `--tokentweak-z-*` names on either
- * `.tokenpanel-shell`, `[data-design-token-panel-modal]`,
- * `.tokenpanel-highlight-settings-popover`, `.tokenpanel-chain-popover`,
- * `.tokenpanel-color-picker`,
- * `.tokenpanel-tooltip`, or an element-inspect surface (or any ancestor —
- * `:where()` keeps specificity at 0).
+ * or the `--tokentweak-font-mono` / `--tokentweak-z-*` names on the elements
+ * listed below. A value on an ancestor such as `:root` has no effect, because
+ * each of these elements declares the names itself. The docs show the same list
+ * (`reference/panel-css-tokens.mdx`, pinned by `panel-color-tokens.test.ts`).
  * The popover/tooltip classes are listed directly because they render OUTSIDE
  * `.tokenpanel-shell` (anchored siblings, or — for the tooltip — portaled to
  * `document.body`); without their own entry here `var(--tokentweak-*)` would
