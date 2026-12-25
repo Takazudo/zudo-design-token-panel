@@ -74,18 +74,22 @@ describe('panel chrome color tokens', () => {
     );
   });
 
-  it.each(['docs', 'docs-ja'])('are set on every part of the panel in the example of %s', (docs) => {
-    const page = fs.readFileSync(
-      path.join(PACKAGE_SRC, '../../../doc/src/content', docs, 'reference/panel-css-tokens.mdx'),
-      'utf8',
-    );
-    const [scope, selectors] = PANEL_TOKENS.match(/^:where\(([^)]+)\) \{/m)!;
-    expect(page).toContain(scope);
+  it.each(['docs', 'docs-ja'])(
+    'are set on every part of the panel in the example of %s',
+    (docs) => {
+      const page = fs.readFileSync(
+        path.join(PACKAGE_SRC, '../../../doc/src/content', docs, 'reference/panel-css-tokens.mdx'),
+        'utf8',
+      );
+      const [scope, selectors] = PANEL_TOKENS.match(/^:where\(([^)]+)\) \{/m)!;
+      expect(page).toContain(scope);
 
-    const example = page.match(/```css\n([^`{]+) \{\n {2}--tokentweak-color-bg: #102030;/)?.[1] ?? '';
-    const parts = (list: string) => list.split(',').map((selector) => selector.trim());
-    expect(parts(example)).toEqual([...parts(selectors), `#${DOM_TWEAKER_PORTAL_MOUNT_ID}`]);
-  });
+      const example =
+        page.match(/```css\n([^`{]+) \{\n {2}--tokentweak-color-bg: #102030;/)?.[1] ?? '';
+      const parts = (list: string) => list.split(',').map((selector) => selector.trim());
+      expect(parts(example)).toEqual([...parts(selectors), `#${DOM_TWEAKER_PORTAL_MOUNT_ID}`]);
+    },
+  );
 
   it('keeps palette stops out of component CSS', () => {
     for (const { relativePath, source } of COMPONENT_STYLES) {
