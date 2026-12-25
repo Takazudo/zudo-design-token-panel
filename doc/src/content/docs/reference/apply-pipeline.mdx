@@ -159,6 +159,20 @@ All three vars above — `--palette-cool-700` (in `:root`), `--spacing-md`, and 
 See [Apply pipeline setup](../recipes/apply-pipeline-setup.mdx) for the routing-JSON recipe that wires a Tailwind v4 host's `@theme` file into `applyRouting`.
 </Note>
 
+### Which declaration gets rewritten
+
+In a scanned block, only the declarations that stand directly in it are rewritten. Rules nested in the block, such as `&.dark { ... }`, are left alone.
+
+When the block declares a name more than once, Apply rewrites the declaration that the browser uses: the last one, or the last one with `!important`.
+
+Only the value itself changes. Comments next to it and `!important` stay in the file, and they don't count when the value is compared with the requested one. In this example the value is `1rem`:
+
+```css
+:root {
+  --myapp-spacing-md: /* base */ 1rem !important; /* see grid.css */
+}
+```
+
 ### Per-tier independence
 
 The bin server processes each tier's tokens independently against the `applyRouting` map. Reference-tier and semantic reference overrides are included in the diff payload after resolution: they emit `var(--target-cssvar)` (for example, `semantic.tab-open = 'ease-in'` emits `--myapp-transition-tab-open: var(--myapp-easing-ease-in)`). The payload carries the resolved CSS value, not the raw item id.
@@ -237,7 +251,8 @@ write.
 `theme`, with `:root` winning when both contain requested declarations. The
 digest is of the exact bytes read. Hunk line numbers are one-based; each
 changed CSS variable gets one hunk, while unchanged and unknown variables get
-none. Dry runs may include unrouted variables: they are reported in
+none. `before` and `after` contain line breaks when the declaration spans
+several lines. Dry runs may include unrouted variables: they are reported in
 `rejected`/`rejectedReasons` while routed files still preview successfully. A
 dry run with no routed variables returns an empty `files` array successfully.
 
@@ -275,9 +290,10 @@ diagnostics for the panel.
 ```
 
 Returned for malformed JSON, a non-object body, missing/empty `tokens`, a
-non-`true` `dryRun`, invalid token names, invalid digest objects, or an
-unsupported prefix on a real write. Path-escape attempts and routing paths
-outside `writeRoot` are also rejected.
+non-`true` `dryRun`, invalid token names or [values](#token-value-rules),
+invalid digest objects, or an unsupported prefix on a real write. Path-escape
+attempts and routing paths outside `writeRoot` are also rejected. Nothing is
+written in any of these cases.
 
 ### Response 403 (Forbidden)
 
@@ -325,7 +341,8 @@ rollback also fails, meaning the listed files require manual inspection.
 
 The panel debounces preview requests. It waits for the latest dry-run response
 before enabling confirmation, then sends the current `tokens` plus the
-preview's `expectDigests`. If a 409 stale-file response arrives, it refreshes
+preview's `expectDigests`. If the preview fails, the modal shows the reason,
+for example which token has an invalid value. If a 409 stale-file response arrives, it refreshes
 the preview instead of treating the write as successful. On a successful
 write, only CSS variables reported in `changed` are reconciled in the in-memory
 state; unrouted tokens and variables in other files remain available for a
@@ -345,7 +362,7 @@ modal can still show the local diff but the disk-apply action stays disabled.
 
 ## Atomic write contract
 
-The bin keeps each file's original content in memory. If any write fails, every file written so far is restored from the in-memory original. Three terminal states are possible:
+Each file is replaced in one step and keeps its permissions. The bin keeps each file's original content in memory. If any write fails, every file written so far is restored from the in-memory original. Three terminal states are possible:
 
 1. **Full success.** All routed files updated. Response 200.
 2. **Clean rollback.** A write fails partway through; all previously-written files are restored. Response 500 with `failedFile`.
@@ -363,11 +380,22 @@ A non-empty `restoreFailures[]` array means at least one file was rewritten and 
 - No spaces, slashes, or special characters.
 - Must match a prefix family in `applyRouting`.
 
+### Token value rules
+
+A value must be one whole CSS value. Otherwise the server answers 400 and names the token, for a dry run too.
+
+- Every string, comment, and bracket is closed, and the value doesn't end in a `\`.
+- `;` and `!` stand only inside brackets, strings, or `url()`. This also excludes `!important`. If a declaration needs it, write it in the file, where Apply keeps it.
+- An unquoted `url()` contains no quotes, spaces, brackets, or `/*`. Write `url("...")` for such a URL.
+
+A valid value is written as it is, for example `"\201C"` or `url("data:image/svg+xml;utf8,<svg/>")`. Only the whitespace and comments around it are removed, and a line break in it becomes a space.
+
 ### Path safety
 
 - Each routing target is resolved to an absolute path.
 - The resolved path must sit within the bin's `writeRoot`.
 - Path-escape attempts (`../../etc/passwd`) are rejected.
+- A symlink counts as the file that it leads to. That file must be a `.css` file within `writeRoot` too. Apply rewrites it, and the symlink stays.
 
 ## Cross-references
 

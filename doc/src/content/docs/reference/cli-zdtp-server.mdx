@@ -93,7 +93,8 @@ zdtp-server \
 
 The single directory the bin is allowed to write into. Any file the apply
 handler resolves to that escapes this directory is rejected before the
-write happens. Treat this as a sandbox for the bin's filesystem authority.
+write happens. A symlink counts as the file that it leads to. Treat this as a
+sandbox for the bin's filesystem authority.
 
 <Danger title="Security boundary">
 `--write-root` is the **only** thing standing between an unexpected
@@ -130,10 +131,11 @@ restart the bin to pick up changes.
 
 At startup the bin also checks every routing target with the same
 path-safety rule the apply handler uses: each path is resolved against
-`--root` and must be a `.css` file strictly inside `--write-root`. If any
-target fails, the bin exits `1` before binding a port and lists each
-offending prefix and path, so a misconfigured entry surfaces immediately
-instead of as `Path not allowed` on the first apply.
+`--root` and must be a `.css` file strictly inside `--write-root`, and so
+must the file that a symlink leads to. If any target fails, the bin exits `1`
+before binding a port and lists each offending prefix and path, so a
+misconfigured entry surfaces immediately instead of as `Path not allowed` on
+the first apply.
 
 ```bash
 zdtp-server \
