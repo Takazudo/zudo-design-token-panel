@@ -1031,8 +1031,9 @@ The same endpoint accepts two optional coordination fields:
 `:root` wins when a request changes declarations in both supported block kinds.
 For an unknown-only file result, the first available kind (`root`, then
 `theme`) is reported. `line` is one-based. `before` and `after` are complete
-declaration lines, while each context array contains the adjacent proposed-file
-line on that side. `hunks` contains exactly one entry per changed cssVar; two
+declaration lines, with line breaks when the declaration spans several lines,
+while each context array contains the adjacent proposed-file line on that side.
+`hunks` contains exactly one entry per changed cssVar; two
 declarations on one physical line therefore produce two independently-keyed
 hunks with the same line number. Unknown and unchanged tokens do not produce
 hunks.
@@ -1068,10 +1069,21 @@ hunks.
 ```
 
 Returned for: malformed JSON, missing `tokens` field, empty tokens map,
-invalid token names (no `--` prefix, spaces, slashes), or path escape attempts.
+invalid token names (no `--` prefix, spaces, slashes), a value that is not one
+whole CSS value, or path escape attempts. Nothing is written in these cases.
+
+A value is one whole CSS value when every string, comment and bracket in it is
+closed, `;` and `!` stand only inside brackets, strings or `url()`, an unquoted
+`url()` contains no quotes, spaces, brackets or `/*`, every `\` escapes a
+character (a line break only in strings), and none stands in the name of a
+function. Such a value is written as it is, without the whitespace and comments
+around it and with a space for each line break outside of strings. For any other
+value, `error` names the token.
+
 For a real write, an unsupported CSS-var prefix is also a 400 error. A dry run
-keeps unsupported prefixes in its `rejected` / `rejectedReasons` diagnostics
-so the caller can preview the rest of the request.
+keeps unsupported prefixes in its `rejected` / `rejectedReasons` diagnostics,
+and doesn't check their values, so the caller can preview the rest of the
+request.
 
 **Response 403 (Forbidden)**
 
@@ -1092,7 +1104,10 @@ Empty body, `Allow: POST, OPTIONS` header.
 The handler scans only the first top-level `:root` block and the first
 top-level `@theme` block (bare or with one modifier). `:root` wins when the
 same variable is declared in both. Later blocks and nested blocks are not
-rewritable. A dry run can succeed with only unrouted tokens; those tokens are
+rewritable. When a block declares a variable more than once, the declaration
+that the browser uses is rewritten: the last one, or the last one with
+`!important`. Comments next to the value and `!important` stay in the file and
+are not compared. A dry run can succeed with only unrouted tokens; those tokens are
 listed in `rejected` and `rejectedReasons`, while a file with no supported
 block is a `409`.
 
@@ -1126,20 +1141,24 @@ hunks. Omitting `expectDigests` preserves the legacy write behaviour.
 The bin server (`src/bin/server.ts`) is the reference for this contract. It
 reads `--routing <json>` at startup and exposes a Fetch API handler
 (`createApplyHandler` from `src/server/create-apply-handler.ts`). Read the
-handler source as the spec.
+handler source as the spec. `src/apply/css-scanner.ts` decides what one whole
+value is and where a declaration ends.
 
 ### 5.3 Implementing the contract natively (advanced)
 
 Hosts physically unable to spawn Node.js must:
 
-1. Validate token names — reject names without `--` prefix, with spaces or slashes.
-2. Sanitize and route — split each CSS-var prefix, look up the target file in
-   the routing map, reject prefixes not in the map.
-3. Path safety — resolve each target path to an absolute path, verify it sits
-   within `writeRoot`, reject path-escape attempts.
+1. Validate tokens — reject names without `--` prefix, with spaces or slashes,
+   and values that are not one whole CSS value (§5.1).
+2. Route — split each CSS-var prefix, look up the target file in the routing
+   map, reject prefixes not in the map.
+3. Path safety — resolve each target path to an absolute path, follow symlinks,
+   verify that the path and the real file sit within `writeRoot` and end in
+   `.css`, reject path-escape attempts.
 4. Read & parse — load each CSS file, find the first top-level `:root { ... }`
    or first top-level `@theme { ... }` block (bare or with one modifier; fail
-   409 if neither exists), parse the existing variable values.
+   409 if neither exists), parse the values of the variables declared directly
+   in it. Read strings, comments, escapes, `url()` and brackets like a browser.
 5. Compute rewrite — compute `changed` / `unchanged` / `unknown` and
    `unknownOutsideBlock`, build the updated `:root` / `@theme` content, its
    per-cssVar hunks, and the SHA-256 of the original bytes.
@@ -1147,8 +1166,9 @@ Hosts physically unable to spawn Node.js must:
    a real write with `expectDigests`, compare every supplied digest and return
    the stale-file 409 before the first mutation when any target differs.
 7. Atomic write — keep the original file content in memory. Write updated
-   content to a temp file. Atomically rename temp to target. If any write
-   fails, restore every previously-written file.
+   content to a temp file with the permissions of the target. Atomically rename
+   temp to target (the real file, not a symlink to it). If any write fails,
+   restore every previously-written file.
 8. Respond — return the exact JSON envelope shapes pinned in §5.1.
 
 ### 5.4 Routing config — single source of truth
