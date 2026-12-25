@@ -14,16 +14,16 @@ let handle: TokenDashboardHandle | undefined;
 declare global {
   interface Window {
     dashboardDemo: {
-      mount(title?: string): Promise<void>;
+      mount(title?: string, chrome?: TokenDashboardProps['chrome']): Promise<void>;
       abandonImport(): Promise<void>;
       dispose(): void;
     };
   }
 }
 
-async function mount(title = 'Installed dashboard') {
+async function mount(title = 'Installed dashboard', chrome?: TokenDashboardProps['chrome']) {
   const { mountTokenDashboard } = await import('@takazudo/zdtp/dashboard/client');
-  handle = mountTokenDashboard(host, { ...props, title });
+  handle = mountTokenDashboard(host, { ...props, title, chrome });
 }
 
 async function abandonImport() {
