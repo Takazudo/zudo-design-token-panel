@@ -88,6 +88,7 @@ afterEach(() => {
   }
   for (const el of createdElements) el.remove();
   createdElements = [];
+  document.documentElement.removeAttribute('style');
   document.getElementById(DOM_TWEAKER_STYLE_ID)?.remove();
   __resetDismissLayersForTests();
 });
@@ -146,7 +147,18 @@ describe('DOM Tweaker lazy UI', () => {
     expect(onTargetDisconnected).toHaveBeenCalledTimes(1);
   });
 
-  it('stacks its layers above the panel and below the inspector', async () => {
+  it.each([
+    ['the default scale', {}, Z.tooltip, Z.inspectorBox],
+    [
+      "a host's own scale",
+      { overlay: 10, shell: 11, 'settings-popover': 12, 'color-picker': 13, tooltip: 14, 'command-palette': 15, 'inspector-box': 20 },
+      14,
+      20,
+    ],
+  ])('stacks its layers above the panel and below the inspector, on %s', async (_, hostScale, tooltip, inspectorBox) => {
+    document.documentElement.style.cssText = Object.entries(hostScale)
+      .map(([name, value]) => `--tokentweak-z-${name}: ${value}`)
+      .join(';');
     const target = createFixedElement();
     act(() => {
       renderZr(() =>
@@ -162,9 +174,9 @@ describe('DOM Tweaker lazy UI', () => {
       Number(getComputedStyle(document.querySelector(`.tokenpanel-domtweaker-${name}`)!).zIndex),
     );
 
-    expect(box).toBeGreaterThan(Z.tooltip);
+    expect(box).toBeGreaterThan(tooltip);
     expect(button).toBeGreaterThan(box);
-    expect(button).toBeLessThan(Z.inspectorBox);
+    expect(button).toBeLessThan(inspectorBox);
   });
 
   it('renders class chips, filters suggestions, supports keyboard/raw entry, clamps, and dismisses', async () => {

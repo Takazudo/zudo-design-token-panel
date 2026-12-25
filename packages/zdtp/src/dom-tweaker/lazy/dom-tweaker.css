@@ -7,9 +7,8 @@
   .tokenpanel-domtweaker-diff-textarea
 ) {
   color-scheme: dark;
-  /* On the level of the command palette, and between it and the inspector box. */
-  --tokentweak-domtweaker-z-overlay: calc(var(--tokentweak-z-overlay, 2147400000) + 50000);
-  --tokentweak-domtweaker-z-popover: calc(var(--tokentweak-z-settings-popover, 2147420000) + 40000);
+  --tokentweak-domtweaker-z-overlay: calc(var(--tokentweak-z-tooltip, 2147440000) + 1);
+  --tokentweak-domtweaker-z-popover: calc(var(--tokentweak-z-command-palette, 2147450000) + 1);
   --tokentweak-domtweaker-color-fg: var(--tokentweak-color-fg, #b8b8b8);
   --tokentweak-domtweaker-color-bg: var(--tokentweak-color-bg, #181818);
   --tokentweak-domtweaker-color-muted: var(--tokentweak-color-muted, #888888);
