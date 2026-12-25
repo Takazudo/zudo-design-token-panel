@@ -145,9 +145,9 @@ export function ApplyModal(props: Reactive<ApplyModalProps, 'onClose' | 'onAppli
       const current = selectedFile.value;
       selectedFile.value = current && data.files?.some((file) => file.file === current) ? current : data.files?.[0]?.file ?? null;
       return data;
-    } catch {
+    } catch (error) {
       if (id !== requestId) return null;
-      preview.value = null; notice.value = 'Live diff preview is unavailable; showing the routing-only preview.';
+      preview.value = null; notice.value = `Live diff preview is unavailable; showing the routing-only preview. Reason: ${error instanceof Error ? error.message : String(error)}`;
       return null;
     } finally {
       if (id === requestId) {
@@ -320,7 +320,7 @@ function Preview({ cls, configured, overrides, files, activeFile, selected, reje
           <label class="tokenpanel-apply-preview-hunk-header"><input ref={input} type="checkbox" on:change={(event) => toggle([hunk.value.cssVar], event.currentTarget.checked)} />{computed(() => ` @@ line ${hunk.value.line} · ${hunk.value.cssVar}`)}</label>
           <For each={contextBefore} by={(line) => line.index}>{(line) => <Line kind="context" number={computed(() => hunk.value.line - contextBefore.value.length + line.value.index)} text={computed(() => line.value.text)} />}</For>
           <Line kind="delete" number={computed(() => hunk.value.line)} text={computed(() => `- ${hunk.value.before}`)} /><Line kind="add" number={computed(() => hunk.value.line)} text={computed(() => `+ ${hunk.value.after}`)} />
-          <For each={contextAfter} by={(line) => line.index}>{(line) => <Line kind="context" number={computed(() => hunk.value.line + line.value.index + 1)} text={computed(() => line.value.text)} />}</For>
+          <For each={contextAfter} by={(line) => line.index}>{(line) => <Line kind="context" number={computed(() => hunk.value.line + hunk.value.after.split('\n').length + line.value.index)} text={computed(() => line.value.text)} />}</For>
         </div>;
       }}</For>
       <Show when={computed(() => !loading.value && activeFile.value !== undefined && (activeFile.value.hunks?.length ?? 0) === 0)}>{() => <div class={cls.hint}>Exact line preview unavailable for this file.</div>}</Show>

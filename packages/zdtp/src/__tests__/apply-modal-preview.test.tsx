@@ -79,6 +79,24 @@ describe('ApplyModal dry-run preview', () => {
     expect(container.textContent).toContain('Copy as CSS');
   });
 
+  it('counts all lines of a declaration for the numbers of the lines after it', async () => {
+    const body = preview('  --zd-spacing-hgap-md:\n    24px;');
+    Object.assign(body.files[0].hunks[0], { context: { before: ['a', 'b'], after: ['c', 'd'] } });
+    globalThis.fetch = vi.fn().mockResolvedValue(response(body));
+    mount(); await flush();
+    const numbers = Array.from(container.querySelectorAll('.tokenpanel-apply-preview-line-number'), (node) => node.textContent);
+    expect(numbers).toEqual(['2', '3', '4', '4', '6', '7']);
+  });
+
+  it('shows why the server refuses a value', async () => {
+    const error = 'Value for --zd-spacing-hgap-md is not one whole CSS value';
+    globalThis.fetch = vi.fn().mockResolvedValue(response({ ok: false, error }, 400));
+    mount(state('24px;')); await flush();
+    expect(container.querySelector('[role="status"]')?.textContent).toBe(
+      `Live diff preview is unavailable; showing the routing-only preview. Reason: ${error}`,
+    );
+  });
+
   it('ignores a stale preview response', async () => {
     let resolveFirst!: (value: Response) => void;
     const first = new Promise<Response>((resolve) => { resolveFirst = resolve; });
