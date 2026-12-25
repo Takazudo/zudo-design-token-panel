@@ -1,5 +1,12 @@
 /** @jsxImportSource @takazudo/zfb/zudo-react */
-import { computed, getScope, Show, signal, type Child, type ReadonlySignal } from '@takazudo/zfb/zudo-react';
+import {
+  computed,
+  getScope,
+  Show,
+  signal,
+  type Child,
+  type ReadonlySignal,
+} from '@takazudo/zfb/zudo-react';
 import type { TabOverrides } from '../../apply/tier-resolver';
 import { resolveTierItemValue } from '../../apply/tier-resolver';
 import { ColorField } from '../../components/color-picker/color-field';
@@ -38,19 +45,24 @@ function TokenRowInner(props: TokenRowProps) {
   const customDefault = pill?.customDefault ?? '';
   const isPill = computed(() => (pill ? value.value === pillValue : false));
 
-  const rowClass = (base: string) => computed(() => [
-    base,
-    ...contributions
-      .map((contribution) => contribution.className?.(entry.value))
-      .filter((className): className is string => Boolean(className)),
-  ].join(' '));
+  const rowClass = (base: string) =>
+    computed(() =>
+      [
+        base,
+        ...contributions
+          .map((contribution) => contribution.className?.(entry.value))
+          .filter((className): className is string => Boolean(className)),
+      ].join(' '),
+    );
   const region = (name: 'leading' | 'trailing' | 'tail'): Child =>
     contributions.map((contribution) => contribution[name]?.(entry) ?? null);
   const rowData = {
     'data-css-var': item.cssVar,
     'data-address': tokenAddressKey(address),
   };
-  const label = () => <TokenLabel cssVar={item.cssVar} label={item.label} tooltip={services.tooltip} />;
+  const label = () => (
+    <TokenLabel cssVar={item.cssVar} label={item.label} tooltip={services.tooltip} />
+  );
   const actions = () => (
     <div class="tokenpanel-card-actions">
       {region('trailing')}
@@ -93,11 +105,7 @@ function TokenRowInner(props: TokenRowProps) {
       else onChange(address, next.ref.item);
     };
     return (
-      <div
-        class={rowClass('tokenpanel-row')}
-        data-testid={`tier-ref-row-${item.id}`}
-        {...rowData}
-      >
+      <div class={rowClass('tokenpanel-row')} data-testid={`tier-ref-row-${item.id}`} {...rowData}>
         <div class="tokenpanel-card-label">
           {region('leading')}
           {label()}
@@ -107,9 +115,11 @@ function TokenRowInner(props: TokenRowProps) {
             tab={tab}
             tierId={tier.id}
             itemId={item.id}
-            value={computed(() => splitLightDark(value.value)
-              ? { literal: value.value }
-              : { ref: { tier: refTierId, item: value.value } })}
+            value={computed(() =>
+              splitLightDark(value.value)
+                ? { literal: value.value }
+                : { ref: { tier: refTierId, item: value.value } },
+            )}
             onChange={handleTierRefChange}
             previewValueFor={computed(() => {
               const current = overrides.value;
@@ -157,7 +167,8 @@ function TokenRowInner(props: TokenRowProps) {
         }
       };
       const handleNumberBlur = () => {
-        if (!Number.isFinite(parseFloat(numDraft.value))) numDraft.value = String(numericForDraft());
+        if (!Number.isFinite(parseFloat(numDraft.value)))
+          numDraft.value = String(numericForDraft());
       };
       const handleCycleUnit = () => {
         const { cyclableUnits, effectiveUnit, parsedMagnitude } = cycle.value;
@@ -218,9 +229,9 @@ function TokenRowInner(props: TokenRowProps) {
           <label class="tokenpanel-pill-toggle">
             <Checkbox
               checked={isPill}
-              onChange={(checked) => onChange(address, checked
-                ? pillValue
-                : lastCustom.current || customDefault)}
+              onChange={(checked) =>
+                onChange(address, checked ? pillValue : lastCustom.current || customDefault)
+              }
               class="tokenpanel-pill-toggle-checkbox"
               aria-label={`${item.cssVar} pill toggle`}
             />
@@ -246,7 +257,9 @@ function TokenRowInner(props: TokenRowProps) {
               class="tokenpanel-row-select"
               aria-label={`${item.cssVar} value`}
             >
-              {type.options.map((option) => <option value={option}>{option}</option>)}
+              {type.options.map((option) => (
+                <option value={option}>{option}</option>
+              ))}
             </ControlledSelect>
           </div>
           {actions()}
@@ -287,25 +300,26 @@ function TokenRowInner(props: TokenRowProps) {
     }
 
     case 'color': {
-      const editor = type.format === 'oklch' ? (
-        <ColorField
-          value={value}
-          onChange={(next) => onChange(address, next)}
-          valueFormat="oklch"
-          label={item.label}
-          cssVar={item.cssVar}
-          readonly={isReadonly}
-        />
-      ) : (
-        <TextInput
-          type="color"
-          value={value}
-          onInput={(next) => onChange(address, next)}
-          disabled={isReadonly}
-          class="tokenpanel-row-color-input"
-          attrs={{ 'aria-label': `${item.cssVar} value` }}
-        />
-      );
+      const editor =
+        type.format === 'oklch' ? (
+          <ColorField
+            value={value}
+            onChange={(next) => onChange(address, next)}
+            valueFormat="oklch"
+            label={item.label}
+            cssVar={item.cssVar}
+            readonly={isReadonly}
+          />
+        ) : (
+          <TextInput
+            type="color"
+            value={value}
+            onInput={(next) => onChange(address, next)}
+            disabled={isReadonly}
+            class="tokenpanel-row-color-input"
+            attrs={{ 'aria-label': `${item.cssVar} value` }}
+          />
+        );
       return (
         <div class={rowClass('tokenpanel-row')} data-testid={`tier-item-${item.id}`} {...rowData}>
           <div class="tokenpanel-card-label">
@@ -328,7 +342,11 @@ function TokenRowInner(props: TokenRowProps) {
 /** The grid allocates this box; the row inside may query it without
  * containing an intrinsically sized editor or nesting pill containers. */
 function TokenRow(props: TokenRowProps) {
-  return <div class="tokenpanel-card"><TokenRowInner {...props} /></div>;
+  return (
+    <div class="tokenpanel-card">
+      <TokenRowInner {...props} />
+    </div>
+  );
 }
 
 export default TokenRow;

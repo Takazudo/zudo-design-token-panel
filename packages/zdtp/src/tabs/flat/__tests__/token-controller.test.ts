@@ -7,13 +7,15 @@ import { getTokenController } from '../token-controller';
 const TAB: TabConfig = {
   id: 'custom',
   label: 'Custom',
-  tiers: [{
-    id: 'values',
-    label: 'Values',
-    items: [
-      { id: 'alpha', cssVar: '--alpha', label: 'Alpha', default: 'a', type: { kind: 'text' } },
-    ],
-  }],
+  tiers: [
+    {
+      id: 'values',
+      label: 'Values',
+      items: [
+        { id: 'alpha', cssVar: '--alpha', label: 'Alpha', default: 'a', type: { kind: 'text' } },
+      ],
+    },
+  ],
 };
 
 function entriesOf(tab: TabConfig): Map<string, FlatTabEntry> {
@@ -21,7 +23,14 @@ function entriesOf(tab: TabConfig): Map<string, FlatTabEntry> {
   for (const tier of tab.tiers) {
     for (const item of tier.items) {
       const address = { tabId: tab.id, tierId: tier.id, itemId: item.id };
-      entries.set(tokenAddressKey(address), { address, tab, tier, item, value: item.default, kind: item.type.kind });
+      entries.set(tokenAddressKey(address), {
+        address,
+        tab,
+        tier,
+        item,
+        value: item.default,
+        kind: item.type.kind,
+      });
     }
   }
   return entries;
@@ -44,18 +53,32 @@ describe('getTokenController', () => {
       { tabId: 'custom', tierId: 'values', itemId: 'alpha' },
       'changed',
     );
-    expect(deleteValue).toHaveBeenCalledWith(
-      { tabId: 'custom', tierId: 'values', itemId: 'alpha' },
-    );
+    expect(deleteValue).toHaveBeenCalledWith({
+      tabId: 'custom',
+      tierId: 'values',
+      itemId: 'alpha',
+    });
   });
 
   it('keeps Color addresses read-only and exposes jumpTo', () => {
     const colorTab: TabConfig = {
       id: 'color',
       label: 'Color',
-      tiers: [{ id: 'palette', label: 'Palette', items: [{
-        id: 'brand', cssVar: '--brand', label: 'Brand', default: '#ff0000', type: { kind: 'color' },
-      }] }],
+      tiers: [
+        {
+          id: 'palette',
+          label: 'Palette',
+          items: [
+            {
+              id: 'brand',
+              cssVar: '--brand',
+              label: 'Brand',
+              default: '#ff0000',
+              type: { kind: 'color' },
+            },
+          ],
+        },
+      ],
     };
     const setValue = vi.fn();
     const deleteValue = vi.fn();
@@ -71,15 +94,15 @@ describe('getTokenController', () => {
     controller.jumpTo?.();
     expect(setValue).not.toHaveBeenCalled();
     expect(deleteValue).not.toHaveBeenCalled();
-    expect(jumpTo).toHaveBeenCalledWith(
-      { tabId: 'color', tierId: 'palette', itemId: 'brand' },
-    );
+    expect(jumpTo).toHaveBeenCalledWith({ tabId: 'color', tierId: 'palette', itemId: 'brand' });
   });
 
   it('throws for an unknown address', () => {
-    expect(() => getTokenController(
-      { entries: entriesOf(TAB), setValue: vi.fn(), deleteValue: vi.fn() },
-      { tabId: 'custom', tierId: 'values', itemId: 'missing' },
-    )).toThrow('Unknown token address');
+    expect(() =>
+      getTokenController(
+        { entries: entriesOf(TAB), setValue: vi.fn(), deleteValue: vi.fn() },
+        { tabId: 'custom', tierId: 'values', itemId: 'missing' },
+      ),
+    ).toThrow('Unknown token address');
   });
 });

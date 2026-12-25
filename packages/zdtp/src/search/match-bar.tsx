@@ -18,12 +18,7 @@ export interface SearchMatchBarProps {
 }
 
 /** The compact cross-tab result summary below the tab strip. */
-export function SearchMatchBar({
-  query,
-  activeTabId,
-  counts,
-  onSelectTab,
-}: SearchMatchBarProps) {
+export function SearchMatchBar({ query, activeTabId, counts, onSelectTab }: SearchMatchBarProps) {
   // Rebuilt from a string key: the bar is a handful of spans and chips.
   const view = computed(() => {
     if (!query.value.trim()) return '';
@@ -31,16 +26,27 @@ export function SearchMatchBar({
     const others = counts.value
       .filter((entry) => entry.tab.id !== activeTabId.value && entry.matches > 0)
       .map((entry) => [entry.tab.id, entry.tab.label, entry.matches]);
-    return JSON.stringify([active?.matches ?? 0, active?.total ?? 0, active?.tab.label ?? activeTabId.value, others]);
+    return JSON.stringify([
+      active?.matches ?? 0,
+      active?.total ?? 0,
+      active?.tab.label ?? activeTabId.value,
+      others,
+    ]);
   });
   return (
-    <div class="tokenpanel-search-matchbar" role="status" aria-live="polite" data-testid="tokenpanel-search-matchbar">
+    <div
+      class="tokenpanel-search-matchbar"
+      role="status"
+      aria-live="polite"
+      data-testid="tokenpanel-search-matchbar"
+    >
       <Rebuild value={view}>
         {(key) => {
           if (!key) {
             return (
               <span class="tokenpanel-search-hint">
-                Type to filter this tab · <span class="tokenpanel-search-key">⌘K</span> jumps anywhere
+                Type to filter this tab · <span class="tokenpanel-search-key">⌘K</span> jumps
+                anywhere
               </span>
             );
           }

@@ -108,13 +108,17 @@ export function ModesRow(props: ModesRowProps) {
   const sides = props.sides ?? resolveModeRowSides(item);
   const dataTestId = props.dataTestId ?? `tier-item-${item.id}`;
   const editor = onChange !== undefined && item.readonly !== true ? onChange : undefined;
-  const rowClass = computed(() => [
-    'tokenpanel-row',
-    'tokenpanel-modes-row',
-    'tokenpanel-row--modes',
-    editor ? '' : 'tokenpanel-row--editor-disabled',
-    read(props.class) ?? '',
-  ].filter(Boolean).join(' '));
+  const rowClass = computed(() =>
+    [
+      'tokenpanel-row',
+      'tokenpanel-modes-row',
+      'tokenpanel-row--modes',
+      editor ? '' : 'tokenpanel-row--editor-disabled',
+      read(props.class) ?? '',
+    ]
+      .filter(Boolean)
+      .join(' '),
+  );
 
   return (
     <div

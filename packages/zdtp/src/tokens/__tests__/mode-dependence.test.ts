@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
-import {
-  isModeDependent,
-  resolveModeSides,
-  splitLightDark,
-} from '../mode-dependence';
+import { isModeDependent, resolveModeSides, splitLightDark } from '../mode-dependence';
 import type { SemanticValue, TierItem } from '../tier-model';
 
 function item(defaultValue = '#888', extra: Partial<TierItem> = {}): TierItem {

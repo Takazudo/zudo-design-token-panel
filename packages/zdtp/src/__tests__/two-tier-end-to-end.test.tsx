@@ -342,7 +342,8 @@ describe('step 3 — raw-tier scale-base change and semantic var() cascade', () 
       applyFullState(newState);
     });
 
-    const textHeadingVal = document.documentElement.style.getPropertyValue('--zfbtest-text-heading');
+    const textHeadingVal =
+      document.documentElement.style.getPropertyValue('--zfbtest-text-heading');
     // text-heading stored ref is 'scale-xl' → var(--zfbtest-scale-xl)
     expect(textHeadingVal).toBe('var(--zfbtest-scale-xl)');
   });

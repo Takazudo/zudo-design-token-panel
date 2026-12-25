@@ -84,7 +84,9 @@ export function HelpIcon({ text, ariaLabel, tooltip }: HelpIconProps) {
       ref={el}
       role="button"
       tabindex={0}
-      class={computed(() => (pinned.value ? 'tokenpanel-help-icon is-pinned' : 'tokenpanel-help-icon'))}
+      class={computed(() =>
+        pinned.value ? 'tokenpanel-help-icon is-pinned' : 'tokenpanel-help-icon',
+      )}
       aria-label={ariaLabel}
       aria-pressed={pinned}
       on:click={handleActivate}

@@ -24,10 +24,7 @@ import {
 } from './edit-session';
 import { ClassEditorPopup } from './class-editor-popup';
 import { DiffExportModal } from './diff-export-modal';
-import {
-  EditIconButton,
-  PinnedSelectionOverlay,
-} from './pinned-selection-overlay';
+import { EditIconButton, PinnedSelectionOverlay } from './pinned-selection-overlay';
 import { buildSuggestions } from './suggestions';
 import { ensureDomTweakerStyles } from './style-injection';
 import { ensureRuntime } from './tailwind-runtime';
@@ -219,9 +216,11 @@ export function DomTweakerLazyBoundary(
       onArmingRevoked={onArmingRevoked}
       claimArmingOnEnable
       getLabelText={buildSummary}
-      ariaLiveMessage={computed(() => (enabled.value
-        ? 'DOM Tweaker enabled. Hold Alt and click an element to edit classes.'
-        : null))}
+      ariaLiveMessage={computed(() =>
+        enabled.value
+          ? 'DOM Tweaker enabled. Hold Alt and click an element to edit classes.'
+          : null,
+      )}
       classNames={DOM_TWEAKER_PICKER_CLASS_NAMES}
       zIndex={Z.inspectorBox}
     />,

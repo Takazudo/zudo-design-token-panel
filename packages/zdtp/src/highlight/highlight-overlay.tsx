@@ -63,10 +63,7 @@ const OVERLAY_Z_INDEX = Z.overlay;
 // Helpers
 // ---------------------------------------------------------------------------
 
-function buildOverlayStyle(
-  rect: DOMRect,
-  slot: HighlightSlotSpec,
-): Record<string, string> {
+function buildOverlayStyle(rect: DOMRect, slot: HighlightSlotSpec): Record<string, string> {
   return {
     position: 'fixed',
     top: `${rect.top}px`,

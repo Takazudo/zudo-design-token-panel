@@ -69,13 +69,17 @@ afterEach(() => {
 describe('apply-modal DOM hygiene', () => {
   it('renders the modal title as role=heading with aria-level=2', () => {
     act(() => {
-      renderZr(() => <ApplyModal
-          state={makeEmptyState()}
-          open={true}
-          onClose={() => undefined}
-          onApplied={() => undefined}
-        />,
-        container, );
+      renderZr(
+        () => (
+          <ApplyModal
+            state={makeEmptyState()}
+            open={true}
+            onClose={() => undefined}
+            onApplied={() => undefined}
+          />
+        ),
+        container,
+      );
     });
 
     const heading = container.querySelector('[role="heading"]');
@@ -86,13 +90,17 @@ describe('apply-modal DOM hygiene', () => {
 
   it('close role-button has role=button and tabindex=0', () => {
     act(() => {
-      renderZr(() => <ApplyModal
-          state={makeEmptyState()}
-          open={true}
-          onClose={() => undefined}
-          onApplied={() => undefined}
-        />,
-        container, );
+      renderZr(
+        () => (
+          <ApplyModal
+            state={makeEmptyState()}
+            open={true}
+            onClose={() => undefined}
+            onApplied={() => undefined}
+          />
+        ),
+        container,
+      );
     });
 
     const closeBtn = container.querySelector('[aria-label="Close apply modal"]');
@@ -106,13 +114,17 @@ describe('apply-modal DOM hygiene', () => {
     const onClose = vi.fn();
 
     act(() => {
-      renderZr(() => <ApplyModal
-          state={makeEmptyState()}
-          open={true}
-          onClose={onClose}
-          onApplied={() => undefined}
-        />,
-        container, );
+      renderZr(
+        () => (
+          <ApplyModal
+            state={makeEmptyState()}
+            open={true}
+            onClose={onClose}
+            onApplied={() => undefined}
+          />
+        ),
+        container,
+      );
     });
 
     const closeBtn = container.querySelector('[aria-label="Close apply modal"]') as HTMLElement;
@@ -131,13 +143,17 @@ describe('apply-modal DOM hygiene', () => {
     const onClose = vi.fn();
 
     act(() => {
-      renderZr(() => <ApplyModal
-          state={makeEmptyState()}
-          open={true}
-          onClose={onClose}
-          onApplied={() => undefined}
-        />,
-        container, );
+      renderZr(
+        () => (
+          <ApplyModal
+            state={makeEmptyState()}
+            open={true}
+            onClose={onClose}
+            onApplied={() => undefined}
+          />
+        ),
+        container,
+      );
     });
 
     const closeBtn = container.querySelector('[aria-label="Close apply modal"]') as HTMLElement;
@@ -152,13 +168,17 @@ describe('apply-modal DOM hygiene', () => {
 
   it('renders no h2 elements (replaced by role=heading div)', () => {
     act(() => {
-      renderZr(() => <ApplyModal
-          state={makeEmptyState()}
-          open={true}
-          onClose={() => undefined}
-          onApplied={() => undefined}
-        />,
-        container, );
+      renderZr(
+        () => (
+          <ApplyModal
+            state={makeEmptyState()}
+            open={true}
+            onClose={() => undefined}
+            onApplied={() => undefined}
+          />
+        ),
+        container,
+      );
     });
 
     const h2s = container.querySelectorAll('h2');
@@ -167,13 +187,17 @@ describe('apply-modal DOM hygiene', () => {
 
   it('renders no button elements (all replaced by role=button divs)', () => {
     act(() => {
-      renderZr(() => <ApplyModal
-          state={makeEmptyState()}
-          open={true}
-          onClose={() => undefined}
-          onApplied={() => undefined}
-        />,
-        container, );
+      renderZr(
+        () => (
+          <ApplyModal
+            state={makeEmptyState()}
+            open={true}
+            onClose={() => undefined}
+            onApplied={() => undefined}
+          />
+        ),
+        container,
+      );
     });
 
     const buttons = container.querySelectorAll('button');
@@ -182,13 +206,17 @@ describe('apply-modal DOM hygiene', () => {
 
   it('renders no p elements (replaced by divs)', () => {
     act(() => {
-      renderZr(() => <ApplyModal
-          state={makeEmptyState()}
-          open={true}
-          onClose={() => undefined}
-          onApplied={() => undefined}
-        />,
-        container, );
+      renderZr(
+        () => (
+          <ApplyModal
+            state={makeEmptyState()}
+            open={true}
+            onClose={() => undefined}
+            onApplied={() => undefined}
+          />
+        ),
+        container,
+      );
     });
 
     const ps = container.querySelectorAll('p');
@@ -197,13 +225,17 @@ describe('apply-modal DOM hygiene', () => {
 
   it('renders no header elements (replaced by divs)', () => {
     act(() => {
-      renderZr(() => <ApplyModal
-          state={makeEmptyState()}
-          open={true}
-          onClose={() => undefined}
-          onApplied={() => undefined}
-        />,
-        container, );
+      renderZr(
+        () => (
+          <ApplyModal
+            state={makeEmptyState()}
+            open={true}
+            onClose={() => undefined}
+            onApplied={() => undefined}
+          />
+        ),
+        container,
+      );
     });
 
     const headers = container.querySelectorAll('header');
@@ -253,23 +285,28 @@ describe('apply-modal Apply button gate — non-color-only payloads (#263)', () 
     };
 
     act(() => {
-      renderZr(() => <ApplyModal
-          state={state}
-          colorDefaults={colorDefaults}
-          open={true}
-          onClose={() => undefined}
-          onApplied={() => undefined}
-        />,
-        container, );
+      renderZr(
+        () => (
+          <ApplyModal
+            state={state}
+            colorDefaults={colorDefaults}
+            open={true}
+            onClose={() => undefined}
+            onApplied={() => undefined}
+          />
+        ),
+        container,
+      );
     });
 
     // The primary Apply button is the role=button inside the actions area.
     // When enabled, aria-disabled is absent (not set to "true").
     const buttons = container.querySelectorAll('[role="button"]');
-    const primaryBtn = Array.from(buttons).find((btn) =>
-      btn.className.includes('primary') ||
-      // Fallback: look for the first non-close role=button
-      !btn.hasAttribute('aria-label'),
+    const primaryBtn = Array.from(buttons).find(
+      (btn) =>
+        btn.className.includes('primary') ||
+        // Fallback: look for the first non-close role=button
+        !btn.hasAttribute('aria-label'),
     );
     // If the button is disabled, it has aria-disabled="true".
     // Verify it is NOT disabled.
@@ -305,20 +342,22 @@ describe('apply-modal Apply button gate — non-color-only payloads (#263)', () 
     };
 
     act(() => {
-      renderZr(() => <ApplyModal
-          state={state}
-          colorDefaults={colorDefaults}
-          open={true}
-          onClose={() => undefined}
-          onApplied={() => undefined}
-        />,
-        container, );
+      renderZr(
+        () => (
+          <ApplyModal
+            state={state}
+            colorDefaults={colorDefaults}
+            open={true}
+            onClose={() => undefined}
+            onApplied={() => undefined}
+          />
+        ),
+        container,
+      );
     });
 
     const buttons = container.querySelectorAll('[role="button"]');
-    const primaryBtn = Array.from(buttons).find((btn) =>
-      !btn.hasAttribute('aria-label'),
-    );
+    const primaryBtn = Array.from(buttons).find((btn) => !btn.hasAttribute('aria-label'));
     expect(primaryBtn).not.toBeNull();
     expect(primaryBtn!.getAttribute('aria-disabled')).not.toBe('true');
   });
@@ -352,20 +391,22 @@ describe('apply-modal Apply button gate — non-color-only payloads (#263)', () 
     };
 
     act(() => {
-      renderZr(() => <ApplyModal
-          state={state}
-          colorDefaults={colorDefaults}
-          open={true}
-          onClose={() => undefined}
-          onApplied={() => undefined}
-        />,
-        container, );
+      renderZr(
+        () => (
+          <ApplyModal
+            state={state}
+            colorDefaults={colorDefaults}
+            open={true}
+            onClose={() => undefined}
+            onApplied={() => undefined}
+          />
+        ),
+        container,
+      );
     });
 
     const buttons = container.querySelectorAll('[role="button"]');
-    const primaryBtn = Array.from(buttons).find((btn) =>
-      !btn.hasAttribute('aria-label'),
-    );
+    const primaryBtn = Array.from(buttons).find((btn) => !btn.hasAttribute('aria-label'));
     expect(primaryBtn).not.toBeNull();
     // Button should be disabled because hasRoutableEntries = 0 (no routable group).
     expect(primaryBtn!.getAttribute('aria-disabled')).toBe('true');

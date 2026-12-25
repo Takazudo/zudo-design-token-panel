@@ -20,22 +20,24 @@ const panelCssModule = import('../styles/panel.css?inline');
 const BULK_TAB: TabConfig = {
   id: 'spacing',
   label: 'Spacing',
-  tiers: [{
-    id: 'bulk-scale',
-    label: 'Bulk scale',
-    items: Array.from({ length: 7 }, (_, index) => ({
-      id: `bulk-${index}`,
-      cssVar: `--bulk-${index}`,
-      label: `Bulk ${index}`,
-      default: `${index + 1}rem`,
-      type: { kind: 'length' as const, step: 0.125, unit: 'rem' as const },
-    })),
-  }],
+  tiers: [
+    {
+      id: 'bulk-scale',
+      label: 'Bulk scale',
+      items: Array.from({ length: 7 }, (_, index) => ({
+        id: `bulk-${index}`,
+        cssVar: `--bulk-${index}`,
+        label: `Bulk ${index}`,
+        default: `${index + 1}rem`,
+        type: { kind: 'length' as const, step: 0.125, unit: 'rem' as const },
+      })),
+    },
+  ],
 };
 
 const CONFIG: PanelConfig = {
   ...FIXTURE_PANEL_CONFIG,
-  tabs: FIXTURE_PANEL_CONFIG.tabs.map((tab) => tab.id === 'spacing' ? BULK_TAB : tab),
+  tabs: FIXTURE_PANEL_CONFIG.tabs.map((tab) => (tab.id === 'spacing' ? BULK_TAB : tab)),
 };
 
 let container: HTMLDivElement;
@@ -74,13 +76,17 @@ describe('bulk action bar transaction', () => {
   });
 
   it('applies seven selected rows with one persisted write and updates every inline var', async () => {
-    const selectAll = container.querySelector<HTMLInputElement>('[data-testid="bulk-select-tier-bulk-scale"]');
+    const selectAll = container.querySelector<HTMLInputElement>(
+      '[data-testid="bulk-select-tier-bulk-scale"]',
+    );
     expect(selectAll).not.toBeNull();
     act(() => selectAll?.click());
     await flushEffects();
 
     expect(container.querySelector('[data-testid="bulk-action-bar"]')).not.toBeNull();
-    expect(container.querySelector('[data-testid="bulk-selection-count"]')?.textContent).toBe('7 selected');
+    expect(container.querySelector('[data-testid="bulk-selection-count"]')?.textContent).toBe(
+      '7 selected',
+    );
 
     const multiply = container.querySelector<HTMLInputElement>('[data-testid="bulk-multiply"]');
     expect(multiply).not.toBeNull();

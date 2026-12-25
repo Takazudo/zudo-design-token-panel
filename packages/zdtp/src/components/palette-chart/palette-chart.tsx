@@ -1,5 +1,13 @@
 /** @jsxImportSource @takazudo/zfb/zudo-react */
-import { computed, For, getScope, Show, signal, type ReadonlySignal, type Ref } from '@takazudo/zfb/zudo-react';
+import {
+  computed,
+  For,
+  getScope,
+  Show,
+  signal,
+  type ReadonlySignal,
+  type Ref,
+} from '@takazudo/zfb/zudo-react';
 import {
   CHANNEL_MAX,
   stepX as stepXNorm,
@@ -248,10 +256,12 @@ interface ChartModel {
   onChangeEnd?: () => void;
 }
 
-export function PaletteChart(props: Reactive<
-  PaletteChartProps,
-  'onChange' | 'onSelectIndex' | 'onToggleChannel' | 'onChangeStart' | 'onChangeEnd'
->) {
+export function PaletteChart(
+  props: Reactive<
+    PaletteChartProps,
+    'onChange' | 'onSelectIndex' | 'onToggleChannel' | 'onChangeStart' | 'onChangeEnd'
+  >,
+) {
   // onToggleChannel is part of the controlled contract (the parent renders the
   // real channel-toggle UI and owns visibleChannels) — the chart only consumes
   // visibleChannels, so it is intentionally not used here.
@@ -304,17 +314,17 @@ export function PaletteChart(props: Reactive<
   };
 
   const bandIndexes = computed(() => colors.value.map((_, i) => i));
-  const blockers = computed(() => CHANNELS.flatMap((channel) => {
-    if (!visibleChannels.value[channel]) return [];
-    return colors.value.flatMap((c, i) => (c && !editable.value[i] ? [{ channel, index: i }] : []));
-  }));
+  const blockers = computed(() =>
+    CHANNELS.flatMap((channel) => {
+      if (!visibleChannels.value[channel]) return [];
+      return colors.value.flatMap((c, i) =>
+        c && !editable.value[i] ? [{ channel, index: i }] : [],
+      );
+    }),
+  );
 
   return (
-    <div
-      class="tokenpanel-palette-chart"
-      data-testid="palette-chart"
-      ref={container}
-    >
+    <div class="tokenpanel-palette-chart" data-testid="palette-chart" ref={container}>
       {/* ── Background bands (one SVG, full height) ─────────────────────── */}
       <svg
         class="tokenpanel-palette-chart-bands"
@@ -338,7 +348,9 @@ export function PaletteChart(props: Reactive<
                 data-band-index={i}
                 data-invalid={computed(() => (valid.value ? null : true))}
                 data-readonly={computed(() => (valid.value && !editable.value[i] ? true : null))}
-                class={computed(() => (valid.value ? null : 'tokenpanel-palette-chart-band is-invalid'))}
+                class={computed(() =>
+                  valid.value ? null : 'tokenpanel-palette-chart-band is-invalid',
+                )}
                 opacity={computed(() => (i === model.selectedIndex.value ? 1 : 0.82))}
               />
             );
@@ -370,7 +382,9 @@ export function PaletteChart(props: Reactive<
               <ellipse
                 class="tokenpanel-palette-chart-readonly-blocker"
                 cx={computed(() => stepX(index, colors.value.length))}
-                cy={computed(() => (color.value ? valueToY(channelValue(color.value, channel), channel) : 0))}
+                cy={computed(() =>
+                  color.value ? valueToY(channelValue(color.value, channel), channel) : 0,
+                )}
                 rx={computed(() => READONLY_BLOCK_R_PX / scaleX.value)}
                 ry={computed(() => READONLY_BLOCK_R_PX / scaleY.value)}
                 fill="transparent"
@@ -390,7 +404,11 @@ export function PaletteChart(props: Reactive<
  * existing elements; only a change here rebuilds the layer's children, so a
  * drag never loses its pointer capture to a re-render.
  */
-function layerStructure(colors: Array<Oklcha | null>, editable: boolean[], identities: string[]): string {
+function layerStructure(
+  colors: Array<Oklcha | null>,
+  editable: boolean[],
+  identities: string[],
+): string {
   return colors
     .map((c, i) => `${c ? 1 : 0}${c && editable[i] ? 1 : 0}${identities[i] ?? ''}`)
     .join('|');
@@ -459,7 +477,7 @@ function ChannelLayer({ channel, model }: { channel: Channel; model: ChartModel 
           c && editable.value[index] ? channelValue(c, channel) : null,
         );
         const startIdentities = startValues.map((value, index) =>
-          value === null ? null : identities.value[index] ?? null,
+          value === null ? null : (identities.value[index] ?? null),
         );
         if (!startValues.some((value) => value !== null)) return;
         drag.current = {
@@ -485,7 +503,8 @@ function ChannelLayer({ channel, model }: { channel: Channel; model: ChartModel 
           !liveColors[current.index] ||
           !liveEditable[current.index] ||
           liveIdentities[current.index] !== current.identity
-        ) return;
+        )
+          return;
         model.onChange(current.index, channel, eventToValue(e.clientY));
         return;
       }
@@ -666,9 +685,11 @@ function ChartNode({
           NODE_R_VISUAL_PX-radius circle despite preserveAspectRatio="none"
           stretching the viewBox. */}
       <ellipse
-        class={editable
-          ? 'tokenpanel-palette-chart-node-visual'
-          : 'tokenpanel-palette-chart-node-visual is-readonly'}
+        class={
+          editable
+            ? 'tokenpanel-palette-chart-node-visual'
+            : 'tokenpanel-palette-chart-node-visual is-readonly'
+        }
         cx={x}
         cy={y}
         rx={model.nodeRx}

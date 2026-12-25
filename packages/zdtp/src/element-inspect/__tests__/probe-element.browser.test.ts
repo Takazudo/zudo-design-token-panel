@@ -29,12 +29,9 @@ describe('probeElementForToken', () => {
       'probe-padding',
     );
 
-    expect(probeElementForToken(el, '--probe-space', 'length')).toEqual(expect.arrayContaining([
-      'padding-top',
-      'padding-right',
-      'padding-bottom',
-      'padding-left',
-    ]));
+    expect(probeElementForToken(el, '--probe-space', 'length')).toEqual(
+      expect.arrayContaining(['padding-top', 'padding-right', 'padding-bottom', 'padding-left']),
+    );
   });
 
   it('reports nothing when the token-backed declaration loses the cascade', () => {

@@ -18,11 +18,12 @@ const SEARCH_ICON = `
 
 function shellFixture(mode: Exclude<DockMode, 'mini'>): string {
   const modifier = mode === 'float' ? '' : ` is-docked-${mode}`;
-  const style = mode === 'float'
-    ? 'position:fixed;left:84px;top:52px;width:520px;height:480px'
-    : mode === 'right'
-      ? 'position:fixed;right:0;top:0;width:440px;height:600px'
-      : 'position:fixed;left:0;bottom:0;width:800px;height:340px';
+  const style =
+    mode === 'float'
+      ? 'position:fixed;left:84px;top:52px;width:520px;height:480px'
+      : mode === 'right'
+        ? 'position:fixed;right:0;top:0;width:440px;height:600px'
+        : 'position:fixed;left:0;bottom:0;width:800px;height:340px';
 
   return `
     <div class="tokenpanel-shell${modifier}" style="${style};font-family:Menlo,Monaco,Consolas,'Courier New',monospace">

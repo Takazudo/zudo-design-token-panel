@@ -36,7 +36,10 @@ async function flush(fn: () => void): Promise<void> {
 }
 
 async function waitForOpenVerification(): Promise<void> {
-  await act(() => new Promise<void>((resolve) => setTimeout(resolve, __OPEN_VERIFY_DELAY_MS_FOR_TESTS + 50)));
+  await act(
+    () =>
+      new Promise<void>((resolve) => setTimeout(resolve, __OPEN_VERIFY_DELAY_MS_FOR_TESTS + 50)),
+  );
 }
 
 // Leaves the root connected and still owned, but with no live zudo-react tree
@@ -58,9 +61,11 @@ describe('SPA remount root ownership (#992)', () => {
   afterEach(() => {
     setLifecycleAdapter(null);
     document.dispatchEvent(new CustomEvent('astro:before-swap'));
-    const mountedRoots = (window as Window & {
-      __zudoDesignTokenPanelMountedRoots?: Map<string, HTMLElement>;
-    }).__zudoDesignTokenPanelMountedRoots;
+    const mountedRoots = (
+      window as Window & {
+        __zudoDesignTokenPanelMountedRoots?: Map<string, HTMLElement>;
+      }
+    ).__zudoDesignTokenPanelMountedRoots;
     expect(mountedRoots?.size ?? 0).toBe(0);
     __resetInstanceBindingsForTests();
     __resetSpawnSlotsForTests();
@@ -175,7 +180,9 @@ describe('SPA remount root ownership (#992)', () => {
     expect(localStorage.getItem(storageKey_visible(cfg))).toBe('1');
 
     await flush(() => document.dispatchEvent(new CustomEvent('astro:page-load')));
-    expect(document.getElementById(panelRootId(cfg))?.querySelector('.tokenpanel-shell')).not.toBeNull();
+    expect(
+      document.getElementById(panelRootId(cfg))?.querySelector('.tokenpanel-shell'),
+    ).not.toBeNull();
     expect(__mountedSpawnSlotsForTests().has(cfg.storagePrefix)).toBe(true);
     handle.destroy();
   });
@@ -238,7 +245,9 @@ describe('SPA remount root ownership (#992)', () => {
     const shell = document.getElementById(panelRootId(cfg))?.querySelector('.tokenpanel-shell');
     expect(shell).not.toBeNull();
     await waitForOpenVerification();
-    expect(document.getElementById(panelRootId(cfg))?.querySelector('.tokenpanel-shell')).toBe(shell);
+    expect(document.getElementById(panelRootId(cfg))?.querySelector('.tokenpanel-shell')).toBe(
+      shell,
+    );
     handle.destroy();
   });
 });

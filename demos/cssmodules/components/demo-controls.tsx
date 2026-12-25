@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { computed, getScope, signal } from '@takazudo/zfb/zudo-react';
 import type { PanelInstanceHandle } from '@takazudo/zdtp';
@@ -32,7 +32,12 @@ function readMode(): Mode {
   return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
 }
 
-export default function DemoControls({ controlsClass, metaClass, buttonClass, quietClass }: DemoControlsProps) {
+export default function DemoControls({
+  controlsClass,
+  metaClass,
+  buttonClass,
+  quietClass,
+}: DemoControlsProps) {
   const mode = signal<Mode>('light');
   let pendingToggle = false;
   const togglePanel = () => {
@@ -46,7 +51,9 @@ export default function DemoControls({ controlsClass, metaClass, buttonClass, qu
     let api: DemoApi | undefined;
     mode.value = readMode();
 
-    const delayMs = Number(new URLSearchParams(window.location.search).get('panelImportDelay') ?? '0');
+    const delayMs = Number(
+      new URLSearchParams(window.location.search).get('panelImportDelay') ?? '0',
+    );
     void (async () => {
       if (Number.isFinite(delayMs) && delayMs > 0) {
         await new Promise((resolveDelay) => setTimeout(resolveDelay, delayMs));
@@ -94,9 +101,11 @@ export default function DemoControls({ controlsClass, metaClass, buttonClass, qu
 
   return (
     <div class={controlsClass}>
-      <span class={metaClass} data-build-meta>css modules manifest · <span>{buildProvenanceLabel()}</span></span>
+      <span class={metaClass} data-build-meta>
+        css modules manifest · <span>{buildProvenanceLabel()}</span>
+      </span>
       <button type="button" class={`${buttonClass} ${quietClass}`} on:click={toggleTheme}>
-        {computed(() => mode.value === 'dark' ? 'Light mode' : 'Dark mode')}
+        {computed(() => (mode.value === 'dark' ? 'Light mode' : 'Dark mode'))}
       </button>
       <button type="button" class={buttonClass} on:click={togglePanel}>
         Open token panel

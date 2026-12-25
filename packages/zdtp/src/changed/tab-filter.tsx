@@ -10,11 +10,7 @@ export interface ChangedOnlyToggleProps {
 }
 
 /** Transient active-tab Changed-only filter (never persisted). */
-export function ChangedOnlyToggle({
-  enabled,
-  count,
-  onChange,
-}: ChangedOnlyToggleProps) {
+export function ChangedOnlyToggle({ enabled, count, onChange }: ChangedOnlyToggleProps) {
   return (
     <label class="tokenpanel-changed-only-toggle">
       <Checkbox

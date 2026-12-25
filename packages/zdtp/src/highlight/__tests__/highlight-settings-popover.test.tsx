@@ -79,7 +79,9 @@ function renderPopover(
 ) {
   act(() => {
     renderZr(
-      () => <HighlightSettingsPopover anchorRef={anchorRef} onClose={onClose} highlight={signal(ctx)} />,
+      () => (
+        <HighlightSettingsPopover anchorRef={anchorRef} onClose={onClose} highlight={signal(ctx)} />
+      ),
       container,
     );
   });
@@ -152,27 +154,35 @@ describe('HighlightSettingsPopover', () => {
   describe('header — global outline width input', () => {
     it('renders a number input in the header', () => {
       renderPopover(makeCtx(), container);
-      const input = container.querySelector('.tokenpanel-highlight-settings-outline-input') as HTMLInputElement;
+      const input = container.querySelector(
+        '.tokenpanel-highlight-settings-outline-input',
+      ) as HTMLInputElement;
       expect(input).not.toBeNull();
       expect(input.type).toBe('number');
     });
 
     it('header input reflects state.outlineWidth (default 2)', () => {
       renderPopover(makeCtx(), container);
-      const input = container.querySelector('.tokenpanel-highlight-settings-outline-input') as HTMLInputElement;
+      const input = container.querySelector(
+        '.tokenpanel-highlight-settings-outline-input',
+      ) as HTMLInputElement;
       expect(Number(input.value)).toBe(2);
     });
 
     it('header input reflects custom outlineWidth (5)', () => {
       const ctx = makeCtx({ state: makeState({ outlineWidth: 5 }) });
       renderPopover(ctx, container);
-      const input = container.querySelector('.tokenpanel-highlight-settings-outline-input') as HTMLInputElement;
+      const input = container.querySelector(
+        '.tokenpanel-highlight-settings-outline-input',
+      ) as HTMLInputElement;
       expect(Number(input.value)).toBe(5);
     });
 
     it('header input has aria-label for accessibility', () => {
       renderPopover(makeCtx(), container);
-      const input = container.querySelector('.tokenpanel-highlight-settings-outline-input') as HTMLInputElement;
+      const input = container.querySelector(
+        '.tokenpanel-highlight-settings-outline-input',
+      ) as HTMLInputElement;
       expect(input.getAttribute('aria-label')).toBeTruthy();
     });
 
@@ -187,7 +197,9 @@ describe('HighlightSettingsPopover', () => {
       const ctx = makeCtx({ setOutlineWidth });
       renderPopover(ctx, container);
 
-      const input = container.querySelector('.tokenpanel-highlight-settings-outline-input') as HTMLInputElement;
+      const input = container.querySelector(
+        '.tokenpanel-highlight-settings-outline-input',
+      ) as HTMLInputElement;
       act(() => {
         Object.defineProperty(input, 'value', { value: '4', writable: true, configurable: true });
         input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -257,7 +269,9 @@ describe('HighlightSettingsPopover', () => {
     it('ring reflects global outlineWidth=5 in all ring borders', () => {
       const ctx = makeCtx({ state: makeState({ outlineWidth: 5 }) });
       renderPopover(ctx, container);
-      const rings = container.querySelectorAll('.tokenpanel-highlight-settings-ring') as NodeListOf<HTMLElement>;
+      const rings = container.querySelectorAll(
+        '.tokenpanel-highlight-settings-ring',
+      ) as NodeListOf<HTMLElement>;
       for (const ring of rings) {
         expect(ring.style.border).toContain('5px solid');
       }
@@ -339,7 +353,9 @@ describe('HighlightSettingsPopover', () => {
         ring.click();
       });
 
-      const hexInput = container.querySelector('.tokenpanel-color-picker-hex-input') as HTMLInputElement;
+      const hexInput = container.querySelector(
+        '.tokenpanel-color-picker-hex-input',
+      ) as HTMLInputElement;
       expect(hexInput).not.toBeNull();
 
       act(() => {
@@ -358,10 +374,14 @@ describe('HighlightSettingsPopover', () => {
       renderPopover(makeCtx(), container);
       const ring = container.querySelector('.tokenpanel-highlight-settings-ring') as HTMLElement;
 
-      act(() => { ring.click(); });
+      act(() => {
+        ring.click();
+      });
       expect(container.querySelectorAll('.tokenpanel-color-picker')).toHaveLength(1);
 
-      act(() => { ring.click(); });
+      act(() => {
+        ring.click();
+      });
       expect(container.querySelectorAll('.tokenpanel-color-picker')).toHaveLength(0);
     });
   });
@@ -369,14 +389,18 @@ describe('HighlightSettingsPopover', () => {
   describe('reset button', () => {
     it('renders a "Reset to defaults" button', () => {
       renderPopover(makeCtx(), container);
-      const resetBtns = Array.from(container.querySelectorAll('.tokenpanel-highlight-settings-reset-btn'));
+      const resetBtns = Array.from(
+        container.querySelectorAll('.tokenpanel-highlight-settings-reset-btn'),
+      );
       const resetBtn = resetBtns.find((el) => el.textContent?.trim() === 'Reset to defaults');
       expect(resetBtn).not.toBeNull();
     });
 
     it('reset button has role="button"', () => {
       renderPopover(makeCtx(), container);
-      const resetBtns = Array.from(container.querySelectorAll('.tokenpanel-highlight-settings-reset-btn'));
+      const resetBtns = Array.from(
+        container.querySelectorAll('.tokenpanel-highlight-settings-reset-btn'),
+      );
       const resetBtn = resetBtns.find((el) => el.textContent?.trim() === 'Reset to defaults');
       expect(resetBtn?.getAttribute('role')).toBe('button');
     });
@@ -386,9 +410,13 @@ describe('HighlightSettingsPopover', () => {
       const ctx = makeCtx({ reset });
       renderPopover(ctx, container);
 
-      const resetBtns = Array.from(container.querySelectorAll('.tokenpanel-highlight-settings-reset-btn')) as HTMLElement[];
+      const resetBtns = Array.from(
+        container.querySelectorAll('.tokenpanel-highlight-settings-reset-btn'),
+      ) as HTMLElement[];
       const resetBtn = resetBtns.find((el) => el.textContent?.trim() === 'Reset to defaults')!;
-      act(() => { resetBtn.click(); });
+      act(() => {
+        resetBtn.click();
+      });
 
       expect(reset).toHaveBeenCalledTimes(1);
     });
@@ -402,9 +430,13 @@ describe('HighlightSettingsPopover', () => {
       const ctx = makeCtx({ toggle, setSlot, setOutlineWidth, reset, disableAll });
       renderPopover(ctx, container);
 
-      const resetBtns = Array.from(container.querySelectorAll('.tokenpanel-highlight-settings-reset-btn')) as HTMLElement[];
+      const resetBtns = Array.from(
+        container.querySelectorAll('.tokenpanel-highlight-settings-reset-btn'),
+      ) as HTMLElement[];
       const resetBtn = resetBtns.find((el) => el.textContent?.trim() === 'Reset to defaults')!;
-      act(() => { resetBtn.click(); });
+      act(() => {
+        resetBtn.click();
+      });
 
       expect(toggle).not.toHaveBeenCalled();
       expect(setSlot).not.toHaveBeenCalled();
@@ -416,14 +448,18 @@ describe('HighlightSettingsPopover', () => {
   describe('disable all highlights button', () => {
     it('renders a "Disable all highlights" button', () => {
       renderPopover(makeCtx(), container);
-      const btns = Array.from(container.querySelectorAll('.tokenpanel-highlight-settings-reset-btn'));
+      const btns = Array.from(
+        container.querySelectorAll('.tokenpanel-highlight-settings-reset-btn'),
+      );
       const disableBtn = btns.find((el) => el.textContent?.trim() === 'Disable all highlights');
       expect(disableBtn).not.toBeNull();
     });
 
     it('disable button has role="button"', () => {
       renderPopover(makeCtx(), container);
-      const btns = Array.from(container.querySelectorAll('.tokenpanel-highlight-settings-reset-btn'));
+      const btns = Array.from(
+        container.querySelectorAll('.tokenpanel-highlight-settings-reset-btn'),
+      );
       const disableBtn = btns.find((el) => el.textContent?.trim() === 'Disable all highlights');
       expect(disableBtn?.getAttribute('role')).toBe('button');
     });
@@ -433,9 +469,13 @@ describe('HighlightSettingsPopover', () => {
       const ctx = makeCtx({ disableAll });
       renderPopover(ctx, container);
 
-      const btns = Array.from(container.querySelectorAll('.tokenpanel-highlight-settings-reset-btn')) as HTMLElement[];
+      const btns = Array.from(
+        container.querySelectorAll('.tokenpanel-highlight-settings-reset-btn'),
+      ) as HTMLElement[];
       const disableBtn = btns.find((el) => el.textContent?.trim() === 'Disable all highlights')!;
-      act(() => { disableBtn.click(); });
+      act(() => {
+        disableBtn.click();
+      });
 
       expect(disableAll).toHaveBeenCalledTimes(1);
     });
@@ -450,9 +490,13 @@ describe('HighlightSettingsPopover', () => {
       });
       renderPopover(ctx, container);
 
-      const btns = Array.from(container.querySelectorAll('.tokenpanel-highlight-settings-reset-btn')) as HTMLElement[];
+      const btns = Array.from(
+        container.querySelectorAll('.tokenpanel-highlight-settings-reset-btn'),
+      ) as HTMLElement[];
       const disableBtn = btns.find((el) => el.textContent?.trim() === 'Disable all highlights')!;
-      act(() => { disableBtn.click(); });
+      act(() => {
+        disableBtn.click();
+      });
 
       expect(disableAll).toHaveBeenCalledTimes(1);
     });
@@ -465,9 +509,13 @@ describe('HighlightSettingsPopover', () => {
       const ctx = makeCtx({ toggle, setSlot, reset, disableAll });
       renderPopover(ctx, container);
 
-      const btns = Array.from(container.querySelectorAll('.tokenpanel-highlight-settings-reset-btn')) as HTMLElement[];
+      const btns = Array.from(
+        container.querySelectorAll('.tokenpanel-highlight-settings-reset-btn'),
+      ) as HTMLElement[];
       const disableBtn = btns.find((el) => el.textContent?.trim() === 'Disable all highlights')!;
-      act(() => { disableBtn.click(); });
+      act(() => {
+        disableBtn.click();
+      });
 
       expect(toggle).not.toHaveBeenCalled();
       expect(setSlot).not.toHaveBeenCalled();

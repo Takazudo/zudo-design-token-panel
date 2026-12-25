@@ -9,10 +9,7 @@
 
 import type { PanelConfig } from '../config/panel-config';
 import type { TweakState } from '../state/tweak-state';
-import {
-  isChanged,
-  type ColorBaseline,
-} from '../utils/token-diff';
+import { isChanged, type ColorBaseline } from '../utils/token-diff';
 import type { TokenIndex, TokenAddress } from '../utils/token-index';
 import { computed, Show, type ReadonlySignal } from '@takazudo/zfb/zudo-react';
 import type { FlatTabEntry, RowContribution } from '../tabs/flat/types';
@@ -30,16 +27,19 @@ export interface ChangedContributionOptions {
   onRevert: (address: TokenAddress) => void;
 }
 
-function entryChanged(
-  address: TokenAddress,
-  options: ChangedContributionOptions,
-): boolean {
+function entryChanged(address: TokenAddress, options: ChangedContributionOptions): boolean {
   const entry = options.index.entry(address);
   return entry ? isChanged(entry, options.state, options.baseline, options.cfg) : false;
 }
 
 /** A stable text-only ghost line that survives hostile host styles. */
-function ChangedTail({ defaultValue, currentValue }: { defaultValue: string; currentValue: ReadonlySignal<string> }) {
+function ChangedTail({
+  defaultValue,
+  currentValue,
+}: {
+  defaultValue: string;
+  currentValue: ReadonlySignal<string>;
+}) {
   return (
     <span
       class="tokenpanel-changed-tail"
@@ -106,7 +106,7 @@ export function changedContribution(
   return {
     id: 'changed-state',
     filter: (entry) => !read(source)?.changedOnly || changed(entry),
-    className: (entry) => changed(entry) ? 'is-changed' : undefined,
+    className: (entry) => (changed(entry) ? 'is-changed' : undefined),
     trailing: (entry) => (
       <Show when={computed(() => changed(entry.value))}>
         {() => (

@@ -73,9 +73,7 @@ export interface ApplyResult {
  * result shape.
  */
 export class NoTokenBlockError extends Error {
-  constructor(
-    message = 'No top-level ":root { ... }" or "@theme { ... }" block found in source.',
-  ) {
+  constructor(message = 'No top-level ":root { ... }" or "@theme { ... }" block found in source.') {
     super(message);
     this.name = 'NoTokenBlockError';
     Object.setPrototypeOf(this, NoTokenBlockError.prototype);

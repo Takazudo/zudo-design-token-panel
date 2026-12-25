@@ -32,26 +32,28 @@ interface Node {
 
 // This recognizes color keywords only to distinguish an authored ramp-item id
 // from a literal. It is deliberately not a CSS validity/computed-color parser.
-const COLOR_KEYWORDS = new Set((
-  'aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue ' +
-  'blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk ' +
-  'crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki ' +
-  'darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen ' +
-  'darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue ' +
-  'dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite ' +
-  'gold goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki ' +
-  'lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan ' +
-  'lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen ' +
-  'lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen ' +
-  'magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen ' +
-  'mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream ' +
-  'mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid ' +
-  'palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum ' +
-  'powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown ' +
-  'seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen ' +
-  'steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow ' +
-  'yellowgreen transparent currentcolor inherit initial unset revert revert-layer'
-).split(' '));
+const COLOR_KEYWORDS = new Set(
+  (
+    'aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue ' +
+    'blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk ' +
+    'crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki ' +
+    'darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen ' +
+    'darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue ' +
+    'dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite ' +
+    'gold goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki ' +
+    'lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan ' +
+    'lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen ' +
+    'lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen ' +
+    'magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen ' +
+    'mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream ' +
+    'mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid ' +
+    'palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum ' +
+    'powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown ' +
+    'seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen ' +
+    'steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow ' +
+    'yellowgreen transparent currentcolor inherit initial unset revert revert-layer'
+  ).split(' '),
+);
 
 function looksLikeColorLiteral(value: string): boolean {
   return value.startsWith('#') || value.includes('(') || COLOR_KEYWORDS.has(value.toLowerCase());
@@ -76,8 +78,10 @@ function scanCss(value: string): { syntax: string; safe: boolean } {
       let closed = false;
       for (i++; i < value.length; i++) {
         if (value[i] === '\\') i++;
-        else if (value[i] === quote) { closed = true; break; }
-        else if (/[\n\r\f]/.test(value[i])) return { syntax, safe: false };
+        else if (value[i] === quote) {
+          closed = true;
+          break;
+        } else if (/[\n\r\f]/.test(value[i])) return { syntax, safe: false };
       }
       if (!closed) return { syntax, safe: false };
       syntax += '""';
@@ -88,7 +92,13 @@ function scanCss(value: string): { syntax: string; safe: boolean } {
       i = end + 1;
     } else {
       const code = char.charCodeAt(0);
-      if (/[;{}\\@]/.test(char) || code <= 8 || code === 11 || (code >= 14 && code <= 31) || code === 127) {
+      if (
+        /[;{}\\@]/.test(char) ||
+        code <= 8 ||
+        code === 11 ||
+        (code >= 14 && code <= 31) ||
+        code === 127
+      ) {
         return { syntax, safe: false };
       }
       if (char === '(') depth++;
@@ -98,7 +108,9 @@ function scanCss(value: string): { syntax: string; safe: boolean } {
   }
   return {
     syntax,
-    safe: depth === 0 && !/\b(?:url|(?:-webkit-)?image-set|image|cross-fade|element|paint|src)\s*\(/i.test(syntax) &&
+    safe:
+      depth === 0 &&
+      !/\b(?:url|(?:-webkit-)?image-set|image|cross-fade|element|paint|src)\s*\(/i.test(syntax) &&
       !/!\s*important\b/i.test(syntax),
   };
 }
@@ -120,8 +132,14 @@ function groupBy<T>(items: readonly T[], key: (item: T) => string): Map<string, 
  */
 function paletteTiers(tab: TabConfig): TierConfig[] {
   const palette = tab.colorExtras && findPaletteTier(tab);
-  return tab.tiers.filter((tier) => tier === palette ||
-    (!tier.semantic && !tier.referencesTier && tier.items.length > 0 && tier.items.every((item) => item.type.kind === 'color')));
+  return tab.tiers.filter(
+    (tier) =>
+      tier === palette ||
+      (!tier.semantic &&
+        !tier.referencesTier &&
+        tier.items.length > 0 &&
+        tier.items.every((item) => item.type.kind === 'color')),
+  );
 }
 
 /**
@@ -133,81 +151,187 @@ export function buildDashboardModel(
   options?: DashboardModelOptions,
 ): DashboardModel;
 /** Compatibility for consumers passing the declared mode positionally. */
-export function buildDashboardModel(tabs: readonly TabConfig[], mode?: DashboardMode): DashboardModel;
+export function buildDashboardModel(
+  tabs: readonly TabConfig[],
+  mode?: DashboardMode,
+): DashboardModel;
 export function buildDashboardModel(
   tabs: readonly TabConfig[],
   options: DashboardModelOptions | DashboardMode = {},
 ): DashboardModel {
-  const { mode = 'light', include = 'all' } = typeof options === 'string' ? { mode: options } : options;
+  const { mode = 'light', include = 'all' } =
+    typeof options === 'string' ? { mode: options } : options;
   const model: DashboardModel = {
-    mode, include, tabs: [], rows: [], declarations: Object.create(null), diagnostics: [],
+    mode,
+    include,
+    tabs: [],
+    rows: [],
+    declarations: Object.create(null),
+    diagnostics: [],
   };
   const nodes: Node[] = [];
   const tokenTabs = tabs.filter((tab) => tab.id !== 'notes');
   const tabGroups = groupBy(tokenTabs, (tab) => tab.id);
 
-  function diagnose(node: Node | undefined, code: string, message: string, severity: DashboardDiagnostic['severity'] = 'error'): void {
-    const diagnostic: DashboardDiagnostic = { code, severity, message, ...(node ? { rowKey: node.row.key } : {}) };
-    if (node?.row.diagnostics.some((entry) => entry.code === code && entry.message === message)) return;
+  function diagnose(
+    node: Node | undefined,
+    code: string,
+    message: string,
+    severity: DashboardDiagnostic['severity'] = 'error',
+  ): void {
+    const diagnostic: DashboardDiagnostic = {
+      code,
+      severity,
+      message,
+      ...(node ? { rowKey: node.row.key } : {}),
+    };
+    if (node?.row.diagnostics.some((entry) => entry.code === code && entry.message === message))
+      return;
     node?.row.diagnostics.push(diagnostic);
     model.diagnostics.push(diagnostic);
   }
 
-  function addNode(tab: TabConfig, tier: DashboardTier, row: DashboardRow, item?: TierItem, sourceTier?: TierConfig, baseRole?: BaseRoleKey): void {
+  function addNode(
+    tab: TabConfig,
+    tier: DashboardTier,
+    row: DashboardRow,
+    item?: TierItem,
+    sourceTier?: TierConfig,
+    baseRole?: BaseRoleKey,
+  ): void {
     tier.rows.push(row);
     model.rows.push(row);
-    nodes.push({ row, tab, tier: sourceTier, item, baseRole, dependencies: [], contextDependent: false });
+    nodes.push({
+      row,
+      tab,
+      tier: sourceTier,
+      item,
+      baseRole,
+      dependencies: [],
+      contextDependent: false,
+    });
   }
 
   tokenTabs.forEach((tab, tabIndex) => {
-    const outputTab: DashboardTab = { key: `tab-${tabIndex}`, id: tab.id, label: tab.label, tiers: [] };
+    const outputTab: DashboardTab = {
+      key: `tab-${tabIndex}`,
+      id: tab.id,
+      label: tab.label,
+      tiers: [],
+    };
     model.tabs.push(outputTab);
     const palettes = paletteTiers(tab);
     tab.tiers.forEach((tier, tierIndex) => {
       const outputTier: DashboardTier = {
-        key: `${outputTab.key}-tier-${tierIndex}`, id: tier.id, label: tier.label,
+        key: `${outputTab.key}-tier-${tierIndex}`,
+        id: tier.id,
+        label: tier.label,
         palette: palettes.includes(tier) && !tier.referencesRamps?.length,
-        preview: tier.preview, previewBase: tier.previewBase, rows: [],
+        preview: tier.preview,
+        previewBase: tier.previewBase,
+        rows: [],
       };
       outputTab.tiers.push(outputTier);
-      tier.items.forEach((item, itemIndex) => addNode(tab, outputTier, {
-        key: `${outputTier.key}-item-${itemIndex}`, tabId: tab.id, tierId: tier.id,
-        itemId: item.id, label: item.label, cssVar: item.cssVar, kind: item.type.kind,
-        source: 'item', defaultValue: item.default, declaredValue: item.default,
-        modeDependent: false, sides: null, origin: null,
-        cssValue: null, resolvedValue: null, references: [], diagnostics: [],
-      }, item, tier));
+      tier.items.forEach((item, itemIndex) =>
+        addNode(
+          tab,
+          outputTier,
+          {
+            key: `${outputTier.key}-item-${itemIndex}`,
+            tabId: tab.id,
+            tierId: tier.id,
+            itemId: item.id,
+            label: item.label,
+            cssVar: item.cssVar,
+            kind: item.type.kind,
+            source: 'item',
+            defaultValue: item.default,
+            declaredValue: item.default,
+            modeDependent: false,
+            sides: null,
+            origin: null,
+            cssValue: null,
+            resolvedValue: null,
+            references: [],
+            diagnostics: [],
+          },
+          item,
+          tier,
+        ),
+      );
     });
 
     const extras = tab.colorExtras;
     if (!extras) return;
     const baseTier: DashboardTier = {
-      key: `${outputTab.key}-base-roles`, id: 'base-roles', label: 'Base roles', rows: [],
+      key: `${outputTab.key}-base-roles`,
+      id: 'base-roles',
+      label: 'Base roles',
+      rows: [],
     };
     for (const role of BASE_ROLES) {
       const cssVar = extras.baseRoles[role];
       if (cssVar === undefined) continue;
       const value = extras.baseDefaults[role];
-      addNode(tab, baseTier, {
-        key: `${baseTier.key}-${role}`, tabId: tab.id, tierId: baseTier.id, itemId: role,
-        label: role, cssVar, kind: 'color', source: 'base-role',
-        modeDependent: false, sides: null, origin: null,
-        defaultValue: value === undefined ? '' : String(value),
-        declaredValue: value === undefined ? '(no declared default)' : `palette[${value}]`,
-        cssValue: null, resolvedValue: null, references: [], diagnostics: [],
-      }, undefined, undefined, role);
+      addNode(
+        tab,
+        baseTier,
+        {
+          key: `${baseTier.key}-${role}`,
+          tabId: tab.id,
+          tierId: baseTier.id,
+          itemId: role,
+          label: role,
+          cssVar,
+          kind: 'color',
+          source: 'base-role',
+          modeDependent: false,
+          sides: null,
+          origin: null,
+          defaultValue: value === undefined ? '' : String(value),
+          declaredValue: value === undefined ? '(no declared default)' : `palette[${value}]`,
+          cssValue: null,
+          resolvedValue: null,
+          references: [],
+          diagnostics: [],
+        },
+        undefined,
+        undefined,
+        role,
+      );
     }
     if (baseTier.rows.length > 0) outputTab.tiers.push(baseTier);
   });
 
   const variableGroups = groupBy(nodes, (node) => node.row.cssVar);
   for (const node of nodes) {
-    if (!CSS_VARIABLE.test(node.row.cssVar)) diagnose(node, 'invalid-variable', `Unsupported CSS custom property name: ${node.row.cssVar}.`);
-    if (variableGroups.get(node.row.cssVar)!.length > 1) diagnose(node, 'duplicate-variable', `Multiple declarations use ${node.row.cssVar}; none is selected.`);
-    if (tabGroups.get(node.tab.id)!.length > 1) diagnose(node, 'duplicate-tab', `Multiple tabs use the id ${node.tab.id}.`);
+    if (!CSS_VARIABLE.test(node.row.cssVar))
+      diagnose(
+        node,
+        'invalid-variable',
+        `Unsupported CSS custom property name: ${node.row.cssVar}.`,
+      );
+    if (variableGroups.get(node.row.cssVar)!.length > 1)
+      diagnose(
+        node,
+        'duplicate-variable',
+        `Multiple declarations use ${node.row.cssVar}; none is selected.`,
+      );
+    if (tabGroups.get(node.tab.id)!.length > 1)
+      diagnose(node, 'duplicate-tab', `Multiple tabs use the id ${node.tab.id}.`);
     if (node.tier) {
-      if (node.tab.tiers.filter((tier) => tier.id === node.tier!.id).length > 1) diagnose(node, 'duplicate-tier', `Multiple tiers use the id ${node.tier.id} in tab ${node.tab.id}.`);
-      if (node.tier.items.filter((item) => item.id === node.item!.id).length > 1) diagnose(node, 'duplicate-item', `Multiple items use the id ${node.item!.id} in tier ${node.tier.id}.`);
+      if (node.tab.tiers.filter((tier) => tier.id === node.tier!.id).length > 1)
+        diagnose(
+          node,
+          'duplicate-tier',
+          `Multiple tiers use the id ${node.tier.id} in tab ${node.tab.id}.`,
+        );
+      if (node.tier.items.filter((item) => item.id === node.item!.id).length > 1)
+        diagnose(
+          node,
+          'duplicate-item',
+          `Multiple items use the id ${node.item!.id} in tier ${node.tier.id}.`,
+        );
     }
   }
 
@@ -219,17 +343,32 @@ export function buildDashboardModel(
   function findTarget(node: Node, tabId: string, tierId: string, itemId: string): Node | undefined {
     const targetTabs = tabGroups.get(tabId) ?? [];
     if (targetTabs.length !== 1) {
-      diagnose(node, targetTabs.length ? 'ambiguous-reference' : 'missing-reference', `Reference tab ${tabId} ${targetTabs.length ? 'is ambiguous' : 'does not exist'}.`);
+      diagnose(
+        node,
+        targetTabs.length ? 'ambiguous-reference' : 'missing-reference',
+        `Reference tab ${tabId} ${targetTabs.length ? 'is ambiguous' : 'does not exist'}.`,
+      );
       return undefined;
     }
     const tiers = targetTabs[0].tiers.filter((tier) => tier.id === tierId);
     if (tiers.length !== 1) {
-      diagnose(node, tiers.length ? 'ambiguous-reference' : 'missing-reference', `Reference tier ${tabId}/${tierId} ${tiers.length ? 'is ambiguous' : 'does not exist'}.`);
+      diagnose(
+        node,
+        tiers.length ? 'ambiguous-reference' : 'missing-reference',
+        `Reference tier ${tabId}/${tierId} ${tiers.length ? 'is ambiguous' : 'does not exist'}.`,
+      );
       return undefined;
     }
-    const matches = nodes.filter((target) => target.tab === targetTabs[0] && target.tier === tiers[0] && target.item?.id === itemId);
+    const matches = nodes.filter(
+      (target) =>
+        target.tab === targetTabs[0] && target.tier === tiers[0] && target.item?.id === itemId,
+    );
     if (matches.length !== 1) {
-      diagnose(node, matches.length ? 'ambiguous-reference' : 'missing-reference', `Reference item ${tabId}/${tierId}/${itemId} ${matches.length ? 'is ambiguous' : 'does not exist'}.`);
+      diagnose(
+        node,
+        matches.length ? 'ambiguous-reference' : 'missing-reference',
+        `Reference item ${tabId}/${tierId}/${itemId} ${matches.length ? 'is ambiguous' : 'does not exist'}.`,
+      );
       return undefined;
     }
     return matches[0];
@@ -242,11 +381,19 @@ export function buildDashboardModel(
       ? palettes.filter((tier) => tier.id === node.tier!.referencesTier)
       : palettes;
     if (chosen.length !== 1) {
-      diagnose(node, 'unsupported-palette', `A palette index requires one unambiguous declared palette tier; found ${chosen.length}.`);
+      diagnose(
+        node,
+        'unsupported-palette',
+        `A palette index requires one unambiguous declared palette tier; found ${chosen.length}.`,
+      );
       return;
     }
     if (!Number.isInteger(index) || index < 0 || index >= chosen[0].items.length) {
-      diagnose(node, 'invalid-palette-index', `Palette index ${index} is outside the declared palette.`);
+      diagnose(
+        node,
+        'invalid-palette-index',
+        `Palette index ${index} is outside the declared palette.`,
+      );
       return;
     }
     const item = chosen[0].items[index];
@@ -257,7 +404,11 @@ export function buildDashboardModel(
   function baseReference(node: Node, role: BaseRoleKey): void {
     const index = node.tab.colorExtras?.baseDefaults[role];
     if (index === undefined) {
-      diagnose(node, 'missing-base-default', `Base role ${role} has no explicit baseDefaults mapping.`);
+      diagnose(
+        node,
+        'missing-base-default',
+        `Base role ${role} has no explicit baseDefaults mapping.`,
+      );
       return;
     }
     paletteReference(node, index);
@@ -289,38 +440,61 @@ export function buildDashboardModel(
   }
 
   for (const node of nodes) {
-    if (node.baseRole) { baseReference(node, node.baseRole); continue; }
+    if (node.baseRole) {
+      baseReference(node, node.baseRole);
+      continue;
+    }
     const tier = node.tier!;
     const item = node.item!;
     const palettes = paletteTiers(node.tab);
-    const isSemantic = tier.semantic || (node.tab.colorExtras && palettes.some((palette) => palette.id === tier.referencesTier));
-    const defaultPalettes = tier.referencesTier === undefined ? palettes : palettes.filter((palette) => palette.id === tier.referencesTier);
-    const paletteMatches = defaultPalettes.flatMap((palette) => palette.items.filter((entry) => entry.id === item.default).map(() => palette));
+    const isSemantic =
+      tier.semantic ||
+      (node.tab.colorExtras && palettes.some((palette) => palette.id === tier.referencesTier));
+    const defaultPalettes =
+      tier.referencesTier === undefined
+        ? palettes
+        : palettes.filter((palette) => palette.id === tier.referencesTier);
+    const paletteMatches = defaultPalettes.flatMap((palette) =>
+      palette.items.filter((entry) => entry.id === item.default).map(() => palette),
+    );
     const overrides = node.tab.colorExtras?.semanticDefaults;
-    const override = isSemantic && overrides && Object.hasOwn(overrides, item.id) ? overrides[item.id] : undefined;
+    const override =
+      isSemantic && overrides && Object.hasOwn(overrides, item.id) ? overrides[item.id] : undefined;
     const sides = resolveModeSides(item, override);
     if (sides !== null) {
       node.row.modeDependent = true;
       node.row.sides = sides;
-      node.row.origin = item.modes !== undefined ? 'modes'
-        : typeof override === 'object' && override !== null && 'literal' in override && typeof override.literal !== 'string' ? 'semantic'
-        : 'default';
+      node.row.origin =
+        item.modes !== undefined
+          ? 'modes'
+          : typeof override === 'object' &&
+              override !== null &&
+              'literal' in override &&
+              typeof override.literal !== 'string'
+            ? 'semantic'
+            : 'default';
       node.row.declaredValue = modeValue(sides);
       node.row.cssValue = node.row.declaredValue;
     } else if (isSemantic && overrides && Object.hasOwn(overrides, item.id)) {
       semanticOverride(node, overrides[item.id]);
     } else if (isSemantic && paletteMatches.length > 0) {
       if (paletteMatches.length > 1) {
-        diagnose(node, 'ambiguous-reference', `Default ${item.default} names multiple palette items.`);
+        diagnose(
+          node,
+          'ambiguous-reference',
+          `Default ${item.default} names multiple palette items.`,
+        );
       } else {
         const target = findTarget(node, node.tab.id, paletteMatches[0].id, item.default);
         if (target) reference(node, target);
       }
     } else if (isSemantic && (item.default === 'bg' || item.default === 'fg')) {
       baseReference(node, item.default === 'bg' ? 'background' : 'foreground');
-    } else if (tier.referencesTier !== undefined &&
+    } else if (
+      tier.referencesTier !== undefined &&
       !(isSemantic && tier.referencesRamps?.length) &&
-      !(tier.semantic && looksLikeColorLiteral(item.default))) {
+      !(tier.semantic && looksLikeColorLiteral(item.default))
+    ) {
       // A retained legacy palette pointer must not override modern semantic
       // literals or ramp mappings. Generic aliases still require their explicit tier.
       const target = findTarget(node, node.tab.id, tier.referencesTier, item.default);
@@ -328,11 +502,25 @@ export function buildDashboardModel(
     } else if (isSemantic) {
       if (tier.referencesRamps?.length && !looksLikeColorLiteral(item.default)) {
         const separator = item.default.indexOf(':');
-        const sources = separator === -1 ? [tier.referencesRamps[0]] : tier.referencesRamps.filter((source) => source.tier === item.default.slice(0, separator));
+        const sources =
+          separator === -1
+            ? [tier.referencesRamps[0]]
+            : tier.referencesRamps.filter(
+                (source) => source.tier === item.default.slice(0, separator),
+              );
         if (sources.length !== 1) {
-          diagnose(node, sources.length ? 'ambiguous-reference' : 'missing-reference', `Ramp source for ${item.default} ${sources.length ? 'is ambiguous' : 'does not exist'}.`);
+          diagnose(
+            node,
+            sources.length ? 'ambiguous-reference' : 'missing-reference',
+            `Ramp source for ${item.default} ${sources.length ? 'is ambiguous' : 'does not exist'}.`,
+          );
         } else {
-          const target = findTarget(node, sources[0].tab ?? node.tab.id, sources[0].tier, separator === -1 ? item.default : item.default.slice(separator + 1));
+          const target = findTarget(
+            node,
+            sources[0].tab ?? node.tab.id,
+            sources[0].tier,
+            separator === -1 ? item.default : item.default.slice(separator + 1),
+          );
           if (target) reference(node, target);
         }
       } else {
@@ -348,24 +536,53 @@ export function buildDashboardModel(
     if (value === null) continue;
     const scanned = scanCss(value);
     if (!scanned.safe) {
-      diagnose(node, 'unsafe-css', 'This declaration contains unsupported CSS syntax or a resource-loading function; preview omitted.');
+      diagnose(
+        node,
+        'unsafe-css',
+        'This declaration contains unsupported CSS syntax or a resource-loading function; preview omitted.',
+      );
       continue;
     }
     if (node.directReference) node.dependencies.push(node.directReference);
-    for (const match of scanned.syntax.matchAll(/\bvar\(\s*(--[\w\u0080-\uffff-]+)\s*(?=[,)])/giu)) {
+    for (const match of scanned.syntax.matchAll(
+      /\bvar\(\s*(--[\w\u0080-\uffff-]+)\s*(?=[,)])/giu,
+    )) {
       const matches = variableGroups.get(match[1]) ?? [];
-      if (matches.length > 1) diagnose(node, 'ambiguous-reference', `CSS reference ${match[1]} has multiple declarations.`);
+      if (matches.length > 1)
+        diagnose(
+          node,
+          'ambiguous-reference',
+          `CSS reference ${match[1]} has multiple declarations.`,
+        );
       else if (matches.length === 1) node.dependencies.push(matches[0]);
       else {
         node.contextDependent = true;
-        diagnose(node, 'external-reference', `CSS reference ${match[1]} is not in this inventory; its value depends on the host context or fallback.`, 'warning');
+        diagnose(
+          node,
+          'external-reference',
+          `CSS reference ${match[1]} is not in this inventory; its value depends on the host context or fallback.`,
+          'warning',
+        );
       }
     }
     node.dependencies = [...new Set(node.dependencies)];
-    node.row.references = node.dependencies.map(({ row }) => ({ key: row.key, cssVar: row.cssVar, label: row.label }));
-    if (/(?:^|[^\w-])(?:currentcolor|initial|inherit|unset|revert|revert-layer)(?=$|[^\w-])|\b(?:env|attr)\s*\(/i.test(scanned.syntax)) {
+    node.row.references = node.dependencies.map(({ row }) => ({
+      key: row.key,
+      cssVar: row.cssVar,
+      label: row.label,
+    }));
+    if (
+      /(?:^|[^\w-])(?:currentcolor|initial|inherit|unset|revert|revert-layer)(?=$|[^\w-])|\b(?:env|attr)\s*\(/i.test(
+        scanned.syntax,
+      )
+    ) {
       node.contextDependent = true;
-      diagnose(node, 'context-dependent', 'This CSS value depends on the surrounding document; no computed preview is claimed.', 'warning');
+      diagnose(
+        node,
+        'context-dependent',
+        'This CSS value depends on the surrounding document; no computed preview is claimed.',
+        'warning',
+      );
     }
   }
 
@@ -395,17 +612,27 @@ export function buildDashboardModel(
     if (visited.has(node)) return;
     const cycleStart = visiting.indexOf(node);
     if (cycleStart !== -1) {
-      for (const member of visiting.slice(cycleStart)) diagnose(member, 'cyclic-reference', 'Declared references form a cycle.');
+      for (const member of visiting.slice(cycleStart))
+        diagnose(member, 'cyclic-reference', 'Declared references form a cycle.');
       return;
     }
     visiting.push(node);
     for (const dependency of node.dependencies) {
       resolve(dependency);
       if (dependency.row.diagnostics.some((entry) => entry.severity === 'error')) {
-        diagnose(node, 'invalid-reference', `Referenced declaration ${dependency.row.cssVar} is invalid.`);
+        diagnose(
+          node,
+          'invalid-reference',
+          `Referenced declaration ${dependency.row.cssVar} is invalid.`,
+        );
       } else if (dependency.contextDependent) {
         node.contextDependent = true;
-        diagnose(node, 'context-dependent', `Referenced declaration ${dependency.row.cssVar} depends on the host context.`, 'warning');
+        diagnose(
+          node,
+          'context-dependent',
+          `Referenced declaration ${dependency.row.cssVar} depends on the host context.`,
+          'warning',
+        );
       }
     }
     visiting.pop();
@@ -416,10 +643,16 @@ export function buildDashboardModel(
     }
   }
   for (const node of nodes) resolve(node);
-  model.declarations = Object.fromEntries(nodes.filter((node) => node.row.cssValue !== null).map((node) => [node.row.cssVar, node.row.cssValue!]));
+  model.declarations = Object.fromEntries(
+    nodes
+      .filter((node) => node.row.cssValue !== null)
+      .map((node) => [node.row.cssVar, node.row.cssValue!]),
+  );
   for (const tab of model.tabs) {
     for (const tier of tab.tiers) {
-      tier.rows = tier.rows.filter((row) => include === 'all' || row.modeDependent === (include === 'mode-dependent'));
+      tier.rows = tier.rows.filter(
+        (row) => include === 'all' || row.modeDependent === (include === 'mode-dependent'),
+      );
     }
     tab.tiers = tab.tiers.filter((tier) => tier.rows.length > 0);
   }

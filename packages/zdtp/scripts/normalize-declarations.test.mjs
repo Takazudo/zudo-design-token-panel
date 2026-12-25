@@ -47,17 +47,26 @@ import Common = require('./a');
   assert.ok(output.includes('import("./dir/index.js").B'));
   assert.ok(output.includes('require("./a.js")'));
   assert.ok(output.includes("from 'preact/compat'"));
-  assert.ok(output.includes('// import(\'./missing\') remains a comment'));
+  assert.ok(output.includes("// import('./missing') remains a comment"));
   assert.ok(output.includes('"import(\'./missing\')"'));
   assert.ok(readFileSync(path.join(root, 'dir/index.d.ts'), 'utf8').includes('"../a.js"'));
   normalizeDeclarations(root);
   assert.equal(readFileSync(path.join(root, 'index.d.ts'), 'utf8'), output);
 });
 
-for (const declaration of ["export * from './missing';", "type A = import('./missing.js').A;", "import './missing';", "import style from './missing.css';"]) {
+for (const declaration of [
+  "export * from './missing';",
+  "type A = import('./missing.js').A;",
+  "import './missing';",
+  "import style from './missing.css';",
+]) {
   test(`CLI rejects unresolved target: ${declaration}`, (t) => {
     const root = fixture(t, { 'index.d.ts': declaration });
-    const result = spawnSync(process.execPath, [fileURLToPath(new URL('./normalize-declarations.mjs', import.meta.url)), root], { encoding: 'utf8' });
+    const result = spawnSync(
+      process.execPath,
+      [fileURLToPath(new URL('./normalize-declarations.mjs', import.meta.url)), root],
+      { encoding: 'utf8' },
+    );
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /unresolved relative declaration specifier/);
     assert.equal(readFileSync(path.join(root, 'index.d.ts'), 'utf8'), declaration);
@@ -65,7 +74,10 @@ for (const declaration of ["export * from './missing';", "type A = import('./mis
 }
 
 test('fails before writing any file and rejects references outside output', (t) => {
-  const root = fixture(t, { 'a.d.ts': "export * from './b';", 'b.d.ts': "export * from '../outside';" });
+  const root = fixture(t, {
+    'a.d.ts': "export * from './b';",
+    'b.d.ts': "export * from '../outside';",
+  });
   assert.throws(() => normalizeDeclarations(root), /unresolved/);
   assert.equal(readFileSync(path.join(root, 'a.d.ts'), 'utf8'), "export * from './b';");
 });

@@ -20,7 +20,10 @@ export interface ElementPathToggleButtonProps {
   compact?: boolean;
 }
 
-export function ElementPathToggleButton({ controller, compact = false }: ElementPathToggleButtonProps) {
+export function ElementPathToggleButton({
+  controller,
+  compact = false,
+}: ElementPathToggleButtonProps) {
   if (controller === null) return null;
   const { enabled, toggle } = controller;
 
@@ -32,7 +35,9 @@ export function ElementPathToggleButton({ controller, compact = false }: Element
 
   return (
     <RoleButton
-      class={computed(() => (enabled.value ? 'tokenpanel-elpath-toggle is-active' : 'tokenpanel-elpath-toggle'))}
+      class={computed(() =>
+        enabled.value ? 'tokenpanel-elpath-toggle is-active' : 'tokenpanel-elpath-toggle',
+      )}
       aria-label="Toggle element path copy"
       ariaProps={{ 'aria-pressed': enabled }}
       title={title}

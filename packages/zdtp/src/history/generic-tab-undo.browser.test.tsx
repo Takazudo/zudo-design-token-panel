@@ -3,7 +3,11 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import { act, renderZr, unmountZrIn } from '../zr/test-utils';
 import DesignTokenTweakPanel from '../panel';
-import { __resetPanelConfigForTests, configurePanel, type PanelConfig } from '../config/panel-config';
+import {
+  __resetPanelConfigForTests,
+  configurePanel,
+  type PanelConfig,
+} from '../config/panel-config';
 import { getOpenKey, getPositionKey, getSizeKey } from '../state/tweak-state';
 import type { TabConfig } from '../tokens/tier-model';
 import { FIXTURE_PANEL_CONFIG, flushEffects } from '../__tests__/_test-helpers';
@@ -23,7 +27,13 @@ const THEME_TAB: TabConfig = {
       id: 'raw',
       label: 'Raw',
       items: [
-        { id: 'gap', cssVar: GAP, label: 'Gap', default: '20px', type: { kind: 'length', step: 1, unit: 'px' } },
+        {
+          id: 'gap',
+          cssVar: GAP,
+          label: 'Gap',
+          default: '20px',
+          type: { kind: 'length', step: 1, unit: 'px' },
+        },
         {
           id: 'surface',
           cssVar: SURFACE,
@@ -54,7 +64,13 @@ const inline = (name: string) => document.documentElement.style.getPropertyValue
 
 function pressUndo(shiftKey = false): void {
   document.dispatchEvent(
-    new KeyboardEvent('keydown', { key: 'z', metaKey: true, shiftKey, bubbles: true, cancelable: true }),
+    new KeyboardEvent('keydown', {
+      key: 'z',
+      metaKey: true,
+      shiftKey,
+      bubbles: true,
+      cancelable: true,
+    }),
   );
 }
 

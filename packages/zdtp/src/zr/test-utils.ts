@@ -21,7 +21,13 @@ const mounted = new Set<ZrTestRender>();
 export function renderZr(render: () => Child, container?: HTMLElement): ZrTestRender {
   if (container) for (const entry of mounted) if (entry.container === container) entry.unmount();
   const host = container ?? document.body.appendChild(document.createElement('div'));
-  const root = mountOwnedRoot(host, function TestRoot() { return render(); }, {});
+  const root = mountOwnedRoot(
+    host,
+    function TestRoot() {
+      return render();
+    },
+    {},
+  );
   const result: ZrTestRender = {
     container: host,
     root,

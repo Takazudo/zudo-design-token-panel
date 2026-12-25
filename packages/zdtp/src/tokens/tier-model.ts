@@ -62,7 +62,9 @@ export function isContentKind(v: TierValueKind): v is Extract<TierValueKind, { k
   return v.kind === 'content';
 }
 
-export function isMaskImageKind(v: TierValueKind): v is Extract<TierValueKind, { kind: 'mask-image' }> {
+export function isMaskImageKind(
+  v: TierValueKind,
+): v is Extract<TierValueKind, { kind: 'mask-image' }> {
   return v.kind === 'mask-image';
 }
 
@@ -236,12 +238,20 @@ export function findPaletteTier(tab: Pick<TabConfig, 'tiers'>): TierConfig | und
   return tab.tiers.find((tier) => {
     const [first] = tier.items;
     // The config validator asks before anything has made sure that `type` is there.
-    return Boolean(first) && !tier.referencesTier && !tier.semantic &&
-      (first.type?.kind === 'color' || first.modes !== undefined);
+    return (
+      Boolean(first) &&
+      !tier.referencesTier &&
+      !tier.semantic &&
+      (first.type?.kind === 'color' || first.modes !== undefined)
+    );
   });
 }
 
 /** Every base role, in the order in which they are listed. */
 export const BASE_ROLES: readonly BaseRoleKey[] = [
-  'background', 'foreground', 'cursor', 'selectionBg', 'selectionFg',
+  'background',
+  'foreground',
+  'cursor',
+  'selectionBg',
+  'selectionFg',
 ];

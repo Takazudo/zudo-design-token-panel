@@ -37,24 +37,36 @@ describe('commitTweakState', () => {
     });
     const entryReasons = () => history.getSnapshot().entries.map((item) => item.reason);
 
-    commit('import', { ...initial, spacing: { gap: '2px' } }, {
-      apply: () => calls.push('apply'),
-      save: () => calls.push('save'),
-      timestamp: 1,
-    });
-    commit('reset', { ...initial, spacing: { gap: '3px' } }, {
-      apply: () => calls.push('apply'),
-      save: () => calls.push('save'),
-      timestamp: 2,
-    });
+    commit(
+      'import',
+      { ...initial, spacing: { gap: '2px' } },
+      {
+        apply: () => calls.push('apply'),
+        save: () => calls.push('save'),
+        timestamp: 1,
+      },
+    );
+    commit(
+      'reset',
+      { ...initial, spacing: { gap: '3px' } },
+      {
+        apply: () => calls.push('apply'),
+        save: () => calls.push('save'),
+        timestamp: 2,
+      },
+    );
     expect(entryReasons()).toEqual(['import', 'reset']);
 
-    commit('apply', { ...initial, spacing: {} }, {
-      apply: () => calls.push('apply'),
-      save: () => calls.push('save'),
-      resetHistory: true,
-      timestamp: 3,
-    });
+    commit(
+      'apply',
+      { ...initial, spacing: {} },
+      {
+        apply: () => calls.push('apply'),
+        save: () => calls.push('save'),
+        resetHistory: true,
+        timestamp: 3,
+      },
+    );
 
     expect(calls).toEqual([
       'apply',
@@ -86,22 +98,38 @@ describe('the path that a history entry shows', () => {
     return history.getSnapshot().entries[0].path;
   };
   const withColor = (color: Partial<TweakState['color']>) => ({
-    ...initial, color: { ...initial.color, ...color },
+    ...initial,
+    color: { ...initial.color, ...color },
   });
   const accent = (value: SemanticValue) => withColor({ semanticMappings: { accent: value } });
 
   it('is the token, also if several parts of its value differ', () => {
     const accentPath = ['color', 'semanticMappings', 'accent'];
-    expect(pathOf(accent({ literal: 'red' }), accent({ ref: { tier: 'ramp', item: 'a' } }))).toEqual(accentPath);
-    expect(pathOf(accent({ literal: { light: 'red', dark: 'blue' } }), accent({ literal: { light: '#fff', dark: '#000' } })))
-      .toEqual(accentPath);
-    expect(pathOf(accent({ literal: { light: 'red', dark: 'blue' } }), accent({ literal: { light: 'red', dark: '#000' } })))
-      .toEqual([...accentPath, 'literal', 'dark']);
+    expect(
+      pathOf(accent({ literal: 'red' }), accent({ ref: { tier: 'ramp', item: 'a' } })),
+    ).toEqual(accentPath);
+    expect(
+      pathOf(
+        accent({ literal: { light: 'red', dark: 'blue' } }),
+        accent({ literal: { light: '#fff', dark: '#000' } }),
+      ),
+    ).toEqual(accentPath);
+    expect(
+      pathOf(
+        accent({ literal: { light: 'red', dark: 'blue' } }),
+        accent({ literal: { light: 'red', dark: '#000' } }),
+      ),
+    ).toEqual([...accentPath, 'literal', 'dark']);
   });
 
   it('is the token, also if it was the only one in its tab', () => {
     const tabs = { easing: { raw: { 'ease-1.5': 'ease-in' } } };
-    expect(pathOf({ ...initial, tabs }, { ...initial, tabs: {} })).toEqual(['tabs', 'easing', 'raw', 'ease-1.5']);
+    expect(pathOf({ ...initial, tabs }, { ...initial, tabs: {} })).toEqual([
+      'tabs',
+      'easing',
+      'raw',
+      'ease-1.5',
+    ]);
     expect(pathOf(initial, { ...initial, tabs })).toEqual(['tabs', 'easing', 'raw', 'ease-1.5']);
   });
 

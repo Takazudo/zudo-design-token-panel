@@ -44,11 +44,7 @@ import {
   initColorFromScheme,
   type ApplySink,
 } from '../state/tweak-state';
-import {
-  FIXTURE_CLUSTER,
-  FIXTURE_PANEL_CONFIG,
-  FIXTURE_TABS,
-} from './_test-helpers';
+import { FIXTURE_CLUSTER, FIXTURE_PANEL_CONFIG, FIXTURE_TABS } from './_test-helpers';
 import { __resetInstanceBindingsForTests } from '../index';
 
 // ---------------------------------------------------------------------------
@@ -223,7 +219,7 @@ describe('destroy() isolation — sink instance torn down, other instance still 
     expect(flatApplyPairs(sinkA.applyCalls).length).toBe(0);
   });
 
-  it('after destroying instance A, clearAppliedStyles via registry still routes to B\'s sink', () => {
+  it("after destroying instance A, clearAppliedStyles via registry still routes to B's sink", () => {
     const sinkA = makeSinkSpy();
     const sinkB = makeSinkSpy();
 

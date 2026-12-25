@@ -106,7 +106,11 @@ function staticDashboard(): Plugin {
     buildStart() {
       this.addWatchFile(dashboardStyles);
       // A bundler asset avoids Vite merging this into the existing zdtp.css.
-      this.emitFile({ type: 'asset', fileName: 'dashboard/styles.css', source: readFileSync(dashboardStyles, 'utf8') });
+      this.emitFile({
+        type: 'asset',
+        fileName: 'dashboard/styles.css',
+        source: readFileSync(dashboardStyles, 'utf8'),
+      });
     },
     moduleParsed(moduleInfo) {
       if (!normalizeModuleId(moduleInfo.id).startsWith(dashboardDirectory)) return;
@@ -120,7 +124,9 @@ function staticDashboard(): Plugin {
       }
     },
     generateBundle(_options, bundle) {
-      const entry = Object.values(bundle).find((output) => output.type === 'chunk' && output.isEntry && output.name === 'dashboard/index');
+      const entry = Object.values(bundle).find(
+        (output) => output.type === 'chunk' && output.isEntry && output.name === 'dashboard/index',
+      );
       if (!entry || entry.type !== 'chunk') {
         this.error('Could not find the dashboard entry during the package build.');
         return;
@@ -255,7 +261,9 @@ export default defineConfig({
       external: (source, importer) =>
         isZudoReact(source)
           ? importer !== undefined && normalizeModuleId(importer).startsWith(dashboardDirectory)
-          : EXTERNAL.some((entry) => (typeof entry === 'string' ? entry === source : entry.test(source))),
+          : EXTERNAL.some((entry) =>
+              typeof entry === 'string' ? entry === source : entry.test(source),
+            ),
       output: {
         // Inject the `#!/usr/bin/env node` shebang ONLY for the bin entry.
         // The other chunks (panel UI, astro adapter, server library) are

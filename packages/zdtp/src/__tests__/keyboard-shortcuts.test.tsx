@@ -2,7 +2,11 @@
 // The shortcuts of the open panel on different keyboard layouts and with modifier keys.
 import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import { __resetInstanceBindingsForTests } from '../index';
-import { __resetPanelConfigForTests, configurePanel, type PanelConfig } from '../config/panel-config';
+import {
+  __resetPanelConfigForTests,
+  configurePanel,
+  type PanelConfig,
+} from '../config/panel-config';
 import { getDockKey } from '../state/tweak-state';
 import { FIXTURE_PANEL_CONFIG, FIXTURE_TABS, flushEffects } from './_test-helpers';
 
@@ -28,7 +32,12 @@ afterEach(reset);
 
 /** Press a key and say whether the panel has taken it. */
 async function press(init: KeyboardEventInit, target: EventTarget = document) {
-  const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, composed: true, ...init });
+  const event = new KeyboardEvent('keydown', {
+    bubbles: true,
+    cancelable: true,
+    composed: true,
+    ...init,
+  });
   target.dispatchEvent(event);
   await flushEffects();
   return event.defaultPrevented;
@@ -128,9 +137,12 @@ describe('the arrow keys on the tab strip', () => {
     expect(document.activeElement).toBe(tab());
   });
 
-  it.each(['altKey', 'ctrlKey', 'metaKey'])('leave a combination with %s to the browser', async (modifier) => {
-    const before = tab().textContent;
-    expect(await press({ key: 'ArrowRight', [modifier]: true }, tab())).toBe(false);
-    expect(tab().textContent).toBe(before);
-  });
+  it.each(['altKey', 'ctrlKey', 'metaKey'])(
+    'leave a combination with %s to the browser',
+    async (modifier) => {
+      const before = tab().textContent;
+      expect(await press({ key: 'ArrowRight', [modifier]: true }, tab())).toBe(false);
+      expect(tab().textContent).toBe(before);
+    },
+  );
 });

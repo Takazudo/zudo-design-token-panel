@@ -14,15 +14,17 @@ import { tokenAddressKey } from '../types';
 const TAB: TabConfig = {
   id: 'custom',
   label: 'Custom',
-  tiers: [{
-    id: 'values',
-    label: 'Values',
-    items: [
-      { id: 'alpha', cssVar: '--alpha', label: 'Alpha', default: 'a', type: { kind: 'text' } },
-      { id: 'beta', cssVar: '--beta', label: 'Beta', default: 'b', type: { kind: 'text' } },
-      { id: 'gamma', cssVar: '--gamma', label: 'Gamma', default: 'c', type: { kind: 'text' } },
-    ],
-  }],
+  tiers: [
+    {
+      id: 'values',
+      label: 'Values',
+      items: [
+        { id: 'alpha', cssVar: '--alpha', label: 'Alpha', default: 'a', type: { kind: 'text' } },
+        { id: 'beta', cssVar: '--beta', label: 'Beta', default: 'b', type: { kind: 'text' } },
+        { id: 'gamma', cssVar: '--gamma', label: 'Gamma', default: 'c', type: { kind: 'text' } },
+      ],
+    },
+  ],
 };
 
 let container: HTMLDivElement;
@@ -39,16 +41,19 @@ afterEach(() => {
 
 function mount(contributions: readonly RowContribution[] = []) {
   act(() => {
-    renderZr(() => (
-      <FlatTab
-        tab={TAB}
-        getValue={(_address, item) => item.default}
-        setValue={vi.fn()}
-        deleteValue={vi.fn()}
-        contributions={contributions}
-        services={createPanelServices()}
-      />
-    ), container);
+    renderZr(
+      () => (
+        <FlatTab
+          tab={TAB}
+          getValue={(_address, item) => item.default}
+          setValue={vi.fn()}
+          deleteValue={vi.fn()}
+          contributions={contributions}
+          services={createPanelServices()}
+        />
+      ),
+      container,
+    );
   });
 }
 
@@ -65,20 +70,26 @@ describe('FlatTab contributions', () => {
       ],
     };
     act(() => {
-      renderZr(() => (
-        <FlatTab
-          tab={previewTab}
-          getValue={(_address, item) => item.default}
-          setValue={vi.fn()}
-          deleteValue={vi.fn()}
-          services={createPanelServices()}
-        />
-      ), container);
+      renderZr(
+        () => (
+          <FlatTab
+            tab={previewTab}
+            getValue={(_address, item) => item.default}
+            setValue={vi.fn()}
+            deleteValue={vi.fn()}
+            services={createPanelServices()}
+          />
+        ),
+        container,
+      );
     });
 
     const grids = Array.from(container.querySelectorAll('.tokenpanel-tab-grid'));
     expect(grids.map((grid) => grid.classList.contains('tokenpanel-tab-grid--specimen'))).toEqual([
-      true, true, false, false,
+      true,
+      true,
+      false,
+      false,
     ]);
   });
 
@@ -105,21 +116,28 @@ describe('FlatTab contributions', () => {
     expect(rows[0].dataset.cssVar).toBe('--gamma');
     expect(rows[0].classList.contains('from-first')).toBe(true);
     expect(rows[0].classList.contains('from-second')).toBe(true);
-    expect(Array.from(rows[0].querySelectorAll('[data-contribution]')).map((node) =>
-      node.getAttribute('data-contribution'))).toEqual([
-      'first-leading', 'second-leading', 'first-trailing', 'second-trailing',
-    ]);
+    expect(
+      Array.from(rows[0].querySelectorAll('[data-contribution]')).map((node) =>
+        node.getAttribute('data-contribution'),
+      ),
+    ).toEqual(['first-leading', 'second-leading', 'first-trailing', 'second-trailing']);
   });
 
   it('puts stable address and CSS-variable metadata on every rendered row', () => {
     mount();
     const rows = container.querySelectorAll<HTMLElement>('[data-address]');
     expect(rows).toHaveLength(3);
-    expect(rows[0].dataset.address).toBe(tokenAddressKey({
-      tabId: 'custom', tierId: 'values', itemId: 'alpha',
-    }));
+    expect(rows[0].dataset.address).toBe(
+      tokenAddressKey({
+        tabId: 'custom',
+        tierId: 'values',
+        itemId: 'alpha',
+      }),
+    );
     expect(Array.from(rows).map((row) => row.dataset.cssVar)).toEqual([
-      '--alpha', '--beta', '--gamma',
+      '--alpha',
+      '--beta',
+      '--gamma',
     ]);
   });
 
@@ -128,25 +146,43 @@ describe('FlatTab contributions', () => {
       ...TAB,
       tiers: [
         ...TAB.tiers,
-        { id: 'roles', label: 'Roles', referencesTier: 'values', items: [
-          { id: 'role', cssVar: '--role', label: 'Role', default: 'alpha', type: { kind: 'text' } },
-        ] },
+        {
+          id: 'roles',
+          label: 'Roles',
+          referencesTier: 'values',
+          items: [
+            {
+              id: 'role',
+              cssVar: '--role',
+              label: 'Role',
+              default: 'alpha',
+              type: { kind: 'text' },
+            },
+          ],
+        },
       ],
     };
     act(() => {
-      renderZr(() => (
-        <FlatTab
-          tab={tab}
-          getValue={(address, item) => address.tierId === 'roles' ? 'light-dark(red, blue)' : item.default}
-          setValue={vi.fn()}
-          deleteValue={vi.fn()}
-          services={createPanelServices()}
-        />
-      ), container);
+      renderZr(
+        () => (
+          <FlatTab
+            tab={tab}
+            getValue={(address, item) =>
+              address.tierId === 'roles' ? 'light-dark(red, blue)' : item.default
+            }
+            setValue={vi.fn()}
+            deleteValue={vi.fn()}
+            services={createPanelServices()}
+          />
+        ),
+        container,
+      );
     });
 
     const select = container.querySelector<HTMLSelectElement>('[data-css-var="--role"] select')!;
-    expect(Array.from(select.selectedOptions).map((option) => option.textContent)).toEqual(['Literal…']);
+    expect(Array.from(select.selectedOptions).map((option) => option.textContent)).toEqual([
+      'Literal…',
+    ]);
   });
 
   it('renders contribution-aware rows in a tier-order override', () => {
@@ -155,22 +191,27 @@ describe('FlatTab contributions', () => {
       leading: (entry) => <span data-marker={entry.value.item.id} />,
     };
     act(() => {
-      renderZr(() => (
-        <FlatTab
-          tab={TAB}
-          getValue={(_address, item) => item.default}
-          setValue={vi.fn()}
-          deleteValue={vi.fn()}
-          contributions={[contribution]}
-          orderItems={(tier) => [...tier.items].reverse()}
-          services={createPanelServices()}
-        />
-      ), container);
+      renderZr(
+        () => (
+          <FlatTab
+            tab={TAB}
+            getValue={(_address, item) => item.default}
+            setValue={vi.fn()}
+            deleteValue={vi.fn()}
+            contributions={[contribution]}
+            orderItems={(tier) => [...tier.items].reverse()}
+            services={createPanelServices()}
+          />
+        ),
+        container,
+      );
     });
 
-    expect(Array.from(container.querySelectorAll<HTMLElement>('[data-address]')).map(
-      (row) => row.dataset.cssVar,
-    )).toEqual(['--gamma', '--beta', '--alpha']);
+    expect(
+      Array.from(container.querySelectorAll<HTMLElement>('[data-address]')).map(
+        (row) => row.dataset.cssVar,
+      ),
+    ).toEqual(['--gamma', '--beta', '--alpha']);
     expect(container.querySelectorAll('[data-marker]')).toHaveLength(3);
   });
 });
@@ -179,7 +220,9 @@ describe('scrollToTokenRow', () => {
   it('scrolls the exact address and applies the transient flash class', () => {
     mount();
     const address: TokenAddress = { tabId: 'custom', tierId: 'values', itemId: 'beta' };
-    const row = container.querySelector<HTMLElement>(`[data-address="${tokenAddressKey(address)}"]`)!;
+    const row = container.querySelector<HTMLElement>(
+      `[data-address="${tokenAddressKey(address)}"]`,
+    )!;
     row.scrollIntoView = vi.fn();
 
     expect(scrollToTokenRow(container, address)).toBe(row);
@@ -194,18 +237,22 @@ describe('FlatTab — manifest mode row revert', () => {
   const MODES_TAB: TabConfig = {
     id: 'modes',
     label: 'Modes',
-    tiers: [{
-      id: 'values',
-      label: 'Mode values',
-      items: [{
-        id: 'mode-color',
-        cssVar: '--test-mode-color',
-        label: 'Mode color',
-        default: '#222222',
-        type: { kind: 'color' },
-        modes: { light: '#ffffff', dark: '#111111' },
-      }],
-    }],
+    tiers: [
+      {
+        id: 'values',
+        label: 'Mode values',
+        items: [
+          {
+            id: 'mode-color',
+            cssVar: '--test-mode-color',
+            label: 'Mode color',
+            default: '#222222',
+            type: { kind: 'color' },
+            modes: { light: '#ffffff', dark: '#111111' },
+          },
+        ],
+      },
+    ],
   };
 
   it('deletes the override key from a stub trailing revert instead of writing light-dark(manifest)', () => {
@@ -224,7 +271,9 @@ describe('FlatTab — manifest mode row revert', () => {
         <RoleButton
           data-testid={`stub-revert-${entry.value.item.id}`}
           aria-label={`Revert ${entry.value.item.label}`}
-          onClick={() => onChange(entry.value.address.tierId, entry.value.address.itemId, undefined)}
+          onClick={() =>
+            onChange(entry.value.address.tierId, entry.value.address.itemId, undefined)
+          }
         >
           Revert
         </RoleButton>
@@ -233,17 +282,20 @@ describe('FlatTab — manifest mode row revert', () => {
 
     // Same setValue/deleteValue wiring GenericTab gives its FlatTab.
     act(() => {
-      renderZr(() => (
-        <FlatTab
-          tab={MODES_TAB}
-          getValue={(address, item) => current[address.tierId]?.[address.itemId] ?? item.default}
-          setValue={(address, next) => onChange(address.tierId, address.itemId, next)}
-          deleteValue={(address) => onChange(address.tierId, address.itemId, undefined)}
-          overrides={current}
-          contributions={[stubRevert]}
-          services={createPanelServices()}
-        />
-      ), container);
+      renderZr(
+        () => (
+          <FlatTab
+            tab={MODES_TAB}
+            getValue={(address, item) => current[address.tierId]?.[address.itemId] ?? item.default}
+            setValue={(address, next) => onChange(address.tierId, address.itemId, next)}
+            deleteValue={(address) => onChange(address.tierId, address.itemId, undefined)}
+            overrides={current}
+            contributions={[stubRevert]}
+            services={createPanelServices()}
+          />
+        ),
+        container,
+      );
     });
 
     const revert = container.querySelector<HTMLElement>('[data-testid="stub-revert-mode-color"]');

@@ -24,10 +24,7 @@ const stateRules: {
   readonly malformedJson: boolean;
 } = EAGER_LOAD_GATE_STATE_FAMILY.valueRules;
 
-const familyMatch: boolean = EAGER_LOAD_GATE_STATE_FAMILY.matchesKey(
-  prefix,
-  `${prefix}-state-v2`,
-);
+const familyMatch: boolean = EAGER_LOAD_GATE_STATE_FAMILY.matchesKey(prefix, `${prefix}-state-v2`);
 
 // Keep all public values in the type-check input, including nested metadata.
 void [historicalEvent, resolvedEvent, suffixes, stateRules, familyMatch];

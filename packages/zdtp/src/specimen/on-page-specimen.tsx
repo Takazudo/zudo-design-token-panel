@@ -4,10 +4,7 @@ import type { PanelConfig } from '../config/panel-config';
 import { claimHostNode, releaseHostMutations } from '../host/host-mutations';
 import { isDocumentUsable } from '../utils/document-liveness';
 import type { TabConfig, TierConfig, TierItem } from '../tokens/tier-model';
-import {
-  findLineHeightBasePx,
-  resolvePreviewLength,
-} from './specimen-values';
+import { findLineHeightBasePx, resolvePreviewLength } from './specimen-values';
 import { specimenFontStyle, type ValueFor } from './specimen-tab-body';
 import { read, type MaybeSignal } from '../zr/live';
 import { Rebuild } from '../zr/rebuild';
@@ -71,7 +68,15 @@ function createMount(owner: string): HTMLDivElement | null {
   return node;
 }
 
-function OnPageSpecimenContent({ tab, state, valueFor }: { tab: TabConfig; state: SpecimenState; valueFor: ValueFor }) {
+function OnPageSpecimenContent({
+  tab,
+  state,
+  valueFor,
+}: {
+  tab: TabConfig;
+  state: SpecimenState;
+  valueFor: ValueFor;
+}) {
   const fontStyle = specimenFontStyle(tab, valueFor);
   const sizes = sortedSizeEntries(tab, valueFor);
   const lineHeightTiers = tab.tiers.filter((tier) => tier.preview === 'line-height');
@@ -93,7 +98,9 @@ function OnPageSpecimenContent({ tab, state, valueFor }: { tab: TabConfig; state
             >
               <span class="tokenpanel-on-page-specimen-meta">
                 <span>{item.cssVar}</span>
-                <span>{item.id} · {displayPx(px)}</span>
+                <span>
+                  {item.id} · {displayPx(px)}
+                </span>
               </span>
               <span
                 class="tokenpanel-on-page-specimen-size-text"
@@ -121,7 +128,10 @@ function OnPageSpecimenContent({ tab, state, valueFor }: { tab: TabConfig; state
                 >
                   <span class="tokenpanel-on-page-specimen-meta">
                     <span>{item.cssVar}</span>
-                    <span>{item.id} · {Number(linePx.toFixed(1))}px line at {Number(basePx.toFixed(1))}px</span>
+                    <span>
+                      {item.id} · {Number(linePx.toFixed(1))}px line at {Number(basePx.toFixed(1))}
+                      px
+                    </span>
                   </span>
                   <span
                     class="tokenpanel-on-page-specimen-line-height-text"
@@ -133,7 +143,7 @@ function OnPageSpecimenContent({ tab, state, valueFor }: { tab: TabConfig; state
                       '--tokenpanel-specimen-line': `${linePx}px`,
                     }}
                   >
-                    {(state.text ? `${state.text} ${state.text}` : '…')}
+                    {state.text ? `${state.text} ${state.text}` : '…'}
                   </span>
                 </div>
               );
@@ -160,13 +170,19 @@ export default function OnPageSpecimen(props: OnPageSpecimenProps) {
     if (!enabled.value) return;
     const node = createMount(owner);
     if (!node) return;
-    let root: RootHandle | null = mountOwnedRoot(node, function OnPageSpecimenRoot() {
-      return (
-        <Rebuild value={content}>
-          {({ state, valueFor }) => <OnPageSpecimenContent tab={tab} state={state} valueFor={valueFor} />}
-        </Rebuild>
-      );
-    }, {});
+    let root: RootHandle | null = mountOwnedRoot(
+      node,
+      function OnPageSpecimenRoot() {
+        return (
+          <Rebuild value={content}>
+            {({ state, valueFor }) => (
+              <OnPageSpecimenContent tab={tab} state={state} valueFor={valueFor} />
+            )}
+          </Rebuild>
+        );
+      },
+      {},
+    );
     return () => {
       root?.unmount();
       root = null;

@@ -54,7 +54,9 @@ describe('TierConfig.preview validation matrix', () => {
     scale.id = 'scale';
     const reference = tier('size', { kind: 'text' });
     reference.referencesTier = 'scale';
-    reference.items = [{ ...reference.items[0], id: 'role-item', cssVar: '--role-item', default: 'item' }];
+    reference.items = [
+      { ...reference.items[0], id: 'role-item', cssVar: '--role-item', default: 'item' },
+    ];
     expect(() => assertValidPanelConfig(config(reference, [scale]))).not.toThrow();
   });
 
@@ -62,6 +64,10 @@ describe('TierConfig.preview validation matrix', () => {
     const invalid = tier('size', { kind: 'length', step: 1, unit: 'px' });
     invalid.previewBase = '--base';
     expect(() => assertValidPanelConfig(config(invalid))).toThrow(/previewBase is only valid/);
-    expect(() => assertValidPanelConfig(config({ ...invalid, previewBase: undefined, preview: 'shadow' as never }))).toThrow(/unsupported value/);
+    expect(() =>
+      assertValidPanelConfig(
+        config({ ...invalid, previewBase: undefined, preview: 'shadow' as never }),
+      ),
+    ).toThrow(/unsupported value/);
   });
 });

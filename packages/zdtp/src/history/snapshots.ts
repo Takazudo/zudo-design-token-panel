@@ -1,9 +1,6 @@
 import { signal, type ReadonlySignal } from '@takazudo/zfb/zudo-react';
 
-import {
-  storageKey_snapshot,
-  type PanelConfig,
-} from '../config/panel-config';
+import { storageKey_snapshot, type PanelConfig } from '../config/panel-config';
 import {
   inactiveColors,
   replaceColors,
@@ -149,11 +146,7 @@ export function saveSnapshot(
 }
 
 /** Remove one snapshot slot. */
-function removeSnapshot(
-  slot: SnapshotSlot,
-  cfg: PanelConfig,
-  storage?: StorageLike,
-): void {
+function removeSnapshot(slot: SnapshotSlot, cfg: PanelConfig, storage?: StorageLike): void {
   const target = getStorage(storage);
   if (!target) return;
   try {

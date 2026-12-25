@@ -274,11 +274,14 @@ describe('tooltipTrigger — panel-shell ResizeObserver hides tooltip', () => {
   function renderShellFixture(label = '--shell-token'): void {
     act(() => {
       const tooltip = connectTooltip();
-      renderZr(() => (
-        <div class="tokenpanel-shell">
-          <TriggerFixture label={label} tooltip={tooltip} />
-        </div>
-      ), container);
+      renderZr(
+        () => (
+          <div class="tokenpanel-shell">
+            <TriggerFixture label={label} tooltip={tooltip} />
+          </div>
+        ),
+        container,
+      );
     });
   }
 

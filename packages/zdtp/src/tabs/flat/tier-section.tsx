@@ -38,13 +38,21 @@ function TierSection(props: TierSectionProps) {
     <div class="tokenpanel-tab-section" data-testid={testId ?? null}>
       <div role="heading" aria-level={3} class="tokenpanel-tab-section-heading">
         {tier.label}
-        {contributions.map((contribution) => contribution.tierHeadingExtra
-          ? <span class="tokenpanel-tab-section-heading-extra">{contribution.tierHeadingExtra(tier)}</span>
-          : null)}
+        {contributions.map((contribution) =>
+          contribution.tierHeadingExtra ? (
+            <span class="tokenpanel-tab-section-heading-extra">
+              {contribution.tierHeadingExtra(tier)}
+            </span>
+          ) : null,
+        )}
       </div>
-      <div class={isFullWidthSpecimen
-        ? 'tokenpanel-tab-grid tokenpanel-tab-grid--specimen'
-        : 'tokenpanel-tab-grid'}>
+      <div
+        class={
+          isFullWidthSpecimen
+            ? 'tokenpanel-tab-grid tokenpanel-tab-grid--specimen'
+            : 'tokenpanel-tab-grid'
+        }
+      >
         <For each={rows} by={(entry) => entry.item.id}>
           {(entry) => (
             <TokenRow

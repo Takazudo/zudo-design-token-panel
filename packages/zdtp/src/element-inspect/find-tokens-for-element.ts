@@ -4,11 +4,7 @@ import {
   type ProbeTokenKind,
 } from '../highlight/find-elements';
 import { walkCssRules } from '../highlight/walk-css-rules';
-import type {
-  TokenAddress,
-  TokenIndex,
-  TokenIndexEntry,
-} from '../utils/token-index';
+import type { TokenAddress, TokenIndex, TokenIndexEntry } from '../utils/token-index';
 
 const CSS_VAR_RE = /var\(\s*(--[-_a-zA-Z0-9]+)/g;
 
@@ -109,10 +105,7 @@ function collectStyleRules(warnings: string[]): CSSStyleRule[] {
   return rules;
 }
 
-function declarationsForElement(
-  el: Element,
-  rules: readonly CSSStyleRule[],
-): MatchedDeclaration[] {
+function declarationsForElement(el: Element, rules: readonly CSSStyleRule[]): MatchedDeclaration[] {
   const declarations: MatchedDeclaration[] = [];
   for (const rule of rules) {
     if (!matchesElement(el, rule.selectorText)) continue;
@@ -130,11 +123,13 @@ function declarationsForElement(
 }
 
 function isInheritedProperty(property: string): boolean {
-  return property === 'color' ||
+  return (
+    property === 'color' ||
     property === 'font' ||
     property.startsWith('font-') ||
     property === 'line-height' ||
-    property === 'letter-spacing';
+    property === 'letter-spacing'
+  );
 }
 
 function inheritedClaims(property: string): string[] {
@@ -175,10 +170,7 @@ function propertyOwnsComputed(declared: string, computed: string): boolean {
   return false;
 }
 
-function toProbeKind(
-  { kind, unit }: TokenIndexEntry,
-  property: string,
-): ProbeTokenKind {
+function toProbeKind({ kind, unit }: TokenIndexEntry, property: string): ProbeTokenKind {
   if (property.endsWith('-timing-function')) return 'easing';
   if (property.endsWith('-duration') || property.endsWith('-delay')) return 'time';
   return kind === 'length' || kind === 'number' ? numericProbeKind(kind, unit) : kind;
@@ -200,7 +192,9 @@ function makeMatches(
       if (addresses.length === 0) continue;
       const entry = index.entry(addresses[0]);
       if (!entry) continue;
-      const key = [declaration.property, cssVar, declaration.selector, declaration.expression].join('\u0000');
+      const key = [declaration.property, cssVar, declaration.selector, declaration.expression].join(
+        '\u0000',
+      );
       if (seen.has(key)) continue;
       seen.add(key);
 
@@ -244,10 +238,7 @@ function groupByProperty(matches: readonly ElementTokenMatch[]): ElementTokenPro
 }
 
 /** Find manifest-backed token declarations applying to one element. */
-export function findTokensForElement(
-  el: Element,
-  index: TokenIndex,
-): FindTokensForElementResult {
+export function findTokensForElement(el: Element, index: TokenIndex): FindTokensForElementResult {
   const warnings: string[] = [];
   const rules = collectStyleRules(warnings);
   const ownDeclarations = declarationsForElement(el, rules);
@@ -258,9 +249,10 @@ export function findTokensForElement(
   let ancestor = el.parentElement;
   while (ancestor) {
     const declarations = declarationsForElement(ancestor, rules);
-    const nearest = declarations.filter(({ property }) =>
-      isInheritedProperty(property) &&
-      inheritedClaims(property).some((claim) => !claimedProperties.has(claim)),
+    const nearest = declarations.filter(
+      ({ property }) =>
+        isInheritedProperty(property) &&
+        inheritedClaims(property).some((claim) => !claimedProperties.has(claim)),
     );
     for (const { property } of nearest) {
       for (const claim of inheritedClaims(property)) claimedProperties.add(claim);

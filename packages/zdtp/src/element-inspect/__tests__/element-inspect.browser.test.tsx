@@ -48,7 +48,10 @@ function installFixtureCss(): void {
 async function mountPanel(): Promise<void> {
   localStorage.setItem(getOpenKey(FIXTURE_PANEL_CONFIG), '1');
   localStorage.setItem(getPositionKey(FIXTURE_PANEL_CONFIG), JSON.stringify({ top: 20, left: 20 }));
-  localStorage.setItem(getSizeKey(FIXTURE_PANEL_CONFIG), JSON.stringify({ width: 700, height: 400 }));
+  localStorage.setItem(
+    getSizeKey(FIXTURE_PANEL_CONFIG),
+    JSON.stringify({ width: 700, height: 400 }),
+  );
   container = document.createElement('div');
   document.body.appendChild(container);
   act(() => {
@@ -59,29 +62,35 @@ async function mountPanel(): Promise<void> {
 
 function moveToTarget(): void {
   const rect = target.getBoundingClientRect();
-  document.dispatchEvent(new MouseEvent('mousemove', {
-    bubbles: true,
-    clientX: rect.left + rect.width / 2,
-    clientY: rect.top + rect.height / 2,
-  }));
+  document.dispatchEvent(
+    new MouseEvent('mousemove', {
+      bubbles: true,
+      clientX: rect.left + rect.width / 2,
+      clientY: rect.top + rect.height / 2,
+    }),
+  );
 }
 
 function clickTarget(): void {
   const rect = target.getBoundingClientRect();
   const clientX = rect.left + rect.width / 2;
   const clientY = rect.top + rect.height / 2;
-  target.dispatchEvent(new MouseEvent('mousedown', {
-    bubbles: true,
-    cancelable: true,
-    clientX,
-    clientY,
-  }));
-  target.dispatchEvent(new MouseEvent('click', {
-    bubbles: true,
-    cancelable: true,
-    clientX,
-    clientY,
-  }));
+  target.dispatchEvent(
+    new MouseEvent('mousedown', {
+      bubbles: true,
+      cancelable: true,
+      clientX,
+      clientY,
+    }),
+  );
+  target.dispatchEvent(
+    new MouseEvent('click', {
+      bubbles: true,
+      cancelable: true,
+      clientX,
+      clientY,
+    }),
+  );
 }
 
 beforeEach(async () => {
@@ -134,7 +143,9 @@ describe('element inspect view', () => {
     expect(view?.textContent).toContain('Inherited from ancestors');
     expect(view?.textContent).toContain('color');
 
-    const input = view?.querySelector<HTMLInputElement>('[data-css-var="--zd-spacing-hgap-md"] input');
+    const input = view?.querySelector<HTMLInputElement>(
+      '[data-css-var="--zd-spacing-hgap-md"] input',
+    );
     if (!input) throw new Error('spacing inspect input not mounted');
     act(() => {
       input.value = '12';
@@ -147,18 +158,22 @@ describe('element inspect view', () => {
     expect(colorJump).not.toBeNull();
     act(() => colorJump?.click());
     await flushEffects();
-    expect(container.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toBe('Color');
+    expect(container.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toBe(
+      'Color',
+    );
   });
 
   it('keeps the body-level inspect marker isolated from hostile host CSS', async () => {
     const toggle = container.querySelector<HTMLElement>('.tokenpanel-element-inspect-toggle');
     if (!toggle) throw new Error('element inspect toggle not mounted');
     act(() => {
-      document.dispatchEvent(new KeyboardEvent('keydown', {
-        key: 'i',
-        bubbles: true,
-        cancelable: true,
-      }));
+      document.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'i',
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
     });
     await flushEffects();
     expect(toggle.getAttribute('aria-pressed')).toBe('true');
@@ -188,6 +203,8 @@ describe('element inspect view', () => {
     if (!clear) throw new Error('inspect clear control not mounted');
     act(() => clear.click());
     await flushEffects();
-    expect(container.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toBe('Spacing');
+    expect(container.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toBe(
+      'Spacing',
+    );
   });
 });

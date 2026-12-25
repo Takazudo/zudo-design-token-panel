@@ -24,10 +24,7 @@ export function loadGhostIdle(storagePrefix: string): boolean {
 /** Persist the ghost-when-idle preference without making storage mandatory. */
 export function saveGhostIdle(storagePrefix: string, enabled: boolean): void {
   try {
-    globalThis.localStorage.setItem(
-      storageKey_ghostIdle(storagePrefix),
-      enabled ? '1' : '0',
-    );
+    globalThis.localStorage.setItem(storageKey_ghostIdle(storagePrefix), enabled ? '1' : '0');
   } catch {
     /* Storage can be unavailable in privacy-restricted hosts. */
   }
@@ -100,11 +97,7 @@ export function useGhostIdle<T extends HTMLElement>(
       if (layerActive || !pointerOutsideRef.current || hasFocusWithin()) return;
       timerRef.current = setTimeout(() => {
         timerRef.current = null;
-        if (
-          layerActive ||
-          !pointerOutsideRef.current ||
-          hasFocusWithin()
-        ) {
+        if (layerActive || !pointerOutsideRef.current || hasFocusWithin()) {
           return;
         }
         target.classList.add(GHOST_IDLE_CLASS);

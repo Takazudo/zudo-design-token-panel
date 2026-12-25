@@ -68,7 +68,10 @@ export function nodeSpecForRange(range) {
 }
 
 function parseVersion(raw) {
-  const match = String(raw).trim().replace(/^v/, '').match(/^(\d+)(?:\.(\d+))?(?:\.(\d+))?$/);
+  const match = String(raw)
+    .trim()
+    .replace(/^v/, '')
+    .match(/^(\d+)(?:\.(\d+))?(?:\.(\d+))?$/);
   if (!match) return null;
   return [
     Number(match[1]),
@@ -109,15 +112,17 @@ function rangeToInterval(range) {
       upper = bound;
       upperInclusive = true;
     } else if (operator === '>=' || operator === '>') {
-      const raises = compareVersions(bound, lower) > 0
-        || (compareVersions(bound, lower) === 0 && operator === '>' && lowerInclusive);
+      const raises =
+        compareVersions(bound, lower) > 0 ||
+        (compareVersions(bound, lower) === 0 && operator === '>' && lowerInclusive);
       if (raises) {
         lower = bound;
         lowerInclusive = operator === '>=';
       }
     } else if (operator === '<=' || operator === '<') {
-      const lowers = compareVersions(bound, upper) < 0
-        || (compareVersions(bound, upper) === 0 && operator === '<' && upperInclusive);
+      const lowers =
+        compareVersions(bound, upper) < 0 ||
+        (compareVersions(bound, upper) === 0 && operator === '<' && upperInclusive);
       if (lowers) {
         upper = bound;
         upperInclusive = operator === '<=';
@@ -135,10 +140,14 @@ function intervalIsEmpty(interval) {
 
 function intervalsOverlap(left, right) {
   if (!left || !right || intervalIsEmpty(left) || intervalIsEmpty(right)) return false;
-  const leftAfterRight = compareVersions(left.lower, right.upper) > 0
-    || (compareVersions(left.lower, right.upper) === 0 && (!left.lowerInclusive || !right.upperInclusive));
-  const rightAfterLeft = compareVersions(right.lower, left.upper) > 0
-    || (compareVersions(right.lower, left.upper) === 0 && (!right.lowerInclusive || !left.upperInclusive));
+  const leftAfterRight =
+    compareVersions(left.lower, right.upper) > 0 ||
+    (compareVersions(left.lower, right.upper) === 0 &&
+      (!left.lowerInclusive || !right.upperInclusive));
+  const rightAfterLeft =
+    compareVersions(right.lower, left.upper) > 0 ||
+    (compareVersions(right.lower, left.upper) === 0 &&
+      (!right.lowerInclusive || !left.upperInclusive));
   return !leftAfterRight && !rightAfterLeft;
 }
 
@@ -146,15 +155,19 @@ function intersectIntervals(left, right) {
   if (!left || !right || intervalIsEmpty(left) || intervalIsEmpty(right)) return 'empty';
   let lower = left.lower;
   let lowerInclusive = left.lowerInclusive;
-  if (compareVersions(right.lower, lower) > 0
-    || (compareVersions(right.lower, lower) === 0 && !right.lowerInclusive)) {
+  if (
+    compareVersions(right.lower, lower) > 0 ||
+    (compareVersions(right.lower, lower) === 0 && !right.lowerInclusive)
+  ) {
     lower = right.lower;
     lowerInclusive = right.lowerInclusive;
   }
   let upper = left.upper;
   let upperInclusive = left.upperInclusive;
-  if (compareVersions(right.upper, upper) < 0
-    || (compareVersions(right.upper, upper) === 0 && !right.upperInclusive)) {
+  if (
+    compareVersions(right.upper, upper) < 0 ||
+    (compareVersions(right.upper, upper) === 0 && !right.upperInclusive)
+  ) {
     upper = right.upper;
     upperInclusive = right.upperInclusive;
   }
@@ -355,17 +368,26 @@ function asRange(value, label) {
 export function resolvePublishedToolchain() {
   const latest = npmView('@takazudo/zudo-doc@latest', 'version');
   if (latest.unpublished) {
-    throw new ProbeStageError('setup', 'setup: the latest @takazudo/zudo-doc could not be read from the registry');
+    throw new ProbeStageError(
+      'setup',
+      'setup: the latest @takazudo/zudo-doc could not be read from the registry',
+    );
   }
   const zudoDocVersion = asVersion(latest.value, '@takazudo/zudo-doc@latest');
   const zudoEngines = npmView(`@takazudo/zudo-doc@${zudoDocVersion}`, 'engines.node');
   if (zudoEngines.unpublished) {
-    throw new ProbeStageError('setup', `setup: @takazudo/zudo-doc@${zudoDocVersion} disappeared from the registry`);
+    throw new ProbeStageError(
+      'setup',
+      `setup: @takazudo/zudo-doc@${zudoDocVersion} disappeared from the registry`,
+    );
   }
   const zudoDocRange = asRange(zudoEngines.value, `@takazudo/zudo-doc@${zudoDocVersion}`);
   const peers = npmView(`@takazudo/zudo-doc@${zudoDocVersion}`, 'peerDependencies');
   if (peers.unpublished) {
-    throw new ProbeStageError('setup', `setup: @takazudo/zudo-doc@${zudoDocVersion} disappeared from the registry`);
+    throw new ProbeStageError(
+      'setup',
+      `setup: @takazudo/zudo-doc@${zudoDocVersion} disappeared from the registry`,
+    );
   }
 
   const matching = npmView(`@takazudo/zudo-doc-history-server@${zudoDocVersion}`, 'version');
@@ -382,17 +404,26 @@ export function resolvePublishedToolchain() {
     historyVersion = asVersion(fallback.value, '@takazudo/zudo-doc-history-server@latest');
     historySource = 'latest-fallback';
   } else {
-    historyVersion = asVersion(matching.value, `@takazudo/zudo-doc-history-server@${zudoDocVersion}`);
+    historyVersion = asVersion(
+      matching.value,
+      `@takazudo/zudo-doc-history-server@${zudoDocVersion}`,
+    );
     historySource = 'matching';
   }
-  const historyEngines = npmView(`@takazudo/zudo-doc-history-server@${historyVersion}`, 'engines.node');
+  const historyEngines = npmView(
+    `@takazudo/zudo-doc-history-server@${historyVersion}`,
+    'engines.node',
+  );
   if (historyEngines.unpublished) {
     throw new ProbeStageError(
       'setup',
       `setup: @takazudo/zudo-doc-history-server@${historyVersion} disappeared from the registry`,
     );
   }
-  const historyRange = asRange(historyEngines.value, `@takazudo/zudo-doc-history-server@${historyVersion}`);
+  const historyRange = asRange(
+    historyEngines.value,
+    `@takazudo/zudo-doc-history-server@${historyVersion}`,
+  );
   const nodeRange = selectConsumerNodeSpec(zudoDocRange, historyRange);
 
   return {
@@ -418,7 +449,9 @@ export function toolchainOutput(resolved) {
 }
 
 export function logResolvedToolchain(resolved) {
-  console.error(`zudo-doc ${resolved.zudoDocVersion} engines.node: ${displayRange(resolved.zudoDocRange)}`);
+  console.error(
+    `zudo-doc ${resolved.zudoDocVersion} engines.node: ${displayRange(resolved.zudoDocRange)}`,
+  );
   console.error(
     `history-server ${resolved.historyVersion} (${resolved.historySource}) engines.node: ${displayRange(resolved.historyRange)}`,
   );
@@ -435,7 +468,10 @@ export function readWorkspacePins(packageJsonPath) {
     throw new ProbeStageError('setup', 'setup: the workspace package.json has no engines.node pin');
   }
   if (typeof packageManager !== 'string' || !packageManager.startsWith('pnpm@')) {
-    throw new ProbeStageError('setup', 'setup: the workspace package.json has no pnpm packageManager pin');
+    throw new ProbeStageError(
+      'setup',
+      'setup: the workspace package.json has no pnpm packageManager pin',
+    );
   }
   return { nodePin: nodePin.trim(), packageManager };
 }
@@ -469,9 +505,14 @@ export function assertInstalledConsumer(consumerDir, zudoDocVersion, historyVers
   const root = resolve(consumerDir);
   const consumerManifest = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'));
   const declared = consumerManifest.dependencies ?? {};
-  if (declared['@takazudo/zudo-doc'] !== zudoDocVersion
-    || declared['@takazudo/zudo-doc-history-server'] !== historyVersion) {
-    throw new ProbeStageError('setup', 'setup: the temporary consumer does not pin the resolved versions');
+  if (
+    declared['@takazudo/zudo-doc'] !== zudoDocVersion ||
+    declared['@takazudo/zudo-doc-history-server'] !== historyVersion
+  ) {
+    throw new ProbeStageError(
+      'setup',
+      'setup: the temporary consumer does not pin the resolved versions',
+    );
   }
   for (const [name, version] of [
     ['@takazudo/zudo-doc', zudoDocVersion],
@@ -482,7 +523,10 @@ export function assertInstalledConsumer(consumerDir, zudoDocVersion, historyVers
     try {
       installed = JSON.parse(readFileSync(installedPath, 'utf8'));
     } catch {
-      throw new ProbeStageError('setup', `setup: ${name}@${version} was not installed in the temporary consumer`);
+      throw new ProbeStageError(
+        'setup',
+        `setup: ${name}@${version} was not installed in the temporary consumer`,
+      );
     }
     if (installed.version !== version) {
       throw new ProbeStageError(
@@ -520,7 +564,10 @@ export function verifyGeneratedManifest(file, expectVersion, stamp) {
     );
   }
   if (!text.includes('\n  "light":') || !text.includes('\n  "dark":')) {
-    throw new ProbeStageError('extraction', `extraction: ${file} is missing the light or dark config`);
+    throw new ProbeStageError(
+      'extraction',
+      `extraction: ${file} is missing the light or dark config`,
+    );
   }
 }
 
@@ -532,7 +579,9 @@ function flag(name) {
 
 function flags(name) {
   const prefix = `--${name}=`;
-  return process.argv.filter((arg) => arg.startsWith(prefix)).map((arg) => arg.slice(prefix.length));
+  return process.argv
+    .filter((arg) => arg.startsWith(prefix))
+    .map((arg) => arg.slice(prefix.length));
 }
 
 function outcomesFromEnv() {
@@ -581,10 +630,15 @@ function commandVerifyManifest() {
   const expectVersion = flag('expect-version');
   const stamp = flag('stamp');
   if (!file || !expectVersion || !stamp) {
-    throw new ProbeStageError('extraction', 'extraction: verify-manifest requires --file, --expect-version, and --stamp');
+    throw new ProbeStageError(
+      'extraction',
+      'extraction: verify-manifest requires --file, --expect-version, and --stamp',
+    );
   }
   verifyGeneratedManifest(file, expectVersion, stamp);
-  console.error(`Verified ${file} was produced for @takazudo/zudo-doc@${expectVersion} with stamp ${stamp}`);
+  console.error(
+    `Verified ${file} was produced for @takazudo/zudo-doc@${expectVersion} with stamp ${stamp}`,
+  );
 }
 
 function commandWriteConsumer() {
@@ -592,7 +646,10 @@ function commandWriteConsumer() {
   const zudo = flag('zudo-doc');
   const history = flag('history');
   if (!dir || !zudo || !history) {
-    throw new ProbeStageError('setup', 'setup: write-consumer requires --dir, --zudo-doc, and --history');
+    throw new ProbeStageError(
+      'setup',
+      'setup: write-consumer requires --dir, --zudo-doc, and --history',
+    );
   }
   writeConsumerManifest(dir, zudo, history);
   console.error(`Wrote temporary consumer manifest in ${dir}`);
@@ -603,43 +660,53 @@ function commandAssertInstalled() {
   const zudo = flag('zudo-doc');
   const history = flag('history');
   if (!dir || !zudo || !history) {
-    throw new ProbeStageError('setup', 'setup: assert-installed requires --dir, --zudo-doc, and --history');
+    throw new ProbeStageError(
+      'setup',
+      'setup: assert-installed requires --dir, --zudo-doc, and --history',
+    );
   }
   assertInstalledConsumer(dir, zudo, history);
-  console.error(`Temporary consumer installed @takazudo/zudo-doc@${zudo} and history-server@${history}`);
+  console.error(
+    `Temporary consumer installed @takazudo/zudo-doc@${zudo} and history-server@${history}`,
+  );
 }
 
 function commandAssertPnpm() {
   const version = flag('version');
   const packageManager = flag('package-manager');
   if (!version || !packageManager) {
-    throw new ProbeStageError('setup', 'setup: assert-pnpm requires --version and --package-manager');
+    throw new ProbeStageError(
+      'setup',
+      'setup: assert-pnpm requires --version and --package-manager',
+    );
   }
   assertPnpmPin(version, packageManager);
   console.error(`pnpm ${version} matches ${packageManager}`);
 }
 
 function commandRenderIssue() {
-  process.stdout.write(buildDriftIssueBody({
-    marker: process.env.DRIFT_MARKER,
-    stage: process.env.PROBE_STAGE,
-    runUrl: process.env.PROBE_RUN_URL,
-    commit: process.env.PROBE_COMMIT,
-    zudoDocVersion: process.env.ZUDO_DOC_VERSION,
-    zudoDocRange: process.env.ZUDO_DOC_RANGE,
-    historyVersion: process.env.HISTORY_VERSION,
-    historySource: process.env.HISTORY_SOURCE,
-    historyRange: process.env.HISTORY_RANGE,
-    nodeRange: process.env.NODE_RANGE,
-    consumerNode: process.env.CONSUMER_NODE,
-    workspacePin: process.env.WORKSPACE_PIN,
-    workspaceNode: process.env.WORKSPACE_NODE,
-  }));
+  process.stdout.write(
+    buildDriftIssueBody({
+      marker: process.env.DRIFT_MARKER,
+      stage: process.env.PROBE_STAGE,
+      runUrl: process.env.PROBE_RUN_URL,
+      commit: process.env.PROBE_COMMIT,
+      zudoDocVersion: process.env.ZUDO_DOC_VERSION,
+      zudoDocRange: process.env.ZUDO_DOC_RANGE,
+      historyVersion: process.env.HISTORY_VERSION,
+      historySource: process.env.HISTORY_SOURCE,
+      historyRange: process.env.HISTORY_RANGE,
+      nodeRange: process.env.NODE_RANGE,
+      consumerNode: process.env.CONSUMER_NODE,
+      workspacePin: process.env.WORKSPACE_PIN,
+      workspaceNode: process.env.WORKSPACE_NODE,
+    }),
+  );
 }
 
 function commandWorkspacePin() {
-  const packageJson = flag('package-json')
-    || resolve(dirname(fileURLToPath(import.meta.url)), '../package.json');
+  const packageJson =
+    flag('package-json') || resolve(dirname(fileURLToPath(import.meta.url)), '../package.json');
   const pins = readWorkspacePins(packageJson);
   process.stdout.write(`workspace-node=${pins.nodePin}\npackage-manager=${pins.packageManager}\n`);
 }
@@ -666,7 +733,9 @@ function invokedDirectly() {
 if (invokedDirectly()) {
   const command = COMMANDS[process.argv[2]];
   if (!command) {
-    console.error(`usage: node scripts/consumer-manifest-toolchain.mjs <${Object.keys(COMMANDS).join('|')}>`);
+    console.error(
+      `usage: node scripts/consumer-manifest-toolchain.mjs <${Object.keys(COMMANDS).join('|')}>`,
+    );
     process.exit(2);
   }
   try {

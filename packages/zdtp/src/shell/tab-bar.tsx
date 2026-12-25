@@ -87,8 +87,8 @@ export function ShellTabBar({
         current.scrollLeft + current.clientWidth < current.scrollWidth - 1;
       const trigger = overflowTriggerRef.current;
       const parentGap = Number.parseFloat(getComputedStyle(current.parentElement!).columnGap) || 0;
-      const availableWithoutTrigger = current.clientWidth
-        + (trigger ? trigger.getBoundingClientRect().width + parentGap : 0);
+      const availableWithoutTrigger =
+        current.clientWidth + (trigger ? trigger.getBoundingClientRect().width + parentGap : 0);
       const totalOverflow = current.scrollWidth > availableWithoutTrigger + 1;
       hasOverflow.value = remainingOverflow;
       hasTotalOverflow.value = totalOverflow;
@@ -107,9 +107,10 @@ export function ShellTabBar({
       const hidden = tabs
         .filter((tab) => {
           const rect = tabRefs[tab.id]?.getBoundingClientRect();
-          return Boolean(rect && (
-            rect.left < stripRect.left - tolerance || rect.right > stripRect.right + tolerance
-          ));
+          return Boolean(
+            rect &&
+            (rect.left < stripRect.left - tolerance || rect.right > stripRect.right + tolerance),
+          );
         })
         .map((tab) => tab.id);
       if (hiddenNow.length !== hidden.length || hiddenNow.some((id, i) => id !== hidden[i])) {
@@ -159,7 +160,9 @@ export function ShellTabBar({
         ref={stripRef}
         role="tablist"
         aria-label="Design token categories"
-        class={computed(() => (hasOverflow.value ? 'tokenpanel-tabbar-tabs has-overflow' : 'tokenpanel-tabbar-tabs'))}
+        class={computed(() =>
+          hasOverflow.value ? 'tokenpanel-tabbar-tabs has-overflow' : 'tokenpanel-tabbar-tabs',
+        )}
       >
         {tabs.map((tab) => {
           const selected = computed(() => activeTab.value === tab.id);
@@ -180,10 +183,15 @@ export function ShellTabBar({
               aria-controls={`dtp-panel-${ariaIdScope}-${tab.id}`}
               tabindex={computed(() => (selected.value ? 0 : -1))}
               on:click={() => onActiveTabChange(tab.id)}
-              class={computed(() => (selected.value ? 'tokenpanel-tab-button is-active' : 'tokenpanel-tab-button'))}
+              class={computed(() =>
+                selected.value ? 'tokenpanel-tab-button is-active' : 'tokenpanel-tab-button',
+              )}
             >
               {tab.label}
-              <ChangedTabBadge tabId={tab.id} count={computed(() => changedCounts.value[tab.id] ?? 0)} />
+              <ChangedTabBadge
+                tabId={tab.id}
+                count={computed(() => changedCounts.value[tab.id] ?? 0)}
+              />
             </div>
           );
         })}
@@ -212,7 +220,11 @@ export function ShellTabBar({
         >
           Density
         </label>
-        <DensitySlider id={`dtp-density-${ariaIdScope}`} density={density} onDensityChange={onDensityChange} />
+        <DensitySlider
+          id={`dtp-density-${ariaIdScope}`}
+          density={density}
+          onDensityChange={onDensityChange}
+        />
       </div>
       <RegionItems
         items={computed(() => regions.items.value['tabbar-extras'])}

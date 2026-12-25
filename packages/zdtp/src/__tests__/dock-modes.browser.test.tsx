@@ -141,15 +141,22 @@ describe('dock modes', () => {
       await settle();
       expect(shell().classList.contains('is-docked-right')).toBe(true);
       expect(shell().getBoundingClientRect().width).toBe(440);
-      expect(JSON.parse(localStorage.getItem(getDockSizeKey(CFG))!)).toEqual({ right: 440, bottom: 340 });
+      expect(JSON.parse(localStorage.getItem(getDockSizeKey(CFG))!)).toEqual({
+        right: 440,
+        bottom: 340,
+      });
       expect(inlineMode('Dock panel right').getAttribute('aria-pressed')).toBe('true');
 
       await pointerMode(label);
       expect(localStorage.getItem(getDockKey(CFG))).toBe(mode);
       expect(document.body.style.marginRight).toBe('11px');
       expect(document.body.style.getPropertyPriority('margin-right')).toBe('important');
-      expect(document.documentElement.style.getPropertyValue('--zdtp-dock-inset-right')).toBe('17px');
-      expect(document.documentElement.style.getPropertyPriority('--zdtp-dock-inset-right')).toBe('important');
+      expect(document.documentElement.style.getPropertyValue('--zdtp-dock-inset-right')).toBe(
+        '17px',
+      );
+      expect(document.documentElement.style.getPropertyPriority('--zdtp-dock-inset-right')).toBe(
+        'important',
+      );
       expect(document.body.style.marginBottom).toBe(mode === 'bottom' ? '340px' : '13px');
       if (mode === 'mini') {
         expect(document.querySelector('.tokenpanel-shell')).toBeNull();
@@ -189,11 +196,7 @@ describe('dock modes', () => {
 
   it('renders and persists float/right/bottom geometry, reflows the host, and releases on Astro swap', async () => {
     document.body.style.setProperty('margin-right', '11px', 'important');
-    document.documentElement.style.setProperty(
-      '--zdtp-dock-inset-right',
-      '17px',
-      'important',
-    );
+    document.documentElement.style.setProperty('--zdtp-dock-inset-right', '17px', 'important');
     localStorage.setItem(storageKey_visible(CFG), '1');
     localStorage.setItem(getOpenKey(CFG), '1');
     localStorage.setItem(getPositionKey(CFG), JSON.stringify({ top: 31, left: 47 }));

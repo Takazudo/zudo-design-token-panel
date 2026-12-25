@@ -150,9 +150,7 @@ export function resolveTierItemValue(
       // 2. matching item by id in the ref tier
       // 3. first item in the ref tier
       const fallbackItem =
-        findItem(refTier, item.default) ??
-        findItem(refTier, itemId) ??
-        refTier.items[0];
+        findItem(refTier, item.default) ?? findItem(refTier, itemId) ?? refTier.items[0];
       if (!fallbackItem) {
         throw new TierResolverError(
           `Referenced tier "${refTierId}" has no items; cannot resolve fallback ` +

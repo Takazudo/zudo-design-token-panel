@@ -1,7 +1,7 @@
 packages:
-  - "packages/*"
-  - "doc"
-  - "demos/*"
+  - 'packages/*'
+  - 'doc'
+  - 'demos/*'
 
 # pnpm 12 only reads auth/registry from .npmrc and ignores pnpm.* in package.json.
 # Everything else (peer-deps policy, engine strictness, supply-chain delays,
@@ -54,16 +54,16 @@ allowBuilds:
 # The former yaml <2.8.3 override (for a doc>@astrojs/check chain that is gone) was
 # removed: its only hard dependent, @takazudo/zudo-doc, requires yaml ^2.9.1.
 overrides:
-  "glob@>=13.0.0 <14.0.6": ">=14.0.6 <15"
-  "ws@<8.23.0": ">=8.23.0 <9"
-  "esbuild@<0.28.1": ">=0.28.1"
-  "cross-spawn@<7.1.1": ">=7.1.1 <8"
-  "fast-uri@<3.1.9": ">=3.1.9 <4"
-  "semver@>=7.0.0 <7.8.6": ">=7.8.6 <8"
+  'glob@>=13.0.0 <14.0.6': '>=14.0.6 <15'
+  'ws@<8.23.0': '>=8.23.0 <9'
+  'esbuild@<0.28.1': '>=0.28.1'
+  'cross-spawn@<7.1.1': '>=7.1.1 <8'
+  'fast-uri@<3.1.9': '>=3.1.9 <4'
+  'semver@>=7.0.0 <7.8.6': '>=7.8.6 <8'
   # Not a security floor: every `vite` and `vitest` in the graph uses the Vite+ copies
   # from the catalog, so `vp test` and its plugins share one Vite and one Vitest.
-  "vite@*": "catalog:"
-  "vitest@*": "catalog:"
+  'vite@*': 'catalog:'
+  'vitest@*': 'catalog:'
 
 # Vite+ (`vp`) builds, tests and lints packages/zdtp. One Vite+ release fixes all four
 # versions, so move them together: `npm view vite-plus@<version> dependencies` lists the
@@ -72,4 +72,4 @@ catalog:
   vite-plus: 1.12.0
   vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
   vitest: 5.1.2
-  "@vitest/browser-playwright": 5.1.2
+  '@vitest/browser-playwright': 5.1.2

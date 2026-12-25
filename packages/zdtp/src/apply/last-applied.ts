@@ -27,10 +27,7 @@ export function saveLastApplied(overrides: FlatOverrides, cfg: PanelConfig): voi
   }
 }
 
-export function unsavedCssVars(
-  current: FlatOverrides,
-  baseline: FlatOverrides,
-): string[] {
+export function unsavedCssVars(current: FlatOverrides, baseline: FlatOverrides): string[] {
   if (structuralEqual(current, baseline)) return [];
   return Array.from(new Set([...Object.keys(current), ...Object.keys(baseline)])).filter(
     (cssVar) => current[cssVar] !== baseline[cssVar],

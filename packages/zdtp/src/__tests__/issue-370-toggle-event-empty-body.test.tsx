@@ -171,9 +171,8 @@ describe('issue #370 — toggle window event mounts the configured tabs (default
 describe('issue #370 — reserved event opens the configured panel for a custom-prefix host', () => {
   it('custom-prefix-only host dispatching toggle-design-token-panel opens its panel, not an empty default', async () => {
     await import('../index');
-    const { configurePanel, panelRootId, DEFAULT_PANEL_CONFIG } = await import(
-      '../config/panel-config'
-    );
+    const { configurePanel, panelRootId, DEFAULT_PANEL_CONFIG } =
+      await import('../config/panel-config');
 
     const cfg = makeConfig('zudo-sg-tweak', { tabs: [sizeTab('SG Size')] });
     configurePanel(cfg);
@@ -200,9 +199,8 @@ describe('issue #370 — reserved event opens the configured panel for a custom-
     // to this same instance. The handler must dedupe per dispatch so the panel
     // is toggled exactly once (regression: it opened then immediately closed).
     await import('../index');
-    const { configurePanel, panelRootId, DEFAULT_PANEL_CONFIG } = await import(
-      '../config/panel-config'
-    );
+    const { configurePanel, panelRootId, DEFAULT_PANEL_CONFIG } =
+      await import('../config/panel-config');
 
     const cfg = makeConfig('zudo-sg-tweak', {
       toggleEvent: 'toggle-design-token-panel',

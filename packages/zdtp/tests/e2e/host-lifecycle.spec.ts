@@ -1,16 +1,22 @@
 import { expect, test, type Page } from '@playwright/test';
 
-async function exerciseHost(page: Page, options: {
-  origin: string;
-  routes: string[];
-  manifestQuery: string;
-  meta: string;
-  api: 'zdtpZudowind' | 'zdtpCssmodules';
-}) {
+async function exerciseHost(
+  page: Page,
+  options: {
+    origin: string;
+    routes: string[];
+    manifestQuery: string;
+    meta: string;
+    api: 'zdtpZudowind' | 'zdtpCssmodules';
+  },
+) {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
-    if (message.type() === 'error' && (/\[zfb\]|\[zudo-react\]|Unable to initialize the token panel/).test(message.text())) {
+    if (
+      message.type() === 'error' &&
+      /\[zfb\]|\[zudo-react\]|Unable to initialize the token panel/.test(message.text())
+    ) {
       errors.push(message.text());
     }
   });
@@ -45,7 +51,10 @@ async function exerciseHost(page: Page, options: {
   }
 
   await page.goto(`${options.origin}${options.routes[0]}${options.manifestQuery}`);
-  await page.locator('a[href="' + options.routes[1] + '"]').first().click();
+  await page
+    .locator('a[href="' + options.routes[1] + '"]')
+    .first()
+    .click();
   await expect(page).toHaveURL(new RegExp(`${options.routes[1].replaceAll('/', '\\/')}`));
   await page.goBack();
   await page.goForward();
@@ -56,7 +65,9 @@ async function exerciseHost(page: Page, options: {
   await page.goto(delayed);
   await page.goto(`${options.origin}${options.routes[1]}${options.manifestQuery}`);
   await page.waitForFunction((name) => {
-    const api = (window as unknown as Record<string, { showDesignPanel?: () => void } | undefined>)[name];
+    const api = (window as unknown as Record<string, { showDesignPanel?: () => void } | undefined>)[
+      name
+    ];
     return typeof api?.showDesignPanel === 'function';
   }, options.api);
   // Show through the console API. A toggle would close a panel that restored

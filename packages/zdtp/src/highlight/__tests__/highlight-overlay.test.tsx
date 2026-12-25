@@ -79,7 +79,7 @@ function makeElement(rect: { top: number; left: number; width: number; height: n
       x: rect.left,
       y: rect.top,
       toJSON: () => ({}),
-    } as DOMRect);
+    }) as DOMRect;
   return el;
 }
 
@@ -217,7 +217,7 @@ describe('HighlightOverlay', () => {
         x: 0,
         y: top,
         toJSON: () => ({}),
-      } as DOMRect);
+      }) as DOMRect;
 
     const item: HighlightOverlayItem = { element: el, slot: { color: '#ff0000', outlineWidth: 2 } };
 
@@ -256,7 +256,7 @@ describe('HighlightOverlay', () => {
         x: 0,
         y: 0,
         toJSON: () => ({}),
-      } as DOMRect);
+      }) as DOMRect;
 
     const item: HighlightOverlayItem = { element: el, slot: { color: '#00ff00', outlineWidth: 1 } };
 
@@ -293,9 +293,7 @@ describe('HighlightOverlay', () => {
     expect(overlays).toHaveLength(200);
 
     expect(warnSpy).toHaveBeenCalledTimes(1);
-    expect(warnSpy).toHaveBeenCalledWith(
-      expect.stringContaining('205 items'),
-    );
+    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('205 items'));
   });
 
   it('does not warn again on re-render when still over 200', () => {
@@ -345,8 +343,14 @@ describe('HighlightOverlay', () => {
     document.body.appendChild(el);
 
     const rectSpy = vi.spyOn(el, 'getBoundingClientRect').mockReturnValue({
-      top: 10, left: 20, width: 100, height: 50,
-      right: 120, bottom: 60, x: 20, y: 10,
+      top: 10,
+      left: 20,
+      width: 100,
+      height: 50,
+      right: 120,
+      bottom: 60,
+      x: 20,
+      y: 10,
       toJSON: () => ({}),
     } as DOMRect);
 
@@ -357,7 +361,9 @@ describe('HighlightOverlay', () => {
     });
 
     // Flush one tick while element is connected — getBoundingClientRect IS called.
-    act(() => { flushRaf(); });
+    act(() => {
+      flushRaf();
+    });
     const callsWhileConnected = rectSpy.mock.calls.length;
     expect(callsWhileConnected).toBeGreaterThanOrEqual(1);
 
@@ -366,7 +372,9 @@ describe('HighlightOverlay', () => {
     expect(el.isConnected).toBe(false);
 
     // Flush another tick — getBoundingClientRect must NOT be called again.
-    act(() => { flushRaf(); });
+    act(() => {
+      flushRaf();
+    });
     expect(rectSpy.mock.calls.length).toBe(callsWhileConnected);
 
     // The overlay div must be hidden (display: none) to prevent the phantom ring.

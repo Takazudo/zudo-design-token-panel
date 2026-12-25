@@ -83,8 +83,11 @@ let adapterHandle: PanelInstanceHandle | undefined;
 
 async function bootstrapAdapter(): Promise<void> {
   vi.resetModules();
-  const { __resetPanelConfigForTests: reset, configurePanel, getPanelConfig } =
-    await import('../config/panel-config');
+  const {
+    __resetPanelConfigForTests: reset,
+    configurePanel,
+    getPanelConfig,
+  } = await import('../config/panel-config');
   reset();
   await import('../astro/host-adapter');
   // The adapter owns the handle it gets from configurePanel(), so recover the

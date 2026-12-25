@@ -22,7 +22,9 @@ describe('host mutation ownership', () => {
 
     expect(claimHostDock('a', 'right', 440)).toBe(true);
     expect(document.body.style.getPropertyValue('margin-right')).toBe('440px');
-    expect(document.documentElement.style.getPropertyValue('--zdtp-dock-inset-right')).toBe('440px');
+    expect(document.documentElement.style.getPropertyValue('--zdtp-dock-inset-right')).toBe(
+      '440px',
+    );
 
     releaseHostMutations('a');
     expect(document.body.style.getPropertyValue('margin-right')).toBe('13px');
@@ -51,7 +53,9 @@ describe('host mutation ownership', () => {
     expect(claimHostDock('a', 'right', 440, 'none')).toBe(true);
     expect(document.body.style.getPropertyValue('margin-right')).toBe('9px');
     expect(document.body.style.getPropertyPriority('margin-right')).toBe('important');
-    expect(document.documentElement.style.getPropertyValue('--zdtp-dock-inset-right')).toBe('440px');
+    expect(document.documentElement.style.getPropertyValue('--zdtp-dock-inset-right')).toBe(
+      '440px',
+    );
   });
 
   it('removes owned host nodes without releasing another owner’s dock claim', () => {

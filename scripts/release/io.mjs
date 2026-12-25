@@ -6,14 +6,22 @@ import { join } from 'node:path';
 import { PKG, REPO } from './lib.mjs';
 
 function exec(cmd, args, opts = {}) {
-  return execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], ...opts }).trim();
+  return execFileSync(cmd, args, {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+    ...opts,
+  }).trim();
 }
 
 function tryExec(cmd, args, opts) {
   try {
     return { ok: true, out: exec(cmd, args, opts) };
   } catch (e) {
-    return { ok: false, out: String(e.stdout ?? '').trim(), err: String(e.stderr ?? e.message ?? '').trim() };
+    return {
+      ok: false,
+      out: String(e.stdout ?? '').trim(),
+      err: String(e.stderr ?? e.message ?? '').trim(),
+    };
   }
 }
 
@@ -21,7 +29,9 @@ let ghUsable;
 function hasGh() {
   if (ghUsable === undefined) {
     // GH_TOKEN alone is not enough: the gh binary must exist too (Cloud images may lack it).
-    ghUsable = tryExec('gh', ['--version']).ok && (Boolean(process.env.GH_TOKEN) || tryExec('gh', ['auth', 'status']).ok);
+    ghUsable =
+      tryExec('gh', ['--version']).ok &&
+      (Boolean(process.env.GH_TOKEN) || tryExec('gh', ['auth', 'status']).ok);
   }
   return ghUsable;
 }
@@ -40,8 +50,16 @@ export function createIo() {
 
     /** Peeled commit SHA of a remote tag, or null. */
     remoteTagSha(tagName) {
-      const out = exec('git', ['ls-remote', 'origin', `refs/tags/${tagName}`, `refs/tags/${tagName}^{}`]);
-      const rows = out.split('\n').filter(Boolean).map((l) => l.split('\t'));
+      const out = exec('git', [
+        'ls-remote',
+        'origin',
+        `refs/tags/${tagName}`,
+        `refs/tags/${tagName}^{}`,
+      ]);
+      const rows = out
+        .split('\n')
+        .filter(Boolean)
+        .map((l) => l.split('\t'));
       const peeled = rows.find(([, ref]) => ref.endsWith('^{}'));
       const plain = rows.find(([, ref]) => ref === `refs/tags/${tagName}`);
       return (peeled ?? plain)?.[0] ?? null;
@@ -78,7 +96,14 @@ export function createIo() {
     /** All pages of a list endpoint that returns a JSON array (e.g. releases). */
     async githubGetAll(path) {
       if (hasGh()) {
-        const r = tryExec('gh', ['api', '--paginate', '--slurp', '-H', 'Accept: application/vnd.github+json', path]);
+        const r = tryExec('gh', [
+          'api',
+          '--paginate',
+          '--slurp',
+          '-H',
+          'Accept: application/vnd.github+json',
+          path,
+        ]);
         if (!r.ok) throw new Error(`gh api --paginate ${path} failed: ${r.err.split('\n')[0]}`);
         return JSON.parse(r.out || '[]').flat();
       }
@@ -106,7 +131,11 @@ export function createIo() {
       // The package has been on npm since 0.1.0-next.0, so a 404 is a registry fault, never "nothing published".
       if (!res.ok) throw new Error(`registry read failed: HTTP ${res.status}`);
       const doc = await res.json();
-      return { versions: Object.keys(doc.versions ?? {}), distTags: doc['dist-tags'] ?? {}, docs: doc.versions ?? {} };
+      return {
+        versions: Object.keys(doc.versions ?? {}),
+        distTags: doc['dist-tags'] ?? {},
+        docs: doc.versions ?? {},
+      };
     },
 
     async fetchJson(url) {
@@ -119,7 +148,11 @@ export function createIo() {
     /** Run a command, streaming its output live while also capturing it. */
     run(cmd, args, { cwd, env } = {}) {
       return new Promise((resolve) => {
-        const child = spawn(cmd, args, { cwd, env: env ?? process.env, stdio: ['ignore', 'pipe', 'pipe'] });
+        const child = spawn(cmd, args, {
+          cwd,
+          env: env ?? process.env,
+          stdio: ['ignore', 'pipe', 'pipe'],
+        });
         let output = '';
         child.stdout.on('data', (d) => {
           output += d;

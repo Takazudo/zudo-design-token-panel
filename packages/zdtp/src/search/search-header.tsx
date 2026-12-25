@@ -13,15 +13,27 @@ export interface SearchHeaderProps {
 }
 
 function isEditableTarget(target: EventTarget | null): boolean {
-  return target instanceof Element && Boolean(target.closest(
-    'input, textarea, select, [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"]',
-  ));
+  return (
+    target instanceof Element &&
+    Boolean(
+      target.closest(
+        'input, textarea, select, [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"]',
+      ),
+    )
+  );
 }
 
 /** Header-region search control. The compact affordance opens the palette. */
-export function SearchHeader({ query, onQueryChange, onOpenPalette, shortcuts, layerActive }: SearchHeaderProps) {
+export function SearchHeader({
+  query,
+  onQueryChange,
+  onOpenPalette,
+  shortcuts,
+  layerActive,
+}: SearchHeaderProps) {
   const control: { current: HTMLDivElement | null } = { current: null };
-  const input = () => control.current?.querySelector<HTMLInputElement>('.tokenpanel-search-input') ?? null;
+  const input = () =>
+    control.current?.querySelector<HTMLInputElement>('.tokenpanel-search-input') ?? null;
   const openPalette = () => {
     if (!layerActive.value) onOpenPalette();
   };
@@ -46,7 +58,14 @@ export function SearchHeader({ query, onQueryChange, onOpenPalette, shortcuts, l
   return (
     <div ref={control} class="tokenpanel-search-control">
       <span class="tokenpanel-search-glyph" aria-hidden="true">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <svg
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
           <circle cx="11" cy="11" r="7" />
           <path d="m20 20-4.3-4.3" />
         </svg>
@@ -63,14 +82,24 @@ export function SearchHeader({ query, onQueryChange, onOpenPalette, shortcuts, l
           input()?.blur();
         }}
       />
-      <span class="tokenpanel-search-key" aria-hidden="true">/</span>
+      <span class="tokenpanel-search-key" aria-hidden="true">
+        /
+      </span>
       <RoleButton
         class="tokenpanel-search-compact-btn"
         aria-label="Search tokens"
         title="Search tokens (⌘K / Ctrl+K)"
         onClick={openPalette}
       >
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
           <circle cx="11" cy="11" r="7" />
           <path d="m20 20-4.3-4.3" />
         </svg>

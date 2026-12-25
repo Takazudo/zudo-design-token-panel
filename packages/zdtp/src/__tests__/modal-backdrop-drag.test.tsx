@@ -101,14 +101,20 @@ afterEach(() => {
 describe('ExportModal — gesture-aware backdrop close (F14)', () => {
   it('a genuine backdrop click (press+release outside) closes the modal', () => {
     const onClose = vi.fn();
-    renderZr(() => <ExportModal onClose={onClose} state={fullState()} colorDefaults={colorState()} />, container);
+    renderZr(
+      () => <ExportModal onClose={onClose} state={fullState()} colorDefaults={colorState()} />,
+      container,
+    );
     clickAt(dialogEl(), 5, 5);
     expect(onClose).toHaveBeenCalledOnce();
   });
 
   it('a selection drag that starts inside and ends on the backdrop does NOT close', () => {
     const onClose = vi.fn();
-    renderZr(() => <ExportModal onClose={onClose} state={fullState()} colorDefaults={colorState()} />, container);
+    renderZr(
+      () => <ExportModal onClose={onClose} state={fullState()} colorDefaults={colorState()} />,
+      container,
+    );
     // mousedown inside the dialog rect (200,200), release on the backdrop (5,5).
     dragAndRelease(dialogEl(), 200, 200, 5, 5);
     expect(onClose).not.toHaveBeenCalled();
@@ -116,14 +122,20 @@ describe('ExportModal — gesture-aware backdrop close (F14)', () => {
 
   it('a click that starts and ends inside the dialog does NOT close', () => {
     const onClose = vi.fn();
-    renderZr(() => <ExportModal onClose={onClose} state={fullState()} colorDefaults={colorState()} />, container);
+    renderZr(
+      () => <ExportModal onClose={onClose} state={fullState()} colorDefaults={colorState()} />,
+      container,
+    );
     clickAt(dialogEl(), 200, 200);
     expect(onClose).not.toHaveBeenCalled();
   });
 
   it('a click by keyboard on a checkbox does NOT close', () => {
     const onClose = vi.fn();
-    renderZr(() => <ExportModal onClose={onClose} state={fullState()} colorDefaults={colorState()} />, container);
+    renderZr(
+      () => <ExportModal onClose={onClose} state={fullState()} colorDefaults={colorState()} />,
+      container,
+    );
     dialogEl().querySelector<HTMLInputElement>('input[type="checkbox"]')!.click();
     expect(onClose).not.toHaveBeenCalled();
   });
@@ -132,14 +144,20 @@ describe('ExportModal — gesture-aware backdrop close (F14)', () => {
 describe('ImportModal — gesture-aware backdrop close (F14)', () => {
   it('a genuine backdrop click closes the modal', () => {
     const onClose = vi.fn();
-    renderZr(() => <ImportModal onClose={onClose} onLoad={vi.fn()} colorDefaults={colorState()} />, container);
+    renderZr(
+      () => <ImportModal onClose={onClose} onLoad={vi.fn()} colorDefaults={colorState()} />,
+      container,
+    );
     clickAt(dialogEl(), 5, 5);
     expect(onClose).toHaveBeenCalledOnce();
   });
 
   it('a selection drag starting in the textarea and ending on the backdrop does NOT close (pasted JSON preserved)', () => {
     const onClose = vi.fn();
-    renderZr(() => <ImportModal onClose={onClose} onLoad={vi.fn()} colorDefaults={colorState()} />, container);
+    renderZr(
+      () => <ImportModal onClose={onClose} onLoad={vi.fn()} colorDefaults={colorState()} />,
+      container,
+    );
     dragAndRelease(dialogEl(), 200, 200, 5, 5);
     expect(onClose).not.toHaveBeenCalled();
   });

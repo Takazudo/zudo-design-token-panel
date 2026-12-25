@@ -24,8 +24,9 @@ async function verifyEveryTab(config: PanelConfig): Promise<void> {
   await settle();
 
   for (const tab of config.tabs) {
-    const trigger = Array.from(mountContainer.querySelectorAll<HTMLElement>('[role="tab"]'))
-      .find((candidate) => candidate.textContent?.trim() === tab.label);
+    const trigger = Array.from(mountContainer.querySelectorAll<HTMLElement>('[role="tab"]')).find(
+      (candidate) => candidate.textContent?.trim() === tab.label,
+    );
     expect(trigger, `missing tab trigger for ${tab.id}`).toBeDefined();
     act(() => trigger?.click());
     await settle();

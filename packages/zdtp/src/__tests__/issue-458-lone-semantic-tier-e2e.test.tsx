@@ -197,14 +197,20 @@ function renderColorTab(
   const { persistColor = vi.fn(), persistSecondary = vi.fn() } = opts;
   const ctx = makeCtx(makeHighlightState(), vi.fn());
   act(() => {
-    renderZr(() => <ColorTab services={createTestServices(ctx)}
-            tab={tab}
-            state={state}
-            persistColor={persistColor}
-            secondaryTab={null}
-            secondaryState={null}
-            persistSecondary={persistSecondary}
-          />, container,);
+    renderZr(
+      () => (
+        <ColorTab
+          services={createTestServices(ctx)}
+          tab={tab}
+          state={state}
+          persistColor={persistColor}
+          secondaryTab={null}
+          secondaryState={null}
+          persistSecondary={persistSecondary}
+        />
+      ),
+      container,
+    );
   });
 }
 
@@ -216,12 +222,8 @@ function renderColorTab(
  * stable locator for every fixture in this file.
  */
 function getSemanticGrid(): HTMLElement {
-  const headings = Array.from(
-    container.querySelectorAll('[role="heading"][aria-level="3"]'),
-  );
-  const semanticHeading = headings.find((h) =>
-    (h.textContent ?? '').includes('Semantic Tokens'),
-  );
+  const headings = Array.from(container.querySelectorAll('[role="heading"][aria-level="3"]'));
+  const semanticHeading = headings.find((h) => (h.textContent ?? '').includes('Semantic Tokens'));
   expect(semanticHeading).not.toBeUndefined();
   const section = semanticHeading!.parentElement as HTMLElement;
   const grid = section.querySelector('.tokenpanel-color-base-grid') as HTMLElement | null;
@@ -231,9 +233,7 @@ function getSemanticGrid(): HTMLElement {
 
 /** Open the first literal-semantic swatch (a `ColorField`) in the semantic grid. */
 function openFirstSemanticLiteralSwatch(): void {
-  const swatch = getSemanticGrid().querySelector(
-    '.tokenpanel-color-field-swatch',
-  ) as HTMLElement;
+  const swatch = getSemanticGrid().querySelector('.tokenpanel-color-field-swatch') as HTMLElement;
   expect(swatch).not.toBeNull();
   act(() => {
     swatch.click();
@@ -302,9 +302,7 @@ describe('2. rendering shows editable literal swatches, not palette-index dropdo
 
   it('the "Semantic Tokens" section heading is present and the section is non-empty', () => {
     renderColorTab(LONE_SEMANTIC_TAB, makeLoneSemanticState());
-    const headings = Array.from(
-      container.querySelectorAll('[role="heading"][aria-level="3"]'),
-    );
+    const headings = Array.from(container.querySelectorAll('[role="heading"][aria-level="3"]'));
     const semanticHeading = headings.find((h) => (h.textContent ?? '').includes('Semantic Tokens'));
     expect(semanticHeading).not.toBeUndefined();
 
@@ -328,7 +326,9 @@ describe('2. rendering shows editable literal swatches, not palette-index dropdo
     // The Palette section (Section A) maps over `state.palette` directly; it
     // must not expose the semantic tokens as if they were palette slots.
     renderColorTab(LONE_SEMANTIC_TAB, makeLoneSemanticState());
-    const paletteGrid = container.querySelector('.tokenpanel-color-palette-grid') as HTMLElement | null;
+    const paletteGrid = container.querySelector(
+      '.tokenpanel-color-palette-grid',
+    ) as HTMLElement | null;
     // A lone-semantic-tier cluster has paletteSize 0, so Section A (Palette)
     // is gated off entirely (#466 follow-up) — there is no grid, not merely
     // an empty one.
@@ -346,9 +346,9 @@ describe('2. rendering shows editable literal swatches, not palette-index dropdo
     // Neither Section A (Palette) nor Section B (Base) renders for a
     // palette-less cluster, so no swatch/label carries the stub template's
     // cssVar or references a stub palette slot.
-    const allLabels = Array.from(
-      container.querySelectorAll('.tokenpanel-color-swatch-label'),
-    ).map((el) => el.textContent);
+    const allLabels = Array.from(container.querySelectorAll('.tokenpanel-color-swatch-label')).map(
+      (el) => el.textContent,
+    );
     expect(allLabels.some((l) => (l ?? '').includes('--zudo-stub-p'))).toBe(false);
     expect(container.querySelectorAll('.tokenpanel-color-palette-grid').length).toBe(0);
     expect(container.querySelectorAll('.tokenpanel-color-base-grid').length).toBe(1); // Semantic Tokens grid only — no Base grid.
@@ -665,9 +665,9 @@ describe('6. regression: a conventional palette+semantic 2-tier color tab is una
     // FIXTURE_CLUSTER declares 3 semantic entries (accent / muted / active),
     // all legacy palette-index mappings -> all render as PaletteSelector.
     expect(semanticGrid.querySelectorAll('.tokenpanel-palette-selector').length).toBe(3);
-    expect(semanticGrid.querySelectorAll('[data-testid^="tokenpanel-semantic-literal-"]').length).toBe(
-      0,
-    );
+    expect(
+      semanticGrid.querySelectorAll('[data-testid^="tokenpanel-semantic-literal-"]').length,
+    ).toBe(0);
   });
 });
 

@@ -1,5 +1,12 @@
 /** @jsxImportSource @takazudo/zfb/zudo-react */
-import { batch, computed, getScope, Show, signal, type ReadonlySignal } from '@takazudo/zfb/zudo-react';
+import {
+  batch,
+  computed,
+  getScope,
+  Show,
+  signal,
+  type ReadonlySignal,
+} from '@takazudo/zfb/zudo-react';
 import { ApplyModal, flattenApplyOverrides } from './apply-modal';
 import { ExportModal } from './export-modal';
 import { ImportModal } from './import-modal';
@@ -33,7 +40,12 @@ import { createSnapshotStore, restoreSnapshotState, type SnapshotSlot } from './
 import { SearchHeader } from './search/search-header';
 import { SearchMatchBar, type SearchTabCount } from './search/match-bar';
 import { CommandPalette, type CommandPaletteAction } from './search/command-palette';
-import { buildTokenIndex, shownTabId, tokenAddressKey, type TokenAddress } from './utils/token-index';
+import {
+  buildTokenIndex,
+  shownTabId,
+  tokenAddressKey,
+  type TokenAddress,
+} from './utils/token-index';
 import { matchesTokenEntry } from './search/token-search';
 import { scrollToTokenRow } from './tabs/flat/scroll-to-token-row';
 import type { ChangedContributionOptions } from './changed/contribution';
@@ -125,11 +137,20 @@ import {
 // tier-driven token editor and carries no state/persist props (see the
 // tab-body dispatch below and utils/design-token-serde.ts's OWN separate
 // RESERVED_TAB_IDS Set, which independently excludes it from export/import).
-const RESERVED_TAB_IDS = ['color', 'font', 'spacing', 'size', 'palette', 'notes', ELEMENT_INSPECT_TAB_ID] as const;
+const RESERVED_TAB_IDS = [
+  'color',
+  'font',
+  'spacing',
+  'size',
+  'palette',
+  'notes',
+  ELEMENT_INSPECT_TAB_ID,
+] as const;
 type ReservedTabId = (typeof RESERVED_TAB_IDS)[number];
 
 const DEFAULT_TAB_ID: ReservedTabId = 'color';
-const APPLY_DISABLED_REASON = 'Apply unavailable: configure an apply endpoint and a non-empty routing map.';
+const APPLY_DISABLED_REASON =
+  'Apply unavailable: configure an apply endpoint and a non-empty routing map.';
 
 // --- Panel sizing ---
 
@@ -342,15 +363,14 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
   // Bulk action bars hand the panel a complete patch. Keep the callback at
   // this layer so the whole selection travels through exactly one transaction
   // (apply → save → state → history), rather than one transaction per row.
-  const bulkApplyTo = (slice: 'spacing' | 'typography' | 'size') =>
-    (patch: readonly BulkPatchEntry[]) => {
+  const bulkApplyTo =
+    (slice: 'spacing' | 'typography' | 'size') => (patch: readonly BulkPatchEntry[]) => {
       if (patch.length === 0) return;
       commitTweakState('bulk', (previous) => ({
         ...previous,
-        [slice]: patch.reduce(
-          (next, item) => ({ ...next, [item.address.itemId]: item.value }),
-          { ...previous[slice] },
-        ),
+        [slice]: patch.reduce((next, item) => ({ ...next, [item.address.itemId]: item.value }), {
+          ...previous[slice],
+        }),
       }));
     };
   const handleSpacingBulkApply = bulkApplyTo('spacing');
@@ -581,7 +601,12 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
     if (dockModeNow === 'right' || dockModeNow === 'bottom') return;
     // Skip if target is a button (or role=button/tab div), select, or inside one
     const target = e.target as HTMLElement;
-    if (target.closest("button, input, textarea, select, option, [contenteditable], [role='tab'], [role='button'], .tokenpanel-search-control")) return;
+    if (
+      target.closest(
+        "button, input, textarea, select, option, [contenteditable], [role='tab'], [role='button'], .tokenpanel-search-control",
+      )
+    )
+      return;
     e.preventDefault();
     const startX = e.clientX;
     const startY = e.clientY;
@@ -593,12 +618,7 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
     function onMouseMove(ev: MouseEvent) {
       const deltaX = ev.clientX - startX;
       const deltaY = ev.clientY - startY;
-      const clamped = clampPosition(
-        startTop + deltaY,
-        startLeft + deltaX,
-        panelWidth,
-        panelHeight,
-      );
+      const clamped = clampPosition(startTop + deltaY, startLeft + deltaX, panelWidth, panelHeight);
       // Write directly to the DOM during drag to avoid re-rendering the
       // shell at ~60 fps; mouseup commits the final value once.
       if (panelRef.current) {
@@ -884,7 +904,12 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
 
   const handleSaveSnapshot = (slot: SnapshotSlot) => {
     if (!stateNow) return;
-    saveSnapshotSlot(slot, stateNow, recordIdentities(instanceConfig), history.getSnapshot().cursor);
+    saveSnapshotSlot(
+      slot,
+      stateNow,
+      recordIdentities(instanceConfig),
+      history.getSnapshot().cursor,
+    );
     batch(() => {
       selectedSnapshot.value = slot;
       historyNotice.value = null;
@@ -920,9 +945,13 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
   const handleResetTab = (tabId: string) => {
     if (tabId === 'color') {
       const { color, secondary } = freshTweakState(instanceConfig);
-      commitTweakState('reset-color', (previous) => ({ ...previous, color, ...(secondary && { secondary }) }), {
-        beforeApply: () => clearAppliedColorStyles(undefined, undefined, instanceConfig),
-      });
+      commitTweakState(
+        'reset-color',
+        (previous) => ({ ...previous, color, ...(secondary && { secondary }) }),
+        {
+          beforeApply: () => clearAppliedColorStyles(undefined, undefined, instanceConfig),
+        },
+      );
       return;
     }
     if (tabId === 'spacing') {
@@ -946,12 +975,26 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
   // needs one edit instead of two synchronized ones.
   const applyConfigured = isApplyConfigured(instanceConfig);
   const panelActions = [
-    { id: 'export', label: 'Export', onSelect: () => { showExport.value = true; } },
-    { id: 'import', label: 'Load from JSON…', onSelect: () => { showImport.value = true; } },
+    {
+      id: 'export',
+      label: 'Export',
+      onSelect: () => {
+        showExport.value = true;
+      },
+    },
+    {
+      id: 'import',
+      label: 'Load from JSON…',
+      onSelect: () => {
+        showImport.value = true;
+      },
+    },
     {
       id: 'apply',
       label: 'Apply',
-      onSelect: () => { showApply.value = true; },
+      onSelect: () => {
+        showApply.value = true;
+      },
       disabled: !applyConfigured,
       disabledReason: !applyConfigured ? APPLY_DISABLED_REASON : undefined,
     },
@@ -970,25 +1013,39 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
     });
   };
   const colorDefaults = seedFor(activeColorIdentity, () =>
-    initColorFromScheme(getActivePrimaryCluster(instanceConfig), instanceConfig));
+    initColorFromScheme(getActivePrimaryCluster(instanceConfig), instanceConfig),
+  );
   const secondaryDefaults = seedFor(activeSecondaryIdentity, () =>
-    initSecondaryFromConfig(instanceConfig));
+    initSecondaryFromConfig(instanceConfig),
+  );
   const lastApplied = signal(loadLastApplied(instanceConfig));
   const unsavedCount = computed(() => {
     const current = state.value;
-    const flattened = current ? flattenApplyOverrides(current, colorDefaults.value, instanceConfig) : {};
+    const flattened = current
+      ? flattenApplyOverrides(current, colorDefaults.value, instanceConfig)
+      : {};
     return unsavedCssVars(flattened, lastApplied.value).length;
   });
 
   const handleApplied = (writtenCssVars: string[]) => {
-    commitEdit('apply', (current) => {
-      const next = reconcileApplied(current, writtenCssVars, instanceConfig, colorDefaults.value, secondaryDefaults.value);
-      // Disk now contains the written subset; retained overrides remain
-      // browser-only and therefore intentionally compare dirty against {}.
-      saveLastApplied({}, instanceConfig);
-      lastApplied.value = {};
-      return next;
-    }, { resetHistory: true, forceRecord: true });
+    commitEdit(
+      'apply',
+      (current) => {
+        const next = reconcileApplied(
+          current,
+          writtenCssVars,
+          instanceConfig,
+          colorDefaults.value,
+          secondaryDefaults.value,
+        );
+        // Disk now contains the written subset; retained overrides remain
+        // browser-only and therefore intentionally compare dirty against {}.
+        saveLastApplied({}, instanceConfig);
+        lastApplied.value = {};
+        return next;
+      },
+      { resetHistory: true, forceRecord: true },
+    );
   };
 
   // The tab list comes from this instance's PanelConfig.tabs (required), so a
@@ -1022,9 +1079,8 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
     if (activeTab.value !== ELEMENT_INSPECT_TAB_ID) return;
     const previous = previousInspectTab;
     previousInspectTab = null;
-    activeTab.value = previous && activeTabs.some((tab) => tab.id === previous)
-      ? previous
-      : startTab;
+    activeTab.value =
+      previous && activeTabs.some((tab) => tab.id === previous) ? previous : startTab;
   };
 
   const jumpToColorTab = () => {
@@ -1056,7 +1112,9 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
   });
   const changedTokenCounts = computed(() => {
     const current = state.value;
-    return current ? changedCounts(searchIndex.tracked, current, changedBaseline.value, instanceConfig) : {};
+    return current
+      ? changedCounts(searchIndex.tracked, current, changedBaseline.value, instanceConfig)
+      : {};
   });
   const changedTotal = computed(() =>
     Object.values(changedTokenCounts.value).reduce((sum, count) => sum + count, 0),
@@ -1100,15 +1158,23 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
         const total = config?.tiers.length ?? 0;
         const matches = query.trim()
           ? (config?.tiers ?? []).filter((tier) =>
-              [tier.id, tier.label].some((field) => field.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())),
+              [tier.id, tier.label].some((field) =>
+                field.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
+              ),
             ).length
           : total;
         return { tab: config ?? { id: tab.id, label: tab.label, tiers: [] }, total, matches };
       }
       const entries = searchIndex.entries.filter((entry) => shownTabId(entry.address) === tab.id);
       const total = entries.length;
-      const matches = entries.filter((entry) => matchesTokenEntry(entry, query, current ?? undefined, instanceConfig)).length;
-      return { tab: tabConfigById[tab.id] ?? { id: tab.id, label: tab.label, tiers: [] }, total, matches };
+      const matches = entries.filter((entry) =>
+        matchesTokenEntry(entry, query, current ?? undefined, instanceConfig),
+      ).length;
+      return {
+        tab: tabConfigById[tab.id] ?? { id: tab.id, label: tab.label, tiers: [] },
+        total,
+        matches,
+      };
     });
   });
 
@@ -1116,7 +1182,8 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
     // The Inspect tab can list the same token, and it comes first.
     const tabPanel = panelRef.current?.querySelector('[role="tabpanel"]:not([hidden])');
     const row = tabPanel ? scrollToTokenRow(tabPanel, address) : null;
-    const focusSelector = ':is(input:not([type="hidden"]), select, textarea):enabled, [role="button"]';
+    const focusSelector =
+      ':is(input:not([type="hidden"]), select, textarea):enabled, [role="button"]';
     const focusTarget = row?.matches(focusSelector)
       ? row
       : row?.querySelector<HTMLElement>(focusSelector);
@@ -1198,24 +1265,22 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
           />
         ),
       },
-      ...panelActions.map(
-        (action, index): ShellRegionItem => ({
-          id: `panel-action-${action.id}`,
-          order: index,
-          compactAction: action,
-          render: () => (
-            <RoleButton
-              onClick={action.onSelect}
-              class="tokenpanel-action-link"
-              aria-disabled={action.disabled ?? null}
-              title={action.disabledReason ?? null}
-              data-zdtp-action={action.id}
-            >
-              {action.label}
-            </RoleButton>
-          ),
-        }),
-      ),
+      ...panelActions.map((action, index): ShellRegionItem => ({
+        id: `panel-action-${action.id}`,
+        order: index,
+        compactAction: action,
+        render: () => (
+          <RoleButton
+            onClick={action.onSelect}
+            class="tokenpanel-action-link"
+            aria-disabled={action.disabled ?? null}
+            title={action.disabledReason ?? null}
+            data-zdtp-action={action.id}
+          >
+            {action.label}
+          </RoleButton>
+        ),
+      })),
       {
         id: 'dom-tweaker-diff',
         order: panelActions.length,
@@ -1297,10 +1362,14 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
         renderInCompactMenu: true,
         render: () => (
           <div
-            class={computed(() => `tokenpanel-apply-sync${unsavedCount.value > 0 ? ' is-unsaved' : ''}`)}
+            class={computed(
+              () => `tokenpanel-apply-sync${unsavedCount.value > 0 ? ' is-unsaved' : ''}`,
+            )}
             role="status"
           >
-            {computed(() => (unsavedCount.value > 0 ? `● ${unsavedCount.value} unsaved` : '✓ in sync'))}
+            {computed(() =>
+              unsavedCount.value > 0 ? `● ${unsavedCount.value} unsaved` : '✓ in sync',
+            )}
           </div>
         ),
       },
@@ -1313,14 +1382,20 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
         id: 'element-path',
         order: 0,
         renderInCompactMenu: true,
-        render: ({ compact }) => <ElementPathToggleButton controller={elementPath} compact={compact} />,
+        render: ({ compact }) => (
+          <ElementPathToggleButton controller={elementPath} compact={compact} />
+        ),
       },
       {
         id: 'element-inspect',
         order: 1,
         renderInCompactMenu: true,
         render: ({ compact }) => (
-          <ElementInspectToggleButton controller={elementInspect} shortcuts={shortcuts} compact={compact} />
+          <ElementInspectToggleButton
+            controller={elementInspect}
+            shortcuts={shortcuts}
+            compact={compact}
+          />
         ),
       },
       ...(instanceConfig.domTweaker !== undefined
@@ -1329,7 +1404,9 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
               id: 'dom-tweaker',
               order: 2,
               renderInCompactMenu: true,
-              render: ({ compact }) => <DomTweakerToggleButton controller={domTweaker} compact={compact} />,
+              render: ({ compact }) => (
+                <DomTweakerToggleButton controller={domTweaker} compact={compact} />
+              ),
             } satisfies ShellRegionItem,
           ]
         : []),
@@ -1379,11 +1456,7 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
         id: 'close',
         order: 4,
         render: () => (
-          <RoleButton
-            onClick={closePanel}
-            class="tokenpanel-close-btn"
-            aria-label="Close panel"
-          >
+          <RoleButton onClick={closePanel} class="tokenpanel-close-btn" aria-label="Close panel">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               width="16"
@@ -1497,8 +1570,9 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
                 state={computed(() => presentState.value.color)}
                 persistColor={persistColor}
                 secondaryTab={tabConfigById['color-secondary'] ?? null}
-                secondaryState={computed(() =>
-                  presentState.value.secondary ?? secondaryDefaults.value ?? null)}
+                secondaryState={computed(
+                  () => presentState.value.secondary ?? secondaryDefaults.value ?? null,
+                )}
                 persistSecondary={persistSecondary}
                 instanceConfig={instanceConfig}
                 tabOverrides={computed(() => presentState.value.tabs ?? {})}
@@ -1668,8 +1742,10 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
     return (
       <div
         ref={shellRef}
-        class={computed(() =>
-          `tokenpanel-shell${effectiveMode.value === 'right' ? ' is-docked-right' : ''}${effectiveMode.value === 'bottom' ? ' is-docked-bottom' : ''}${historyRailOpen.value ? ' is-history-open' : ''}`)}
+        class={computed(
+          () =>
+            `tokenpanel-shell${effectiveMode.value === 'right' ? ' is-docked-right' : ''}${effectiveMode.value === 'bottom' ? ' is-docked-bottom' : ''}${historyRailOpen.value ? ' is-history-open' : ''}`,
+        )}
         style={shellStyle}
         data-zdtp-version={ZDTP_VERSION}
       >
@@ -1718,7 +1794,9 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
               history={historySnapshot}
               snapshots={snapshots}
               selectedSnapshot={selectedSnapshot}
-              notice={computed(() => historyNotice.value ?? historySnapshot.value.lastSkippedReason)}
+              notice={computed(
+                () => historyNotice.value ?? historySnapshot.value.lastSkippedReason,
+              )}
               activeIdentity={activeColorIdentity}
               onSaveSnapshot={handleSaveSnapshot}
               onSelectSnapshot={handleSelectSnapshot}
@@ -1736,21 +1814,23 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
             standard role. We keep just `aria-label` for SR users — keyboard
             resize is intentionally out of scope. */}
         <Rebuild value={effectiveMode}>
-          {(mode) => (mode === 'float' ? (
-            <div
-              class="tokenpanel-resize-handle"
-              on:mousedown={handleResizeStart}
-              aria-label="Resize panel"
-              title="Drag to resize"
-            />
-          ) : (
-            <div
-              class={`tokenpanel-dock-resize-handle is-${mode}`}
-              on:mousedown={handleDockResizeStart}
-              aria-label={`Resize ${mode}-docked panel`}
-              title="Drag to resize"
-            />
-          ))}
+          {(mode) =>
+            mode === 'float' ? (
+              <div
+                class="tokenpanel-resize-handle"
+                on:mousedown={handleResizeStart}
+                aria-label="Resize panel"
+                title="Drag to resize"
+              />
+            ) : (
+              <div
+                class={`tokenpanel-dock-resize-handle is-${mode}`}
+                on:mousedown={handleDockResizeStart}
+                aria-label={`Resize ${mode}-docked panel`}
+                title="Drag to resize"
+              />
+            )
+          }
         </Rebuild>
         <CommandPalette
           open={showCommandPalette}
@@ -1817,7 +1897,10 @@ export default function DesignTokenTweakPanel(props: DesignTokenTweakPanelProps 
                 showImport.value = false;
               }}
               onLoad={handleLoadFromJson}
-              colorDefaults={initColorFromScheme(getActivePrimaryCluster(instanceConfig), instanceConfig)}
+              colorDefaults={initColorFromScheme(
+                getActivePrimaryCluster(instanceConfig),
+                instanceConfig,
+              )}
               current={presentState}
               instanceConfig={instanceConfig}
             />

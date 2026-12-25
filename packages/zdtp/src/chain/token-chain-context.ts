@@ -20,7 +20,8 @@ export function tokenChainSignal(
   return computed(() => {
     const current = state.value;
     if (!current) return null;
-    if (last?.state !== current) last = { state: current, value: { graph: buildTokenGraph(instanceConfig, current) } };
+    if (last?.state !== current)
+      last = { state: current, value: { graph: buildTokenGraph(instanceConfig, current) } };
     return last.value;
   });
 }

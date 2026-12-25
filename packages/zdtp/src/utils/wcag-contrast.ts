@@ -66,10 +66,7 @@ export function contrastRatio(hexA: string, hexB: string): number {
  * Large text thresholds (large: true): 3.0 (AA), 4.5 (AAA).
  * Large text is defined as ≥ 18pt regular or ≥ 14pt bold (WCAG 2.1 §1.4.3).
  */
-export function contrastScore(
-  ratio: number,
-  opts?: { large?: boolean },
-): ContrastScoreLabel {
+export function contrastScore(ratio: number, opts?: { large?: boolean }): ContrastScoreLabel {
   if (opts?.large) {
     // Large text thresholds: AA ≥ 3.0, AAA ≥ 4.5
     if (ratio >= 4.5) return 'AAA';

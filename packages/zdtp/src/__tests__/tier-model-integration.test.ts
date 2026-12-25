@@ -95,9 +95,7 @@ describe('tier-model integration (easing tab, 2-tier mode)', () => {
     const overrides: TabOverrides = {
       semantic: { 'tab-open': 'linear' },
     };
-    expect(emit(easingTab, 'semantic', 'tab-open', overrides)).toBe(
-      'var(--zfb-easing-linear)',
-    );
+    expect(emit(easingTab, 'semantic', 'tab-open', overrides)).toBe('var(--zfb-easing-linear)');
   });
 
   it('emits var(--item-default) for a semantic item whose override names an unknown raw item', () => {
@@ -105,9 +103,7 @@ describe('tier-model integration (easing tab, 2-tier mode)', () => {
     const overrides: TabOverrides = {
       semantic: { 'tab-open': 'does-not-exist' },
     };
-    expect(emit(easingTab, 'semantic', 'tab-open', overrides)).toBe(
-      'var(--zfb-easing-ease-out)',
-    );
+    expect(emit(easingTab, 'semantic', 'tab-open', overrides)).toBe('var(--zfb-easing-ease-out)');
   });
 
   it('emits var(--item-default) for a semantic item with no override (fallback path)', () => {
@@ -123,12 +119,8 @@ describe('tier-model integration (easing tab, 2-tier mode)', () => {
     expect(emit(easingTab, 'raw', 'ease-out', overrides)).toBe(
       'cubic-bezier(0.25, 0.46, 0.45, 0.94)',
     );
-    expect(emit(easingTab, 'semantic', 'tab-open', overrides)).toBe(
-      'var(--zfb-easing-ease-out)',
-    );
-    expect(emit(easingTab, 'semantic', 'tab-close', overrides)).toBe(
-      'var(--zfb-easing-linear)',
-    );
+    expect(emit(easingTab, 'semantic', 'tab-open', overrides)).toBe('var(--zfb-easing-ease-out)');
+    expect(emit(easingTab, 'semantic', 'tab-close', overrides)).toBe('var(--zfb-easing-linear)');
   });
 
   it('throws TierResolverError for an unknown tier id', () => {

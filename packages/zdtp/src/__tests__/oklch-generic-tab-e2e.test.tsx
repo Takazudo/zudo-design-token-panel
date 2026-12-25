@@ -101,7 +101,17 @@ async function renderGenericTab(
   onChange: (tierId: string, itemId: string, next: string | undefined) => void = () => undefined,
 ): Promise<void> {
   await act(() => {
-    renderZr(() => <GenericTab services={createTestServices()} tab={tab} overrides={overrides} onChange={onChange} />, container);
+    renderZr(
+      () => (
+        <GenericTab
+          services={createTestServices()}
+          tab={tab}
+          overrides={overrides}
+          onChange={onChange}
+        />
+      ),
+      container,
+    );
   });
 }
 
@@ -167,7 +177,9 @@ describe('S5 E2E — OKLCH GenericTab: onChange path emits oklch() string', () =
 
     // In oklch valueFormat mode, the picker still has a hex-text input for reference
     // but the output via onChange will be oklch().
-    const hexInput = container.querySelector<HTMLInputElement>('.tokenpanel-color-picker-hex-input');
+    const hexInput = container.querySelector<HTMLInputElement>(
+      '.tokenpanel-color-picker-hex-input',
+    );
     expect(hexInput).not.toBeNull();
     expect(hexInput?.getAttribute('type')).toBe('text'); // text, not color
   });
@@ -298,7 +310,7 @@ describe('S5 E2E — OKLCH GenericTab: wide-gamut P3 chroma preserved', () => {
 
     // Confirm it is truly out of sRGB gamut (chroma much higher than sRGB can
     // represent at L=0.6, H=150). sRGB max chroma here is ~0.16.
-    expect(reparsed!.c).toBeGreaterThan(0.20);
+    expect(reparsed!.c).toBeGreaterThan(0.2);
   });
 
   it('default value oklch(0.7 0.25 150) emits with chroma preserved via apply path', () => {

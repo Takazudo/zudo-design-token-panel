@@ -52,26 +52,37 @@ afterEach(async () => {
 
 describe('changed state', () => {
   it('marks an edited flat row, filters it, and reverts through the transaction path', async () => {
-    const input = container.querySelector<HTMLInputElement>('[aria-label="--zd-spacing-hgap-md value"]');
+    const input = container.querySelector<HTMLInputElement>(
+      '[aria-label="--zd-spacing-hgap-md value"]',
+    );
     if (!input) throw new Error('spacing input not found');
     const row = () => container.querySelector<HTMLElement>('[data-testid="tier-item-hsp-md"]');
 
     expect(row()?.classList.contains('is-changed')).toBe(false);
-    expect(container.querySelector('[data-testid="tokenpanel-changed-tab-badge-spacing"]')).toBeNull();
-    expect(container.querySelector('[data-testid="tokenpanel-changed-summary"]')?.textContent)
-      .toContain('No changes');
+    expect(
+      container.querySelector('[data-testid="tokenpanel-changed-tab-badge-spacing"]'),
+    ).toBeNull();
+    expect(
+      container.querySelector('[data-testid="tokenpanel-changed-summary"]')?.textContent,
+    ).toContain('No changes');
 
     setInputValue(input, '44px');
     await flushEffects();
 
     expect(row()?.classList.contains('is-changed')).toBe(true);
-    expect(container.querySelector('.tokenpanel-changed-tail')?.textContent)
-      .toContain('default 40px → 44px');
-    expect(container.querySelector('[data-testid="tokenpanel-changed-tab-badge-spacing"]')?.textContent).toBe('1');
-    expect(container.querySelector('[data-testid="tokenpanel-changed-summary"]')?.textContent)
-      .toContain('1 token changed across 1 tab');
+    expect(container.querySelector('.tokenpanel-changed-tail')?.textContent).toContain(
+      'default 40px → 44px',
+    );
+    expect(
+      container.querySelector('[data-testid="tokenpanel-changed-tab-badge-spacing"]')?.textContent,
+    ).toBe('1');
+    expect(
+      container.querySelector('[data-testid="tokenpanel-changed-summary"]')?.textContent,
+    ).toContain('1 token changed across 1 tab');
 
-    const changedOnly = container.querySelector<HTMLInputElement>('.tokenpanel-changed-only-checkbox');
+    const changedOnly = container.querySelector<HTMLInputElement>(
+      '.tokenpanel-changed-only-checkbox',
+    );
     if (!changedOnly) throw new Error('Changed only checkbox not found');
     changedOnly.click();
     await flushEffects();
@@ -84,14 +95,18 @@ describe('changed state', () => {
     await flushEffects();
     expect(row()).toBeNull();
     expect(container.querySelector('[data-testid="tokenpanel-changed-empty"]')).not.toBeNull();
-    expect(container.querySelector('[data-testid="tokenpanel-changed-tab-badge-spacing"]')).toBeNull();
-    expect(container.querySelector('[data-testid="tokenpanel-changed-summary"]')?.textContent)
-      .toContain('No changes');
+    expect(
+      container.querySelector('[data-testid="tokenpanel-changed-tab-badge-spacing"]'),
+    ).toBeNull();
+    expect(
+      container.querySelector('[data-testid="tokenpanel-changed-summary"]')?.textContent,
+    ).toContain('No changes');
   });
 
   it('marks a Color semantic row and restores its active-identity baseline', async () => {
-    const colorTab = Array.from(container.querySelectorAll<HTMLElement>('[role="tab"]'))
-      .find((tab) => tab.textContent?.trim().startsWith('Color'));
+    const colorTab = Array.from(container.querySelectorAll<HTMLElement>('[role="tab"]')).find(
+      (tab) => tab.textContent?.trim().startsWith('Color'),
+    );
     if (!colorTab) throw new Error('Color tab not found');
     colorTab.click();
     await flushEffects();
@@ -102,7 +117,9 @@ describe('changed state', () => {
     if (!trigger) throw new Error('Color semantic selector not found');
     trigger.click();
     await flushEffects();
-    const option = container.querySelector<HTMLElement>('[role="option"][aria-label^="--fixture-p0"]');
+    const option = container.querySelector<HTMLElement>(
+      '[role="option"][aria-label^="--fixture-p0"]',
+    );
     if (!option) throw new Error('Color palette option not found');
     option.click();
     await flushEffects();
@@ -113,7 +130,10 @@ describe('changed state', () => {
     if (!revert) throw new Error('Color revert control not found');
     revert.click();
     await flushEffects();
-    expect(container.querySelector('[data-address="color/semantic/accent"]')?.classList.contains('is-changed'))
-      .toBe(false);
+    expect(
+      container
+        .querySelector('[data-address="color/semantic/accent"]')
+        ?.classList.contains('is-changed'),
+    ).toBe(false);
   });
 });

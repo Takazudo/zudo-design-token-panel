@@ -6,10 +6,7 @@ import { act, cleanupZr, renderZr } from '../../../zr/test-utils';
 import type { PanelConfig } from '../../../config/panel-config';
 import { __resetDismissLayersForTests } from '../../../controls/dismiss-layer';
 import { Z } from '../../../styles/z-index-tokens';
-import {
-  EditIconButton,
-  PinnedSelectionOverlay,
-} from '../pinned-selection-overlay';
+import { EditIconButton, PinnedSelectionOverlay } from '../pinned-selection-overlay';
 import { ClassEditorPopup } from '../class-editor-popup';
 import { DiffExportModal } from '../diff-export-modal';
 import { DOM_TWEAKER_STYLE_ID } from '../style-injection';
@@ -102,15 +99,14 @@ describe('DOM Tweaker lazy UI', () => {
     expect(document.getElementById(DOM_TWEAKER_STYLE_ID)).toBeNull();
 
     act(() => {
-      renderZr(() => 
-        <>
-          <PinnedSelectionOverlay
-            target={target}
-            onTargetDisconnected={onTargetDisconnected}
-          />
-          <EditIconButton target={target} onOpenEditor={onOpenEditor} />
-        </>,
-        ensureContainer()
+      renderZr(
+        () => (
+          <>
+            <PinnedSelectionOverlay target={target} onTargetDisconnected={onTargetDisconnected} />
+            <EditIconButton target={target} onOpenEditor={onOpenEditor} />
+          </>
+        ),
+        ensureContainer(),
       );
     });
     await frame();
@@ -151,33 +147,46 @@ describe('DOM Tweaker lazy UI', () => {
     ['the default scale', {}, Z.tooltip, Z.inspectorBox],
     [
       "a host's own scale",
-      { overlay: 10, shell: 11, 'settings-popover': 12, 'color-picker': 13, tooltip: 14, 'command-palette': 15, 'inspector-box': 20 },
+      {
+        overlay: 10,
+        shell: 11,
+        'settings-popover': 12,
+        'color-picker': 13,
+        tooltip: 14,
+        'command-palette': 15,
+        'inspector-box': 20,
+      },
       14,
       20,
     ],
-  ])('stacks its layers above the panel and below the inspector, on %s', async (_, hostScale, tooltip, inspectorBox) => {
-    document.documentElement.style.cssText = Object.entries(hostScale)
-      .map(([name, value]) => `--tokentweak-z-${name}: ${value}`)
-      .join(';');
-    const target = createFixedElement();
-    act(() => {
-      renderZr(() =>
-        <>
-          <PinnedSelectionOverlay target={target} onTargetDisconnected={() => {}} />
-          <EditIconButton target={target} onOpenEditor={() => {}} />
-        </>,
-        ensureContainer()
+  ])(
+    'stacks its layers above the panel and below the inspector, on %s',
+    async (_, hostScale, tooltip, inspectorBox) => {
+      document.documentElement.style.cssText = Object.entries(hostScale)
+        .map(([name, value]) => `--tokentweak-z-${name}: ${value}`)
+        .join(';');
+      const target = createFixedElement();
+      act(() => {
+        renderZr(
+          () => (
+            <>
+              <PinnedSelectionOverlay target={target} onTargetDisconnected={() => {}} />
+              <EditIconButton target={target} onOpenEditor={() => {}} />
+            </>
+          ),
+          ensureContainer(),
+        );
+      });
+      await frame();
+      const [box, button] = ['pinned-box', 'edit-button'].map((name) =>
+        Number(getComputedStyle(document.querySelector(`.tokenpanel-domtweaker-${name}`)!).zIndex),
       );
-    });
-    await frame();
-    const [box, button] = ['pinned-box', 'edit-button'].map((name) =>
-      Number(getComputedStyle(document.querySelector(`.tokenpanel-domtweaker-${name}`)!).zIndex),
-    );
 
-    expect(box).toBeGreaterThan(tooltip);
-    expect(button).toBeGreaterThan(box);
-    expect(button).toBeLessThan(inspectorBox);
-  });
+      expect(box).toBeGreaterThan(tooltip);
+      expect(button).toBeGreaterThan(box);
+      expect(button).toBeLessThan(inspectorBox);
+    },
+  );
 
   it('renders class chips, filters suggestions, supports keyboard/raw entry, clamps, and dismisses', async () => {
     const target = createFixedElement({ left: 1180, top: 700, width: 80, height: 40 });
@@ -186,17 +195,19 @@ describe('DOM Tweaker lazy UI', () => {
     const onClose = vi.fn();
 
     act(() => {
-      renderZr(() => 
-        <ClassEditorPopup
-          target={target}
-          selectorSummary="div#card.px-2.rounded-md"
-          currentClasses={['px-2', 'rounded-md']}
-          suggestions={['px-2', 'px-24', 'py-1']}
-          onAddClass={onAddClass}
-          onRemoveClass={onRemoveClass}
-          onClose={onClose}
-        />,
-        ensureContainer()
+      renderZr(
+        () => (
+          <ClassEditorPopup
+            target={target}
+            selectorSummary="div#card.px-2.rounded-md"
+            currentClasses={['px-2', 'rounded-md']}
+            suggestions={['px-2', 'px-24', 'py-1']}
+            onAddClass={onAddClass}
+            onRemoveClass={onRemoveClass}
+            onClose={onClose}
+          />
+        ),
+        ensureContainer(),
       );
     });
     await frame();
@@ -207,9 +218,7 @@ describe('DOM Tweaker lazy UI', () => {
     expect(popover?.textContent).toContain('div#card.px-2.rounded-md');
     expect(popover?.textContent).toContain('rounded-md');
 
-    const removeRounded = popover!.querySelector<HTMLElement>(
-      '[aria-label="Remove rounded-md"]',
-    );
+    const removeRounded = popover!.querySelector<HTMLElement>('[aria-label="Remove rounded-md"]');
     act(() => {
       removeRounded!.click();
     });
@@ -222,18 +231,14 @@ describe('DOM Tweaker lazy UI', () => {
     await frame();
     expect(popover!.querySelector('[role="listbox"]')).not.toBeNull();
     expect(
-      Array.from(popover!.querySelectorAll('[role="option"]')).map(
-        (option) => option.textContent,
-      ),
+      Array.from(popover!.querySelectorAll('[role="option"]')).map((option) => option.textContent),
     ).toEqual(['px-2', 'px-24']);
 
     act(() => {
       key(input, 'ArrowDown');
     });
     await frame();
-    expect(popover!.querySelector('[role="option"]')?.getAttribute('aria-selected')).toBe(
-      'true',
-    );
+    expect(popover!.querySelector('[role="option"]')?.getAttribute('aria-selected')).toBe('true');
 
     act(() => {
       key(input, 'Enter');
@@ -262,17 +267,19 @@ describe('DOM Tweaker lazy UI', () => {
     const onClose = vi.fn();
 
     act(() => {
-      renderZr(() => 
-        <ClassEditorPopup
-          target={target}
-          selectorSummary="div#card"
-          currentClasses={[]}
-          suggestions={[]}
-          onAddClass={() => undefined}
-          onRemoveClass={() => undefined}
-          onClose={onClose}
-        />,
-        ensureContainer()
+      renderZr(
+        () => (
+          <ClassEditorPopup
+            target={target}
+            selectorSummary="div#card"
+            currentClasses={[]}
+            suggestions={[]}
+            onAddClass={() => undefined}
+            onRemoveClass={() => undefined}
+            onClose={onClose}
+          />
+        ),
+        ensureContainer(),
       );
     });
     await frame();
@@ -293,15 +300,17 @@ describe('DOM Tweaker lazy UI', () => {
     const onClose = vi.fn();
 
     act(() => {
-      renderZr(() => 
-        <DiffExportModal
-          diffText={'selector: #card\nbefore: "px-2"\nafter: "px-24"'}
-          onCopy={onCopy}
-          onResetAll={onResetAll}
-          onClose={onClose}
-          instanceConfig={testConfig()}
-        />,
-        ensureContainer()
+      renderZr(
+        () => (
+          <DiffExportModal
+            diffText={'selector: #card\nbefore: "px-2"\nafter: "px-24"'}
+            onCopy={onCopy}
+            onResetAll={onResetAll}
+            onClose={onClose}
+            instanceConfig={testConfig()}
+          />
+        ),
+        ensureContainer(),
       );
     });
     await frame();
@@ -318,9 +327,7 @@ describe('DOM Tweaker lazy UI', () => {
       buttons.find((button) => button.textContent === 'Copy')!.click();
     });
     await Promise.resolve();
-    expect(onCopy).toHaveBeenCalledWith(
-      'selector: #card\nbefore: "px-2"\nafter: "px-24"',
-    );
+    expect(onCopy).toHaveBeenCalledWith('selector: #card\nbefore: "px-2"\nafter: "px-24"');
 
     act(() => {
       buttons.find((button) => button.textContent === 'Reset all')!.click();

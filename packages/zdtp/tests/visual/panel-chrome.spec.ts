@@ -67,7 +67,5 @@ test('panel-chrome', async ({ page }) => {
   // Wait for fonts to settle before snapping (avoids FOUT-caused layout drift).
   await page.evaluate(() => document.fonts.ready);
 
-  await expect(page.locator('.tokenpanel-shell')).toHaveScreenshot(
-    'panel-chrome.png',
-  );
+  await expect(page.locator('.tokenpanel-shell')).toHaveScreenshot('panel-chrome.png');
 });

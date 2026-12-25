@@ -15,22 +15,26 @@ const BEFORE_AFTER = 'default 40px → 1234.5678px';
 const CFG: typeof FIXTURE_PANEL_CONFIG = {
   ...FIXTURE_PANEL_CONFIG,
   storagePrefix: 'changed-row-label-regression',
-  tabs: [{
-    ...FIXTURE_PANEL_CONFIG.tabs[0]!,
-    tiers: [{
-      id: 'raw',
-      label: 'Spacing',
-      // Populate enough cells for the default density to form three columns
-      // at the normal first-open size on a 1440px desktop.
-      items: Array.from({ length: 4 }, (_, i) => ({
-        id: `spacing-${i}`,
-        cssVar: i === 0 ? TOKEN : `--spacing-hsp-${i}`,
-        label: i === 0 ? TOKEN : `--spacing-hsp-${i}`,
-        default: '40px',
-        type: { kind: 'length' as const, step: 1, unit: 'px' as const },
-      })),
-    }],
-  }],
+  tabs: [
+    {
+      ...FIXTURE_PANEL_CONFIG.tabs[0]!,
+      tiers: [
+        {
+          id: 'raw',
+          label: 'Spacing',
+          // Populate enough cells for the default density to form three columns
+          // at the normal first-open size on a 1440px desktop.
+          items: Array.from({ length: 4 }, (_, i) => ({
+            id: `spacing-${i}`,
+            cssVar: i === 0 ? TOKEN : `--spacing-hsp-${i}`,
+            label: i === 0 ? TOKEN : `--spacing-hsp-${i}`,
+            default: '40px',
+            type: { kind: 'length' as const, step: 1, unit: 'px' as const },
+          })),
+        },
+      ],
+    },
+  ],
 };
 
 let container: HTMLDivElement;
@@ -62,9 +66,13 @@ function textWidth(element: HTMLElement, text: string): number {
 
 function contentWidth(element: HTMLElement): number {
   const style = getComputedStyle(element);
-  return element.getBoundingClientRect().width
-    - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
-    - parseFloat(style.borderLeftWidth) - parseFloat(style.borderRightWidth);
+  return (
+    element.getBoundingClientRect().width -
+    parseFloat(style.paddingLeft) -
+    parseFloat(style.paddingRight) -
+    parseFloat(style.borderLeftWidth) -
+    parseFloat(style.borderRightWidth)
+  );
 }
 
 beforeEach(async () => {
@@ -108,8 +116,9 @@ describe('changed row label allocation', () => {
     const compact = cardWidth <= 319;
     expect(getComputedStyle(card).containerName).toBe('tokenpanel-card');
     expect(getComputedStyle(card).containerType).toBe('inline-size');
-    expect(getComputedStyle(required('.tokenpanel-card-label', row)).display)
-      .toBe(compact ? 'flex' : 'contents');
+    expect(getComputedStyle(required('.tokenpanel-card-label', row)).display).toBe(
+      compact ? 'flex' : 'contents',
+    );
     // These checks use CSS pixels in the iframe, not screenshot pixels:
     // the browser runner can scale its screenshot of the iframe.
     if (width === undefined || width === 560) expect(cardWidth).toBeGreaterThan(319);
@@ -144,9 +153,12 @@ describe('changed row label allocation', () => {
         }
       }
       expect(row.getBoundingClientRect().height).toBeGreaterThan(originalHeight);
-      expect(tail.getBoundingClientRect().top).toBeGreaterThanOrEqual(input.getBoundingClientRect().bottom);
-      expect(required('.tokenpanel-changed-revert', row).getBoundingClientRect().top)
-        .toBeGreaterThanOrEqual(input.getBoundingClientRect().bottom);
+      expect(tail.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+        input.getBoundingClientRect().bottom,
+      );
+      expect(
+        required('.tokenpanel-changed-revert', row).getBoundingClientRect().top,
+      ).toBeGreaterThanOrEqual(input.getBoundingClientRect().bottom);
     } else {
       expect(contentWidth(label) + 0.1).toBeGreaterThanOrEqual(textWidth(label, '--spacin…'));
       expect(row.getBoundingClientRect().height).toBeCloseTo(originalHeight, 1);
@@ -173,8 +185,11 @@ describe('changed row label allocation', () => {
         }
       }
     }
-    expect(getComputedStyle(required('.tokenpanel-row-label', required('[data-testid="tier-item-spacing-1"]'))).minWidth)
-      .toBe('0px');
+    expect(
+      getComputedStyle(
+        required('.tokenpanel-row-label', required('[data-testid="tier-item-spacing-1"]')),
+      ).minWidth,
+    ).toBe('0px');
 
     const head = required('.tokenpanel-row-head', row);
     const headRect = head.getBoundingClientRect();
@@ -193,8 +208,9 @@ describe('changed row label allocation', () => {
     expect(body.scrollWidth).toBeLessThanOrEqual(body.clientWidth + 1);
     const grid = card.parentElement!;
     const firstColumnWidth = parseFloat(getComputedStyle(grid).gridTemplateColumns);
-    expect(row.getBoundingClientRect().right)
-      .toBeLessThanOrEqual(grid.getBoundingClientRect().left + firstColumnWidth + 0.5);
+    expect(row.getBoundingClientRect().right).toBeLessThanOrEqual(
+      grid.getBoundingClientRect().left + firstColumnWidth + 0.5,
+    );
     // Unchanged siblings end with a highlight control whose ::after hit
     // area extends 4px into the section padding. It is intentional and must
     // not be confused with a row overflowing its grid track or tab body.

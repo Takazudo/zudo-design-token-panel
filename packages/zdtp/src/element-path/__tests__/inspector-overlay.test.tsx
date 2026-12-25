@@ -33,7 +33,17 @@ beforeEach(() => {
   target.textContent = 'Go';
   document.body.appendChild(target);
   target.getBoundingClientRect = () =>
-    ({ top: 10, left: 20, width: 100, height: 40, right: 120, bottom: 50, x: 20, y: 10, toJSON: () => ({}) }) as DOMRect;
+    ({
+      top: 10,
+      left: 20,
+      width: 100,
+      height: 40,
+      right: 120,
+      bottom: 50,
+      x: 20,
+      y: 10,
+      toJSON: () => ({}),
+    }) as DOMRect;
 
   // Stub elementFromPoint (unimplemented in jsdom).
   document.elementFromPoint = () => target;
@@ -141,7 +151,9 @@ describe('InspectorOverlay', () => {
     act(() => moveOverTarget());
 
     await act(async () => {
-      document.dispatchEvent(new MouseEvent('click', { clientX: 50, clientY: 30, bubbles: true, cancelable: true }));
+      document.dispatchEvent(
+        new MouseEvent('click', { clientX: 50, clientY: 30, bubbles: true, cancelable: true }),
+      );
       // Flush the copyToClipboard → setToast microtask chain (writeText await +
       // copyToClipboard await + the setToast that follows).
       for (let i = 0; i < 5; i++) await Promise.resolve();
@@ -166,7 +178,9 @@ describe('InspectorOverlay', () => {
     act(() => pressAlt());
     act(() => moveOverTarget());
     act(() => {
-      target.dispatchEvent(new MouseEvent('click', { clientX: 50, clientY: 30, bubbles: true, cancelable: true }));
+      target.dispatchEvent(
+        new MouseEvent('click', { clientX: 50, clientY: 30, bubbles: true, cancelable: true }),
+      );
     });
 
     expect(hostClick).not.toHaveBeenCalled();

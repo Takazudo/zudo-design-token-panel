@@ -243,8 +243,8 @@ describe('design-token-panel lifecycle adapter (#50)', () => {
       expect(document.getElementById(PANEL_ROOT_ID)).not.toBeNull();
 
       expect(onBeforeSwap).toHaveBeenCalledTimes(1);
-      const onPageLoadWarn = warn.mock.calls.find((c) =>
-        typeof c[0] === 'string' && c[0].includes('onPageLoad'),
+      const onPageLoadWarn = warn.mock.calls.find(
+        (c) => typeof c[0] === 'string' && c[0].includes('onPageLoad'),
       );
       expect(onPageLoadWarn).toBeDefined();
 
@@ -276,8 +276,8 @@ describe('design-token-panel lifecycle adapter (#50)', () => {
       await flushEffects();
       expect(document.getElementById(PANEL_ROOT_ID)).toBeNull();
 
-      const onBeforeSwapWarn = warn.mock.calls.find((c) =>
-        typeof c[0] === 'string' && c[0].includes('onBeforeSwap'),
+      const onBeforeSwapWarn = warn.mock.calls.find(
+        (c) => typeof c[0] === 'string' && c[0].includes('onBeforeSwap'),
       );
       expect(onBeforeSwapWarn).toBeDefined();
 
@@ -290,8 +290,8 @@ describe('design-token-panel lifecycle adapter (#50)', () => {
       setLifecycleAdapter(mock.adapter);
       // Filter on the partial-adapter warning specifically — other warns
       // (singleton check, etc.) may fire on bootstrap and are unrelated.
-      const partialWarn = warn.mock.calls.find((c) =>
-        typeof c[0] === 'string' && c[0].includes('LifecycleAdapter is missing'),
+      const partialWarn = warn.mock.calls.find(
+        (c) => typeof c[0] === 'string' && c[0].includes('LifecycleAdapter is missing'),
       );
       expect(partialWarn).toBeUndefined();
       warn.mockRestore();

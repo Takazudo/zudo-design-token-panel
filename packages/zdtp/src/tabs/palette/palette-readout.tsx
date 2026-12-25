@@ -78,10 +78,7 @@ export default function PaletteReadout({ oklcha, cssVar, outOfGamut }: PaletteRe
         </div>
         <Show when={outOfGamut}>
           {() => (
-            <div
-              class="tokenpanel-palette-readout-gamut"
-              data-testid="palette-readout-gamut"
-            >
+            <div class="tokenpanel-palette-readout-gamut" data-testid="palette-readout-gamut">
               out of sRGB gamut — Hex/RGB are clamped; the saved OKLCH is exact
             </div>
           )}

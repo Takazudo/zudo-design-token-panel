@@ -60,9 +60,11 @@ async function assertGate(expected: boolean, cfg = CFG): Promise<void> {
   // Keep the lazy module's singleton probe honest without importing the panel UI.
   panelConfigProbe.mockImplementation(getPanelConfig);
   await import('../astro/host-adapter');
-  const states = (window as unknown as {
-    __zudoDesignTokenPanelAdapter: Record<string, { modulePromise: Promise<unknown> | null }>;
-  }).__zudoDesignTokenPanelAdapter;
+  const states = (
+    window as unknown as {
+      __zudoDesignTokenPanelAdapter: Record<string, { modulePromise: Promise<unknown> | null }>;
+    }
+  ).__zudoDesignTokenPanelAdapter;
   const promise = states[cfg.storagePrefix].modulePromise;
   expect(promise !== null).toBe(expected);
   await promise;
@@ -86,7 +88,13 @@ describe('exported eager-load signals predict the actual host-adapter gate', () 
 
   // Deliberately seed the independent contract cases, not cases generated from
   // metadata: deleting a signal from the export must make this guard fail.
-  for (const suffix of [':visible', '-open', ':autoload', '-elpath-enabled', '-domtweaker-enabled']) {
+  for (const suffix of [
+    ':visible',
+    '-open',
+    ':autoload',
+    '-elpath-enabled',
+    '-domtweaker-enabled',
+  ]) {
     it.each(['1', 'auto', '0', '', 'true'])(`${suffix} alone with %j`, async (value) => {
       localStorage.setItem(CFG.storagePrefix + suffix, value);
       await assertGate(value === '1' || (suffix === ':autoload' && value === 'auto'));
@@ -104,9 +112,16 @@ describe('exported eager-load signals predict the actual host-adapter gate', () 
 
   for (const suffix of Object.values(EAGER_LOAD_GATE_STATE_FAMILY.keySuffixes)) {
     it.each([
-      ['{}', false], ['[]', false], ['null', false], ['', false],
-      ['{"x":1}', true], ['[0]', true], ['{broken', true],
-      ['false', true], ['0', true], ['""', true],
+      ['{}', false],
+      ['[]', false],
+      ['null', false],
+      ['', false],
+      ['{"x":1}', true],
+      ['[0]', true],
+      ['{broken', true],
+      ['false', true],
+      ['0', true],
+      ['""', true],
     ] as const)(`${suffix} envelope %j`, async (raw, expected) => {
       localStorage.setItem(CFG.storagePrefix + suffix, raw);
       await assertGate(expected);
@@ -124,12 +139,17 @@ describe('exported eager-load signals predict the actual host-adapter gate', () 
     await assertGate(false);
   });
 
-  it.each(['-state-state', '-state-state-v9', '-state-v', '-state-v9-extra', '-state-vx', '-stateful'])(
-    'excludes sibling or non-family suffix %s', async (suffix) => {
-      localStorage.setItem(CFG.storagePrefix + suffix, '{"x":1}');
-      await assertGate(false);
-    },
-  );
+  it.each([
+    '-state-state',
+    '-state-state-v9',
+    '-state-v',
+    '-state-v9-extra',
+    '-state-vx',
+    '-stateful',
+  ])('excludes sibling or non-family suffix %s', async (suffix) => {
+    localStorage.setItem(CFG.storagePrefix + suffix, '{"x":1}');
+    await assertGate(false);
+  });
 
   it('matches a prefix containing regex metacharacters literally', async () => {
     const cfg = { ...CFG, storagePrefix: 'gate.[x]+(a)?^$|{}\\' };
@@ -148,8 +168,14 @@ describe('exported eager-load signals predict the actual host-adapter gate', () 
   });
 
   it.each([
-    '-dock', '-dock-size', '-ghost', '-specimen', '-on-page-specimen',
-    '-snapshot-a', '-snapshot-b', '-last-applied',
+    '-dock',
+    '-dock-size',
+    '-ghost',
+    '-specimen',
+    '-on-page-specimen',
+    '-snapshot-a',
+    '-snapshot-b',
+    '-last-applied',
   ])('preference %s alone does not activate', async (suffix) => {
     localStorage.setItem(CFG.storagePrefix + suffix, '1');
     await assertGate(false);

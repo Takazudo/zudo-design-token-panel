@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { openSync, closeSync, mkdtempSync, readFileSync, writeFileSync, readdirSync, rmSync } from 'node:fs';
+import {
+  openSync,
+  closeSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+  readdirSync,
+  rmSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,22 +19,42 @@ const scratch = mkdtempSync(join(tmpdir(), 'zdtp-types-'));
 function run(command, args, cwd = root, allowFailure = false) {
   const result = spawnSync(command, args, { cwd, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
   if (result.error || result.signal || (!allowFailure && result.status !== 0)) {
-    throw new Error(`${command} ${args.join(' ')} failed\n${result.error ?? ''}${result.stdout}${result.stderr}`);
+    throw new Error(
+      `${command} ${args.join(' ')} failed\n${result.error ?? ''}${result.stdout}${result.stderr}`,
+    );
   }
   return result;
 }
-const assets = new Set(['./styles', './styles.css', './dashboard/styles.css', './astro/DesignTokenPanelHost.astro']);
+const assets = new Set([
+  './styles',
+  './styles.css',
+  './dashboard/styles.css',
+  './astro/DesignTokenPanelHost.astro',
+]);
 function unexpectedProblems(report) {
   assert.ok(report.analysis?.types, 'ATTW must analyze a typed package');
-  for (const entrypoint of ['.', './astro', './server', './testing', './dashboard', './dashboard/client']) {
+  for (const entrypoint of [
+    '.',
+    './astro',
+    './server',
+    './testing',
+    './dashboard',
+    './dashboard/client',
+  ]) {
     assert.ok(report.analysis.entrypoints?.[entrypoint], `ATTW must analyze ${entrypoint}`);
   }
   assert.ok(report.problems && typeof report.problems === 'object');
-  return Object.values(report.problems).flat().filter((problem) => !(
-    (problem.kind === 'NoResolution' && problem.resolutionKind === 'node10') ||
-    (problem.kind === 'CJSResolvesToESM' && problem.resolutionKind === 'node16-cjs') ||
-    (assets.has(problem.entrypoint) && ['NoResolution', 'UntypedResolution'].includes(problem.kind))
-  ));
+  return Object.values(report.problems)
+    .flat()
+    .filter(
+      (problem) =>
+        !(
+          (problem.kind === 'NoResolution' && problem.resolutionKind === 'node10') ||
+          (problem.kind === 'CJSResolvesToESM' && problem.resolutionKind === 'node16-cjs') ||
+          (assets.has(problem.entrypoint) &&
+            ['NoResolution', 'UntypedResolution'].includes(problem.kind))
+        ),
+    );
 }
 function analyze(tarball) {
   // ATTW calls process.exit for findings; a file descriptor avoids truncated pipe output.
@@ -34,14 +62,22 @@ function analyze(tarball) {
   const fd = openSync(output, 'w');
   let result;
   try {
-    result = spawnSync('pnpm', ['exec', 'attw', tarball, '--format', 'json', '--no-definitely-typed'], {
-      cwd: root, encoding: 'utf8', stdio: ['ignore', fd, 'pipe'],
-    });
+    result = spawnSync(
+      'pnpm',
+      ['exec', 'attw', tarball, '--format', 'json', '--no-definitely-typed'],
+      {
+        cwd: root,
+        encoding: 'utf8',
+        stdio: ['ignore', fd, 'pipe'],
+      },
+    );
   } finally {
     closeSync(fd);
   }
-  assert.ok(!result.error && !result.signal && (result.status === 0 || result.status === 1),
-    `Unexpected ATTW failure: ${result.error ?? result.stderr}`);
+  assert.ok(
+    !result.error && !result.signal && (result.status === 0 || result.status === 1),
+    `Unexpected ATTW failure: ${result.error ?? result.stderr}`,
+  );
   const report = JSON.parse(readFileSync(output, 'utf8'));
   return { report, unexpected: unexpectedProblems(report) };
 }
@@ -49,12 +85,17 @@ function cssImports(source) {
   // Parse actual import/export syntax, including multiline declarations, not comments.
   const ts = typescript;
   const file = ts.createSourceFile('index.d.ts', source, ts.ScriptTarget.Latest, true);
-  return file.statements.filter((node) =>
-    (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
-    node.moduleSpecifier && /\.css(?:[?#]|$)/i.test(node.moduleSpecifier.text));
+  return file.statements.filter(
+    (node) =>
+      (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
+      node.moduleSpecifier &&
+      /\.css(?:[?#]|$)/i.test(node.moduleSpecifier.text),
+  );
 }
 // TypeScript 7 ships no in-process parser, so the panel's TS 6 alias supplies createSourceFile.
-const { default: typescript } = await import(join(panel, 'node_modules/typescript6/lib/typescript.js'));
+const { default: typescript } = await import(
+  join(panel, 'node_modules/typescript6/lib/typescript.js')
+);
 try {
   if (!process.argv.includes('--skip-build')) run('pnpm', ['--filter', '@takazudo/zdtp', 'build']);
   run('pnpm', ['--filter', '@takazudo/zdtp', 'pack', '--pack-destination', scratch]);
@@ -65,22 +106,49 @@ try {
   assert.deepEqual(unexpected, [], 'Unexpected ATTW findings');
   // An allowlist permits findings to disappear, including all of them.
   for (const kind of Object.keys(report.problems)) {
-    assert.deepEqual(unexpectedProblems({ ...report, problems: { ...report.problems, [kind]: [] } }), []);
+    assert.deepEqual(
+      unexpectedProblems({ ...report, problems: { ...report.problems, [kind]: [] } }),
+      [],
+    );
   }
   assert.deepEqual(unexpectedProblems({ ...report, problems: {} }), []);
   writeFileSync(join(scratch, 'package.json'), JSON.stringify({ private: true, type: 'module' }));
-  const version = (name) => JSON.parse(readFileSync(join(panel, 'node_modules', name, 'package.json'), 'utf8')).version;
+  const version = (name) =>
+    JSON.parse(readFileSync(join(panel, 'node_modules', name, 'package.json'), 'utf8')).version;
   // Disable npm's peer auto-install: this must work because the package bundles
   // its own zudo-react runtime, rather than silently accepting a host-required
   // renderer peer.
-  run('npm', ['install', '--ignore-scripts', '--legacy-peer-deps', '--no-audit',
-    '--no-fund', '--package-lock=false', tarball], scratch);
+  run(
+    'npm',
+    [
+      'install',
+      '--ignore-scripts',
+      '--legacy-peer-deps',
+      '--no-audit',
+      '--no-fund',
+      '--package-lock=false',
+      tarball,
+    ],
+    scratch,
+  );
   const imperativeManifest = JSON.parse(readFileSync(join(scratch, 'package.json'), 'utf8'));
   assert.deepEqual(Object.keys(imperativeManifest.dependencies), ['@takazudo/zdtp']);
-  const packedManifest = JSON.parse(readFileSync(join(scratch, 'node_modules/@takazudo/zdtp/package.json'), 'utf8'));
-  assert.equal(packedManifest.dependencies.preact, undefined, 'Packed panel must not depend on Preact');
-  assert.equal(packedManifest.peerDependencies?.preact, undefined, 'No host Preact peer requirement');
-  writeFileSync(join(scratch, 'imperative-consumer.ts'), `import { configurePanel, type PanelConfig } from '@takazudo/zdtp';
+  const packedManifest = JSON.parse(
+    readFileSync(join(scratch, 'node_modules/@takazudo/zdtp/package.json'), 'utf8'),
+  );
+  assert.equal(
+    packedManifest.dependencies.preact,
+    undefined,
+    'Packed panel must not depend on Preact',
+  );
+  assert.equal(
+    packedManifest.peerDependencies?.preact,
+    undefined,
+    'No host Preact peer requirement',
+  );
+  writeFileSync(
+    join(scratch, 'imperative-consumer.ts'),
+    `import { configurePanel, type PanelConfig } from '@takazudo/zdtp';
 import type { PanelConfig as AstroPanelConfig } from '@takazudo/zdtp/astro';
 import * as server from '@takazudo/zdtp/server';
 import * as testing from '@takazudo/zdtp/testing';
@@ -89,26 +157,64 @@ const config: PanelConfig = { storagePrefix: 'isolated', consoleNamespace: 'isol
 const astroConfig: AstroPanelConfig = config;
 export { astroConfig, server, testing };
 export const mount = () => configurePanel(config);
-`);
+`,
+  );
   for (const mode of ['bundler', 'node16', 'nodenext']) {
-    writeFileSync(join(scratch, 'tsconfig.imperative.json'), JSON.stringify({ compilerOptions: {
-      target: 'ES2022', module: mode === 'bundler' ? 'ESNext' : mode,
-      moduleResolution: mode, strict: true, skipLibCheck: false, noEmit: true,
-      types: [], lib: ['ES2022', 'DOM', 'DOM.Iterable'],
-    }, files: ['imperative-consumer.ts'] }));
-    run('node', [join(panel, 'node_modules/typescript/bin/tsc'), '-p', join(scratch, 'tsconfig.imperative.json')], scratch);
-    console.log(`Packed imperative consumer without a host renderer: ${mode}, strict, skipLibCheck=false: PASS`);
+    writeFileSync(
+      join(scratch, 'tsconfig.imperative.json'),
+      JSON.stringify({
+        compilerOptions: {
+          target: 'ES2022',
+          module: mode === 'bundler' ? 'ESNext' : mode,
+          moduleResolution: mode,
+          strict: true,
+          skipLibCheck: false,
+          noEmit: true,
+          types: [],
+          lib: ['ES2022', 'DOM', 'DOM.Iterable'],
+        },
+        files: ['imperative-consumer.ts'],
+      }),
+    );
+    run(
+      'node',
+      [
+        join(panel, 'node_modules/typescript/bin/tsc'),
+        '-p',
+        join(scratch, 'tsconfig.imperative.json'),
+      ],
+      scratch,
+    );
+    console.log(
+      `Packed imperative consumer without a host renderer: ${mode}, strict, skipLibCheck=false: PASS`,
+    );
   }
   // Dashboard users supply zudo-react through their own zfb install (optional peer).
-  run('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', '--package-lock=false', tarball,
-    `@takazudo/zfb@${version('@takazudo/zfb')}`], scratch);
+  run(
+    'npm',
+    [
+      'install',
+      '--ignore-scripts',
+      '--no-audit',
+      '--no-fund',
+      '--package-lock=false',
+      tarball,
+      `@takazudo/zfb@${version('@takazudo/zfb')}`,
+    ],
+    scratch,
+  );
   const installed = join(scratch, 'node_modules/@takazudo/zdtp');
   const index = join(installed, 'dist/index.d.ts');
   const original = readFileSync(index, 'utf8');
   assert.equal(cssImports(original).length, 0, 'Packed index.d.ts must not import CSS');
-  assert.equal(cssImports(readFileSync(join(installed, 'dist/dashboard/index.d.ts'), 'utf8')).length, 0,
-    'Packed dashboard declarations must not import CSS');
-  writeFileSync(join(scratch, 'consumer.tsx'), `import * as panel from '@takazudo/zdtp';
+  assert.equal(
+    cssImports(readFileSync(join(installed, 'dist/dashboard/index.d.ts'), 'utf8')).length,
+    0,
+    'Packed dashboard declarations must not import CSS',
+  );
+  writeFileSync(
+    join(scratch, 'consumer.tsx'),
+    `import * as panel from '@takazudo/zdtp';
 import * as astro from '@takazudo/zdtp/astro';
 import * as server from '@takazudo/zdtp/server';
 import * as testing from '@takazudo/zdtp/testing';
@@ -124,15 +230,34 @@ export const dashboard = <TokenDashboard {...props} title="Declared tokens" id="
 const clientProps: ClientProps = props;
 export const mountDashboard = (host: HTMLElement): TokenDashboardHandle => mountTokenDashboard(host, clientProps);
 export { panel, astro, server, testing };
-`);
+`,
+  );
   function typecheck(mode, allowFailure = false) {
-    writeFileSync(join(scratch, 'tsconfig.json'), JSON.stringify({ compilerOptions: {
-      target: 'ES2022', module: mode === 'bundler' ? 'ESNext' : mode,
-      moduleResolution: mode, strict: true, skipLibCheck: false, noEmit: true,
-      noUncheckedSideEffectImports: true, types: [], lib: ['ES2022', 'DOM', 'DOM.Iterable'],
-      jsx: 'react-jsx', jsxImportSource: '@takazudo/zfb/zudo-react',
-    }, files: ['consumer.tsx'] }));
-    return run('node', [join(panel, 'node_modules/typescript/bin/tsc'), '-p', join(scratch, 'tsconfig.json')], scratch, allowFailure);
+    writeFileSync(
+      join(scratch, 'tsconfig.json'),
+      JSON.stringify({
+        compilerOptions: {
+          target: 'ES2022',
+          module: mode === 'bundler' ? 'ESNext' : mode,
+          moduleResolution: mode,
+          strict: true,
+          skipLibCheck: false,
+          noEmit: true,
+          noUncheckedSideEffectImports: true,
+          types: [],
+          lib: ['ES2022', 'DOM', 'DOM.Iterable'],
+          jsx: 'react-jsx',
+          jsxImportSource: '@takazudo/zfb/zudo-react',
+        },
+        files: ['consumer.tsx'],
+      }),
+    );
+    return run(
+      'node',
+      [join(panel, 'node_modules/typescript/bin/tsc'), '-p', join(scratch, 'tsconfig.json')],
+      scratch,
+      allowFailure,
+    );
   }
   for (const mode of ['bundler', 'node16', 'nodenext']) {
     typecheck(mode);
@@ -140,7 +265,9 @@ export { panel, astro, server, testing };
   }
   // Run from the isolated consumer so both runtime and asset resolution use
   // the installed tarball, without workspace aliases or browser globals.
-  writeFileSync(join(scratch, 'dashboard-ssr.mjs'), `import assert from 'node:assert/strict';
+  writeFileSync(
+    join(scratch, 'dashboard-ssr.mjs'),
+    `import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { h } from '@takazudo/zfb/zudo-react';
 import { renderToString } from '@takazudo/zfb/zudo-react/server';
@@ -202,13 +329,20 @@ const panelCss = readFileSync(new URL(import.meta.resolve('@takazudo/zdtp/styles
 assert.ok(dashboardCss.includes('.zdtp-dashboard'));
 assert.ok(!dashboardCss.includes('.tokenpanel-shell'));
 assert.ok(!panelCss.includes('.zdtp-dashboard'));
-`);
+`,
+  );
   run(process.execPath, ['dashboard-ssr.mjs'], scratch);
-  console.log('Packed dashboard: plain Node SSR, both modes, aliases, ruler/palette/type layouts, custom multiline text, escaping, separate public CSS: PASS');
+  console.log(
+    'Packed dashboard: plain Node SSR, both modes, aliases, ruler/palette/type layouts, custom multiline text, escaping, separate public CSS: PASS',
+  );
   // Mutate only the unpacked tarball copy; repository dist stays untouched.
   for (const [name, mutated, signature] of [
     ['CSS import', `import './panel.css';\n${original}`, /TS2307|TS2882/],
-    ['extensionless import', original.replace(/(from ["']\.\.?\/[^"']+)\.js(["'])/, '$1$2'), /TS2835|TS2834/],
+    [
+      'extensionless import',
+      original.replace(/(from ["']\.\.?\/[^"']+)\.js(["'])/, '$1$2'),
+      /TS2835|TS2834/,
+    ],
   ]) {
     assert.notEqual(mutated, original, `${name} mutation must change the declaration`);
     writeFileSync(index, mutated);
@@ -218,10 +352,17 @@ assert.ok(!panelCss.includes('.zdtp-dashboard'));
       assert.match(result.stdout + result.stderr, signature);
       if (name === 'CSS import') assert.equal(cssImports(mutated).length, 1);
       // Pack the mutated installed package again to test the same ATTW policy.
-      const packed = JSON.parse(run('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', scratch], installed).stdout);
+      const packed = JSON.parse(
+        run('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', scratch], installed)
+          .stdout,
+      );
       const analysis = analyze(join(scratch, packed[0].filename));
       if (name === 'extensionless import') {
-        assert.ok(analysis.unexpected.some((p) => p.kind === 'InternalResolutionError' && p.resolutionOption === 'node16'));
+        assert.ok(
+          analysis.unexpected.some(
+            (p) => p.kind === 'InternalResolutionError' && p.resolutionOption === 'node16',
+          ),
+        );
       }
       console.log(`Mutation rejected: ${name}`);
     } finally {
@@ -229,7 +370,9 @@ assert.ok(!panelCss.includes('.zdtp-dashboard'));
     }
   }
   typecheck('node16');
-  console.log('Packed types: PASS (ATTW allowlist, three consumer modes, both mutations, allowlist improvements)');
+  console.log(
+    'Packed types: PASS (ATTW allowlist, three consumer modes, both mutations, allowlist improvements)',
+  );
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }

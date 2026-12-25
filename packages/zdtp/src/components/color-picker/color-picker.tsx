@@ -287,7 +287,10 @@ function activate(handler: () => void) {
  * trigger swatch and does NOT portal.
  */
 export function ColorPicker(
-  props: Reactive<ColorPickerProps, 'onChange' | 'onClose' | 'anchorRef' | 'valueFormat' | 'defaultMode'>,
+  props: Reactive<
+    ColorPickerProps,
+    'onChange' | 'onClose' | 'anchorRef' | 'valueFormat' | 'defaultMode'
+  >,
 ) {
   const { onChange, anchorRef, onClose } = props;
   const isOklchFormat = (props.valueFormat ?? 'hex') === 'oklch';
@@ -305,7 +308,9 @@ export function ColorPicker(
   const seed = computed(() => seedFor(read(props.color), read(props.resolveMode)));
   // Consent belongs to this exact source/mode session and resets on remount.
   const convertedSeed = signal<Seed | null>(null);
-  const gated = computed(() => seed.value.expression !== null && convertedSeed.value !== seed.value);
+  const gated = computed(
+    () => seed.value.expression !== null && convertedSeed.value !== seed.value,
+  );
   const emit = (value: string) => {
     if (!gated.value) onChange(value);
   };
@@ -641,7 +646,9 @@ export function ColorPicker(
   // once the user has grabbed the handle and moved the popover.
   const containerStyle = computed(() => {
     const pos = dragPos.value;
-    return toZrStyle(pos ? { position: 'fixed', left: pos.left, top: pos.top } : { ...autoStyle.value });
+    return toZrStyle(
+      pos ? { position: 'fixed', left: pos.left, top: pos.top } : { ...autoStyle.value },
+    );
   });
 
   const expression = computed(() => seed.value.expression);
@@ -653,7 +660,11 @@ export function ColorPicker(
       : `Reference ${current.source} could not be resolved in the host.`;
   });
 
-  function renderSliders(configs: SliderConfig[], values: typeof oklch | typeof hsla, commitFn: (partial: Record<string, number>) => void) {
+  function renderSliders(
+    configs: SliderConfig[],
+    values: typeof oklch | typeof hsla,
+    commitFn: (partial: Record<string, number>) => void,
+  ) {
     return configs.map((config) => (
       <CustomSlider
         disabled={gated}
@@ -723,7 +734,9 @@ export function ColorPicker(
           role="button"
           tabindex={0}
           class="tokenpanel-color-picker-expand-btn"
-          aria-label={computed(() => (shell.value === 'mini' ? 'Expand picker' : 'Collapse picker'))}
+          aria-label={computed(() =>
+            shell.value === 'mini' ? 'Expand picker' : 'Collapse picker',
+          )}
           aria-expanded={computed(() => shell.value === 'expanded')}
           {...activate(() => {
             shell.value = shell.value === 'mini' ? 'expanded' : 'mini';
@@ -771,11 +784,7 @@ export function ColorPicker(
             style={computed(() => ({ 'background-color': previewBackground.value }))}
           />
         </div>
-        <HexInput
-          disabled={gated}
-          value={hexInput.signal}
-          onChange={handleHexChange}
-        />
+        <HexInput disabled={gated} value={hexInput.signal} onChange={handleHexChange} />
       </div>
 
       {/* Preset grid ─────────────────────────────────────────────────────── */}
@@ -809,8 +818,12 @@ export function ColorPicker(
                     aria-selected={isSelected}
                     aria-label={computed(() => `Preset L ${cell.value.l}% H ${cell.value.h}°`)}
                     class="tokenpanel-color-picker-grid-cell"
-                    style={computed(() => ({ background: oklchaToCss(clampToSrgbGamut(cell.value)) }))}
-                    tabindex={computed(() => (!gated.value && rowIdx === 0 && colIdx === 0 ? 0 : -1))}
+                    style={computed(() => ({
+                      background: oklchaToCss(clampToSrgbGamut(cell.value)),
+                    }))}
+                    tabindex={computed(() =>
+                      !gated.value && rowIdx === 0 && colIdx === 0 ? 0 : -1,
+                    )}
                     on:click={() => handlePresetClick(rowIdx, colIdx)}
                     on:keydown={(e: KeyboardEvent) => handleGridKeyDown(e, rowIdx, colIdx)}
                   />
@@ -827,7 +840,9 @@ export function ColorPicker(
           when={computed(() => mode.value === 'oklch')}
           fallback={() => renderSliders(hslConfigs, hsla, (partial) => commitHsl(partial))}
         >
-          {() => renderSliders(oklchConfigs, oklch, (partial) => commitOklch(partial as Partial<Oklcha>))}
+          {() =>
+            renderSliders(oklchConfigs, oklch, (partial) => commitOklch(partial as Partial<Oklcha>))
+          }
         </Show>
       </div>
 

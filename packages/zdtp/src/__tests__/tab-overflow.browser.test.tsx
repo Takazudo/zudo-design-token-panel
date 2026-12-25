@@ -12,17 +12,21 @@ const panelCssModule = import('../styles/panel.css?inline');
 const MANY_TABS: readonly TabConfig[] = Array.from({ length: 12 }, (_, index) => ({
   id: `overflow-${index}`,
   label: `Category ${index + 1}`,
-  tiers: [{
-    id: 'raw',
-    label: `Category ${index + 1}`,
-    items: [{
-      id: `item-${index}`,
-      cssVar: `--overflow-${index}`,
-      label: `Item ${index}`,
-      default: '4px',
-      type: { kind: 'length' as const, step: 1, unit: 'px' as const },
-    }],
-  }],
+  tiers: [
+    {
+      id: 'raw',
+      label: `Category ${index + 1}`,
+      items: [
+        {
+          id: `item-${index}`,
+          cssVar: `--overflow-${index}`,
+          label: `Item ${index}`,
+          default: '4px',
+          type: { kind: 'length' as const, step: 1, unit: 'px' as const },
+        },
+      ],
+    },
+  ],
 }));
 
 const CONFIG = { ...FIXTURE_PANEL_CONFIG, tabs: MANY_TABS };
@@ -62,8 +66,9 @@ function hiddenLabels(): string[] {
 }
 
 function optionLabels(): string[] {
-  return Array.from(container.querySelectorAll<HTMLElement>('[role="option"]'))
-    .map((option) => option.textContent ?? '');
+  return Array.from(container.querySelectorAll<HTMLElement>('[role="option"]')).map(
+    (option) => option.textContent ?? '',
+  );
 }
 
 beforeEach(async () => {
@@ -146,8 +151,9 @@ describe('tab overflow chooser', () => {
     listbox.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
     await flushEffects();
     const focusedOption = document.getElementById(listbox.getAttribute('aria-activedescendant')!);
-    expect(focusedOption!.getBoundingClientRect().bottom)
-      .toBeLessThanOrEqual(listbox.getBoundingClientRect().bottom + 1);
+    expect(focusedOption!.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      listbox.getBoundingClientRect().bottom + 1,
+    );
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     await flushEffects();
@@ -186,7 +192,9 @@ describe('tab overflow chooser', () => {
     await mount(800, FEW_TABS_CONFIG);
     expect(trigger()).toBeNull();
     const firstTab = strip().querySelector<HTMLElement>('[role="tab"]')!;
-    firstTab.append(' — a label that became much wider after fonts or badge content loaded'.repeat(4));
+    firstTab.append(
+      ' — a label that became much wider after fonts or badge content loaded'.repeat(4),
+    );
     await flushEffects();
     expect(trigger()).not.toBeNull();
   });

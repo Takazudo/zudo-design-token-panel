@@ -62,10 +62,14 @@ describe('isApplyConfigured', () => {
     expect(isApplyConfigured(config({ applyEndpoint: '/apply' }))).toBe(false);
     expect(isApplyConfigured(config({ applyRouting: { app: 'src/app.css' } }))).toBe(false);
     expect(isApplyConfigured(config({ applyEndpoint: '/apply', applyRouting: {} }))).toBe(false);
-    expect(isApplyConfigured(config({
-      applyEndpoint: '/apply',
-      applyRouting: { app: 'src/app.css' },
-    }))).toBe(true);
+    expect(
+      isApplyConfigured(
+        config({
+          applyEndpoint: '/apply',
+          applyRouting: { app: 'src/app.css' },
+        }),
+      ),
+    ).toBe(true);
   });
 });
 
@@ -136,14 +140,24 @@ describe('panel-config — dock validation', () => {
   it('accepts omitted, default, and no-reflow dock settings', () => {
     expect(() => assertValidPanelConfig(makeDockConfig())).not.toThrow();
     expect(() => assertValidPanelConfig(makeDockConfig({ dock: {} }))).not.toThrow();
-    expect(() => assertValidPanelConfig(makeDockConfig({ dock: { reflow: 'body-margin' } }))).not.toThrow();
-    expect(() => assertValidPanelConfig(makeDockConfig({ dock: { reflow: 'none' } }))).not.toThrow();
+    expect(() =>
+      assertValidPanelConfig(makeDockConfig({ dock: { reflow: 'body-margin' } })),
+    ).not.toThrow();
+    expect(() =>
+      assertValidPanelConfig(makeDockConfig({ dock: { reflow: 'none' } })),
+    ).not.toThrow();
   });
 
   it('rejects invalid dock settings', () => {
-    expect(() => assertValidPanelConfig(makeDockConfig({ dock: null }))).toThrow(/PanelConfig\.dock must be a plain object/);
-    expect(() => assertValidPanelConfig(makeDockConfig({ dock: { reflow: 'page' } }))).toThrow(/PanelConfig\.dock\.reflow/);
-    expect(() => assertValidPanelConfig(makeDockConfig({ dock: { edge: 'right' } }))).toThrow(/PanelConfig\.dock\.edge is not a supported field/);
+    expect(() => assertValidPanelConfig(makeDockConfig({ dock: null }))).toThrow(
+      /PanelConfig\.dock must be a plain object/,
+    );
+    expect(() => assertValidPanelConfig(makeDockConfig({ dock: { reflow: 'page' } }))).toThrow(
+      /PanelConfig\.dock\.reflow/,
+    );
+    expect(() => assertValidPanelConfig(makeDockConfig({ dock: { edge: 'right' } }))).toThrow(
+      /PanelConfig\.dock\.edge is not a supported field/,
+    );
   });
 });
 
@@ -215,9 +229,9 @@ describe('panel-config — assertValidPanelConfig accepts and rejects domTweaker
   });
 
   it('rejects domTweaker when it is a function', () => {
-    expect(() =>
-      assertValidPanelConfig(makeBaseConfig({ domTweaker: () => undefined })),
-    ).toThrow(/PanelConfig\.domTweaker must be a plain object/);
+    expect(() => assertValidPanelConfig(makeBaseConfig({ domTweaker: () => undefined }))).toThrow(
+      /PanelConfig\.domTweaker must be a plain object/,
+    );
   });
 
   it('rejects themeCss when it is a function', () => {
@@ -227,9 +241,9 @@ describe('panel-config — assertValidPanelConfig accepts and rejects domTweaker
   });
 
   it('rejects non-string themeCss', () => {
-    expect(() =>
-      assertValidPanelConfig(makeBaseConfig({ domTweaker: { themeCss: 123 } })),
-    ).toThrow(/PanelConfig\.domTweaker\.themeCss must be a string/);
+    expect(() => assertValidPanelConfig(makeBaseConfig({ domTweaker: { themeCss: 123 } }))).toThrow(
+      /PanelConfig\.domTweaker\.themeCss must be a string/,
+    );
   });
 
   it('rejects @import in themeCss', () => {
@@ -595,9 +609,7 @@ describe('panel-config — assertValidPanelConfig host-tabs validation', () => {
   });
 
   it('accepts a valid config with a single-tier tab', () => {
-    expect(() =>
-      assertValidPanelConfig(makeBaseConfig({ tabs: [VALID_TEXT_TAB] })),
-    ).not.toThrow();
+    expect(() => assertValidPanelConfig(makeBaseConfig({ tabs: [VALID_TEXT_TAB] }))).not.toThrow();
   });
 
   it('accepts a valid config with a two-tier tab using referencesTier', () => {
@@ -665,9 +677,9 @@ describe('panel-config — assertValidPanelConfig host-tabs validation', () => {
         },
       ],
     };
-    expect(() =>
-      assertValidPanelConfig(makeBaseConfig({ tabs: [tabWithDupTiers] })),
-    ).toThrow(/duplicate tier id "raw".*"my-tab"|"my-tab".*duplicate tier id "raw"/);
+    expect(() => assertValidPanelConfig(makeBaseConfig({ tabs: [tabWithDupTiers] }))).toThrow(
+      /duplicate tier id "raw".*"my-tab"|"my-tab".*duplicate tier id "raw"/,
+    );
   });
 
   // Rule: every item.id is unique within a tab (across all tiers) -----------
@@ -705,9 +717,9 @@ describe('panel-config — assertValidPanelConfig host-tabs validation', () => {
         },
       ],
     };
-    expect(() =>
-      assertValidPanelConfig(makeBaseConfig({ tabs: [tabWithDupItems] })),
-    ).toThrow(/duplicate item id "shared-id".*"dup-items-tab"|"dup-items-tab".*duplicate item id "shared-id"/);
+    expect(() => assertValidPanelConfig(makeBaseConfig({ tabs: [tabWithDupItems] }))).toThrow(
+      /duplicate item id "shared-id".*"dup-items-tab"|"dup-items-tab".*duplicate item id "shared-id"/,
+    );
   });
 
   // Rule: every item.cssVar starts with "--" and is non-empty ----------------
@@ -732,9 +744,9 @@ describe('panel-config — assertValidPanelConfig host-tabs validation', () => {
         },
       ],
     };
-    expect(() =>
-      assertValidPanelConfig(makeBaseConfig({ tabs: [tabBadCssVar] })),
-    ).toThrow(/cssVar must start with "--"/);
+    expect(() => assertValidPanelConfig(makeBaseConfig({ tabs: [tabBadCssVar] }))).toThrow(
+      /cssVar must start with "--"/,
+    );
   });
 
   it('rejects an item whose cssVar is exactly "--" (non-empty after "--" rule)', () => {
@@ -757,54 +769,59 @@ describe('panel-config — assertValidPanelConfig host-tabs validation', () => {
         },
       ],
     };
-    expect(() =>
-      assertValidPanelConfig(makeBaseConfig({ tabs: [tabEmptyCssVar] })),
-    ).toThrow(/cssVar must be non-empty after "--"/);
+    expect(() => assertValidPanelConfig(makeBaseConfig({ tabs: [tabEmptyCssVar] }))).toThrow(
+      /cssVar must be non-empty after "--"/,
+    );
   });
 
   // Mode-dependent item pairs ------------------------------------------------
 
-  function makeModesTab(
-    kind: 'color' | 'text' | 'length',
-    modes: unknown,
-  ): TabConfig {
+  function makeModesTab(kind: 'color' | 'text' | 'length', modes: unknown): TabConfig {
     return {
       id: 'modes-tab',
       label: 'Modes',
-      tiers: [{
-        id: 'values',
-        label: 'Values',
-        items: [{
-          id: 'token',
-          cssVar: '--modes-token',
-          label: 'Token',
-          default: kind === 'length' ? '8px' : '#fff',
-          // Runtime validation intentionally receives unknown JSON-shaped
-          // values in these cases, so keep the fixture's type cast local.
-          type: (kind === 'length'
-            ? { kind, step: 1, unit: 'px' }
-            : { kind }) as TierItem['type'],
-          modes: modes as { light: string; dark: string },
-        }],
-      }],
+      tiers: [
+        {
+          id: 'values',
+          label: 'Values',
+          items: [
+            {
+              id: 'token',
+              cssVar: '--modes-token',
+              label: 'Token',
+              default: kind === 'length' ? '8px' : '#fff',
+              // Runtime validation intentionally receives unknown JSON-shaped
+              // values in these cases, so keep the fixture's type cast local.
+              type: (kind === 'length'
+                ? { kind, step: 1, unit: 'px' }
+                : { kind }) as TierItem['type'],
+              modes: modes as { light: string; dark: string },
+            },
+          ],
+        },
+      ],
     };
   }
 
   it('accepts modes on color and text items when both sides are non-empty strings', () => {
     for (const kind of ['color', 'text'] as const) {
       expect(() =>
-        assertValidPanelConfig(makeBaseConfig({
-          tabs: [makeModesTab(kind, { light: '#fff', dark: '#000' })],
-        })),
+        assertValidPanelConfig(
+          makeBaseConfig({
+            tabs: [makeModesTab(kind, { light: '#fff', dark: '#000' })],
+          }),
+        ),
       ).not.toThrow();
     }
   });
 
   it('rejects modes on a length item even when the values look like a pair', () => {
     expect(() =>
-      assertValidPanelConfig(makeBaseConfig({
-        tabs: [makeModesTab('length', { light: '8px', dark: '16px' })],
-      })),
+      assertValidPanelConfig(
+        makeBaseConfig({
+          tabs: [makeModesTab('length', { light: '8px', dark: '16px' })],
+        }),
+      ),
     ).toThrow(/modes is only valid when type\.kind is "color" or "text"/);
   });
 
@@ -816,9 +833,11 @@ describe('panel-config — assertValidPanelConfig host-tabs validation', () => {
     { light: '#fff', dark: 0 },
   ])('rejects malformed modes shape %j', (modes) => {
     expect(() =>
-      assertValidPanelConfig(makeBaseConfig({
-        tabs: [makeModesTab('color', modes)],
-      })),
+      assertValidPanelConfig(
+        makeBaseConfig({
+          tabs: [makeModesTab('color', modes)],
+        }),
+      ),
     ).toThrow(/\.modes(?:\.(?:light|dark))? /);
   });
 
@@ -845,9 +864,9 @@ describe('panel-config — assertValidPanelConfig host-tabs validation', () => {
         },
       ],
     };
-    expect(() =>
-      assertValidPanelConfig(makeBaseConfig({ tabs: [tabBadRef] })),
-    ).toThrow(/tier "palette" does not exist/);
+    expect(() => assertValidPanelConfig(makeBaseConfig({ tabs: [tabBadRef] }))).toThrow(
+      /tier "palette" does not exist/,
+    );
   });
 
   // Rule: referencesTier kind compatibility (Option 2-a, issue #282) ----------
@@ -894,9 +913,9 @@ describe('panel-config — assertValidPanelConfig host-tabs validation', () => {
         },
       ],
     };
-    expect(() =>
-      assertValidPanelConfig(makeBaseConfig({ tabs: [tabKindDiffer] })),
-    ).toThrow(/cross-kind reference is only allowed when the referencing tier has kind "text"/);
+    expect(() => assertValidPanelConfig(makeBaseConfig({ tabs: [tabKindDiffer] }))).toThrow(
+      /cross-kind reference is only allowed when the referencing tier has kind "text"/,
+    );
   });
 
   it('accepts referencesTier when kinds are compatible (text-to-text)', () => {
@@ -936,9 +955,9 @@ describe('panel-config — assertValidPanelConfig host-tabs validation', () => {
         },
       ],
     };
-    expect(() =>
-      assertValidPanelConfig(makeBaseConfig({ tabs: [tabMixedKinds] })),
-    ).toThrow(/mixed item kinds/);
+    expect(() => assertValidPanelConfig(makeBaseConfig({ tabs: [tabMixedKinds] }))).toThrow(
+      /mixed item kinds/,
+    );
   });
 
   // Click-to-cycle unit suffix — type.units validation (#519) ----------------
@@ -997,9 +1016,9 @@ describe('panel-config — assertValidPanelConfig host-tabs validation', () => {
   });
 
   it('rejects type.units when not an array', () => {
-    expect(() =>
-      assertValidPanelConfig(makeBaseConfig({ tabs: [makeUnitsTab('rem')] })),
-    ).toThrow(/type\.units must be an array/);
+    expect(() => assertValidPanelConfig(makeBaseConfig({ tabs: [makeUnitsTab('rem')] }))).toThrow(
+      /type\.units must be an array/,
+    );
   });
 
   it('rejects type.units containing an empty string', () => {
@@ -1093,11 +1112,14 @@ describe('panel-config — assertValidPanelConfig host-tabs validation', () => {
     const withPairs = (cssVars: string[]) => {
       const tab = makeColorTab(cssVars);
       const items = tab.tiers[0].items.map((item) => ({
-        ...item, type: { kind: 'text' as const }, modes: { light: '#fff', dark: '#000' },
+        ...item,
+        type: { kind: 'text' as const },
+        modes: { light: '#fff', dark: '#000' },
       }));
       return { ...tab, tiers: [{ ...tab.tiers[0], items }] };
     };
-    const validate = (tab: TabConfig) => () => assertValidPanelConfig(makeBaseConfig({ tabs: [tab] }));
+    const validate = (tab: TabConfig) => () =>
+      assertValidPanelConfig(makeBaseConfig({ tabs: [tab] }));
     expect(validate(withPairs(['--pal-0', '--pal-1']))).not.toThrow();
     expect(validate(withPairs(['--pal-1', '--pal-2']))).toThrow(/numbered 0\.\.n-1/);
     expect(validate(withPairs(['--card', '--sheet']))).toThrow(/has no trailing digit/);
@@ -1112,7 +1134,9 @@ describe('panel-config — assertValidPanelConfig host-tabs validation', () => {
   it('F4: accepts named variables in a custom tab, which writes each item to its own', () => {
     const { tiers, ...tab } = makeColorTab(['--card', '--sheet']);
     const items = tiers[0].items.map((item) => ({
-      ...item, type: { kind: 'text' as const }, modes: { light: '#fff', dark: '#000' },
+      ...item,
+      type: { kind: 'text' as const },
+      modes: { light: '#fff', dark: '#000' },
     }));
     const custom: TabConfig = { ...tab, id: 'brand', tiers: [{ ...tiers[0], items }] };
     expect(() => assertValidPanelConfig(makeBaseConfig({ tabs: [custom] }))).not.toThrow();
@@ -1268,7 +1292,7 @@ describe('panel-config — assertValidPanelConfig host-tabs validation', () => {
     );
   });
 
-  it('rejects a tier with `semantic: \'true\'` (string, not the boolean `true`)', () => {
+  it("rejects a tier with `semantic: 'true'` (string, not the boolean `true`)", () => {
     const tab: TabConfig = {
       id: 'color',
       label: 'Color',
@@ -1515,9 +1539,7 @@ describe('panel-config — notesExtras validation (#515)', () => {
   }
 
   it('accepts a fully-valid notes tab', () => {
-    expect(() =>
-      assertValidPanelConfig(makeBaseConfig({ tabs: [makeNotesTab()] })),
-    ).not.toThrow();
+    expect(() => assertValidPanelConfig(makeBaseConfig({ tabs: [makeNotesTab()] }))).not.toThrow();
   });
 
   it('rejects a notes tab with notesExtras omitted', () => {
@@ -1530,9 +1552,7 @@ describe('panel-config — notesExtras validation (#515)', () => {
 
   it('rejects a notes tab whose notesExtras is not a plain object', () => {
     expect(() =>
-      assertValidPanelConfig(
-        makeBaseConfig({ tabs: [makeNotesTab({ notesExtras: 'nope' })] }),
-      ),
+      assertValidPanelConfig(makeBaseConfig({ tabs: [makeNotesTab({ notesExtras: 'nope' })] })),
     ).toThrow(/notesExtras must be a plain object with \{ title, html \}/);
   });
 
@@ -1734,11 +1754,7 @@ describe('panel-config — referencesRamps cross-tab source validation (S8, #469
   });
 
   it('rejects referencesRamps on a generic tab with the supported Color tab ids', () => {
-    const genericTab = makeSemanticColorTab(
-      [{ tab: 'ramp-source', tier: 'base' }],
-      {},
-      'custom',
-    );
+    const genericTab = makeSemanticColorTab([{ tab: 'ramp-source', tier: 'base' }], {}, 'custom');
     expect(() =>
       assertValidPanelConfig(makeBaseConfig({ tabs: [genericTab, RAMP_SOURCE_TAB] })),
     ).toThrow(
@@ -1749,11 +1765,7 @@ describe('panel-config — referencesRamps cross-tab source validation (S8, #469
   it.each(['color', 'color-secondary'] as const)(
     'accepts referencesRamps on the supported %s tab id',
     (tabId) => {
-      const colorTab = makeSemanticColorTab(
-        [{ tab: 'ramp-source', tier: 'base' }],
-        {},
-        tabId,
-      );
+      const colorTab = makeSemanticColorTab([{ tab: 'ramp-source', tier: 'base' }], {}, tabId);
       expect(() =>
         assertValidPanelConfig(makeBaseConfig({ tabs: [colorTab, RAMP_SOURCE_TAB] })),
       ).not.toThrow();
@@ -1810,7 +1822,9 @@ describe('panel-config — referencesRamps cross-tab source validation (S8, #469
     const colorTab = makeSemanticColorTab([{ tab: 'ramp-source', tier: 'no-such-tier' }]);
     expect(() =>
       assertValidPanelConfig(makeBaseConfig({ tabs: [colorTab, RAMP_SOURCE_TAB] })),
-    ).toThrow(/tier "no-such-tier" does not exist in tab "ramp-source". Available tiers: base, length-tier/);
+    ).toThrow(
+      /tier "no-such-tier" does not exist in tab "ramp-source". Available tiers: base, length-tier/,
+    );
   });
 
   it('rejects a cross-kind referencesRamps source (color semantic tier -> length ramp tier)', () => {

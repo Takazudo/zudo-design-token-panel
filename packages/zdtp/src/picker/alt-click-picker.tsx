@@ -16,11 +16,7 @@
 import { computed, getScope, Show, signal, type Ref } from '@takazudo/zfb/zudo-react';
 import { PANEL_EXCLUSION_SELECTOR } from '../highlight/find-elements';
 import { Z } from '../styles/z-index-tokens';
-import {
-  registerArmingOwner,
-  releaseArming,
-  requestArming,
-} from './arming-coordinator';
+import { registerArmingOwner, releaseArming, requestArming } from './arming-coordinator';
 import { read, type Reactive } from '../zr/live';
 
 const DEFAULT_LABEL_GAP = 2;
@@ -334,12 +330,20 @@ export function AltClickPicker(props: Reactive<AltClickPickerProps, AltClickPick
         });
         return [
           <div ref={box} class={classes.box} aria-hidden="true" style={fixed(rect.value, true)} />,
-          <div ref={label} class={classes.label} aria-hidden="true" style={fixed(rect.value, false)}>
+          <div
+            ref={label}
+            class={classes.label}
+            aria-hidden="true"
+            style={fixed(rect.value, false)}
+          >
             <span class={classes.labelName}>
               {computed(() => (shown.value ? getLabelText(shown.value) : ''))}
             </span>
             <span class={classes.labelSize}>
-              {computed(() => `${Math.round(rect.value?.width ?? 0)} × ${Math.round(rect.value?.height ?? 0)}`)}
+              {computed(
+                () =>
+                  `${Math.round(rect.value?.width ?? 0)} × ${Math.round(rect.value?.height ?? 0)}`,
+              )}
             </span>
           </div>,
         ];

@@ -71,7 +71,11 @@ function buildControllerEntries(
   return entries;
 }
 
-function updateStateAtAddress(previous: TweakState, address: TokenAddress, next: string): TweakState {
+function updateStateAtAddress(
+  previous: TweakState,
+  address: TokenAddress,
+  next: string,
+): TweakState {
   if (address.tabId === 'spacing') {
     return { ...previous, spacing: { ...previous.spacing, [address.itemId]: next } };
   }
@@ -98,7 +102,8 @@ function updateStateAtAddress(previous: TweakState, address: TokenAddress, next:
 
 function deleteStateAtAddress(previous: TweakState, address: TokenAddress): TweakState {
   if (address.tabId === 'spacing' || address.tabId === 'font' || address.tabId === 'size') {
-    const sliceName = address.tabId === 'spacing' ? 'spacing' : address.tabId === 'font' ? 'typography' : 'size';
+    const sliceName =
+      address.tabId === 'spacing' ? 'spacing' : address.tabId === 'font' ? 'typography' : 'size';
     const slice = { ...previous[sliceName] };
     delete slice[address.itemId];
     return { ...previous, [sliceName]: slice };

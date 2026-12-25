@@ -34,11 +34,7 @@ export function resolveModeRowSides(
  * `light-dark(rgb(10, 20, 30), oklch(0.8 0.1 240))` keeps the other side's
  * authored syntax.
  */
-export function commitModePair(
-  sides: ModeSides,
-  side: keyof ModeSides,
-  next: string,
-): string {
+export function commitModePair(sides: ModeSides, side: keyof ModeSides, next: string): string {
   const light = side === 'light' ? next : sides.light;
   const dark = side === 'dark' ? next : sides.dark;
   return `light-dark(${light}, ${dark})`;
@@ -47,4 +43,3 @@ export function commitModePair(
 export function modeValueFormat(item: TierItem): 'oklch' | 'hex' {
   return item.type.kind === 'color' && item.type.format === 'oklch' ? 'oklch' : 'hex';
 }
-

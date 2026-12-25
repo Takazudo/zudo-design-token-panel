@@ -3,7 +3,11 @@
 // includes it, and the cluster has no tab of its own.
 import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import { __resetInstanceBindingsForTests } from '../index';
-import { __resetPanelConfigForTests, configurePanel, type PanelConfig } from '../config/panel-config';
+import {
+  __resetPanelConfigForTests,
+  configurePanel,
+  type PanelConfig,
+} from '../config/panel-config';
 import { getStorageKeyV4, type PersistedEnvelopeV4 } from '../state/tweak-state';
 import type { TabConfig } from '../tokens/tier-model';
 import { FIXTURE_PANEL_CONFIG, FIXTURE_TABS, flushEffects } from './_test-helpers';
@@ -36,7 +40,9 @@ const SECONDARY: TabConfig = {
       id: 'semantic',
       label: 'Second semantic',
       referencesTier: 'palette',
-      items: [{ id: 'link', cssVar: '--s-link', label: 'Link', default: 's1', type: { kind: 'color' } }],
+      items: [
+        { id: 'link', cssVar: '--s-link', label: 'Link', default: 's1', type: { kind: 'color' } },
+      ],
     },
   ],
 };
@@ -80,8 +86,8 @@ async function runCommand(label: string) {
     new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true, cancelable: true }),
   );
   await flushEffects();
-  const item = [...document.querySelectorAll<HTMLElement>('.tokenpanel-command-palette-item')].find((el) =>
-    el.textContent?.startsWith(label),
+  const item = [...document.querySelectorAll<HTMLElement>('.tokenpanel-command-palette-item')].find(
+    (el) => el.textContent?.startsWith(label),
   );
   expect(item, label).toBeDefined();
   item!.click();
@@ -93,7 +99,9 @@ const selectedTab = () => document.querySelector('[role="tab"][aria-selected="tr
 const summary = () => document.querySelector('.tokenpanel-changed-summary')?.textContent;
 const link = () => document.documentElement.style.getPropertyValue('--s-link');
 const saved = () =>
-  JSON.parse(localStorage.getItem(getStorageKeyV4(FIXTURE_PANEL_CONFIG)) ?? 'null') as PersistedEnvelopeV4 | null;
+  JSON.parse(
+    localStorage.getItem(getStorageKeyV4(FIXTURE_PANEL_CONFIG)) ?? 'null',
+  ) as PersistedEnvelopeV4 | null;
 
 beforeEach(() => {
   reset();
@@ -110,7 +118,9 @@ describe('the secondary cluster in the Color tab', () => {
     expect(link()).toBe('#303030');
     expect(tabs()).toEqual(['Inspect', 'Spacing', 'Font', 'Size', 'Color1']);
     expect(summary()).toBe('1 token changed across 1 tab');
-    expect(document.querySelector('.tokenpanel-changed-only-toggle')?.textContent).toBe('Changed only (1)');
+    expect(document.querySelector('.tokenpanel-changed-only-toggle')?.textContent).toBe(
+      'Changed only (1)',
+    );
 
     // A second change, in the primary cluster, is on the same tab.
     await press('.tokenpanel-palette-trigger[aria-label^="--fixture-semantic-accent"]');
@@ -124,7 +134,9 @@ describe('the secondary cluster in the Color tab', () => {
     await changeLink();
     await runCommand('Reset Color');
     expect(link()).not.toBe('#303030');
-    expect(Object.values(saved()?.secondary ?? {}).map((slot) => slot.semanticMappings)).toEqual([{ link: 1 }]);
+    expect(Object.values(saved()?.secondary ?? {}).map((slot) => slot.semanticMappings)).toEqual([
+      { link: 1 },
+    ]);
     expect(summary()).toBe('No changes — page is at manifest defaults');
 
     await press('[aria-label="Undo"]');
@@ -139,7 +151,9 @@ describe('the secondary cluster in the Color tab', () => {
     localStorage.setItem(getStorageKeyV4(FIXTURE_PANEL_CONFIG), JSON.stringify(saved));
     await open(tabs);
     await runCommand('Reset Color');
-    expect(document.querySelector('[aria-label="Undo"]')?.getAttribute('aria-disabled')).toBe('true');
+    expect(document.querySelector('[aria-label="Undo"]')?.getAttribute('aria-disabled')).toBe(
+      'true',
+    );
   });
 
   it('is found there by the search', async () => {

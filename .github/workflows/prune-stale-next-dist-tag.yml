@@ -26,7 +26,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Print the decision without mutating the registry"
+        description: 'Print the decision without mutating the registry'
         type: boolean
         default: false
 

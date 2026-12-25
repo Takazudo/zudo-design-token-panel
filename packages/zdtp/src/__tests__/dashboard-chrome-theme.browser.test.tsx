@@ -30,33 +30,35 @@ function item(
   };
 }
 
-const tabs: TabConfig[] = [{
-  id: 'tokens',
-  label: 'Tokens',
-  tiers: [
-    {
-      id: 'palette',
-      label: 'Palette',
-      items: [
-        item('plain', '#3468a8', 'color'),
-        item('mode', 'light-dark(#f7fbff, #142235)', 'color'),
-        item('alias', 'var(--x)', 'color', '--view-alias'),
-        item('x', '#b95c28', 'color', '--x'),
-      ],
-    },
-    {
-      id: 'spacing',
-      label: 'Spacing',
-      preview: 'bar',
-      items: [item('bar', '96px')],
-    },
-    {
-      id: 'diagnostics',
-      label: 'Diagnostics',
-      items: [item('external', 'var(--host-color)', 'color')],
-    },
-  ],
-}];
+const tabs: TabConfig[] = [
+  {
+    id: 'tokens',
+    label: 'Tokens',
+    tiers: [
+      {
+        id: 'palette',
+        label: 'Palette',
+        items: [
+          item('plain', '#3468a8', 'color'),
+          item('mode', 'light-dark(#f7fbff, #142235)', 'color'),
+          item('alias', 'var(--x)', 'color', '--view-alias'),
+          item('x', '#b95c28', 'color', '--x'),
+        ],
+      },
+      {
+        id: 'spacing',
+        label: 'Spacing',
+        preview: 'bar',
+        items: [item('bar', '96px')],
+      },
+      {
+        id: 'diagnostics',
+        label: 'Diagnostics',
+        items: [item('external', 'var(--host-color)', 'color')],
+      },
+    ],
+  },
+];
 
 let style: HTMLStyleElement;
 let host: HTMLDivElement | undefined;
@@ -77,7 +79,13 @@ afterEach(() => {
   host = undefined;
 });
 
-function mount({ hostScheme = 'light', mode = 'light', chrome = 'light', width = 720, publicVars }: {
+function mount({
+  hostScheme = 'light',
+  mode = 'light',
+  chrome = 'light',
+  width = 720,
+  publicVars,
+}: {
   hostScheme?: Scheme;
   mode?: Scheme;
   chrome?: Chrome;
@@ -108,7 +116,9 @@ function mount({ hostScheme = 'light', mode = 'light', chrome = 'light', width =
   // runnable on the current renderer by staging its inventory into the same
   // hook when the renderer has not added one yet.
   const inventory = required<HTMLElement>(root, '.zdtp-dashboard__inventory');
-  const hasRegion = [...inventory.children].some((child) => child.classList.contains('zdtp-dashboard__region'));
+  const hasRegion = [...inventory.children].some((child) =>
+    child.classList.contains('zdtp-dashboard__region'),
+  );
   if (!hasRegion) {
     const region = document.createElement('div');
     region.className = 'zdtp-dashboard__region';
@@ -142,7 +152,8 @@ function channels(value: string): [number, number, number] {
   // comparisons, while keeping the production CSS in perceptual oklab space.
   const oklabMatch = value.match(/^oklab\(\s*([\d.+-]+%?)\s+([\d.+-]+%?)\s+([\d.+-]+%?)/);
   if (oklabMatch) {
-    const component = (raw: string) => raw.endsWith('%') ? Number.parseFloat(raw) / 100 : Number.parseFloat(raw);
+    const component = (raw: string) =>
+      raw.endsWith('%') ? Number.parseFloat(raw) / 100 : Number.parseFloat(raw);
     const L = component(oklabMatch[1]);
     const a = component(oklabMatch[2]);
     const b = component(oklabMatch[3]);
@@ -150,9 +161,8 @@ function channels(value: string): [number, number, number] {
     const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
     const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
     const toSrgb = (linear: number) => {
-      const encoded = linear <= 0.0031308
-        ? 12.92 * linear
-        : 1.055 * Math.max(linear, 0) ** (1 / 2.4) - 0.055;
+      const encoded =
+        linear <= 0.0031308 ? 12.92 * linear : 1.055 * Math.max(linear, 0) ** (1 / 2.4) - 0.055;
       return Math.max(0, Math.min(1, encoded)) * 255;
     };
     return [
@@ -166,17 +176,18 @@ function channels(value: string): [number, number, number] {
 
 function luminance(value: string): number {
   const [r, g, b] = channels(value).map((channel) => channel / 255);
-  const linear = (channel: number) => channel <= 0.03928
-    ? channel / 12.92
-    : ((channel + 0.055) / 1.055) ** 2.4;
+  const linear = (channel: number) =>
+    channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
   return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
 }
 
 function contrast(foreground: string, background: string): number {
   const foregroundLuminance = luminance(foreground);
   const backgroundLuminance = luminance(background);
-  return (Math.max(foregroundLuminance, backgroundLuminance) + 0.05)
-    / (Math.min(foregroundLuminance, backgroundLuminance) + 0.05);
+  return (
+    (Math.max(foregroundLuminance, backgroundLuminance) + 0.05) /
+    (Math.min(foregroundLuminance, backgroundLuminance) + 0.05)
+  );
 }
 
 function expectColorClose(actual: string, expected: [number, number, number]): void {
@@ -198,42 +209,57 @@ function shellRegion(root: HTMLElement, scheme: Scheme): HTMLElement {
 }
 
 describe('dashboard chrome color derivation', () => {
-  it.each(['light', 'dark'] as const)('keeps foreground/background contrast at 4.5:1 in %s chrome', (scheme) => {
-    const { root } = mount({ hostScheme: scheme, mode: scheme, chrome: scheme });
-    const header = required<HTMLElement>(root, '.zdtp-dashboard__header');
-    const region = shellRegion(root, scheme);
-    const card = required<HTMLElement>(root, '.zdtp-dashboard__token');
+  it.each(['light', 'dark'] as const)(
+    'keeps foreground/background contrast at 4.5:1 in %s chrome',
+    (scheme) => {
+      const { root } = mount({ hostScheme: scheme, mode: scheme, chrome: scheme });
+      const header = required<HTMLElement>(root, '.zdtp-dashboard__header');
+      const region = shellRegion(root, scheme);
+      const card = required<HTMLElement>(root, '.zdtp-dashboard__token');
 
-    expectColorClose(computed(header).backgroundColor, scheme === 'light' ? [248, 250, 252] : [21, 27, 36]);
-    expectColorClose(computed(header).color, scheme === 'light' ? [24, 33, 49] : [237, 242, 247]);
-    expect(contrast(computed(header).color, computed(header).backgroundColor)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(computed(region).color, computed(region).backgroundColor)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(computed(card).color, computed(card).backgroundColor)).toBeGreaterThanOrEqual(4.5);
-
-    const textLeaves = all<HTMLElement>(root, '*').filter((el) => {
-      return el.children.length === 0 && Boolean(el.textContent?.trim());
-    });
-    for (const text of textLeaves) {
+      expectColorClose(
+        computed(header).backgroundColor,
+        scheme === 'light' ? [248, 250, 252] : [21, 27, 36],
+      );
+      expectColorClose(computed(header).color, scheme === 'light' ? [24, 33, 49] : [237, 242, 247]);
       expect(
-        contrast(computed(text).color, opaqueBackground(text)),
-        `${text.className}: ${computed(text).color} on ${opaqueBackground(text)}`,
+        contrast(computed(header).color, computed(header).backgroundColor),
       ).toBeGreaterThanOrEqual(4.5);
-    }
-  });
+      expect(
+        contrast(computed(region).color, computed(region).backgroundColor),
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(computed(card).color, computed(card).backgroundColor)).toBeGreaterThanOrEqual(
+        4.5,
+      );
 
-  it.each(['light', 'dark'] as const)('keeps cards on the intended side of the %s surface', (scheme) => {
-    const { root } = mount({ hostScheme: scheme, mode: scheme, chrome: scheme });
-    const region = shellRegion(root, scheme);
-    const card = required<HTMLElement>(root, '.zdtp-dashboard__token');
-    const cardLightness = luminance(computed(card).backgroundColor);
-    const surfaceLightness = luminance(computed(region).backgroundColor);
+      const textLeaves = all<HTMLElement>(root, '*').filter((el) => {
+        return el.children.length === 0 && Boolean(el.textContent?.trim());
+      });
+      for (const text of textLeaves) {
+        expect(
+          contrast(computed(text).color, opaqueBackground(text)),
+          `${text.className}: ${computed(text).color} on ${opaqueBackground(text)}`,
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    },
+  );
 
-    if (scheme === 'light') {
-      expect(cardLightness).toBeGreaterThan(surfaceLightness);
-    } else {
-      expect(cardLightness).toBeLessThanOrEqual(surfaceLightness + 1e-6);
-    }
-  });
+  it.each(['light', 'dark'] as const)(
+    'keeps cards on the intended side of the %s surface',
+    (scheme) => {
+      const { root } = mount({ hostScheme: scheme, mode: scheme, chrome: scheme });
+      const region = shellRegion(root, scheme);
+      const card = required<HTMLElement>(root, '.zdtp-dashboard__token');
+      const cardLightness = luminance(computed(card).backgroundColor);
+      const surfaceLightness = luminance(computed(region).backgroundColor);
+
+      if (scheme === 'light') {
+        expect(cardLightness).toBeGreaterThan(surfaceLightness);
+      } else {
+        expect(cardLightness).toBeLessThanOrEqual(surfaceLightness + 1e-6);
+      }
+    },
+  );
 
   it('recolors derived chrome when all four public inputs are overridden on an ancestor wrapper', () => {
     const publicVars: Record<DashboardChromeVar, string> = {
@@ -289,7 +315,8 @@ describe('dashboard chrome color derivation', () => {
   it('uses the light colors in a browser without light-dark()', () => {
     const { root } = mount();
     // The tokens above have no plain well.
-    const plainWell = '<div class="zdtp-dashboard__preview"><div class="zdtp-dashboard__specimen"></div></div>';
+    const plainWell =
+      '<div class="zdtp-dashboard__preview"><div class="zdtp-dashboard__specimen"></div></div>';
     root.insertAdjacentHTML('beforeend', plainWell);
     const probe = root.appendChild(document.createElement('div'));
     const sheet = style.sheet!;

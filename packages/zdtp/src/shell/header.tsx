@@ -86,7 +86,9 @@ export function ShellHeader({
         {() => (
           <ActionsMenuPopover
             anchorRef={actionsMenuBtnRef}
-            actions={headerActions.value.flatMap((item) => (item.compactAction ? [item.compactAction] : []))}
+            actions={headerActions.value.flatMap((item) =>
+              item.compactAction ? [item.compactAction] : [],
+            )}
             onClose={closeCompactMenu}
           >
             <RegionItems items={compactRegionItems} context={{ compact: true, closeCompactMenu }} />

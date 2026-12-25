@@ -42,8 +42,9 @@ function modalText(...tabs: Record<string, unknown>[]): string {
 }
 
 function roleButton(label: string): HTMLElement {
-  const match = [...container.querySelectorAll<HTMLElement>('[role="button"]')]
-    .find((node) => node.textContent?.trim() === label);
+  const match = [...container.querySelectorAll<HTMLElement>('[role="button"]')].find(
+    (node) => node.textContent?.trim() === label,
+  );
   if (!match) throw new Error(`role button ${label} not found`);
   return match;
 }
@@ -69,8 +70,9 @@ function loadByKeyboard(key: 'Enter' | ' ' = 'Enter'): void {
 }
 
 function tabCheckbox(label: string): HTMLInputElement {
-  const row = [...container.querySelectorAll<HTMLLabelElement>('label')]
-    .find((node) => node.textContent?.includes(label));
+  const row = [...container.querySelectorAll<HTMLLabelElement>('label')].find((node) =>
+    node.textContent?.includes(label),
+  );
   const input = row?.querySelector<HTMLInputElement>('input[type="checkbox"]');
   if (!input) throw new Error(`tab checkbox ${label} not found`);
   return input;
@@ -84,13 +86,17 @@ function modeRadio(value: string): HTMLInputElement {
 
 function mount(current = makeState(), onLoad = vi.fn()) {
   act(() => {
-    renderZr(() => <ImportModal
-        onClose={vi.fn()}
-        onLoad={onLoad}
-        colorDefaults={colorDefaults}
-        current={current}
-      />,
-      container, );
+    renderZr(
+      () => (
+        <ImportModal
+          onClose={vi.fn()}
+          onLoad={onLoad}
+          colorDefaults={colorDefaults}
+          current={current}
+        />
+      ),
+      container,
+    );
   });
   return onLoad;
 }
@@ -165,10 +171,12 @@ describe('ImportModal scoped loading', () => {
       size: { 'radius-lg': '20px' },
     });
     const onLoad = mount(current);
-    setJson(modalText(
-      { spacing: { raw: { '--zd-spacing-hgap-md': '24px' } } },
-      { size: { raw: { '--radius-lg': '4px' } } },
-    ));
+    setJson(
+      modalText(
+        { spacing: { raw: { '--zd-spacing-hgap-md': '24px' } } },
+        { size: { raw: { '--radius-lg': '4px' } } },
+      ),
+    );
     analyze();
 
     const size = tabCheckbox('Size');
@@ -185,9 +193,11 @@ describe('ImportModal scoped loading', () => {
 
   it('passes swap mode selection through to deserialize', () => {
     const onLoad = mount();
-    setJson(modalText({
-      color: { palette: { '--fixture-p0': 'light-dark(#ffffff, #111111)' } },
-    }));
+    setJson(
+      modalText({
+        color: { palette: { '--fixture-p0': 'light-dark(#ffffff, #111111)' } },
+      }),
+    );
     analyze();
 
     expect(container.textContent).toContain('Mode sides found:');
@@ -224,10 +234,12 @@ describe('ImportModal scoped loading', () => {
 
   it('shows foreign tabs as disabled and lists unknown entries', () => {
     mount();
-    setJson(modalText(
-      { spacing: { raw: { '--zd-spacing-hgap-md': '24px', '--unknown': '1px' } } },
-      { foreign: { raw: { '--foreign': '1px' } } },
-    ));
+    setJson(
+      modalText(
+        { spacing: { raw: { '--zd-spacing-hgap-md': '24px', '--unknown': '1px' } } },
+        { foreign: { raw: { '--foreign': '1px' } } },
+      ),
+    );
     analyze();
 
     expect(container.textContent).toContain('Unknown tokens (will be skipped)');
@@ -239,14 +251,29 @@ describe('ImportModal scoped loading', () => {
 
 describe('ImportModal load result', () => {
   const EASING: TabConfig = {
-    id: 'easing', label: 'Easing', tiers: [{ id: 'raw', label: 'Raw', items: [
-      { id: 'ease-in', cssVar: '--ease-in', label: 'In', default: 'ease', type: { kind: 'text' } },
-    ] }],
+    id: 'easing',
+    label: 'Easing',
+    tiers: [
+      {
+        id: 'raw',
+        label: 'Raw',
+        items: [
+          {
+            id: 'ease-in',
+            cssVar: '--ease-in',
+            label: 'In',
+            default: 'ease',
+            type: { kind: 'text' },
+          },
+        ],
+      },
+    ],
   };
   const note = () => container.querySelector('[role="status"], [role="alert"]');
   const skippedRows = () => {
-    const heading = [...container.querySelectorAll('[role="heading"]')]
-      .find((node) => node.textContent?.trim() === 'Skipped or unresolved');
+    const heading = [...container.querySelectorAll('[role="heading"]')].find(
+      (node) => node.textContent?.trim() === 'Skipped or unresolved',
+    );
     return [...(heading?.nextElementSibling?.children ?? [])].map((row) => row.textContent);
   };
 
@@ -258,17 +285,22 @@ describe('ImportModal load result', () => {
 
   it('names the tabs it applied and lists every other entry', () => {
     const onLoad = mount();
-    setJson(modalText({
-      easing: { raw: { '--ease-in': 'linear' } },
-      spacing: { raw: { '--zd-spacing-hgap-md': '24px', '--zd-spacing-vgap-sm': 4, '--nope': '1px' } },
-      size: { raw: { '--nope': '1px' } },
-      foreign: { raw: { '--foreign': '1px' } },
-    }));
+    setJson(
+      modalText({
+        easing: { raw: { '--ease-in': 'linear' } },
+        spacing: {
+          raw: { '--zd-spacing-hgap-md': '24px', '--zd-spacing-vgap-sm': 4, '--nope': '1px' },
+        },
+        size: { raw: { '--nope': '1px' } },
+        foreign: { raw: { '--foreign': '1px' } },
+      }),
+    );
     analyze();
     loadByKeyboard();
 
     expect(onLoad.mock.calls[0][0]).toMatchObject({
-      spacing: { 'hsp-md': '24px' }, tabs: { easing: { raw: { 'ease-in': 'linear' } } },
+      spacing: { 'hsp-md': '24px' },
+      tabs: { easing: { raw: { 'ease-in': 'linear' } } },
     });
     expect(note()?.getAttribute('role')).toBe('status');
     expect(note()?.textContent).toBe(
@@ -295,22 +327,25 @@ describe('ImportModal load result', () => {
     expect(container.textContent).not.toContain('Skipped or unresolved');
   });
 
-  it.each(['replace', 'merge'])('%s keeps the current overrides when no entry can be used', (strategy) => {
-    const onLoad = mount(makeState({ spacing: { 'hsp-md': '10px' } }));
-    setJson(modalText({ spacing: { raw: { '--nope': '1px' } } }));
-    analyze();
-    act(() => {
-      modeRadio(strategy).click();
-    });
-    loadByKeyboard();
+  it.each(['replace', 'merge'])(
+    '%s keeps the current overrides when no entry can be used',
+    (strategy) => {
+      const onLoad = mount(makeState({ spacing: { 'hsp-md': '10px' } }));
+      setJson(modalText({ spacing: { raw: { '--nope': '1px' } } }));
+      analyze();
+      act(() => {
+        modeRadio(strategy).click();
+      });
+      loadByKeyboard();
 
-    expect(onLoad).not.toHaveBeenCalled();
-    expect(note()?.getAttribute('role')).toBe('alert');
-    expect(note()?.textContent).toBe(
-      'Nothing applied, the panel is unchanged. The reasons are listed below.',
-    );
-    expect(skippedRows()).toEqual(['--nope: unknown or read-only token; skipped.']);
-  });
+      expect(onLoad).not.toHaveBeenCalled();
+      expect(note()?.getAttribute('role')).toBe('alert');
+      expect(note()?.textContent).toBe(
+        'Nothing applied, the panel is unchanged. The reasons are listed below.',
+      );
+      expect(skippedRows()).toEqual(['--nope: unknown or read-only token; skipped.']);
+    },
+  );
 
   it('scrolls the result into view, because Load sits below the analysis', () => {
     const frames: FrameRequestCallback[] = [];

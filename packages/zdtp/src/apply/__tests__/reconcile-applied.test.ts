@@ -34,10 +34,9 @@ describe('reconcileApplied', () => {
   });
 
   it('deduplicates written vars across files', () => {
-    expect(writtenCssVarsFromResponse({ updated: [
-      { changed: ['--a', '--b'] },
-      { changed: ['--a'] },
-    ] })).toEqual(['--a', '--b']);
+    expect(
+      writtenCssVarsFromResponse({ updated: [{ changed: ['--a', '--b'] }, { changed: ['--a'] }] }),
+    ).toEqual(['--a', '--b']);
   });
 
   it('reconciles a written derived role without losing unwritten semantic or flat edits', () => {
@@ -53,22 +52,32 @@ describe('reconcileApplied', () => {
           active: { literal: '#123456' } as const,
         },
       },
-      spacing: { 'hsp-md': '24px' }, typography: {}, size: {},
+      spacing: { 'hsp-md': '24px' },
+      typography: {},
+      size: {},
     };
     const first = buildApplyOverrides(state, baseline, FIXTURE_CLUSTER, FIXTURE_PANEL_CONFIG.tabs);
     expect(first['--fixture-semantic-accent']).toBe('var(--fixture-p2)');
     expect(first['--fixture-semantic-muted']).toBe('var(--fixture-p2)');
 
     const reconciled = reconcileApplied(
-      state, ['--fixture-semantic-accent'], FIXTURE_PANEL_CONFIG, baseline,
+      state,
+      ['--fixture-semantic-accent'],
+      FIXTURE_PANEL_CONFIG,
+      baseline,
     );
     expect(reconciled.color.background).toBe(baseline.background);
     expect(reconciled.color.semanticMappings).toEqual({
-      accent: 'bg', muted: 2, active: { literal: '#123456' },
+      accent: 'bg',
+      muted: 2,
+      active: { literal: '#123456' },
     });
     expect(reconciled.spacing).toEqual({ 'hsp-md': '24px' });
     const remaining = buildApplyOverrides(
-      reconciled, baseline, FIXTURE_CLUSTER, FIXTURE_PANEL_CONFIG.tabs,
+      reconciled,
+      baseline,
+      FIXTURE_CLUSTER,
+      FIXTURE_PANEL_CONFIG.tabs,
     );
     expect(remaining['--fixture-semantic-accent']).toBeUndefined();
     expect(remaining['--fixture-semantic-muted']).toBe('var(--fixture-p2)');
@@ -85,11 +94,16 @@ describe('reconcileApplied', () => {
         background: 2,
         semanticMappings: { ...baseline.semanticMappings, accent: 'bg' as const },
       },
-      spacing: {}, typography: {}, size: {},
+      spacing: {},
+      typography: {},
+      size: {},
     };
 
     const reconciled = reconcileApplied(
-      state, ['--fixture-semantic-accent'], FIXTURE_PANEL_CONFIG, baseline,
+      state,
+      ['--fixture-semantic-accent'],
+      FIXTURE_PANEL_CONFIG,
+      baseline,
     );
     expect(reconciled.color.background).toBe(2);
     expect(reconciled.color.semanticMappings.accent).toBe(0);

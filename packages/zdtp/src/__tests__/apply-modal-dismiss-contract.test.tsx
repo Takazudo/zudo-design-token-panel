@@ -92,14 +92,18 @@ function primaryButton(): HTMLElement {
 
 async function renderAndSucceed(onClose: () => void, onApplied: () => void): Promise<void> {
   act(() => {
-    renderZr(() => <ApplyModal
-        state={stateWithTweak()}
-        colorDefaults={colorDefaults()}
-        open={true}
-        onClose={onClose}
-        onApplied={onApplied}
-      />,
-      container, );
+    renderZr(
+      () => (
+        <ApplyModal
+          state={stateWithTweak()}
+          colorDefaults={colorDefaults()}
+          open={true}
+          onClose={onClose}
+          onApplied={onApplied}
+        />
+      ),
+      container,
+    );
   });
   // Confirmation is unavailable until the exact dry-run preview settles.
   await flush();
@@ -201,21 +205,26 @@ describe('ApplyModal success view — onApplied runs once per dismissal route', 
 describe('ApplyModal applying phase — cannot be dismissed mid-fetch', () => {
   beforeEach(() => {
     // Let the required dry-run settle, then keep the write request pending.
-    globalThis.fetch = vi.fn()
+    globalThis.fetch = vi
+      .fn()
       .mockResolvedValueOnce(okResponse())
       .mockImplementation(() => new Promise<Response>(() => {})) as unknown as typeof fetch;
   });
 
   async function renderAndStartApplying(onClose: () => void): Promise<void> {
     act(() => {
-      renderZr(() => <ApplyModal
-          state={stateWithTweak()}
-          colorDefaults={colorDefaults()}
-          open={true}
-          onClose={onClose}
-          onApplied={vi.fn()}
-        />,
-        container, );
+      renderZr(
+        () => (
+          <ApplyModal
+            state={stateWithTweak()}
+            colorDefaults={colorDefaults()}
+            open={true}
+            onClose={onClose}
+            onApplied={vi.fn()}
+          />
+        ),
+        container,
+      );
     });
     await flush();
     await act(async () => {

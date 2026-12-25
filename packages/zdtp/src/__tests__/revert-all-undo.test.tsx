@@ -146,7 +146,10 @@ describe('Revert all and Undo with two color schemes', () => {
     await openPanel(SAVED);
     await revertAll();
     await undo();
-    expect(savedValues()).toEqual({ colors: { L: '#111111', D: '#222222' }, spacing: { 'hsp-md': '24px' } });
+    expect(savedValues()).toEqual({
+      colors: { L: '#111111', D: '#222222' },
+      spacing: { 'hsp-md': '24px' },
+    });
     expect(painted()).toEqual({ color: '#111111', spacing: '24px' });
 
     await redo();
@@ -161,7 +164,10 @@ describe('Revert all and Undo with two color schemes', () => {
     expect(painted()).toEqual({ color: '', spacing: '' });
 
     await undo();
-    expect(savedValues()).toEqual({ colors: { L: '#111111', D: '#222222' }, spacing: { 'hsp-md': '24px' } });
+    expect(savedValues()).toEqual({
+      colors: { L: '#111111', D: '#222222' },
+      spacing: { 'hsp-md': '24px' },
+    });
     expect(painted()).toEqual({ color: '#111111', spacing: '24px' });
 
     await redo();
@@ -182,7 +188,11 @@ describe('Revert all and Undo with two color schemes', () => {
 
   it('Revert all takes the secondary slot of the active scheme, and Undo returns it', async () => {
     const config = { ...cfg, tabs: [...TWO_SCHEME_TABS, SECONDARY_TAB] };
-    const slot = (first: string) => ({ ...colorSlot(first), palette: [first, '#202020'], foreground: 1 });
+    const slot = (first: string) => ({
+      ...colorSlot(first),
+      palette: [first, '#202020'],
+      foreground: 1,
+    });
     const secondary = { L: slot('#aaaaaa'), D: slot('#bbbbbb') };
     await openPanel({ ...SAVED, secondary }, config);
     const accent = () => document.documentElement.style.getPropertyValue('--s0');
@@ -207,7 +217,10 @@ describe('Undo and Redo of a removal under the other color scheme', () => {
     expect(painted()).toEqual({ color: '', spacing: '' });
 
     await undo();
-    expect(savedValues()).toEqual({ colors: { L: '#111111', D: '#222222' }, spacing: { 'hsp-md': '24px' } });
+    expect(savedValues()).toEqual({
+      colors: { L: '#111111', D: '#222222' },
+      spacing: { 'hsp-md': '24px' },
+    });
     expect(painted()).toEqual({ color: '#222222', spacing: '24px' });
 
     await redo();
@@ -222,7 +235,10 @@ describe('Undo and Redo of a removal under the other color scheme', () => {
     expect(painted()).toEqual({ color: '#222222', spacing: '' });
 
     await undo();
-    expect(savedValues()).toEqual({ colors: { L: '#111111', D: '#222222' }, spacing: { 'hsp-md': '24px' } });
+    expect(savedValues()).toEqual({
+      colors: { L: '#111111', D: '#222222' },
+      spacing: { 'hsp-md': '24px' },
+    });
     expect(painted()).toEqual({ color: '#222222', spacing: '24px' });
 
     await redo();
@@ -264,7 +280,9 @@ describe('Undo and Redo of a removal under the other color scheme', () => {
     await revertAll();
     await switchTheme('dark');
     await undo();
-    expect(document.querySelector('.tokenpanel-changed-summary')?.textContent).toMatch(/^1 token changed/);
+    expect(document.querySelector('.tokenpanel-changed-summary')?.textContent).toMatch(
+      /^1 token changed/,
+    );
 
     await editColor('#abcdef', '--s0');
     expect(document.documentElement.style.getPropertyValue('--s0')).toBe('#abcdef');
@@ -310,7 +328,10 @@ describe('the history list', () => {
     expect(read()?.spacing).toEqual({ 'vsp-sm': '30px' });
 
     await press('.tokenpanel-history-start');
-    expect(savedValues()).toEqual({ colors: { L: '#111111', D: '#222222' }, spacing: { 'hsp-md': '24px' } });
+    expect(savedValues()).toEqual({
+      colors: { L: '#111111', D: '#222222' },
+      spacing: { 'hsp-md': '24px' },
+    });
   });
 
   it('names its first row after what it restores, which includes saved changes', async () => {
@@ -318,10 +339,16 @@ describe('the history list', () => {
     await editSpacing('20px');
     await press('[aria-label="History rail"]');
     const start = document.querySelector('.tokenpanel-history-start')!;
-    expect([start.textContent, start.getAttribute('aria-label')]).toEqual(['● Session start', 'Session start']);
+    expect([start.textContent, start.getAttribute('aria-label')]).toEqual([
+      '● Session start',
+      'Session start',
+    ]);
 
     await press('.tokenpanel-history-start');
-    expect(savedValues()).toEqual({ colors: { L: '#111111', D: '#222222' }, spacing: { 'hsp-md': '24px' } });
+    expect(savedValues()).toEqual({
+      colors: { L: '#111111', D: '#222222' },
+      spacing: { 'hsp-md': '24px' },
+    });
   });
 
   it('names a reverted token like an edited one, with both values', async () => {
@@ -330,7 +357,8 @@ describe('the history list', () => {
     await press('.tokenpanel-changed-revert[aria-label="Revert --zd-spacing-vgap-sm"]');
     await press('[aria-label="History rail"]');
     const rows = [...document.querySelectorAll('.tokenpanel-history-entry')].map((row) =>
-      [...row.children].map((part) => part.textContent?.split(' · ')[0]));
+      [...row.children].map((part) => part.textContent?.split(' · ')[0]),
+    );
     expect(rows).toEqual([
       ['spacing.vsp-sm', 'revert', '20px → —'],
       ['spacing.vsp-sm', 'persist', '— → 20px'],

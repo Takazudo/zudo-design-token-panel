@@ -50,8 +50,7 @@ const STRING =
   /(["'])(?:(?!\1)[^\\\n\r\f]|\\(?:[\da-fA-F]{1,6}(?:\r\n|[ \t\n\r\f])?|\r\n|[^\da-fA-F]))*(\1)?/y;
 const URL_CONTENT = /(?:[^)\\]|\\[\s\S])*/y;
 /** Quotes, brackets, control characters, whitespace that isn't at the end, and a `\` that escapes nothing. */
-const NOT_IN_URL =
-  /["'()[\]{}\\]|[ \t\n\r\f][^ \t\n\r\f]|[^\P{Cc}\0\t\n\r\f\u0080-\u009f]/u;
+const NOT_IN_URL = /["'()[\]{}\\]|[ \t\n\r\f][^ \t\n\r\f]|[^\P{Cc}\0\t\n\r\f\u0080-\u009f]/u;
 const ESCAPE = /\\(?:([\da-fA-F]{1,6})(?:\r\n|[ \t\n\r\f])?|([^\n\r\f]))/g;
 
 /** `pattern` must be sticky, and must match an empty text too. */
@@ -75,9 +74,7 @@ function readToken(css: string, at: number): Token {
 
   if (css.startsWith('/*', at)) {
     const close = css.indexOf('*/', at + 2);
-    return close === -1
-      ? { kind: 'broken', end: css.length }
-      : { kind: 'trivia', end: close + 2 };
+    return close === -1 ? { kind: 'broken', end: css.length } : { kind: 'trivia', end: close + 2 };
   }
 
   // One token, so that `<!--url(` holds a URL.
@@ -194,7 +191,11 @@ export function scanCss(css: string): CssBlock {
       at = end;
       if (css[at] !== '{') continue;
       at += 1;
-      const inner: CssBlock = { prelude: joinPrelude(css, components), declarations: [], blocks: [] };
+      const inner: CssBlock = {
+        prelude: joinPrelude(css, components),
+        declarations: [],
+        blocks: [],
+      };
       fill(inner);
       // The file ends inside a block that has no `}`.
       if (at >= css.length) return;
@@ -221,7 +222,7 @@ function joinPrelude(css: string, components: readonly Component[]): string {
 /** A newline means the same as a space, except after a `\` in a string. */
 function joinLines(value: string): string {
   let joined = '';
-  for (let at = 0; at < value.length; ) {
+  for (let at = 0; at < value.length;) {
     const { end } = readToken(value, at);
     const token = value.slice(at, end);
     const isString = /^["']/.test(token);

@@ -36,7 +36,18 @@ export interface FontTabProps {
   services: PanelServices;
 }
 
-export default function FontTab(props: Reactive<FontTabProps, 'tab' | 'persistFont' | 'instanceConfig' | 'onRenderOnPageChange' | 'onBulkApply' | 'extraContributions' | 'services'>) {
+export default function FontTab(
+  props: Reactive<
+    FontTabProps,
+    | 'tab'
+    | 'persistFont'
+    | 'instanceConfig'
+    | 'onRenderOnPageChange'
+    | 'onBulkApply'
+    | 'extraContributions'
+    | 'services'
+  >,
+) {
   const { tab, persistFont, onRenderOnPageChange, onBulkApply, services } = props;
   const instanceConfig = props.instanceConfig ?? getPanelConfig();
   const state = computed(() => read(props.state));
@@ -48,17 +59,25 @@ export default function FontTab(props: Reactive<FontTabProps, 'tab' | 'persistFo
     persistFont((prev) => ({ ...prev, [address.itemId]: next }));
   };
   const deleteValue = (address: TokenAddress) => {
-    persistFont((prev) => { const next = { ...prev }; delete next[address.itemId]; return next; });
+    persistFont((prev) => {
+      const next = { ...prev };
+      delete next[address.itemId];
+      return next;
+    });
   };
   const resetAll = () => persistFont(() => ({}));
-  const overrides = computed(() => Object.fromEntries(tab.tiers.map((tier) => [tier.id, state.value])));
-  const hasSpecimen = tab.tiers.some((tier) => tier.preview === 'size' || tier.preview === 'line-height');
+  const overrides = computed(() =>
+    Object.fromEntries(tab.tiers.map((tier) => [tier.id, state.value])),
+  );
+  const hasSpecimen = tab.tiers.some(
+    (tier) => tier.preview === 'size' || tier.preview === 'line-height',
+  );
   const hasLineHeight = tab.tiers.some((tier) => tier.preview === 'line-height');
   const specimen = signal(loadSpecimenState(instanceConfig));
   const localRenderOnPage = signal(false);
-  const renderOnPage = computed(() => (onRenderOnPageChange
-    ? read(props.renderOnPage) ?? false
-    : localRenderOnPage.value));
+  const renderOnPage = computed(() =>
+    onRenderOnPageChange ? (read(props.renderOnPage) ?? false) : localRenderOnPage.value,
+  );
   const handleRenderOnPageChange = (enabled: boolean) => {
     if (onRenderOnPageChange) onRenderOnPageChange(enabled);
     else localRenderOnPage.value = enabled;
@@ -102,7 +121,7 @@ export default function FontTab(props: Reactive<FontTabProps, 'tab' | 'persistFo
         onBulkApply={onBulkApply}
         sectionTestId={(tier) => `font-tier-${tier.id}`}
         services={services}
-        actions={(
+        actions={
           <>
             {hasSpecimen && (
               <SpecimenToolbar
@@ -121,7 +140,7 @@ export default function FontTab(props: Reactive<FontTabProps, 'tab' | 'persistFo
               </RoleButton>
             </div>
           </>
-        )}
+        }
       />
     </>
   );

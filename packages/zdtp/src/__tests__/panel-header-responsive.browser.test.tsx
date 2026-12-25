@@ -116,14 +116,18 @@ const COMBINED_CFG: typeof FIXTURE_PANEL_CONFIG = {
   tabs: [
     {
       ...CFG.tabs[0]!,
-      tiers: CFG.tabs[0]!.tiers.map((tier, tierIndex) => tierIndex === 0
-        ? {
-            ...tier,
-            items: tier.items.map((item, itemIndex) => itemIndex === 0
-              ? { ...item, cssVar: CONFIRMATION_TOKEN, label: CONFIRMATION_TOKEN }
-              : item),
-          }
-        : tier),
+      tiers: CFG.tabs[0]!.tiers.map((tier, tierIndex) =>
+        tierIndex === 0
+          ? {
+              ...tier,
+              items: tier.items.map((item, itemIndex) =>
+                itemIndex === 0
+                  ? { ...item, cssVar: CONFIRMATION_TOKEN, label: CONFIRMATION_TOKEN }
+                  : item,
+              ),
+            }
+          : tier,
+      ),
     },
     ...CFG.tabs.slice(1),
     ...MANY_TABS,
@@ -160,10 +164,7 @@ async function mountPanelDockedRight(
 ): Promise<void> {
   localStorage.setItem(getOpenKey(cfg), '1');
   localStorage.setItem(getDockKey(cfg), 'right');
-  localStorage.setItem(
-    getDockSizeKey(cfg),
-    JSON.stringify({ right: width, bottom: 340 }),
-  );
+  localStorage.setItem(getDockSizeKey(cfg), JSON.stringify({ right: width, bottom: 340 }));
 
   container = document.createElement('div');
   document.body.appendChild(container);
@@ -179,9 +180,7 @@ function getVisibleTextExtent(label: HTMLElement): {
   right: number;
   rawRight: number;
 } {
-  const textNode = Array.from(label.childNodes).find(
-    (node): node is Text => node.nodeType === 3,
-  );
+  const textNode = Array.from(label.childNodes).find((node): node is Text => node.nodeType === 3);
   if (!textNode) throw new Error('TokenLabel text node not found');
 
   const range = document.createRange();
@@ -203,7 +202,10 @@ function getVisibleTextExtent(label: HTMLElement): {
  * assertion proves that the complete expected label is inside the label's
  * content box, rather than merely checking the element's own dimensions.
  */
-function getCompleteTextExtent(label: HTMLElement, expected: string): {
+function getCompleteTextExtent(
+  label: HTMLElement,
+  expected: string,
+): {
   left: number;
   right: number;
   rawRight: number;
@@ -225,7 +227,8 @@ function getCompleteTextExtent(label: HTMLElement, expected: string): {
     left: labelRect.left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft),
     right: labelRect.right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight),
     top: labelRect.top + parseFloat(style.borderTopWidth) + parseFloat(style.paddingTop),
-    bottom: labelRect.bottom - parseFloat(style.borderBottomWidth) - parseFloat(style.paddingBottom),
+    bottom:
+      labelRect.bottom - parseFloat(style.borderBottomWidth) - parseFloat(style.paddingBottom),
   };
   const rects = textNodes.flatMap((textNode) => {
     const range = document.createRange();
@@ -264,7 +267,9 @@ function getPopover(): HTMLElement | null {
 }
 
 function getHeaderActionLinks(): HTMLElement[] {
-  return Array.from(container.querySelectorAll<HTMLElement>('.tokenpanel-header > .tokenpanel-action-link'));
+  return Array.from(
+    container.querySelectorAll<HTMLElement>('.tokenpanel-header > .tokenpanel-action-link'),
+  );
 }
 
 /** Every element carrying the stable per-action hook, in DOM order (#840). */
@@ -284,17 +289,23 @@ function getPopoverActionByLabel(label: string): HTMLElement {
 
 function expectInlineDockGeometry(): void {
   const shellRect = getShell().getBoundingClientRect();
-  const controls = Array.from(container.querySelectorAll<HTMLElement>(
-    '.tokenpanel-header > .tokenpanel-dock-modes .tokenpanel-dock-mode',
-  ));
+  const controls = Array.from(
+    container.querySelectorAll<HTMLElement>(
+      '.tokenpanel-header > .tokenpanel-dock-modes .tokenpanel-dock-mode',
+    ),
+  );
   expect(controls).toHaveLength(4);
   const chrome = ['.tokenpanel-gear-btn', '.tokenpanel-close-btn'];
-  if (getComputedStyle(getKebabTrigger()).display !== 'none') chrome.push('.tokenpanel-actions-menu-btn');
-  const targets = [...controls, ...chrome.map((selector) => {
-    const el = container.querySelector<HTMLElement>(selector);
-    if (!el) throw new Error(`${selector} not found`);
-    return el;
-  })];
+  if (getComputedStyle(getKebabTrigger()).display !== 'none')
+    chrome.push('.tokenpanel-actions-menu-btn');
+  const targets = [
+    ...controls,
+    ...chrome.map((selector) => {
+      const el = container.querySelector<HTMLElement>(selector);
+      if (!el) throw new Error(`${selector} not found`);
+      return el;
+    }),
+  ];
   for (const target of targets) {
     const rect = target.getBoundingClientRect();
     if (controls.includes(target)) {
@@ -311,8 +322,11 @@ function expectInlineDockGeometry(): void {
     const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
     expect(hit === target || (hit !== null && target.contains(hit)), target.className).toBe(true);
   }
-  const sorted = targets.map((target) => target.getBoundingClientRect()).sort((a, b) => a.left - b.left);
-  for (let i = 1; i < sorted.length; i++) expect(sorted[i]!.left).toBeGreaterThanOrEqual(sorted[i - 1]!.right);
+  const sorted = targets
+    .map((target) => target.getBoundingClientRect())
+    .sort((a, b) => a.left - b.left);
+  for (let i = 1; i < sorted.length; i++)
+    expect(sorted[i]!.left).toBeGreaterThanOrEqual(sorted[i - 1]!.right);
   for (const control of controls) {
     expect(control.getAttribute('title')).toBe(control.getAttribute('aria-label'));
     expect(control.getAttribute('tabindex')).toBe('0');
@@ -325,8 +339,12 @@ function expectShellWidth(borderBox: number, borders: number): void {
   expect(shell.getBoundingClientRect().width).toBe(borderBox);
   const measuredBorders = parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth);
   expect(measuredBorders).toBe(borders);
-  expect(shell.getBoundingClientRect().width - measuredBorders
-    - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)).toBe(borderBox - borders);
+  expect(
+    shell.getBoundingClientRect().width -
+      measuredBorders -
+      parseFloat(style.paddingLeft) -
+      parseFloat(style.paddingRight),
+  ).toBe(borderBox - borders);
 }
 
 beforeEach(async () => {
@@ -355,8 +373,9 @@ function expectHeaderContainment(): void {
   const header = requiredElement(shell, '.tokenpanel-header');
   const controls = [...header.children] as HTMLElement[];
   expect(controls.length).toBeGreaterThan(10);
-  const interactive = [...header.querySelectorAll<HTMLElement>('[role="button"], input')]
-    .filter((element) => !element.closest('.tokenpanel-actions-popover') && visible(element));
+  const interactive = [...header.querySelectorAll<HTMLElement>('[role="button"], input')].filter(
+    (element) => !element.closest('.tokenpanel-actions-popover') && visible(element),
+  );
   expect(interactive.length).toBeGreaterThanOrEqual(8);
   for (const control of [...controls, ...interactive].filter(visible)) {
     const rect = control.getBoundingClientRect();
@@ -378,7 +397,10 @@ function expectHeaderContainment(): void {
         [rect.left + rect.width / 2, rect.bottom - 1],
       ]) {
         const hit = document.elementFromPoint(x!, y!);
-        expect(hit === target || (hit !== null && target.contains(hit)), `${target.className} hit`).toBe(true);
+        expect(
+          hit === target || (hit !== null && target.contains(hit)),
+          `${target.className} hit`,
+        ).toBe(true);
       }
     }
     for (const other of interactive.slice(index + 1)) {
@@ -386,7 +408,10 @@ function expectHeaderContainment(): void {
       const next = other.getBoundingClientRect();
       const overlapX = Math.min(rect.right, next.right) - Math.max(rect.left, next.left);
       const overlapY = Math.min(rect.bottom, next.bottom) - Math.max(rect.top, next.top);
-      expect(overlapX > 0.01 && overlapY > 0.01, `${target.className} overlaps ${other.className}`).toBe(false);
+      expect(
+        overlapX > 0.01 && overlapY > 0.01,
+        `${target.className} overlaps ${other.className}`,
+      ).toBe(false);
     }
   }
 }
@@ -399,7 +424,10 @@ describe('locked yielded-header geometry with the full vendored manifest', () =>
         domTweaker: { themeCss: '@theme { --color-brand: #7c3aed; }' },
       });
       expectHeaderContainment();
-      const inlineDiff = requiredElement(getShell(), '.tokenpanel-header > .tokenpanel-domtweaker-diff-button');
+      const inlineDiff = requiredElement(
+        getShell(),
+        '.tokenpanel-header > .tokenpanel-domtweaker-diff-button',
+      );
       expect(visible(inlineDiff)).toBe(width === 1152);
       if (width === 1152) {
         expect(inlineDiff.getBoundingClientRect().width).toBeGreaterThanOrEqual(24);
@@ -408,22 +436,36 @@ describe('locked yielded-header geometry with the full vendored manifest', () =>
         await expect.poll(getPopover).not.toBeNull();
         const popover = getPopover()!;
         expect(popover.querySelector('.tokenpanel-domtweaker-diff-button')).toBeNull();
-        const diffActions = [...popover.querySelectorAll<HTMLElement>('.tokenpanel-action-link')]
-          .filter((element) => element.textContent === 'DOM Tweaker diff');
+        const diffActions = [
+          ...popover.querySelectorAll<HTMLElement>('.tokenpanel-action-link'),
+        ].filter((element) => element.textContent === 'DOM Tweaker diff');
         expect(diffActions).toHaveLength(1);
         const toggle = requiredElement(popover, '.tokenpanel-tweaker-toggle');
         expect(toggle.textContent).toContain('DOM Tweaker');
         await page.elementLocator(toggle).click();
         await expect.poll(() => toggle.getAttribute('aria-pressed')).toBe('true');
-        toggle.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+        toggle.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }),
+        );
         await expect.poll(() => toggle.getAttribute('aria-pressed')).toBe('false');
         await page.elementLocator(diffActions[0]!).click();
         // The lazy orchestrator portals this dialog into document.body,
         // outside the panel mount. Wait for both lazy mount and showModal().
-        await expect.poll(() => document.querySelector<HTMLDialogElement>(
-          `#${DOM_TWEAKER_PORTAL_MOUNT_ID} [data-design-token-panel-modal-variant="dom-tweaker-diff"]`,
-        )?.open, { timeout: 5000 }).toBe(true);
-        expect(requiredElement(document, `#${DOM_TWEAKER_PORTAL_MOUNT_ID} [aria-label="DOM Tweaker session diff"]`)).toBeInstanceOf(HTMLTextAreaElement);
+        await expect
+          .poll(
+            () =>
+              document.querySelector<HTMLDialogElement>(
+                `#${DOM_TWEAKER_PORTAL_MOUNT_ID} [data-design-token-panel-modal-variant="dom-tweaker-diff"]`,
+              )?.open,
+            { timeout: 5000 },
+          )
+          .toBe(true);
+        expect(
+          requiredElement(
+            document,
+            `#${DOM_TWEAKER_PORTAL_MOUNT_ID} [aria-label="DOM Tweaker session diff"]`,
+          ),
+        ).toBeInstanceOf(HTMLTextAreaElement);
         expect(getPopover()).toBeNull();
       }
     });
@@ -442,49 +484,77 @@ describe('locked yielded-header geometry with the full vendored manifest', () =>
     await openMenu();
     getPopoverActionByLabel('Load from JSON…').click();
     await expect.poll(getPopover).toBeNull();
-    await expect.poll(() => container.querySelector('[data-design-token-panel-modal-variant="import"]')).not.toBeNull();
-    const dialog = requiredElement(container, '[data-design-token-panel-modal-variant="import"]') as HTMLDialogElement;
+    await expect
+      .poll(() => container.querySelector('[data-design-token-panel-modal-variant="import"]'))
+      .not.toBeNull();
+    const dialog = requiredElement(
+      container,
+      '[data-design-token-panel-modal-variant="import"]',
+    ) as HTMLDialogElement;
     const input = requiredElement(dialog, 'textarea') as HTMLTextAreaElement;
-    await page.elementLocator(input).fill(JSON.stringify({ $schema: SCHEMA_V2, tabs: { spacing: { raw: { '--zd-spacing-hgap-md': '53px' } } } }));
+    await page.elementLocator(input).fill(
+      JSON.stringify({
+        $schema: SCHEMA_V2,
+        tabs: { spacing: { raw: { '--zd-spacing-hgap-md': '53px' } } },
+      }),
+    );
     await flushEffects();
-    const analyze = [...dialog.querySelectorAll<HTMLElement>('[role="button"]')].find((element) => element.textContent?.trim() === 'Analyze');
+    const analyze = [...dialog.querySelectorAll<HTMLElement>('[role="button"]')].find(
+      (element) => element.textContent?.trim() === 'Analyze',
+    );
     expect(analyze).toBeDefined();
     await page.elementLocator(analyze!).click();
     await expect.poll(() => dialog.textContent).toContain('Import scope');
-    const load = [...dialog.querySelectorAll<HTMLElement>('[role="button"]')].find((element) => element.textContent?.trim() === 'Load');
+    const load = [...dialog.querySelectorAll<HTMLElement>('[role="button"]')].find(
+      (element) => element.textContent?.trim() === 'Load',
+    );
     expect(load).toBeDefined();
     await page.elementLocator(load!).click();
     await expect.poll(() => dialog.textContent).toContain('Loaded.');
-    await expect.poll(() => document.documentElement.style.getPropertyValue('--zd-spacing-hgap-md')).toBe('53px');
+    await expect
+      .poll(() => document.documentElement.style.getPropertyValue('--zd-spacing-hgap-md'))
+      .toBe('53px');
     dialog.close();
     await flushEffects();
     await openMenu();
-    expect(requiredElement(getPopover()!, '.tokenpanel-apply-sync').textContent).toContain('unsaved');
+    expect(requiredElement(getPopover()!, '.tokenpanel-apply-sync').textContent).toContain(
+      'unsaved',
+    );
     const undo = requiredElement(getPopover()!, '[aria-label="Undo"]');
     expect(undo.getAttribute('aria-disabled')).not.toBe('true');
     undo.click();
     await expect.poll(getPopover).toBeNull();
-    await expect.poll(() => document.documentElement.style.getPropertyValue('--zd-spacing-hgap-md')).not.toBe('53px');
+    await expect
+      .poll(() => document.documentElement.style.getPropertyValue('--zd-spacing-hgap-md'))
+      .not.toBe('53px');
     await openMenu();
     const redo = requiredElement(getPopover()!, '[aria-label="Redo"]');
     expect(redo.getAttribute('aria-disabled')).not.toBe('true');
     redo.click();
-    await expect.poll(() => document.documentElement.style.getPropertyValue('--zd-spacing-hgap-md')).toBe('53px');
+    await expect
+      .poll(() => document.documentElement.style.getPropertyValue('--zd-spacing-hgap-md'))
+      .toBe('53px');
     await openMenu();
     const history = requiredElement(getPopover()!, '[aria-label="History rail"]');
     history.click();
     await expect.poll(getPopover).toBeNull();
     await openMenu();
-    expect(requiredElement(getPopover()!, '[aria-label="History rail"]').getAttribute('aria-expanded')).toBe('true');
+    expect(
+      requiredElement(getPopover()!, '[aria-label="History rail"]').getAttribute('aria-expanded'),
+    ).toBe('true');
     getPopoverActionByLabel('Reset').click();
     await expect.poll(getPopover).toBeNull();
-    await expect.poll(() => document.documentElement.style.getPropertyValue('--zd-spacing-hgap-md')).toBe('');
+    await expect
+      .poll(() => document.documentElement.style.getPropertyValue('--zd-spacing-hgap-md'))
+      .toBe('');
     await openMenu();
     const apply = getPopoverActionByLabel('Apply');
     expect(apply.getAttribute('aria-disabled')).not.toBe('true');
     apply.click();
     await expect.poll(getPopover).toBeNull();
-    await expect.poll(() => container.querySelector('[data-design-token-panel-modal-variant="apply"]')).not.toBeNull();
+    await expect
+      .poll(() => container.querySelector('[data-design-token-panel-modal-variant="apply"]'))
+      .not.toBeNull();
   });
 
   for (const width of [320, 380, 440, 700, 1152]) {
@@ -503,7 +573,13 @@ describe('locked yielded-header geometry with the full vendored manifest', () =>
       expect(getComputedStyle(title).flexShrink).toBe('0');
       expect(visible(getKebabTrigger())).toBe(yielded);
       expect(getHeaderActionLinks()).toHaveLength(4);
-      for (const selector of ['.tokenpanel-action-link', '.tokenpanel-history-controls', '.tokenpanel-apply-sync', '.tokenpanel-elpath-toggle', '.tokenpanel-element-inspect-toggle']) {
+      for (const selector of [
+        '.tokenpanel-action-link',
+        '.tokenpanel-history-controls',
+        '.tokenpanel-apply-sync',
+        '.tokenpanel-elpath-toggle',
+        '.tokenpanel-element-inspect-toggle',
+      ]) {
         expect(visible(requiredElement(header, `:scope > ${selector}`)), selector).toBe(!yielded);
       }
       const search = requiredElement(header, '.tokenpanel-search-control');
@@ -515,7 +591,9 @@ describe('locked yielded-header geometry with the full vendored manifest', () =>
       }
       expect(visible(requiredElement(search, '.tokenpanel-search-input'))).toBe(!compact);
       expect(visible(requiredElement(search, '.tokenpanel-search-compact-btn'))).toBe(compact);
-      expect(visible(requiredElement(shell, '.tokenpanel-tabbar > .tokenpanel-density'))).toBe(!compact);
+      expect(visible(requiredElement(shell, '.tokenpanel-tabbar > .tokenpanel-density'))).toBe(
+        !compact,
+      );
       if (yielded) {
         await page.elementLocator(getKebabTrigger()).click();
         await flushEffects();
@@ -524,18 +602,25 @@ describe('locked yielded-header geometry with the full vendored manifest', () =>
         const headerBounds = header.getBoundingClientRect();
         expect(menuBounds.left).toBeCloseTo(headerBounds.left + (compact ? 16 : 24), 1);
         expect(menuBounds.right).toBeLessThanOrEqual(headerBounds.right - (compact ? 16 : 24));
-        for (const selector of ['.tokenpanel-elpath-toggle', '.tokenpanel-element-inspect-toggle']) {
+        for (const selector of [
+          '.tokenpanel-elpath-toggle',
+          '.tokenpanel-element-inspect-toggle',
+        ]) {
           const control = requiredElement(popover, selector);
           expect(control.textContent?.trim().length).toBeGreaterThan(0);
           expect(control.getBoundingClientRect().height).toBeGreaterThanOrEqual(24);
           await page.elementLocator(control).click();
           await expect.poll(() => control.getAttribute('aria-pressed')).toBe('true');
-          control.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+          control.dispatchEvent(
+            new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }),
+          );
           await expect.poll(() => control.getAttribute('aria-pressed')).toBe('false');
         }
         expect(requiredElement(popover, '.tokenpanel-apply-sync').textContent).toContain('in sync');
         for (const name of ['Undo', 'Redo', 'History rail']) {
-          expect(requiredElement(popover, `[aria-label="${name}"]`).getBoundingClientRect().width).toBeGreaterThanOrEqual(24);
+          expect(
+            requiredElement(popover, `[aria-label="${name}"]`).getBoundingClientRect().width,
+          ).toBeGreaterThanOrEqual(24);
         }
         expect(requiredElement(popover, '.tokenpanel-history-count').textContent).toBe('0/0');
       }
@@ -550,19 +635,30 @@ describe('locked yielded-header geometry with the full vendored manifest', () =>
         await expect.poll(getPopover).not.toBeNull();
       }
       const root = width === 320 ? getPopover()! : getShell();
-      const slider = requiredElement(root, width === 320 ? '.tokenpanel-density-slider' : '.tokenpanel-tabbar .tokenpanel-density-slider') as HTMLInputElement;
+      const slider = requiredElement(
+        root,
+        width === 320
+          ? '.tokenpanel-density-slider'
+          : '.tokenpanel-tabbar .tokenpanel-density-slider',
+      ) as HTMLInputElement;
       expect(visible(slider)).toBe(true);
       slider.focus();
       await userEvent.keyboard('{Home}');
       for (const [index, value] of ['192px', '288px', '100%'].entries()) {
         if (index) await userEvent.keyboard('{ArrowRight}');
-        await expect.poll(() => getShell().style.getPropertyValue('--tokenpanel-grid-min')).toBe(value);
+        await expect
+          .poll(() => getShell().style.getPropertyValue('--tokenpanel-grid-min'))
+          .toBe(value);
         expect(slider.value).toBe(String(index));
       }
       for (const [index, value] of ['192px', '288px', '100%'].entries()) {
         const rect = slider.getBoundingClientRect();
-        await page.elementLocator(slider).click({ position: { x: 8 + (rect.width - 16) * index / 2, y: rect.height / 2 } });
-        await expect.poll(() => getShell().style.getPropertyValue('--tokenpanel-grid-min')).toBe(value);
+        await page
+          .elementLocator(slider)
+          .click({ position: { x: 8 + ((rect.width - 16) * index) / 2, y: rect.height / 2 } });
+        await expect
+          .poll(() => getShell().style.getPropertyValue('--tokenpanel-grid-min'))
+          .toBe(value);
       }
     });
   }
@@ -573,7 +669,9 @@ describe('locked yielded-header geometry with the full vendored manifest', () =>
       getShell().style.width = `${contentWidth + 2}px`;
       expectShellWidth(contentWidth + 2, 2);
       expect(visible(getKebabTrigger())).toBe(contentWidth <= 1135);
-      expect(visible(requiredElement(getShell(), '.tokenpanel-search-input'))).toBe(contentWidth > 479);
+      expect(visible(requiredElement(getShell(), '.tokenpanel-search-input'))).toBe(
+        contentWidth > 479,
+      );
     });
   }
 });
@@ -637,7 +735,9 @@ describe('wide panel (>1135px container width)', () => {
     expect(enabledApply?.getAttribute('aria-disabled')).not.toBe('true');
     expect(enabledApply?.title).toBe('');
     enabledApply?.click();
-    await expect.poll(() => container.querySelector('[data-design-token-panel-modal-variant="apply"]')).not.toBeNull();
+    await expect
+      .poll(() => container.querySelector('[data-design-token-panel-modal-variant="apply"]'))
+      .not.toBeNull();
   });
 });
 
@@ -720,7 +820,7 @@ describe('data-zdtp-action stable hook', () => {
     ]);
   });
 
-  it('leaves Apply\'s aria-disabled and title untouched on both affordances', async () => {
+  it("leaves Apply's aria-disabled and title untouched on both affordances", async () => {
     await mountPanelAtWidth(1024);
     getKebabTrigger().click();
     await expect.poll(getPopover).not.toBeNull();
@@ -818,7 +918,9 @@ describe('narrow panel (<480px container width)', () => {
     // cancelable:true is required — the dismiss-layer arbiter calls
     // preventDefault() to signal "handled"; on a non-cancelable synthetic event
     // that is a no-op and the panel's bubble-phase listener would still fire.
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    document.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+    );
     await expect.poll(getPopover).toBeNull();
     // The panel itself must still be open — the dismiss-layer stack marks
     // the Escape as handled so the panel's own ESC listener stands down.
@@ -851,7 +953,9 @@ describe('very narrow panel (<380px container width)', () => {
   it('demotes density from the tabbar and keeps it in the compact menu', async () => {
     await mountPanelAtWidth(340);
 
-    const density = container.querySelector<HTMLElement>('.tokenpanel-tabbar > .tokenpanel-density');
+    const density = container.querySelector<HTMLElement>(
+      '.tokenpanel-tabbar > .tokenpanel-density',
+    );
     expect(density).not.toBeNull();
     expect(getComputedStyle(density!).display).toBe('none');
 
@@ -988,7 +1092,9 @@ describe('rendered CSS actions-menu boundary', () => {
       const borders = mode === 'right' ? 1 : 2;
       if (mode === 'right') await mountPanelDockedRight(compactWidth);
       else await mountPanelAtWidth(compactWidth);
-      const storedSize = localStorage.getItem(mode === 'right' ? getDockSizeKey(CFG) : getSizeKey(CFG));
+      const storedSize = localStorage.getItem(
+        mode === 'right' ? getDockSizeKey(CFG) : getSizeKey(CFG),
+      );
       const trigger = getKebabTrigger();
       expectShellWidth(compactWidth, borders);
       await page.elementLocator(trigger).click();
@@ -1005,7 +1111,9 @@ describe('rendered CSS actions-menu boundary', () => {
       trigger.click();
       await flushEffects();
       expect(getPopover()).toBeNull();
-      expect(localStorage.getItem(mode === 'right' ? getDockSizeKey(CFG) : getSizeKey(CFG))).toBe(storedSize);
+      expect(localStorage.getItem(mode === 'right' ? getDockSizeKey(CFG) : getSizeKey(CFG))).toBe(
+        storedSize,
+      );
 
       getShell().style.width = `${compactWidth}px`;
       expectShellWidth(compactWidth, borders);
@@ -1053,10 +1161,17 @@ describe('right-docked panel integration (overflow, tooltip, and chrome colors)'
       const cardRect = card.getBoundingClientRect();
       const cardStyle = getComputedStyle(card);
       const cardContent = {
-        left: cardRect.left + parseFloat(cardStyle.borderLeftWidth) + parseFloat(cardStyle.paddingLeft),
-        right: cardRect.right - parseFloat(cardStyle.borderRightWidth) - parseFloat(cardStyle.paddingRight),
+        left:
+          cardRect.left + parseFloat(cardStyle.borderLeftWidth) + parseFloat(cardStyle.paddingLeft),
+        right:
+          cardRect.right -
+          parseFloat(cardStyle.borderRightWidth) -
+          parseFloat(cardStyle.paddingRight),
         top: cardRect.top + parseFloat(cardStyle.borderTopWidth) + parseFloat(cardStyle.paddingTop),
-        bottom: cardRect.bottom - parseFloat(cardStyle.borderBottomWidth) - parseFloat(cardStyle.paddingBottom),
+        bottom:
+          cardRect.bottom -
+          parseFloat(cardStyle.borderBottomWidth) -
+          parseFloat(cardStyle.paddingBottom),
       };
       expect(labelRect.left).toBeGreaterThanOrEqual(cardContent.left - 0.6);
       expect(labelRect.right).toBeLessThanOrEqual(cardContent.right + 0.6);
@@ -1081,9 +1196,7 @@ describe('right-docked panel integration (overflow, tooltip, and chrome colors)'
       });
       await flushEffects();
 
-      const tooltip = document.querySelector<HTMLElement>(
-        '.tokenpanel-tooltip[data-show="true"]',
-      );
+      const tooltip = document.querySelector<HTMLElement>('.tokenpanel-tooltip[data-show="true"]');
       if (!tooltip) throw new Error('visible token tooltip not found');
       expect(tooltip.textContent).toBe(CONFIRMATION_TOKEN);
       const tooltipRect = tooltip.getBoundingClientRect();

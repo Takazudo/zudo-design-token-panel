@@ -14,6 +14,14 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["pages/**/*", "components/**/*", "config/**/*", "styles/**/*", "plugins/**/*", "zfb.config.ts", "css-modules.d.ts"],
+  "include": [
+    "pages/**/*",
+    "components/**/*",
+    "config/**/*",
+    "styles/**/*",
+    "plugins/**/*",
+    "zfb.config.ts",
+    "css-modules.d.ts"
+  ],
   "exclude": ["node_modules", "dist"]
 }

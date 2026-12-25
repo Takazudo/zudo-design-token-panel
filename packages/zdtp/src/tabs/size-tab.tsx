@@ -23,7 +23,9 @@ export interface SizeTabProps {
   services: PanelServices;
 }
 
-export default function SizeTab(props: Reactive<SizeTabProps, 'tab' | 'persistSize' | 'onBulkApply' | 'services'>) {
+export default function SizeTab(
+  props: Reactive<SizeTabProps, 'tab' | 'persistSize' | 'onBulkApply' | 'services'>,
+) {
   const { tab, persistSize, onBulkApply, services } = props;
   const state = computed(() => read(props.state));
   const getValue = computed(() => {
@@ -34,11 +36,20 @@ export default function SizeTab(props: Reactive<SizeTabProps, 'tab' | 'persistSi
     persistSize((prev) => ({ ...prev, [address.itemId]: next }));
   };
   const deleteValue = (address: TokenAddress) => {
-    persistSize((prev) => { const next = { ...prev }; delete next[address.itemId]; return next; });
+    persistSize((prev) => {
+      const next = { ...prev };
+      delete next[address.itemId];
+      return next;
+    });
   };
   const resetAll = () => persistSize(() => ({}));
-  const overrides = computed(() => Object.fromEntries(tab.tiers.map((tier) => [tier.id, state.value])));
-  const contributions = [previewGlyphContribution(), changedContribution(computed(() => read(props.changed)))];
+  const overrides = computed(() =>
+    Object.fromEntries(tab.tiers.map((tier) => [tier.id, state.value])),
+  );
+  const contributions = [
+    previewGlyphContribution(),
+    changedContribution(computed(() => read(props.changed))),
+  ];
 
   return (
     <FlatTab
@@ -53,13 +64,13 @@ export default function SizeTab(props: Reactive<SizeTabProps, 'tab' | 'persistSi
       sectionTestId={(tier) => `size-tier-${tier.id}`}
       onBulkApply={onBulkApply}
       services={services}
-      actions={(
+      actions={
         <div class="tokenpanel-tab-actions">
           <RoleButton class="tokenpanel-action-link" onClick={resetAll}>
             Reset Size
           </RoleButton>
         </div>
-      )}
+      }
     />
   );
 }

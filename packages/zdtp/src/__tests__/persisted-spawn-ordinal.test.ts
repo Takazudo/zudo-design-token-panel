@@ -58,10 +58,7 @@ describe('persisted spawn ordinal (#596)', () => {
 
   it('accepts the documented upper cap', () => {
     const cfg = makeConfig('persist-valid-cap');
-    localStorage.setItem(
-      storageKey_spawnOrdinal(cfg),
-      JSON.stringify(MAX_PERSISTED_SPAWN_ORDINAL),
-    );
+    localStorage.setItem(storageKey_spawnOrdinal(cfg), JSON.stringify(MAX_PERSISTED_SPAWN_ORDINAL));
 
     expect(__claimSpawnSlotForTests(cfg)).toBe(MAX_PERSISTED_SPAWN_ORDINAL);
   });

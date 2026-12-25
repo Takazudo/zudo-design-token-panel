@@ -63,7 +63,7 @@ function SettingsPopover({ anchorRef, onClose, highlight }: HighlightSettingsPop
   const colorPickerAnchorRef = {
     get current(): HTMLElement | null {
       const index = editingSlotIndex.value;
-      return index === null ? null : ringRefs[index] ?? null;
+      return index === null ? null : (ringRefs[index] ?? null);
     },
   };
 
@@ -98,15 +98,18 @@ function SettingsPopover({ anchorRef, onClose, highlight }: HighlightSettingsPop
     >
       {/* Header */}
       <div class="tokenpanel-highlight-settings-header">
-        <span class="tokenpanel-highlight-settings-header-label">
-          Highlight outline settings
-        </span>
+        <span class="tokenpanel-highlight-settings-header-label">Highlight outline settings</span>
         <div class="tokenpanel-highlight-settings-outline-control">
           <TextInput
             type="number"
             value={computed(() => String(state.value.outlineWidth))}
             class="tokenpanel-highlight-settings-outline-input"
-            attrs={{ min: 1, max: 20, step: 1, 'aria-label': 'Global highlight outline width in px' }}
+            attrs={{
+              min: 1,
+              max: 20,
+              step: 1,
+              'aria-label': 'Global highlight outline width in px',
+            }}
             onInput={(raw) => {
               const setOutlineWidth = ctx().setOutlineWidth;
               if (!setOutlineWidth) return;
@@ -133,17 +136,17 @@ function SettingsPopover({ anchorRef, onClose, highlight }: HighlightSettingsPop
           return (
             <div class="tokenpanel-highlight-settings-row">
               {/* Column 1: slot number */}
-              <div class="tokenpanel-highlight-settings-num">
-                {String(index + 1)}
-              </div>
+              <div class="tokenpanel-highlight-settings-num">{String(index + 1)}</div>
 
               {/* Column 2: ring swatch — clicking opens ColorPicker */}
               <div
                 ref={ring}
                 class="tokenpanel-highlight-settings-ring"
-                style={computed(() => toZrStyle({
-                  border: `${state.value.outlineWidth}px solid ${state.value.slots[index]?.color ?? ''}`,
-                }))}
+                style={computed(() =>
+                  toZrStyle({
+                    border: `${state.value.outlineWidth}px solid ${state.value.slots[index]?.color ?? ''}`,
+                  }),
+                )}
                 role="button"
                 tabindex={0}
                 aria-label={`Edit color for slot ${index + 1}`}
@@ -158,9 +161,11 @@ function SettingsPopover({ anchorRef, onClose, highlight }: HighlightSettingsPop
 
               {/* Column 3: token name or "available" */}
               <div
-                class={computed(() => (cssVar.value !== undefined
-                  ? 'tokenpanel-highlight-settings-name is-active'
-                  : 'tokenpanel-highlight-settings-name'))}
+                class={computed(() =>
+                  cssVar.value !== undefined
+                    ? 'tokenpanel-highlight-settings-name is-active'
+                    : 'tokenpanel-highlight-settings-name',
+                )}
               >
                 {computed(() => cssVar.value ?? 'available')}
               </div>
@@ -177,27 +182,26 @@ function SettingsPopover({ anchorRef, onClose, highlight }: HighlightSettingsPop
         >
           Disable all highlights
         </RoleButton>
-        <RoleButton
-          onClick={() => ctx().reset?.()}
-          class="tokenpanel-highlight-settings-reset-btn"
-        >
+        <RoleButton onClick={() => ctx().reset?.()} class="tokenpanel-highlight-settings-reset-btn">
           Reset to defaults
         </RoleButton>
       </div>
 
       {/* ColorPicker for editing a slot color — renders when a slot is being edited */}
       <Rebuild value={editingSlotIndex}>
-        {(index) => (index === null ? null : (
-          <ColorPicker
-            color={computed(() => state.value.slots[index]?.color ?? '#ffffff')}
-            onChange={(hex) => ctx().setSlot?.(index, { color: hex })}
-            label={`Slot ${index + 1} color`}
-            anchorRef={colorPickerAnchorRef}
-            onClose={() => {
-              editingSlotIndex.value = null;
-            }}
-          />
-        ))}
+        {(index) =>
+          index === null ? null : (
+            <ColorPicker
+              color={computed(() => state.value.slots[index]?.color ?? '#ffffff')}
+              onChange={(hex) => ctx().setSlot?.(index, { color: hex })}
+              label={`Slot ${index + 1} color`}
+              anchorRef={colorPickerAnchorRef}
+              onClose={() => {
+                editingSlotIndex.value = null;
+              }}
+            />
+          )
+        }
       </Rebuild>
     </div>
   );

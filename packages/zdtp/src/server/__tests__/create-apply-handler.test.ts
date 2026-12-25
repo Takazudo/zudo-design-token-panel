@@ -629,7 +629,8 @@ describe('createApplyHandler', () => {
   // ----- values ---------------------------------------------------------------
 
   describe('values', () => {
-    const file = (p5: string) => `:root {\n  --zd-p5: ${p5};\n  --zd-p6: 6;\n}\nhtml { color: red; }\n`;
+    const file = (p5: string) =>
+      `:root {\n  --zd-p5: ${p5};\n  --zd-p6: 6;\n}\nhtml { color: red; }\n`;
     let absPath: string;
 
     beforeEach(async () => {

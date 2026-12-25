@@ -98,17 +98,47 @@ const RAMP_PALETTE_TAB: TabConfig = {
       id: 'base',
       label: 'Base',
       items: [
-        { id: 'base-1', cssVar: '--palette-base-1', label: 'Base 1', default: 'oklch(0.98 0 0)', type: { kind: 'color', format: 'oklch' } },
-        { id: 'base-2', cssVar: '--palette-base-2', label: 'Base 2', default: 'oklch(0.9 0 0)', type: { kind: 'color', format: 'oklch' } },
-        { id: 'base-3', cssVar: '--palette-base-3', label: 'Base 3', default: 'oklch(0.8 0 0)', type: { kind: 'color', format: 'oklch' } },
+        {
+          id: 'base-1',
+          cssVar: '--palette-base-1',
+          label: 'Base 1',
+          default: 'oklch(0.98 0 0)',
+          type: { kind: 'color', format: 'oklch' },
+        },
+        {
+          id: 'base-2',
+          cssVar: '--palette-base-2',
+          label: 'Base 2',
+          default: 'oklch(0.9 0 0)',
+          type: { kind: 'color', format: 'oklch' },
+        },
+        {
+          id: 'base-3',
+          cssVar: '--palette-base-3',
+          label: 'Base 3',
+          default: 'oklch(0.8 0 0)',
+          type: { kind: 'color', format: 'oklch' },
+        },
       ],
     },
     {
       id: 'accent',
       label: 'Accent',
       items: [
-        { id: 'accent-1', cssVar: '--palette-accent-1', label: 'Accent 1', default: 'oklch(0.6 0.2 30)', type: { kind: 'color', format: 'oklch' } },
-        { id: 'accent-2', cssVar: '--palette-accent-2', label: 'Accent 2', default: 'oklch(0.5 0.2 30)', type: { kind: 'color', format: 'oklch' } },
+        {
+          id: 'accent-1',
+          cssVar: '--palette-accent-1',
+          label: 'Accent 1',
+          default: 'oklch(0.6 0.2 30)',
+          type: { kind: 'color', format: 'oklch' },
+        },
+        {
+          id: 'accent-2',
+          cssVar: '--palette-accent-2',
+          label: 'Accent 2',
+          default: 'oklch(0.5 0.2 30)',
+          type: { kind: 'color', format: 'oklch' },
+        },
       ],
     },
   ],
@@ -122,9 +152,18 @@ const GROUPED_COLOR_TAB: TabConfig = {
       id: 'semantic',
       label: 'Semantic',
       semantic: true,
-      referencesRamps: [{ tab: 'palette', tier: 'base' }, { tab: 'palette', tier: 'accent' }],
+      referencesRamps: [
+        { tab: 'palette', tier: 'base' },
+        { tab: 'palette', tier: 'accent' },
+      ],
       items: [
-        { id: 'surface', cssVar: '--zd-surface', label: 'Surface', default: 'base-3', type: { kind: 'color' } },
+        {
+          id: 'surface',
+          cssVar: '--zd-surface',
+          label: 'Surface',
+          default: 'base-3',
+          type: { kind: 'color' },
+        },
       ],
     },
   ],
@@ -183,7 +222,9 @@ function renderFlatSelector(
 /** previewValueFor for the grouped fixture — returns the ramp item's manifest default. */
 function rampPreviewValueFor(ref: TierRefTarget): string {
   const targetTab = ref.tab ? ALL_TABS.find((t) => t.id === ref.tab) : GROUPED_COLOR_TAB;
-  const item = targetTab?.tiers.find((t) => t.id === ref.tier)?.items.find((i) => i.id === ref.item);
+  const item = targetTab?.tiers
+    .find((t) => t.id === ref.tier)
+    ?.items.find((i) => i.id === ref.item);
   return item?.default ?? ref.item;
 }
 
@@ -465,7 +506,9 @@ describe('TierRefSelector — grouped ref-or-literal mode', () => {
       const onChange = vi.fn();
       renderGroupedSelector({ literal: 'oklch(0.5 0.1 200)' }, onChange);
 
-      const swatchBtn = container.querySelector('[data-testid="color-field-swatch"]') as HTMLElement;
+      const swatchBtn = container.querySelector(
+        '[data-testid="color-field-swatch"]',
+      ) as HTMLElement;
       act(() => swatchBtn.click());
       const slider = container.querySelector('[role="dialog"] [role="slider"]') as HTMLElement;
       expect(slider).not.toBeNull();
@@ -496,16 +539,15 @@ describe('TierRefSelector — per-mode literal editor', () => {
   });
 
   it('renders two ColorField swatches (Light / Dark), checkbox checked, for a per-mode value', () => {
-    renderGroupedSelector({ literal: { light: 'oklch(0.9 0 0)', dark: 'oklch(0.2 0 0)' } }, vi.fn());
+    renderGroupedSelector(
+      { literal: { light: 'oklch(0.9 0 0)', dark: 'oklch(0.2 0 0)' } },
+      vi.fn(),
+    );
     const checkbox = container.querySelector('input[type="checkbox"]') as HTMLInputElement;
     expect(checkbox.checked).toBe(true);
     expect(container.querySelectorAll('[data-testid="color-field-swatch"]').length).toBe(2);
-    expect(
-      container.querySelector('[aria-label="Surface (Light): --zd-surface"]'),
-    ).not.toBeNull();
-    expect(
-      container.querySelector('[aria-label="Surface (Dark): --zd-surface"]'),
-    ).not.toBeNull();
+    expect(container.querySelector('[aria-label="Surface (Light): --zd-surface"]')).not.toBeNull();
+    expect(container.querySelector('[aria-label="Surface (Dark): --zd-surface"]')).not.toBeNull();
   });
 
   it('checking "Per-mode" on a single-mode literal seeds both sides from the current value', () => {
@@ -624,10 +666,7 @@ describe('TierRefSelector — per-mode literal editor', () => {
 
 describe('TierRefSelector — semantic resolved preview chip (#544)', () => {
   it('grouped ref mode renders the resolved ramp color before the <select>', () => {
-    renderGroupedSelector(
-      { ref: { tab: 'palette', tier: 'base', item: 'base-3' } },
-      vi.fn(),
-    );
+    renderGroupedSelector({ ref: { tab: 'palette', tier: 'base', item: 'base-3' } }, vi.fn());
     const chip = container.querySelector('.tokenpanel-semantic-resolved-chip') as HTMLElement;
     expect(chip).not.toBeNull();
     expect(chip.style.backgroundColor).toBe('oklch(0.8 0 0)');
@@ -713,7 +752,10 @@ describe('TierRefSelector — DOM hygiene', () => {
   });
 
   it('grouped mode renders no <button> elements with the per-mode fields open', () => {
-    renderGroupedSelector({ literal: { light: 'oklch(0.9 0 0)', dark: 'oklch(0.2 0 0)' } }, vi.fn());
+    renderGroupedSelector(
+      { literal: { light: 'oklch(0.9 0 0)', dark: 'oklch(0.2 0 0)' } },
+      vi.fn(),
+    );
     expect(container.querySelector('button')).toBeNull();
   });
 
@@ -724,7 +766,10 @@ describe('TierRefSelector — DOM hygiene', () => {
   });
 
   it('renders no banned semantic tags with the per-mode fields open', () => {
-    renderGroupedSelector({ literal: { light: 'oklch(0.9 0 0)', dark: 'oklch(0.2 0 0)' } }, vi.fn());
+    renderGroupedSelector(
+      { literal: { light: 'oklch(0.9 0 0)', dark: 'oklch(0.2 0 0)' } },
+      vi.fn(),
+    );
     expect(
       container.querySelector('h1,h2,h3,h4,h5,h6,ul,ol,li,table,a,details,summary'),
     ).toBeNull();

@@ -102,7 +102,7 @@ import { FIXTURE_TABS, FIXTURE_PANEL_CONFIG, flushEffects } from './_test-helper
 import { resolveCssColorInHost } from '../utils/resolve-css-color';
 
 vi.mock('../utils/resolve-css-color', async (importOriginal) => ({
-  ...await importOriginal<typeof import('../utils/resolve-css-color')>(),
+  ...(await importOriginal<typeof import('../utils/resolve-css-color')>()),
   resolveCssColorInHost: vi.fn(),
 }));
 
@@ -128,9 +128,27 @@ const PALETTE_TAB: TabConfig = {
       id: 'base',
       label: 'Base',
       items: [
-        { id: 'base-0', cssVar: '--palette-base-0', label: 'Base 0', default: 'oklch(0.98 0 0)', type: { kind: 'color', format: 'oklch' } },
-        { id: 'base-1', cssVar: '--palette-base-1', label: 'Base 1', default: 'oklch(0.8 0 0)', type: { kind: 'color', format: 'oklch' } },
-        { id: 'base-2', cssVar: '--palette-base-2', label: 'Base 2', default: 'oklch(0.6 0 0)', type: { kind: 'color', format: 'oklch' } },
+        {
+          id: 'base-0',
+          cssVar: '--palette-base-0',
+          label: 'Base 0',
+          default: 'oklch(0.98 0 0)',
+          type: { kind: 'color', format: 'oklch' },
+        },
+        {
+          id: 'base-1',
+          cssVar: '--palette-base-1',
+          label: 'Base 1',
+          default: 'oklch(0.8 0 0)',
+          type: { kind: 'color', format: 'oklch' },
+        },
+        {
+          id: 'base-2',
+          cssVar: '--palette-base-2',
+          label: 'Base 2',
+          default: 'oklch(0.6 0 0)',
+          type: { kind: 'color', format: 'oklch' },
+        },
       ],
     },
   ],
@@ -267,14 +285,20 @@ function renderColorTab(
   const { persistColor = vi.fn(), persistSecondary = vi.fn() } = opts;
   const ctx = makeCtx(makeHighlightState(), vi.fn());
   act(() => {
-    renderZr(() => <ColorTab services={createTestServices(ctx)}
-            tab={tab}
-            state={state}
-            persistColor={persistColor}
-            secondaryTab={null}
-            secondaryState={null}
-            persistSecondary={persistSecondary}
-          />, container,);
+    renderZr(
+      () => (
+        <ColorTab
+          services={createTestServices(ctx)}
+          tab={tab}
+          state={state}
+          persistColor={persistColor}
+          secondaryTab={null}
+          secondaryState={null}
+          persistSecondary={persistSecondary}
+        />
+      ),
+      container,
+    );
   });
 }
 
@@ -407,7 +431,9 @@ describe('2. both emitters emit light-dark(...) for the per-mode literal, and ag
     applyColorState(colorState, cluster, undefined, COLOR_TAB, ALL_TABS);
 
     const root = document.documentElement.style;
-    expect(root.getPropertyValue('--zd-danger')).toBe(`light-dark(${LIGHT_DANGER}, ${DARK_DANGER})`);
+    expect(root.getPropertyValue('--zd-danger')).toBe(
+      `light-dark(${LIGHT_DANGER}, ${DARK_DANGER})`,
+    );
     expect(root.getPropertyValue('--zd-brand')).toBe('var(--palette-base-1)');
     expect(root.getPropertyValue('--zd-info')).toBe('oklch(0.6 0.1 230)');
   });
@@ -557,9 +583,9 @@ describe('5. defaultMode (getClusterDefaultMode) selects the preview/fallback si
   it('a single-mode literal and a ref preview unaffected by defaultMode (regression)', () => {
     const colorState = makePerModeState();
     const cluster = getActivePrimaryCluster();
-    expect(
-      resolveSemanticPreviewColor(colorState.semanticMappings.info, colorState, cluster),
-    ).toBe('oklch(0.6 0.1 230)');
+    expect(resolveSemanticPreviewColor(colorState.semanticMappings.info, colorState, cluster)).toBe(
+      'oklch(0.6 0.1 230)',
+    );
     expect(
       resolveSemanticPreviewColor(
         colorState.semanticMappings.brand,
@@ -854,9 +880,10 @@ describe('8. Reset removes a lingering color-scheme left by a per-mode literal a
 
     const perModeState = makePerModeState();
     applyFullState({ color: perModeState, spacing: {}, typography: {}, size: {} }, sinkCfg);
-    expect(
-      flatApplyPairs(sink.applyCalls).find(([name]) => name === 'color-scheme'),
-    ).toEqual(['color-scheme', 'light dark']);
+    expect(flatApplyPairs(sink.applyCalls).find(([name]) => name === 'color-scheme')).toEqual([
+      'color-scheme',
+      'light dark',
+    ]);
 
     const demoted: ColorTweakState = {
       ...perModeState,
@@ -1032,7 +1059,7 @@ describe('9. applyFullState manages "color-scheme" as an aggregate across primar
     expect(document.documentElement.style.getPropertyValue('color-scheme')).toBe('');
   });
 
-  it('a sink instance: only the secondary needs color-scheme — it is set once via the sink, never cleared by the primary\'s own apply', () => {
+  it("a sink instance: only the secondary needs color-scheme — it is set once via the sink, never cleared by the primary's own apply", () => {
     const sink = makeSinkSpy();
     const sinkCfg: PanelConfig = { ...AGG_PANEL_CONFIG, applySink: sink };
 

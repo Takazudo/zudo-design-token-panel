@@ -51,14 +51,12 @@ async function assertConstantsModuleGraph(server) {
     id: cleanModuleId(moduleNode.id),
   }));
   const fixtureEntry = cleanModuleId(root.id);
-  const packageModules = sources.filter(({ id }) =>
-    id?.includes('/node_modules/@takazudo/zdtp/'),
-  );
+  const packageModules = sources.filter(({ id }) => id?.includes('/node_modules/@takazudo/zdtp/'));
   if (packageModules.length !== 1) {
     const graphIds = packageModules.map(({ id }) => id ?? '<anonymous>').join('\n  ');
     throw new Error(
       'Packed constants consumer did not resolve exactly one constants implementation module.\n' +
-      `Package modules in the transitive graph:\n  ${graphIds || '<none>'}`,
+        `Package modules in the transitive graph:\n  ${graphIds || '<none>'}`,
     );
   }
 
@@ -68,8 +66,8 @@ async function assertConstantsModuleGraph(server) {
     id?.startsWith('\0vite') ||
     id?.includes('/node_modules/@voidzero-dev/vite-plus-core/') ||
     id?.includes('/node_modules/@vite/');
-  const unexpectedModules = sources.filter(({ id }) =>
-    id !== fixtureEntry && id !== constantsModule && !isViteHarness(id),
+  const unexpectedModules = sources.filter(
+    ({ id }) => id !== fixtureEntry && id !== constantsModule && !isViteHarness(id),
   );
   if (unexpectedModules.length > 0) {
     throw new Error(
@@ -110,47 +108,82 @@ if (tarballs.length !== 1) {
 }
 
 const tarball = join(packDir, tarballs[0]);
-await writeFile(join(appDir, 'package.json'), JSON.stringify({
-  name: 'zdtp-packed-consumer-smoke',
-  private: true,
-  type: 'module',
-  dependencies: {
-    '@takazudo/zdtp': `file:${tarball}`,
-  },
-}, null, 2));
-await run('pnpm', ['install', '--no-frozen-lockfile', '--ignore-scripts', '--config.auto-install-peers=false'], appDir);
+await writeFile(
+  join(appDir, 'package.json'),
+  JSON.stringify(
+    {
+      name: 'zdtp-packed-consumer-smoke',
+      private: true,
+      type: 'module',
+      dependencies: {
+        '@takazudo/zdtp': `file:${tarball}`,
+      },
+    },
+    null,
+    2,
+  ),
+);
+await run(
+  'pnpm',
+  ['install', '--no-frozen-lockfile', '--ignore-scripts', '--config.auto-install-peers=false'],
+  appDir,
+);
 const installedPanel = await realpath(join(appDir, 'node_modules/@takazudo/zdtp'));
 assert.ok(installedPanel.startsWith(appDir) && installedPanel.includes('@file+'), installedPanel);
-for (const file of await readdir(join(packageRoot, 'dist'), { recursive: true, withFileTypes: true })) {
+for (const file of await readdir(join(packageRoot, 'dist'), {
+  recursive: true,
+  withFileTypes: true,
+})) {
   if (!file.isFile()) continue;
   const source = join(file.parentPath, file.name);
   const relative = source.slice(join(packageRoot, 'dist').length + 1);
-  assert.deepEqual(await readFile(join(installedPanel, 'dist', relative)), await readFile(source), relative);
+  assert.deepEqual(
+    await readFile(join(installedPanel, 'dist', relative)),
+    await readFile(source),
+    relative,
+  );
 }
 console.log(`Packed candidate installed and every dist file byte-verified: ${installedPanel}`);
 // The marker must match the manifest that was actually installed from the
 // tarball, not the workspace source manifest.
-const installedVersion = JSON.parse(await readFile(join(installedPanel, 'package.json'), 'utf8')).version;
+const installedVersion = JSON.parse(
+  await readFile(join(installedPanel, 'package.json'), 'utf8'),
+).version;
 assert.ok(typeof installedVersion === 'string' && installedVersion.length > 0, 'installed version');
 
 async function assertShellVersion(page, label) {
   const shells = page.locator('.tokenpanel-shell');
   await shells.first().waitFor({ state: 'visible' });
-  const versions = await shells.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-zdtp-version')));
-  assert.deepEqual(versions, [installedVersion], `${label}: data-zdtp-version on the mounted shell`);
-  console.log(`${label}: shell data-zdtp-version=${versions[0]} matches the installed tarball manifest`);
+  const versions = await shells.evaluateAll((nodes) =>
+    nodes.map((node) => node.getAttribute('data-zdtp-version')),
+  );
+  assert.deepEqual(
+    versions,
+    [installedVersion],
+    `${label}: data-zdtp-version on the mounted shell`,
+  );
+  console.log(
+    `${label}: shell data-zdtp-version=${versions[0]} matches the installed tarball manifest`,
+  );
 }
 await writeCloseRecoveryFixture(appDir);
 
 await cp(constantsFixtureDir, constantsAppDir, { recursive: true });
-await writeFile(join(constantsAppDir, 'package.json'), JSON.stringify({
-  name: 'zdtp-packed-constants-consumer-smoke',
-  private: true,
-  type: 'module',
-  dependencies: {
-    '@takazudo/zdtp': `file:${tarball}`,
-  },
-}, null, 2));
+await writeFile(
+  join(constantsAppDir, 'package.json'),
+  JSON.stringify(
+    {
+      name: 'zdtp-packed-constants-consumer-smoke',
+      private: true,
+      type: 'module',
+      dependencies: {
+        '@takazudo/zdtp': `file:${tarball}`,
+      },
+    },
+    null,
+    2,
+  ),
+);
 await run('pnpm', ['install', '--no-frozen-lockfile', '--ignore-scripts'], constantsAppDir);
 // Type-check through the tarball's ./constants declaration target with the
 // package's already-installed TypeScript binary. The consumer itself only has
@@ -161,8 +194,13 @@ await run(
   packageRoot,
 );
 
-await writeFile(join(appDir, 'index.html'), '<link rel="icon" href="data:,"><div id="app"></div><script type="module" src="/smoke.js"></script>\n');
-await writeFile(join(appDir, 'smoke.js'), `
+await writeFile(
+  join(appDir, 'index.html'),
+  '<link rel="icon" href="data:,"><div id="app"></div><script type="module" src="/smoke.js"></script>\n',
+);
+await writeFile(
+  join(appDir, 'smoke.js'),
+  `
 import * as panel from '@takazudo/zdtp';
 import * as astro from '@takazudo/zdtp/astro';
 
@@ -196,7 +234,8 @@ const handle = panel.configurePanel({
   }],
 });
 handle.open();
-`);
+`,
+);
 
 const vite = await createServer({
   root: appDir,
@@ -238,17 +277,34 @@ try {
     .filter((node) => node.transformResult || node.ssrTransformResult)
     .map((node) => cleanModuleId(node.id));
   const eagerCompiler = loadedModules.filter((id) =>
-    /@tailwindcss\/browser|tailwind-merge|dom-tweaker\/lazy/.test(id ?? ''));
-  if (eagerCompiler.length) throw new Error(`Ordinary packed panel loaded DOM Tweaker compiler modules: ${eagerCompiler.join(', ')}`);
-  if (await page.locator('[data-zdtp-dom-tweaker-tailwind-runtime], [data-zdtp-dom-tweaker-tailwind-runtime-script], style[type="text/tailwindcss"]').count()) {
+    /@tailwindcss\/browser|tailwind-merge|dom-tweaker\/lazy/.test(id ?? ''),
+  );
+  if (eagerCompiler.length)
+    throw new Error(
+      `Ordinary packed panel loaded DOM Tweaker compiler modules: ${eagerCompiler.join(', ')}`,
+    );
+  if (
+    await page
+      .locator(
+        '[data-zdtp-dom-tweaker-tailwind-runtime], [data-zdtp-dom-tweaker-tailwind-runtime-script], style[type="text/tailwindcss"]',
+      )
+      .count()
+  ) {
     throw new Error('Ordinary packed panel started the Tailwind compiler');
   }
-  console.log('Packed Vite module graph: no eager DOM Tweaker/Tailwind modules or compiler nodes; self-injected CSS: PASS');
-  if (errors.length > 0) throw new Error(`Packed browser smoke emitted errors:\n${errors.join('\n')}`);
+  console.log(
+    'Packed Vite module graph: no eager DOM Tweaker/Tailwind modules or compiler nodes; self-injected CSS: PASS',
+  );
+  if (errors.length > 0)
+    throw new Error(`Packed browser smoke emitted errors:\n${errors.join('\n')}`);
 
   // Production bundle: minification must not drop or rename the marker.
   const productionOutDir = join(scratchRoot, 'app-dist');
-  await viteBuild({ root: appDir, logLevel: 'error', build: { outDir: productionOutDir, emptyOutDir: true } });
+  await viteBuild({
+    root: appDir,
+    logLevel: 'error',
+    build: { outDir: productionOutDir, emptyOutDir: true },
+  });
   const productionServer = await vitePreview({
     root: appDir,
     logLevel: 'error',
@@ -263,7 +319,8 @@ try {
     errors.length = 0;
     await page.goto(`http://127.0.0.1:${productionAddress.port}/`);
     await assertShellVersion(page, 'Packed Vite production consumer');
-    if (errors.length > 0) throw new Error(`Packed production smoke emitted errors:\n${errors.join('\n')}`);
+    if (errors.length > 0)
+      throw new Error(`Packed production smoke emitted errors:\n${errors.join('\n')}`);
   } finally {
     await new Promise((resolve) => productionServer.httpServer.close(resolve));
   }
@@ -284,9 +341,7 @@ try {
     'EAGER_LOAD_GATE_STATE_FAMILY',
     'resolveToggleEventName',
   ];
-  if (
-    !expectedConstants.every((name) => constantsSmoke?.exportedKeys?.includes(name))
-  ) {
+  if (!expectedConstants.every((name) => constantsSmoke?.exportedKeys?.includes(name))) {
     throw new Error('Packed constants consumer did not expose every constants export');
   }
   if (constantsSmoke.defaultPrefix !== 'zudo-design-token-panel') {
@@ -315,7 +370,8 @@ try {
     );
   }
   await assertConstantsModuleGraph(constantsVite);
-  if (errors.length > 0) throw new Error(`Packed browser smoke emitted errors:\n${errors.join('\n')}`);
+  if (errors.length > 0)
+    throw new Error(`Packed browser smoke emitted errors:\n${errors.join('\n')}`);
   await context.tracing.stop();
   console.log(`Packed tarball mounted successfully, including constants isolation: ${tarballs[0]}`);
 } catch (error) {

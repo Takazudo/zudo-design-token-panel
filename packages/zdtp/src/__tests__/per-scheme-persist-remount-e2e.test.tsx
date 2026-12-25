@@ -40,13 +40,17 @@ const scheme16 = (p0: string): ColorScheme => ({
   cursor: 6,
   selectionBg: 0,
   selectionFg: 15,
-  palette: Array.from({ length: 16 }, (_, i) => (i === 0 ? p0 : `#${i.toString(16).padStart(2, '0').repeat(3)}`)) as unknown as ColorScheme['palette'],
+  palette: Array.from({ length: 16 }, (_, i) =>
+    i === 0 ? p0 : `#${i.toString(16).padStart(2, '0').repeat(3)}`,
+  ) as unknown as ColorScheme['palette'],
   shikiTheme: 'dracula',
 });
 
 /** A full 16-slot color slot whose palette[0] is the sentinel `p0`. */
 const slot = (p0: string): ColorTweakState => ({
-  palette: Array.from({ length: 16 }, (_, i) => (i === 0 ? p0 : `#${i.toString(16).padStart(2, '0').repeat(3)}`)),
+  palette: Array.from({ length: 16 }, (_, i) =>
+    i === 0 ? p0 : `#${i.toString(16).padStart(2, '0').repeat(3)}`,
+  ),
   background: 0,
   foreground: 15,
   cursor: 6,
@@ -128,7 +132,7 @@ describe('per-scheme color persistence — destroy + remount (#500/#509, contrac
     localStorage.clear();
   });
 
-  it('remount under mode B applies mode B\'s slot, not the mode-A slot the previous mount applied', async () => {
+  it("remount under mode B applies mode B's slot, not the mode-A slot the previous mount applied", async () => {
     await import('../index');
 
     // Persist DISTINCT slots for both identities under the single v4 key.

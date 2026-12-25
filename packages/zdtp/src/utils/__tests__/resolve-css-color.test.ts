@@ -9,14 +9,23 @@ afterEach(() => {
 
 describe('isCssExpression', () => {
   it.each([
-    ['#abc', false], ['#12345678', false],
-    ['oklch(0.6 0.1 30)', false], ['rgb(1, 2, 3)', false],
-    ['hsl(120 50% 50%)', false], ['red', false], ['transparent', false],
-    ['', false], ['not-a-color', false],
-    ['var(--x)', true], ['light-dark(#fff,#000)', true],
-    ['color-mix(in oklch, red, blue)', true], ['env(color)', true],
-    ['calc(1 + 2)', true], ['rgb(from red r g b)', true],
-    ['unknown(1)', true], ['  VAR(--x)  ', true],
+    ['#abc', false],
+    ['#12345678', false],
+    ['oklch(0.6 0.1 30)', false],
+    ['rgb(1, 2, 3)', false],
+    ['hsl(120 50% 50%)', false],
+    ['red', false],
+    ['transparent', false],
+    ['', false],
+    ['not-a-color', false],
+    ['var(--x)', true],
+    ['light-dark(#fff,#000)', true],
+    ['color-mix(in oklch, red, blue)', true],
+    ['env(color)', true],
+    ['calc(1 + 2)', true],
+    ['rgb(from red r g b)', true],
+    ['unknown(1)', true],
+    ['  VAR(--x)  ', true],
     [' OKLCH(0.6 0.1 30) ', false],
   ])('%s → %s', (value, expected) => {
     expect(isCssExpression(value)).toBe(expected);
