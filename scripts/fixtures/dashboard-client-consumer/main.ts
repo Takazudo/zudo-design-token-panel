@@ -7,6 +7,10 @@ const props: TokenDashboardProps = {
     id: 'palette', label: 'Palette', items: [{
       id: 'blue', label: 'Blue token', cssVar: '--blue', default: '#2563eb', type: { kind: 'color' },
     }],
+  }, {
+    id: 'sizes', label: 'Sizes', items: [{
+      id: 'gap', label: 'Gap token', cssVar: '--gap', default: '16px', type: { kind: 'length', step: 1, unit: 'px' },
+    }],
   }] }],
 };
 let handle: TokenDashboardHandle | undefined;
