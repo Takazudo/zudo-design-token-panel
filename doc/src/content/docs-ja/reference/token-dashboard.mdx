@@ -105,8 +105,9 @@ export function setupLazyDashboard(host: HTMLElement, props: TokenDashboardProps
 
 ダッシュボードはこの 4 つの名前を継承値として宣言するため、祖先からの上書きが
 コンポーネントの既定値に隠れません。`--zdtp-dashboard-bg` と
-`--zdtp-dashboard-fg` は `light-dark()` でライト／ダークの組を選びます。ミュート色と
-ボーダーはその組の `color-mix()` から派生し、ミュートの前景混合率は 58%、ボーダーは
+`--zdtp-dashboard-fg` は `light-dark()` でライト／ダークの組を選びます。`light-dark()` に
+対応していないブラウザーでは、ライトの組が使われます。ミュート色とボーダーはその組の
+`color-mix()` から派生し、ミュートの前景混合率は 58%、ボーダーは
 ライト 16%／ダーク 22% です。カード背景はライト背景へ白を 20%、ダーク背景へ黒を 8%
 混ぜます。診断、フォーカス、定規、バー、サンプル、チェッカーボードの色も
 `light-dark()` とこれらの Chrome 入力からスタイルシート内で派生します。
