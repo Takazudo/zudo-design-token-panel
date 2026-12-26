@@ -1,0 +1,65 @@
+---
+title: "0.12.0"
+description: "0.12.0 のリリースノート。"
+sidebar_position: 138
+---
+
+Released: 2026-12-26
+
+### 破壊的変更
+
+- `zdtp-server` は、ルーティング先が `--write-root` の外に解決される場合や `.css` ファイルでない場合に、該当するプレフィックスとパスを示して起動時に終了コード `1` で終了するようになりました。以前はそのようなルーティングでも通常どおり起動し、最初の apply で `Path not allowed` になって初めて失敗していました。**移行方法**: すべてのルーティングエントリーを `--write-root` 内の `.css` ファイルへ向けるか、そのファイルを含むように `--write-root` を広げてください。([#1205](https://github.com/Takazudo/zudo-design-token-panel/issues/1205))
+- `zdtp-server` と `createApplyHandler` は、値がそれだけで完結した 1 つの CSS 値でない場合に、トークンの名前を示して `400` を返し、何も書き込まないようになりました。文字列、コメント、括弧が閉じていない値や、それらの外に `;` や `!` がある値が該当します。`validateAndSanitizeTokens` は、このような値に対して `error` を返します。以前は、すべての値から `\`、`;`、`{`、`}`、改行を取り除き、残りを書き込んでいました。**移行方法**: 末尾の `;` と `!important` を付けずに、値だけを送ってください。スペース、引用符、括弧を含む URL は `url("...")` と書いてください。ファイル内の `!important` はそのまま残ります。([#1218](https://github.com/Takazudo/zudo-design-token-panel/issues/1218))
+- ルーティング先がシンボリックリンクの場合、リンク先のファイルとして扱われるようになりました。リンク先が `--write-root` の外にある場合や `.css` ファイルでない場合、`zdtp-server` は起動時に終了コード `1` で終了し、Apply は `400` を返します。以前は、Apply がこのようなシンボリックリンクを通常のファイルに置き換えていました。**移行方法**: 実際のファイルを `--write-root` 内に置くか、そのファイルがあるフォルダーへ `--write-root` とルーティングを向けてください。([#1218](https://github.com/Takazudo/zudo-design-token-panel/issues/1218))
+- `configurePanel` は、カラークラスターのパレットのアイテムが light／dark のペア（`modes`）を持つ `text` の場合も、`color` の場合と同じように CSS 変数名を検証するようになりました。アイテムが 2 つ以上ある場合は、すべての変数に同じ接頭辞を使い、0 から番号を付ける必要があります。以前はほかの名前も受け付けていましたが、色が誤った変数に書き込まれていました。**移行方法**: ティア内の順序どおりに、変数に番号を付けてください（`--pal-0`、`--pal-1` など）。そのティアのスロットを選ぶトークンがほかにない場合は、代わりにティアに `semantic: true` を指定すれば、名前をそのまま使えます。カスタムタブでは各アイテムが自身の変数に書き込まれるため、この検証は行われなくなりました。([#1222](https://github.com/Takazudo/zudo-design-token-panel/issues/1222))
+
+### 機能
+
+- `zdtp-server --version`（`-v`）でパッケージのバージョンを表示して `0` で終了できるようになりました。`--help` にも記載されています。([#1205](https://github.com/Takazudo/zudo-design-token-panel/issues/1205))
+
+### バグ修正
+
+- パネルを最初に開く前にホスト側でテーマを切り替えても、保存済みのオーバーライドが失われなくなりました。以前は、パネルが閉じたままマウントされている状態（owner autoload や、保存済みのオーバーライドがあるページの読み込み）で切り替えると、パネルがデフォルト値から始まり、次の編集で、保存済みのスペーシング、タイポグラフィ、サイズ、汎用タブの値が上書きされていました。([#1216](https://github.com/Takazudo/zudo-design-token-panel/issues/1216))
+- **Revert all** で、ほかのカラースキーム用に保存した色が削除されなくなりました。削除されるのは件数に含まれるもの、つまりアクティブなスキームの色と、スキームに依存しないオーバーライドだけです。ヘッダーの **Reset** は、これまでどおりすべてのスキームの保存済みオーバーライドを削除します。([#1216](https://github.com/Takazudo/zudo-design-token-panel/issues/1216))
+- **Revert all** または **Reset** のあとに undo すると、すべてのカラースキームの保存済みの色が元に戻り、redo すると再び削除されるようになりました。以前は、アクティブなスキームの色しか戻りませんでした。([#1216](https://github.com/Takazudo/zudo-design-token-panel/issues/1216))
+- 履歴レールで過去の編集に移動すると、その編集がほかのカラースキームで行われたものでも、アクティブなスキームのその時点の色が表示されるようになりました。以前は、現在の色のままでした。([#1216](https://github.com/Takazudo/zudo-design-token-panel/issues/1216))
+- セカンダリのカラークラスターと、`colorSchemes` のないプライマリのクラスターが、自身の色から始まるようになりました。使われるのは、クラスターのアクティブなスキームの色、またはパレットアイテムの `default` です。以前は自動生成されたグレーのパレットから始まっていたため、どのタブで編集しても、最初の編集でこれらの色がページ上でグレーになり、そのグレーが保存されていました。([#1217](https://github.com/Takazudo/zudo-design-token-panel/issues/1217))
+- セカンダリのクラスターに設定した light／dark のペアが機能するようになりました。クラスターは `data-theme` に従い、色は自身のスキームごとに保存されます。以前は、ペアを設定しても効果がなく、色はプライマリのスキーム名で保存されていました。([#1217](https://github.com/Takazudo/zudo-design-token-panel/issues/1217))
+- 0.11.x で保存した色は、スナップショット A と B のものも含めて、これまでどおり読み込まれます。0.11.x が保存したグレーは、クラスター自身の色に置き換えられます。プライマリに light／dark のペアがあり、セカンダリのスキームが 1 つだけの場合、セカンダリにはアクティブなテーマ用に保存した色が残ります。([#1217](https://github.com/Takazudo/zudo-design-token-panel/issues/1217))
+- `color-secondary` タブのないページで保存しても、同じ `storagePrefix` を使うほかのページが保存したセカンダリの色が削除されなくなりました。以前は、保存するたびに、アクティブなスキームのセカンダリの色が削除されていました。([#1217](https://github.com/Takazudo/zudo-design-token-panel/issues/1217))
+- スキームのエントリー数より多くのアイテムを持つパレットティアで、すべてのアイテムが表示されるようになりました。スキームにエントリーがないアイテムは `default` から始まります。以前は、Color タブに表示されていませんでした。([#1217](https://github.com/Takazudo/zudo-design-token-panel/issues/1217))
+- Apply が値をそのまま書き込むようになりました（改行はスペースになります）。以前は `\`、`;`、`{`、`}`、改行を取り除いていたため、`"\201C"` は `"201C"` になり、データ URL は `;` を失っていました。([#1218](https://github.com/Takazudo/zudo-design-token-panel/issues/1218))
+- Apply が置き換えるのは、宣言の値だけになりました。値の前後のコメントと `!important` は残り、文字列や `url()` の中の `;`、`}`、`/*` は値の一部として扱われ、ブロックの最後の宣言には `;` がなくてもかまいません。以前は、このようなコメントや `!important` を削除したり、値を途中で切ったり、宣言を見つけられなかったりすることがありました。([#1218](https://github.com/Takazudo/zudo-design-token-panel/issues/1218))
+- ブロック内でトークンが 2 回宣言されている場合、Apply は最後の宣言（`!important` 付きの宣言があれば、そのうち最後のもの）を書き換えるようになりました。ブラウザーが使うのはこの宣言だからです。以前は最初の宣言を書き換えていたため、ページは変わりませんでした。([#1218](https://github.com/Takazudo/zudo-design-token-panel/issues/1218))
+- `:root` や `@theme` のブロック内にネストされたルールと、通常の `:root` ブロックより前にある `.dark:root` ブロックを、Apply が書き換えなくなりました。ネストされたルールだけで宣言されているトークンは、`unknown` と `unknownOutsideBlock` で報告されます。([#1218](https://github.com/Takazudo/zudo-design-token-panel/issues/1218))
+- Apply が CSS ファイルのパーミッションを維持し、シンボリックリンクの場合はリンク先のファイルに書き込むようになりました。以前はパーミッションがリセットされ、シンボリックリンクは通常のファイルに置き換えられていたため、リンク先のファイルは更新されませんでした。([#1218](https://github.com/Takazudo/zudo-design-token-panel/issues/1218))
+- Apply のプレビューが、複数行にわたる宣言の全体を表示するようになりました。以前は最初の行だけを表示していました。([#1218](https://github.com/Takazudo/zudo-design-token-panel/issues/1218))
+- プレビューに失敗すると、Apply ダイアログがその理由と、チェックボックス付きのトークンの一覧を表示するようになりました。サーバーに拒否されたトークンだけを外せます。以前はプレビューを利用できないことだけを表示し、その後プレビューに成功してもメッセージが残っていました。([#1218](https://github.com/Takazudo/zudo-design-token-panel/issues/1218))
+- Chromium 系のブラウザーで、キーボードでチェックボックスを切り替えても、Apply、Export、Import の各ダイアログが閉じなくなりました。([#1218](https://github.com/Takazudo/zudo-design-token-panel/issues/1218))
+- ルーティングファイルを読み込めなかったときに、`zdtp-server` のログのプレフィックスが二重に表示されなくなりました（`[design-token-panel] Failed to load routing: [design-token-panel] loadRoutingFromFile: ...`）。([#1205](https://github.com/Takazudo/zudo-design-token-panel/issues/1205))
+- 「used on page」とページ上のハイライトで、時間のトークンが見つかるようになりました。以前は `length`／`number` トークンの単位を見ていなかったため、`ms` や `s` のトークンはトランジションやアニメーションの中から探されず、件数は常に 0 でした。長さの単位を持つ `number` トークンも、`length` トークンと同じように探されるようになりました。([#1219](https://github.com/Takazudo/zudo-design-token-panel/issues/1219))
+- 要素が `transition` や `animation` のショートハンドで時間のトークンを使っていても、Inspect タブに「not confirmed」と表示されなくなりました。([#1219](https://github.com/Takazudo/zudo-design-token-panel/issues/1219))
+- Inspect タブのエディターは、現在の値の単位を保つようになりました。以前は、マニフェストの単位が `rem` のとき、保存済みの `16px` に `17` と入力すると `17rem` が書き込まれ、`number` トークンは単位を失っていました。([#1219](https://github.com/Takazudo/zudo-design-token-panel/issues/1219))
+- 時間のトークンの行にあるモーションプレビューは、保存されている値の単位を使うようになりました。以前は、マニフェストの単位が `ms` のとき、`0.3s` が `0.3ms` としてプレビューされていました。([#1219](https://github.com/Takazudo/zudo-design-token-panel/issues/1219))
+- 「Load from JSON」は、タブ内のすべてのマップを読み込むようになりました。以前は `raw` だけを読み込んでいたため、たとえば `font.semantic` のエントリーは何も表示されずに捨てられていました。([#1220](https://github.com/Takazudo/zudo-design-token-panel/issues/1220))
+- 参照ティアに `var(--target)` をインポートすると、その参照先が選択されるようになりました。以前は文字列のまま保存され、ページは既定の参照先を使い続けていました。参照先のティアにないトークンを指す値は、スキップされて一覧に表示されます。([#1220](https://github.com/Takazudo/zudo-design-token-panel/issues/1220))
+- ロード後のインポートダイアログは、タブごとに適用したエントリー数を示し、スキップしたものをすべて一覧にして、その結果までスクロールするようになりました。以前は、カスタムタブを読み込んでいても「Nothing applied」と表示されたり、エントリーが捨てられていても「Loaded.」と表示されたりすることがありました。`deserialize()` はこの件数を `applied` として返します。([#1220](https://github.com/Takazudo/zudo-design-token-panel/issues/1220))
+- 使えるエントリーが 1 つもないインポートでは、パネルが変更されなくなりました。以前は、その場合も「Replace selected tabs」が選択したタブを空にしていました。([#1220](https://github.com/Takazudo/zudo-design-token-panel/issues/1220))
+- `referencesTier` を持つティアにある light／dark の行（`modes`）を編集すると、ページに反映されるようになりました。このような行をエクスポートしてインポートしても色が保たれます。以前は、保存された `light-dark()` のペアが不明な参照として扱われていました。([#1220](https://github.com/Takazudo/zudo-design-token-panel/issues/1220))
+- Vite 8 でビルドするホストでも、トークンダッシュボードのボーダー、背景、文字の色が保たれるようになりました。以前は、Vite 8 の CSS minifier（Lightning CSS）が `dashboard/styles.css` の `light-dark()` を変数に置き換え、その変数がダッシュボードでは設定されていなかったため、どの `chrome` でもこれらの色が失われていました。`light-dark()` に対応していないブラウザーでは、ライトの色で表示されるようになりました。([#1213](https://github.com/Takazudo/zudo-design-token-panel/issues/1213))
+- `--tokentweak-z-*` のデフォルト値の間隔が 10,000 以上になり、`2147400000`（`overlay`）から `2147480000`（`toast`）までになりました。以前の値は `2147482990` から `2147483001` までで、Vite 8 の CSS minifier がすべてを `2147480000` に丸めていたため、パネルのレイヤーの重なり順が崩れることがありました。ページに `z-index` が `2147400000` を超える要素がある場合は、意図した位置に表示されるか確認してください。([#1213](https://github.com/Takazudo/zudo-design-token-panel/issues/1213))
+- Color タブのベースロール（background、foreground、cursor、選択範囲の背景色と文字色）の変更が、変更済みトークンとして数えられるようになりました。行にはマーカーと **Revert** が付き、**Copy diff** にも含まれます。以前は、フッターに「No changes」と表示され、**Revert all** も無効のままでした。CSS 変数を持つ cursor と選択範囲のロールの行も表示されるようになりました。**Apply** と JSON エクスポートには、これまでどおりベースロールは含まれません。([#1222](https://github.com/Takazudo/zudo-design-token-panel/issues/1222))
+- セカンダリのカラークラスターの変更が、そのクラスターを表示している Color タブの件数に含まれるようになりました。以前は、タブのバッジと検索の件数に含まれず、コマンドパレットの **Reset Color** を実行しても残っていました。また、`color-secondary` エントリー用の別のタブは表示されなくなりました。以前は、このタブで編集してもページに反映されませんでした。([#1222](https://github.com/Takazudo/zudo-design-token-panel/issues/1222))
+- 次の行の変更が、件数に含まれ、元に戻せるようになりました。light／dark のペア（`modes`）を持つ `text` アイテムのパレット、Color タブのほかのティアにある light／dark の行、`colorExtras` を持つカスタムタブの行です。以前は、まったく数えられていませんでした。静的ダッシュボードは、このような `text` のパレットを、色見本を連ねたパレットとして表示するようになりました。([#1222](https://github.com/Takazudo/zudo-design-token-panel/issues/1222))
+- `bg` または `fg` に追従するセマンティックトークンの **Revert** が、そのベースロールを変更している間も機能するようになりました。トークンには、ロールが既定で選ぶパレットスロットが設定され、ロールがそのスロットに戻ると、再びロールに追従します。以前は、押しても何も起きませんでした。([#1222](https://github.com/Takazudo/zudo-design-token-panel/issues/1222))
+- 履歴の最初の行が **Session start** という名前になりました。この行を選ぶとその時点の状態に戻り、それより前に保存されていたオーバーライドも残るためです。以前は「manifest defaults」と表示されていました。また、Revert、Inspect タブでの編集、カスタムタブでの最初の編集についても、トークンのパスと変更前後の値が履歴に表示されるようになりました。以前は、内部のキーや `tabs` のような親の名前が表示されていました。([#1222](https://github.com/Takazudo/zudo-design-token-panel/issues/1222))
+- コマンドパレットでトークンを選ぶと、読み取り専用のトークンも含めて、その行が必ず表示され、フォーカスが移るようになりました。**Changed only** がオンで行が隠れる場合は、オフになります。以前は、この場合と、Inspect タブに同じトークンが表示されている場合に、タブが切り替わるだけでした。([#1223](https://github.com/Takazudo/zudo-design-token-panel/issues/1223))
+- チェーンポップオーバーのチップを選ぶと、別のタブにある場合も、コマンドパレットと同じようにそのトークンの行が開き、ポップオーバーが閉じるようになりました。以前は、隠れているタブの中の行までスクロールしていたため、画面上は何も起きませんでした。また、ページに 2 つのパネルがある場合は、別のパネルの中をスクロールすることがありました。([#1223](https://github.com/Takazudo/zudo-design-token-panel/issues/1223))
+- `Alt+1`〜`Alt+4` が、Mac と、AZERTY のように Shift で数字を入力するキーボードレイアウトでも動作するようになりました。以前は、入力される文字を比較していたため、たとえば US 配列の Mac では Option+2 が「™」になり、動作しませんでした。また、テンキー（Windows では Alt と数字で文字コードを入力します）と、Ctrl や Cmd との組み合わせには反応しなくなりました。([#1223](https://github.com/Takazudo/zudo-design-token-panel/issues/1223))
+- ページ上の Web コンポーネントで、開いた（open）shadow root の中にあるテキスト入力欄に入力している間は、ページのほかの入力欄と同じように、パネルのキーボードショートカットが反応しなくなりました。以前は、そこで `/`、`I`、`Ctrl+Z` などを押すと、パネルが操作されていました。([#1223](https://github.com/Takazudo/zudo-design-token-panel/issues/1223))
+- タブの並びでの矢印キーは、Alt、Ctrl、Cmd との組み合わせをブラウザーに任せるようになりました。以前は、`Alt+Left` を押すと、前のページに戻らずにタブが切り替わっていました。([#1223](https://github.com/Takazudo/zudo-design-token-panel/issues/1223))
+- コマンドパレットのリセットは、トークンを持つタブだけに表示されるようになりました。以前は、リセットするものがない **Reset Inspect** も表示されていました。([#1223](https://github.com/Takazudo/zudo-design-token-panel/issues/1223))
+
+### その他の変更
+
+- zfb ファミリーを 10.2.0 に、zudo-doc を 19.3.0 に、`@takazudo/mdx-formatter` を 2.0.0 に上げました。パネルに同梱している zudo-react も ZFB 10.2.0 に合わせて更新されます。任意の `@takazudo/zfb` peer は `^9.0.1 || ^10.0.0` のままです。([#1237](https://github.com/Takazudo/zudo-design-token-panel/pull/1237), 2ac43198)
