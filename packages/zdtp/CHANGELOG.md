@@ -6,6 +6,10 @@ The format is based on Keep a Changelog, and release notes are generated from th
 
 ## [Unreleased]
 
+No unreleased changes yet.
+
+## [0.12.0] - 2026-12-26
+
 ### Breaking Changes
 
 - `zdtp-server` now exits `1` at startup when a routing target resolves outside `--write-root` or is not a `.css` file, naming each offending prefix and path. Before, such a routing started normally and only failed with `Path not allowed` on the first apply. **Migration**: point every routing entry at a `.css` file inside `--write-root`, or widen `--write-root` to contain it. ([#1205](https://github.com/Takazudo/zudo-design-token-panel/issues/1205))
@@ -59,6 +63,10 @@ The format is based on Keep a Changelog, and release notes are generated from th
 - The panel's keyboard shortcuts now leave a text field in an open shadow root (web component) of your page alone, like any other field of the page. Before, keys such as `/`, `I`, and `Ctrl+Z` acted on the panel while you typed there. ([#1223](https://github.com/Takazudo/zudo-design-token-panel/issues/1223))
 - The arrow keys on the tab strip leave combinations with Alt, Ctrl, or Cmd to the browser. Before, `Alt+Left` changed the tab instead of going back. ([#1223](https://github.com/Takazudo/zudo-design-token-panel/issues/1223))
 - The command palette offers a reset only for tabs that have tokens. Before, it listed **Reset Inspect**, which had nothing to reset. ([#1223](https://github.com/Takazudo/zudo-design-token-panel/issues/1223))
+
+### Other Changes
+
+- chore(deps): bump the zfb family to 10.2.0, zudo-doc to 19.3.0, and `@takazudo/mdx-formatter` to 2.0.0. The panel's bundled zudo-react moves with ZFB 10.2.0. The optional `@takazudo/zfb` peer stays `^9.0.1 || ^10.0.0`. ([#1237](https://github.com/Takazudo/zudo-design-token-panel/pull/1237), 2ac43198)
 
 ## [0.11.5] - 2026-12-23
 
