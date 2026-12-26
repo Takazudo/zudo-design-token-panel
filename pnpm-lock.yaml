@@ -264,8 +264,8 @@ importers:
   doc:
     dependencies:
       '@takazudo/zdtp':
-        specifier: 0.11.5
-        version: 0.11.5(@takazudo/zfb@10.2.0)
+        specifier: 0.12.0
+        version: 0.12.0(@takazudo/zfb@10.2.0)
       '@takazudo/zfb':
         specifier: 10.2.0
         version: 10.2.0
@@ -279,11 +279,11 @@ importers:
         specifier: 10.2.0
         version: 10.2.0(@takazudo/zfb@10.2.0)
       '@takazudo/zudo-doc':
-        specifier: 19.3.0
-        version: 19.3.0(@takazudo/zdtp@0.11.5(@takazudo/zfb@10.2.0))(@takazudo/zfb-md-wasm@10.2.0(supports-color@11.0.0))(@takazudo/zfb-runtime@10.2.0(@takazudo/zfb@10.2.0))(@takazudo/zfb@10.2.0)(@takazudo/zudo-doc-history-server@19.3.0)(@types/node@26.6.12)(diff@9.0.0)(zod@4.6.7)
+        specifier: 19.3.1
+        version: 19.3.1(@takazudo/zdtp@0.12.0(@takazudo/zfb@10.2.0))(@takazudo/zfb-md-wasm@10.2.0(supports-color@11.0.0))(@takazudo/zfb-runtime@10.2.0(@takazudo/zfb@10.2.0))(@takazudo/zfb@10.2.0)(@takazudo/zudo-doc-history-server@19.3.1)(@types/node@26.6.12)(diff@9.0.0)(zod@4.6.7)
       '@takazudo/zudo-doc-history-server':
-        specifier: 19.3.0
-        version: 19.3.0
+        specifier: 19.3.1
+        version: 19.3.1
       diff:
         specifier: ^9.0.0
         version: 9.0.0
@@ -1358,8 +1358,8 @@ packages:
     engines: {node: '>=22.12.0'}
     hasBin: true
 
-  '@takazudo/zdtp@0.11.5':
-    resolution: {integrity: sha512-h+crjHtVvNwC8P2kFdyUisk4ZYLHEyLuOEn7jyiIjfl1O7PscEwCHDf5o/ysBV2MB/RA18Htf1fSFSVs7lnaow==}
+  '@takazudo/zdtp@0.12.0':
+    resolution: {integrity: sha512-eFdrR4eJjvQ5gbk1JP45IrPO6vk8MtqZ9jXOofrr8ixeKTweW5/qpzseCJIl0iRDRH22pzYzkgdQ/oawP3T72Q==}
     engines: {node: '>=24.0.0', pnpm: '>=10.0.0'}
     hasBin: true
     peerDependencies:
@@ -1417,23 +1417,23 @@ packages:
     engines: {node: '>=24.0.0', pnpm: '>=10.0.0'}
     hasBin: true
 
-  '@takazudo/zudo-doc-history-server@19.3.0':
-    resolution: {integrity: sha512-Teu3lY/G5DHWsDYJBctemN/8oud2oyyjZvLnXlo26PRjnU0v+BTCcxfG1xD/fOSKHFwZi8FiyT5JMTLi6XrSBA==}
+  '@takazudo/zudo-doc-history-server@19.3.1':
+    resolution: {integrity: sha512-TCvP+/JkpUmCEvQQlaONyHf1S/4IfomnRf7Lzz4U3EDn0szQZdC0h+QWl7q4O0Yy8oLVTcAYTzb9/CYoxKPQfw==}
     engines: {node: '>=26.15.0'}
     hasBin: true
 
-  '@takazudo/zudo-doc@19.3.0':
-    resolution: {integrity: sha512-bQt76B96wgUyuAdf6KxegvQ1N752M+T4oHIPn71/lKOXKEQ1+EcEWj/SJUkIdfuS4teJEH4ukiJ2VpyhK6iYMA==}
+  '@takazudo/zudo-doc@19.3.1':
+    resolution: {integrity: sha512-7fU1+cs0JuH3vh5R/zbqUcaRRa4m5iBr9sFLZeWMrBnlm6MRgxPfZ/UJcYSsW1bXrX12v4l1uQPuifXXlHRwwg==}
     engines: {node: '>=26.15.0'}
     hasBin: true
     peerDependencies:
       '@modelcontextprotocol/sdk': 1.32.3
-      '@takazudo/zdtp': ^0.11.0
-      '@takazudo/zfb': ^10.1.0
-      '@takazudo/zfb-md-wasm': ^10.1.0
-      '@takazudo/zfb-runtime': ^10.1.0
+      '@takazudo/zdtp': ^0.11.0 || ^0.12.0
+      '@takazudo/zfb': ^10.2.0
+      '@takazudo/zfb-md-wasm': ^10.2.0
+      '@takazudo/zfb-runtime': ^10.2.0
       '@takazudo/zudo-doc-history-server': ^19.0.0
-      diff: ^8.0.0 || ^9.0.0
+      diff: ^8.0.0 || ^9.0.0 || ^10.0.0
       katex: ^0.18.2 || ^0.19.0
       zod: ^4.3.6
     peerDependenciesMeta:
@@ -1450,8 +1450,8 @@ packages:
       katex:
         optional: true
 
-  '@takazudo/zudo-icons@0.1.1':
-    resolution: {integrity: sha512-m3h6RqoJYWaxGZOooDG16ez0SCRxqmck00yeZfuR0TMx6xW7lHfubJbHwohiNOjchFJkzN8qZv9Av/GQ01aJjg==}
+  '@takazudo/zudo-icons@0.2.0':
+    resolution: {integrity: sha512-i1q3yg1Qcr7fP7Rew+hSs72PgoDal5JNplATv91sfDtw5UpLxRwAeCpuBTOB6QWWt6l2pNQRPH4MDMylDASpow==}
 
   '@testing-library/dom@10.4.2':
     resolution: {integrity: sha512-yzr2S9HyAIdhz2/6qHgbs665Q7PKVcDF05vsOlHPxG1mo36gKVesdYVeDLnXgfjJ03CrKRk08knc6+E/9m8v2Q==}
@@ -3846,7 +3846,7 @@ snapshots:
       '@takazudo/mdx-formatter-linux-x64-gnu': 2.0.0
       '@takazudo/mdx-formatter-win32-x64-msvc': 2.0.0
 
-  '@takazudo/zdtp@0.11.5(@takazudo/zfb@10.2.0)':
+  '@takazudo/zdtp@0.12.0(@takazudo/zfb@10.2.0)':
     dependencies:
       '@tailwindcss/browser': 4.3.5
       culori: 4.0.2
@@ -3929,15 +3929,15 @@ snapshots:
       '@takazudo/zfb-linux-x64-gnu': 10.2.0
       '@takazudo/zfb-win32-x64-msvc': 10.2.0
 
-  '@takazudo/zudo-doc-history-server@19.3.0': {}
+  '@takazudo/zudo-doc-history-server@19.3.1': {}
 
-  '@takazudo/zudo-doc@19.3.0(@takazudo/zdtp@0.11.5(@takazudo/zfb@10.2.0))(@takazudo/zfb-md-wasm@10.2.0(supports-color@11.0.0))(@takazudo/zfb-runtime@10.2.0(@takazudo/zfb@10.2.0))(@takazudo/zfb@10.2.0)(@takazudo/zudo-doc-history-server@19.3.0)(@types/node@26.6.12)(diff@9.0.0)(zod@4.6.7)':
+  '@takazudo/zudo-doc@19.3.1(@takazudo/zdtp@0.12.0(@takazudo/zfb@10.2.0))(@takazudo/zfb-md-wasm@10.2.0(supports-color@11.0.0))(@takazudo/zfb-runtime@10.2.0(@takazudo/zfb@10.2.0))(@takazudo/zfb@10.2.0)(@takazudo/zudo-doc-history-server@19.3.1)(@types/node@26.6.12)(diff@9.0.0)(zod@4.6.7)':
     dependencies:
       '@babel/parser': 8.1.9
       '@inquirer/prompts': 10.0.2(@types/node@26.6.12)
       '@takazudo/zfb': 10.2.0
       '@takazudo/zfb-runtime': 10.2.0(@takazudo/zfb@10.2.0)
-      '@takazudo/zudo-icons': 0.1.1
+      '@takazudo/zudo-icons': 0.2.0
       esbuild: 0.28.2
       fs-extra: 11.4.1
       minimist: 1.2.8
@@ -3949,14 +3949,14 @@ snapshots:
       yaml: 2.9.1
       zod: 4.6.7
     optionalDependencies:
-      '@takazudo/zdtp': 0.11.5(@takazudo/zfb@10.2.0)
+      '@takazudo/zdtp': 0.12.0(@takazudo/zfb@10.2.0)
       '@takazudo/zfb-md-wasm': 10.2.0(supports-color@11.0.0)
-      '@takazudo/zudo-doc-history-server': 19.3.0
+      '@takazudo/zudo-doc-history-server': 19.3.1
       diff: 9.0.0
     transitivePeerDependencies:
       - '@types/node'
 
-  '@takazudo/zudo-icons@0.1.1': {}
+  '@takazudo/zudo-icons@0.2.0': {}
 
   '@testing-library/dom@10.4.2':
     dependencies:
