@@ -208,8 +208,8 @@ importers:
         specifier: 0.18.6
         version: 0.18.6
       '@takazudo/mdx-formatter':
-        specifier: 1.3.4
-        version: 1.3.4
+        specifier: 2.0.0
+        version: 2.0.0
       lefthook:
         specifier: ^2.3.3
         version: 2.3.3
@@ -223,11 +223,11 @@ importers:
         specifier: workspace:*
         version: link:../../packages/zdtp
       '@takazudo/zfb':
-        specifier: 10.1.0
-        version: 10.1.0
+        specifier: 10.2.0
+        version: 10.2.0
       '@takazudo/zfb-runtime':
-        specifier: 10.1.0
-        version: 10.1.0(@takazudo/zfb@10.1.0)
+        specifier: 10.2.0
+        version: 10.2.0(@takazudo/zfb@10.2.0)
     devDependencies:
       '@types/node':
         specifier: ^26.6.12
@@ -245,11 +245,11 @@ importers:
         specifier: workspace:*
         version: link:../../packages/zdtp
       '@takazudo/zfb':
-        specifier: 10.1.0
-        version: 10.1.0
+        specifier: 10.2.0
+        version: 10.2.0
       '@takazudo/zfb-runtime':
-        specifier: 10.1.0
-        version: 10.1.0(@takazudo/zfb@10.1.0)
+        specifier: 10.2.0
+        version: 10.2.0(@takazudo/zfb@10.2.0)
     devDependencies:
       '@types/node':
         specifier: ^26.6.12
@@ -265,25 +265,25 @@ importers:
     dependencies:
       '@takazudo/zdtp':
         specifier: 0.11.5
-        version: 0.11.5(@takazudo/zfb@10.1.0)
+        version: 0.11.5(@takazudo/zfb@10.2.0)
       '@takazudo/zfb':
-        specifier: 10.1.0
-        version: 10.1.0
+        specifier: 10.2.0
+        version: 10.2.0
       '@takazudo/zfb-adapter-cloudflare':
-        specifier: 10.1.0
-        version: 10.1.0(@arethetypeswrong/core@0.18.5)(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(typescript@7.1.2)(workerd@1.20261217.1)(yaml@2.9.1)
+        specifier: 10.2.0
+        version: 10.2.0(@arethetypeswrong/core@0.18.5)(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(typescript@7.1.2)(workerd@1.20261217.1)(yaml@2.9.1)
       '@takazudo/zfb-md-wasm':
-        specifier: 10.1.0
-        version: 10.1.0(supports-color@10.2.2)
+        specifier: 10.2.0
+        version: 10.2.0(supports-color@11.0.0)
       '@takazudo/zfb-runtime':
-        specifier: 10.1.0
-        version: 10.1.0(@takazudo/zfb@10.1.0)
+        specifier: 10.2.0
+        version: 10.2.0(@takazudo/zfb@10.2.0)
       '@takazudo/zudo-doc':
-        specifier: 19.2.0
-        version: 19.2.0(@takazudo/zdtp@0.11.5(@takazudo/zfb@10.1.0))(@takazudo/zfb-md-wasm@10.1.0(supports-color@10.2.2))(@takazudo/zfb-runtime@10.1.0(@takazudo/zfb@10.1.0))(@takazudo/zfb@10.1.0)(@takazudo/zudo-doc-history-server@19.2.0)(@types/node@26.6.12)(diff@9.0.0)(zod@4.6.7)
+        specifier: 19.3.0
+        version: 19.3.0(@takazudo/zdtp@0.11.5(@takazudo/zfb@10.2.0))(@takazudo/zfb-md-wasm@10.2.0(supports-color@11.0.0))(@takazudo/zfb-runtime@10.2.0(@takazudo/zfb@10.2.0))(@takazudo/zfb@10.2.0)(@takazudo/zudo-doc-history-server@19.3.0)(@types/node@26.6.12)(diff@9.0.0)(zod@4.6.7)
       '@takazudo/zudo-doc-history-server':
-        specifier: 19.2.0
-        version: 19.2.0
+        specifier: 19.3.0
+        version: 19.3.0
       diff:
         specifier: ^9.0.0
         version: 9.0.0
@@ -332,8 +332,8 @@ importers:
         specifier: ^1.66.1
         version: 1.66.1
       '@takazudo/zfb':
-        specifier: 10.1.0
-        version: 10.1.0
+        specifier: 10.2.0
+        version: 10.2.0
       '@types/culori':
         specifier: ^4.0.1
         version: 4.0.1
@@ -979,6 +979,9 @@ packages:
   '@isaacs/nonrecursive-glob-match@1.1.10':
     resolution: {integrity: sha512-pQMvZGBgtTvvolXXMI9LP5wlvBWgSXYV9tsjn46E7oh6+LSm+xKCLwBEGblk6XUlyjcbKd1m4khoIwaiMCXs+w==}
 
+  '@isaacs/nonrecursive-glob-match@1.1.13':
+    resolution: {integrity: sha512-ap2HdFYRGVOtvlEWco4U6rroKG8eFIjVCZPggbCBzctGQ/b/U6AFpfYiQazEkpo7aHxf6e7rJjjuRttbcgCylQ==}
+
   '@jridgewell/resolve-uri@3.1.2':
     resolution: {integrity: sha512-bRISgCIjP20/tbWSPWMEi54QVPRZExkuD9lJL+UIxUKtwVJA8wW1Trb1jMs1RFXo1CBTNZ/5hpC9QvmKWdopKw==}
     engines: {node: '>=6.0.0'}
@@ -1325,29 +1328,34 @@ packages:
   '@tailwindcss/browser@4.3.5':
     resolution: {integrity: sha512-jm+efl1BzNaCMLSd1gSApQjaXYbuiwUtJLVPA2JVEZqN1MluOlZLR2LVnWvokY9B6Di1uJKq4SGMS/rupr0kbg==}
 
-  '@takazudo/mdx-formatter-darwin-arm64@1.3.4':
-    resolution: {integrity: sha512-B5RczKCRHthqy5DlDUcnABC8bucxkbPEYnaWhhi1T1JzQxpgnbxrA4ybveigfEJpTjOzd8VwAJ/xpnOvwVIiqQ==}
+  '@takazudo/mdx-formatter-darwin-arm64@2.0.0':
+    resolution: {integrity: sha512-mcvZMMsgsZr6pUfa81keX/MVViNdxAoSrd0cdDxU+RJJ8VCHcuw7pcNObmApBHPTQbfNL6XB6uK5VKyO9tfhdA==}
     cpu: [arm64]
     os: [darwin]
 
-  '@takazudo/mdx-formatter-darwin-x64@1.3.4':
-    resolution: {integrity: sha512-l85wyxn/3FHtqHUBjfv9T4HHyoH3ZWT6u8hPwxOylrfXMaC+OqAecX8owyfeBzYK62lFVPCNUiC4thgtQL7Hgg==}
+  '@takazudo/mdx-formatter-darwin-x64@2.0.0':
+    resolution: {integrity: sha512-Zb929mJZNNw2EYZ/IlyrXVEsuzmayRiKE7wmEw6xbiMaya7BaNUhspuykAlWExhFk6u96nYH1C/GJSTUS6j26A==}
     cpu: [x64]
     os: [darwin]
 
-  '@takazudo/mdx-formatter-linux-x64-gnu@1.3.4':
-    resolution: {integrity: sha512-JOYwdlPS6kKNfK/yMYYW3P0zMptFiYZlA6a1RCR3JDiYgbPuEUZpeuG6nqGbC449yTQg58fHm8IZa+NnQ5LhJw==}
+  '@takazudo/mdx-formatter-linux-arm64-gnu@2.0.0':
+    resolution: {integrity: sha512-p5IrC2QsbTMvVb4it+DWNmMPTG3ACvqJrhUol373GVwumt+UZQODQu1aVPyWsZd3bmSnSB8TEYUAsCnLUEntfA==}
+    cpu: [arm64]
+    os: [linux]
+
+  '@takazudo/mdx-formatter-linux-x64-gnu@2.0.0':
+    resolution: {integrity: sha512-Imkuodq7ls0avVfBz8rUSy4+Q8UutGnZs7w3PW1twafx/KFhxmvaicOsElkr9/4DOXTVwvFlcynFmq3L6Ihh2Q==}
     cpu: [x64]
     os: [linux]
 
-  '@takazudo/mdx-formatter-win32-x64-msvc@1.3.4':
-    resolution: {integrity: sha512-tr91TF7qdcm6LM4V0uIFdJFhCcUBA+1gRyz6l4n2iSuoJIKMk252uFVPCBvwX9QFD+IYFi6CxA2TBKVt79/GWA==}
+  '@takazudo/mdx-formatter-win32-x64-msvc@2.0.0':
+    resolution: {integrity: sha512-vOCLLPq1P9qPOG91w9vnmjKVbZSc64b4n7apu85vrR6ga5o3On4RHCQoxsN5A0YykWR7fJjAIT2R5JD6b/7Z+w==}
     cpu: [x64]
     os: [win32]
 
-  '@takazudo/mdx-formatter@1.3.4':
-    resolution: {integrity: sha512-gicFUdkmPvFJq+oHGY9w3p8iShKXfyPSkLvXQcnaLRfn33su0ArM4XiCtCJN+L//nyWElnivjmIQqRk0wnTuOA==}
-    engines: {node: '>=18.0.0'}
+  '@takazudo/mdx-formatter@2.0.0':
+    resolution: {integrity: sha512-YztrBN/TGKBwvddsyKCbFsYze7CcNFLGTjCesZDaOuBUR2L8b9s6kgtF4ZvNGjhzmTkCpIp6Ha+GBffBWqL73Q==}
+    engines: {node: '>=22.12.0'}
     hasBin: true
 
   '@takazudo/zdtp@0.11.5':
@@ -1360,62 +1368,62 @@ packages:
       '@takazudo/zfb':
         optional: true
 
-  '@takazudo/zfb-adapter-cloudflare@10.1.0':
-    resolution: {integrity: sha512-n0ys3i5o86DQ/07rABERi0k4RjnqlsHp0MA+Md+dZF3zm1UuNSqD0j5xo7Z6phUKmzIHOoG2ny8nGUZ9nCXlcQ==}
+  '@takazudo/zfb-adapter-cloudflare@10.2.0':
+    resolution: {integrity: sha512-58XU0xh7vW285NYJONN/5Fuqg3QfxekXvu5uuCrabmgNEV9gZunzoaK7pcMOG57Xp0KmNMOUvy+1FocJW7LtrQ==}
     engines: {node: '>=24.0.0', pnpm: '>=10.0.0'}
     hasBin: true
 
-  '@takazudo/zfb-darwin-arm64@10.1.0':
-    resolution: {integrity: sha512-S2iIzph3NoR+ZjH2hC0UHfO9H590FFi9Gs1k40bg5pIWsgtZ5kkCQbRzRGMJsU5Ngsg7JtL1B62vNPJxuvT1ag==}
+  '@takazudo/zfb-darwin-arm64@10.2.0':
+    resolution: {integrity: sha512-EQkaAOoifO61FMh/1zrAn9HRODEwbSko9VsvkLd/1UufvQO8pwTyN18WPYmF8R4spujH5YMV+UNsfP6TrC36uQ==}
     cpu: [arm64]
     os: [darwin]
 
-  '@takazudo/zfb-darwin-x64@10.1.0':
-    resolution: {integrity: sha512-lobRXwYgIpvtT2rOC0+KdsIM/zcHK23dyRXqI8NlQjSV9UG1HRdptorLVIMyVw6hAcZsf3kaTlWPOy7DZ0dvKQ==}
+  '@takazudo/zfb-darwin-x64@10.2.0':
+    resolution: {integrity: sha512-ImtP0MJ9jf2dyc8a+LUF5x7me4xwM7oEpMJ6h8Kr6ISGjTqjmUJaPMnfoYwuCTWMMTmJU9GoQcgyhbzIBStPKg==}
     cpu: [x64]
     os: [darwin]
 
-  '@takazudo/zfb-linux-arm64-gnu@10.1.0':
-    resolution: {integrity: sha512-5M43WRmq0b/Qg+mH1O4Dh44SEBwApJduAtfeQyAfhE4Wyo6l3ftb7Z2djds0VLf/cRxH3I8LXhXfR2RUnH43Gw==}
+  '@takazudo/zfb-linux-arm64-gnu@10.2.0':
+    resolution: {integrity: sha512-v7SjHjBtZFE3dCrqPWYId0fgGfzG12QHHyfEXJcbiKdWR70Awv7zObSicwo+9KaZmLUc9hTQKoTpnP7glOL39Q==}
     cpu: [arm64]
     os: [linux]
 
-  '@takazudo/zfb-linux-x64-gnu@10.1.0':
-    resolution: {integrity: sha512-87UH8liMKftVHntMEuIILiMTbSn8ewfuJDgwHK64vFBSAQcmzjSph5B3cEBV/WpTm/S7YRL6Crg+wsLEfC3Mjg==}
+  '@takazudo/zfb-linux-x64-gnu@10.2.0':
+    resolution: {integrity: sha512-3wmLYxAIoevzkLIwJ1csfe+YFKLHfR82GhTIMF6iLX052/fvyG1iDTx2v2V9ixJPXwYhsl4pP95j9ViVQqs4JQ==}
     cpu: [x64]
     os: [linux]
 
-  '@takazudo/zfb-md-wasm@10.1.0':
-    resolution: {integrity: sha512-+fVZbgOCR35PcPEyS7ZkfVaAhIlKzuSOtCya5eTU99EdvfWTUZoOGN/RGpM/ryVUy1TUaVuC+w/QlWQVaE/lAQ==}
+  '@takazudo/zfb-md-wasm@10.2.0':
+    resolution: {integrity: sha512-ZsPW9XCwwV6UgZuyog3Tq4h7CbF7beDPDbfqhbNPflB2B+7iEFgy7cFvp+sEyHO4jTEFOjHW9Jrpnk4AUZsZbQ==}
     engines: {node: '>=20.0.0', pnpm: '>=10.0.0'}
 
-  '@takazudo/zfb-runtime@10.1.0':
-    resolution: {integrity: sha512-ZlVEanQW1QE5Ud/t2iABYBw1kCpbhG3GbmVEgxKN0fRCi6ZJRUrsVLHQ0/vdDKBM4i78b+BjLuRAK9QpRbIrZQ==}
+  '@takazudo/zfb-runtime@10.2.0':
+    resolution: {integrity: sha512-uf2wTtKe5p8JRgiWXtLdbHDCQqpukn+AH7jOSPU3U/SD0/OIeaRUUa+tFER7mP27NbXmAJO9NhQnauUGspXytQ==}
     engines: {node: '>=24.0.0', pnpm: '>=10.0.0'}
     peerDependencies:
-      '@takazudo/zfb': 10.1.0
+      '@takazudo/zfb': 10.2.0
 
-  '@takazudo/zfb-slugify@10.1.0':
-    resolution: {integrity: sha512-aWH6kEsqCGgPrHzeuiYwbekT3efnd5mpqrlAGDodt4DV7NeTSMH/jcJ+mr940YiTkYFHbqZcfU4bzCcz6J4hCw==}
+  '@takazudo/zfb-slugify@10.2.0':
+    resolution: {integrity: sha512-GhSHvEV6SSFNfLoP8mx6jTkq/VQX/56ufqzTNCcxDNHAngh4ALFsZvgvExEa+6SYjoZT8cCOo2pCHNI9qy8X1A==}
     engines: {node: '>=24.0.0', pnpm: '>=10.0.0'}
 
-  '@takazudo/zfb-win32-x64-msvc@10.1.0':
-    resolution: {integrity: sha512-Ck8yibmr6X5rSZJ/XXUM40os+KUwp1XcCCcjBfBmWIzfhprsii6ivQuKZFbl5VubBraHiWX+ui9NVy7At5LYhA==}
+  '@takazudo/zfb-win32-x64-msvc@10.2.0':
+    resolution: {integrity: sha512-fpZn4kYjgxM7cZ6nViqOnT92TOdpCkYhW2T8MkZMPXj6jLOYCoZPf5u3ulJzrYkUGtnYo7jGN3pGC37NPaVm2w==}
     cpu: [x64]
     os: [win32]
 
-  '@takazudo/zfb@10.1.0':
-    resolution: {integrity: sha512-Fip/jIGOyJPfL0qZEq12jCVnY+XOgO4n6Vl0fau3MqWFbNkVpdESzLXJLbP+9GDSdcqSjULs2oK93WAsJkruow==}
+  '@takazudo/zfb@10.2.0':
+    resolution: {integrity: sha512-WZw8dBk0KMRxSy87svhTeLiamJ3TBwlaxxD9j/1Z1SYWRUClLBB64uNNoSbNe8TDcPQzCEe78w9nlBGXgJAP1w==}
     engines: {node: '>=24.0.0', pnpm: '>=10.0.0'}
     hasBin: true
 
-  '@takazudo/zudo-doc-history-server@19.2.0':
-    resolution: {integrity: sha512-vLcFFr/uBDIfY84fCTER2SB4apEZDvHiob8dXexf+gQp0Xm+ok19CEBMOBC0PSVylpV9+CwURMa0gtX7lgB62g==}
+  '@takazudo/zudo-doc-history-server@19.3.0':
+    resolution: {integrity: sha512-Teu3lY/G5DHWsDYJBctemN/8oud2oyyjZvLnXlo26PRjnU0v+BTCcxfG1xD/fOSKHFwZi8FiyT5JMTLi6XrSBA==}
     engines: {node: '>=26.15.0'}
     hasBin: true
 
-  '@takazudo/zudo-doc@19.2.0':
-    resolution: {integrity: sha512-D7bBaZifkceabg7tvUVtMv1/QEJF22pXQR0rCFtRPkgGQjQ7VQwXC0xThVP0+GTikjbgMHMNjoyW2JFV6N267A==}
+  '@takazudo/zudo-doc@19.3.0':
+    resolution: {integrity: sha512-bQt76B96wgUyuAdf6KxegvQ1N752M+T4oHIPn71/lKOXKEQ1+EcEWj/SJUkIdfuS4teJEH4ukiJ2VpyhK6iYMA==}
     engines: {node: '>=26.15.0'}
     hasBin: true
     peerDependencies:
@@ -1996,9 +2004,9 @@ packages:
     resolution: {integrity: sha512-y4Mg2tXshplEbSGzx7amzPwKKOCGuoSRP/CjEdwwk0FOGlUbq6lKuoyDZTNZkmxHdJtp54hdfY/JUrdL7Xfdug==}
     engines: {node: '>=14'}
 
-  commander@14.0.3:
-    resolution: {integrity: sha512-H+y0Jo/T1RZ9qPP4Eh1pkcQcLRglraJaSLoyOtHxu6AapkjWVCy2Sit1QQ4x3Dng8qDlSsZEet7g5Pq06MvTgw==}
-    engines: {node: '>=20'}
+  commander@15.1.0:
+    resolution: {integrity: sha512-cgnQ88TRrWcC7pVq46RzJVRMktu3W2RcbnoidnfBsl1bmDCBwJS/udcIZpKoCrbAYYaCqsz1yZCVIgbIaU3ddQ==}
+    engines: {node: '>=22.12.0'}
 
   concurrently@10.1.0:
     resolution: {integrity: sha512-Zg+cmqvXKtvYnrticZHTusSBbkerXjBJUjvta/ujFIskBX3luCQrKIX/yTuFC42XS/6x6Voe/NeAjwsfrdFz0g==}
@@ -2172,6 +2180,10 @@ packages:
   glob@14.0.9:
     resolution: {integrity: sha512-b/6Wnp44YaDWEjgsUduPeOq2X/1/ZvhRpSOwKI5+QpCtLKGpCydMXuQDcmiqFOVosTOoI+g7vXwZrmpz9bU9Lw==}
     engines: {node: 18 || 20 || >=22}
+
+  glob@15.0.15:
+    resolution: {integrity: sha512-pCsvw1D5SH+xXpdQlJvTeWpC7KaiRK0B5odOKqhtRa5UgOOWlsfdT62vjwNqALiNhRpsy9EY9WhlkTmdtE2lZg==}
+    engines: {node: 20 || >=22}
 
   graceful-fs@4.2.11:
     resolution: {integrity: sha512-RbJ5/jmFcNNCcDV5o9eTnBLJ/HszWV0P73bc+Ff4nS/rJj+YaS6IGyiOL0VoBYX+l1Wrl3k63h/KrH+nhJ0XvQ==}
@@ -2461,6 +2473,9 @@ packages:
   mdast-util-from-markdown@2.0.3:
     resolution: {integrity: sha512-W4mAWTvSlKvf8L6J+VN9yLSqQ9AOAAvHuoDAmPkz4dHf553m5gVj2ejadHJhoJmcmxEnOv6Pa8XJhpxE93kb8Q==}
 
+  mdast-util-math@3.0.0:
+    resolution: {integrity: sha512-Tl9GBNeG/AhJnQM221bJR2HPvLOSnLE/T9cJI9tlc6zwQk2nPk/4f0cHkOdEixQPC/j8UtKDdITswvLAy1OZ1w==}
+
   mdast-util-mdx-expression@2.0.1:
     resolution: {integrity: sha512-J6f+9hUp+ldTZqKRSg7Vw5V6MqjATc+3E4gf3CFNcuZNWD8XdyI6zQ8GqH7f8169MM6P7hMBRDVGnn7oHB9kXQ==}
 
@@ -2574,6 +2589,10 @@ packages:
 
   minimatch@11.0.22:
     resolution: {integrity: sha512-1/hfIjxy9W/DwrhEJSixQiEok82IMlLFK8Wsov3AkQrDz4nYD2jkRhSApxw0enJAodDGUf6Z14aS0IFj5f9SxA==}
+    engines: {node: 20 || >=22}
+
+  minimatch@11.0.27:
+    resolution: {integrity: sha512-HQaSFmoT5Cy7s1cXEk2XeYHHywac41rzs7TKboATQgUyaXmgEt+V+MEBknUdMkDTSaEdjUm4UPmOCrWUafR9/Q==}
     engines: {node: 20 || >=22}
 
   minimist@1.2.8:
@@ -2690,6 +2709,10 @@ packages:
   path-scurry@3.0.3:
     resolution: {integrity: sha512-Ie3c3F+7WJOUCr0r8V8uEunY5Sj4PGFDoBZvFw7JmHJs/+H5GZK+GsIM8tHMcZy7c27Zj+U1NOcVzqlC7tBJpg==}
     engines: {node: 18 || 20 || >=22}
+
+  path-scurry@4.1.6:
+    resolution: {integrity: sha512-s/ShmLvkGuw2IJ86bTLN+/CdttmMGWtmRjpgeaWCgisossA+iAxvIGuwaQvmTjNap7GXDgoN6Dan+X9G7z8I1g==}
+    engines: {node: 20 || >=22}
 
   pathe@2.0.3:
     resolution: {integrity: sha512-WUjGcAqP1gQacoQe+OBJsFA7Ld4DyXuUIjZ5cc75cLHvJ7dtNsTugphxIADwspS+AraAUePCKrSVtPLFj/F88w==}
@@ -2958,6 +2981,9 @@ packages:
 
   unist-util-is@6.0.1:
     resolution: {integrity: sha512-LsiILbtBETkDz8I9p1dQ0uyRUWuaQzd/cuEeS1hoRSyW5E5XGmTzlwY1OrNzzakGowI9Dr/I8HVaw4hTtnxy8g==}
+
+  unist-util-remove-position@5.0.0:
+    resolution: {integrity: sha512-Hp5Kh3wLxv0PHj9m2yZhhLt58KzPtEYKQQ4yxfYFEO7EvHwzyDYnduhHnY1mDxoqr7VUwVuHXk9RXKIiYS1N8Q==}
 
   unist-util-stringify-position@4.0.0:
     resolution: {integrity: sha512-0ASV06AAoKCDkS2+xw5RXJywruurpbC4JZSm7nr7MOt1ojAzvyyaO+UxZf18j8FCF6kmzCZKcAgN/yu2gm2XgQ==}
@@ -3599,6 +3625,8 @@ snapshots:
 
   '@isaacs/nonrecursive-glob-match@1.1.10': {}
 
+  '@isaacs/nonrecursive-glob-match@1.1.13': {}
+
   '@jridgewell/resolve-uri@3.1.2': {}
 
   '@jridgewell/sourcemap-codec@1.5.5': {}
@@ -3790,39 +3818,43 @@ snapshots:
 
   '@tailwindcss/browser@4.3.5': {}
 
-  '@takazudo/mdx-formatter-darwin-arm64@1.3.4':
+  '@takazudo/mdx-formatter-darwin-arm64@2.0.0':
     optional: true
 
-  '@takazudo/mdx-formatter-darwin-x64@1.3.4':
+  '@takazudo/mdx-formatter-darwin-x64@2.0.0':
     optional: true
 
-  '@takazudo/mdx-formatter-linux-x64-gnu@1.3.4':
+  '@takazudo/mdx-formatter-linux-arm64-gnu@2.0.0':
     optional: true
 
-  '@takazudo/mdx-formatter-win32-x64-msvc@1.3.4':
+  '@takazudo/mdx-formatter-linux-x64-gnu@2.0.0':
     optional: true
 
-  '@takazudo/mdx-formatter@1.3.4':
+  '@takazudo/mdx-formatter-win32-x64-msvc@2.0.0':
+    optional: true
+
+  '@takazudo/mdx-formatter@2.0.0':
     dependencies:
-      chalk: 5.6.2
-      commander: 14.0.3
-      glob: 14.0.9
+      chalk: 6.0.1
+      commander: 15.1.0
+      glob: 15.0.15
       ignore: 7.0.18
     optionalDependencies:
-      '@takazudo/mdx-formatter-darwin-arm64': 1.3.4
-      '@takazudo/mdx-formatter-darwin-x64': 1.3.4
-      '@takazudo/mdx-formatter-linux-x64-gnu': 1.3.4
-      '@takazudo/mdx-formatter-win32-x64-msvc': 1.3.4
+      '@takazudo/mdx-formatter-darwin-arm64': 2.0.0
+      '@takazudo/mdx-formatter-darwin-x64': 2.0.0
+      '@takazudo/mdx-formatter-linux-arm64-gnu': 2.0.0
+      '@takazudo/mdx-formatter-linux-x64-gnu': 2.0.0
+      '@takazudo/mdx-formatter-win32-x64-msvc': 2.0.0
 
-  '@takazudo/zdtp@0.11.5(@takazudo/zfb@10.1.0)':
+  '@takazudo/zdtp@0.11.5(@takazudo/zfb@10.2.0)':
     dependencies:
       '@tailwindcss/browser': 4.3.5
       culori: 4.0.2
       tailwind-merge: 3.7.3
     optionalDependencies:
-      '@takazudo/zfb': 10.1.0
+      '@takazudo/zfb': 10.2.0
 
-  '@takazudo/zfb-adapter-cloudflare@10.1.0(@arethetypeswrong/core@0.18.5)(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(typescript@7.1.2)(workerd@1.20261217.1)(yaml@2.9.1)':
+  '@takazudo/zfb-adapter-cloudflare@10.2.0(@arethetypeswrong/core@0.18.5)(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(typescript@7.1.2)(workerd@1.20261217.1)(yaml@2.9.1)':
     dependencies:
       '@cloudflare/build-output-utils': 1.0.2
       '@cloudflare/config': 1.1.1
@@ -3856,54 +3888,55 @@ snapshots:
       - workerd
       - yaml
 
-  '@takazudo/zfb-darwin-arm64@10.1.0':
+  '@takazudo/zfb-darwin-arm64@10.2.0':
     optional: true
 
-  '@takazudo/zfb-darwin-x64@10.1.0':
+  '@takazudo/zfb-darwin-x64@10.2.0':
     optional: true
 
-  '@takazudo/zfb-linux-arm64-gnu@10.1.0':
+  '@takazudo/zfb-linux-arm64-gnu@10.2.0':
     optional: true
 
-  '@takazudo/zfb-linux-x64-gnu@10.1.0':
+  '@takazudo/zfb-linux-x64-gnu@10.2.0':
     optional: true
 
-  '@takazudo/zfb-md-wasm@10.1.0(supports-color@10.2.2)':
+  '@takazudo/zfb-md-wasm@10.2.0(supports-color@11.0.0)':
     dependencies:
       '@types/mdast': 4.0.4
-      mdast-util-directive: 3.2.1(supports-color@10.2.2)
-      mdast-util-mdx: 3.0.0(supports-color@10.2.2)
+      mdast-util-directive: 3.2.1(supports-color@11.0.0)
+      mdast-util-math: 3.0.0(supports-color@11.0.0)
+      mdast-util-mdx: 3.0.0(supports-color@11.0.0)
     transitivePeerDependencies:
       - supports-color
 
-  '@takazudo/zfb-runtime@10.1.0(@takazudo/zfb@10.1.0)':
+  '@takazudo/zfb-runtime@10.2.0(@takazudo/zfb@10.2.0)':
     dependencies:
-      '@takazudo/zfb': 10.1.0
+      '@takazudo/zfb': 10.2.0
       hono: 4.13.28
 
-  '@takazudo/zfb-slugify@10.1.0': {}
+  '@takazudo/zfb-slugify@10.2.0': {}
 
-  '@takazudo/zfb-win32-x64-msvc@10.1.0':
+  '@takazudo/zfb-win32-x64-msvc@10.2.0':
     optional: true
 
-  '@takazudo/zfb@10.1.0':
+  '@takazudo/zfb@10.2.0':
     dependencies:
-      '@takazudo/zfb-slugify': 10.1.0
+      '@takazudo/zfb-slugify': 10.2.0
     optionalDependencies:
-      '@takazudo/zfb-darwin-arm64': 10.1.0
-      '@takazudo/zfb-darwin-x64': 10.1.0
-      '@takazudo/zfb-linux-arm64-gnu': 10.1.0
-      '@takazudo/zfb-linux-x64-gnu': 10.1.0
-      '@takazudo/zfb-win32-x64-msvc': 10.1.0
+      '@takazudo/zfb-darwin-arm64': 10.2.0
+      '@takazudo/zfb-darwin-x64': 10.2.0
+      '@takazudo/zfb-linux-arm64-gnu': 10.2.0
+      '@takazudo/zfb-linux-x64-gnu': 10.2.0
+      '@takazudo/zfb-win32-x64-msvc': 10.2.0
 
-  '@takazudo/zudo-doc-history-server@19.2.0': {}
+  '@takazudo/zudo-doc-history-server@19.3.0': {}
 
-  '@takazudo/zudo-doc@19.2.0(@takazudo/zdtp@0.11.5(@takazudo/zfb@10.1.0))(@takazudo/zfb-md-wasm@10.1.0(supports-color@10.2.2))(@takazudo/zfb-runtime@10.1.0(@takazudo/zfb@10.1.0))(@takazudo/zfb@10.1.0)(@takazudo/zudo-doc-history-server@19.2.0)(@types/node@26.6.12)(diff@9.0.0)(zod@4.6.7)':
+  '@takazudo/zudo-doc@19.3.0(@takazudo/zdtp@0.11.5(@takazudo/zfb@10.2.0))(@takazudo/zfb-md-wasm@10.2.0(supports-color@11.0.0))(@takazudo/zfb-runtime@10.2.0(@takazudo/zfb@10.2.0))(@takazudo/zfb@10.2.0)(@takazudo/zudo-doc-history-server@19.3.0)(@types/node@26.6.12)(diff@9.0.0)(zod@4.6.7)':
     dependencies:
       '@babel/parser': 8.1.9
       '@inquirer/prompts': 10.0.2(@types/node@26.6.12)
-      '@takazudo/zfb': 10.1.0
-      '@takazudo/zfb-runtime': 10.1.0(@takazudo/zfb@10.1.0)
+      '@takazudo/zfb': 10.2.0
+      '@takazudo/zfb-runtime': 10.2.0(@takazudo/zfb@10.2.0)
       '@takazudo/zudo-icons': 0.1.1
       esbuild: 0.28.2
       fs-extra: 11.4.1
@@ -3916,9 +3949,9 @@ snapshots:
       yaml: 2.9.1
       zod: 4.6.7
     optionalDependencies:
-      '@takazudo/zdtp': 0.11.5(@takazudo/zfb@10.1.0)
-      '@takazudo/zfb-md-wasm': 10.1.0(supports-color@10.2.2)
-      '@takazudo/zudo-doc-history-server': 19.2.0
+      '@takazudo/zdtp': 0.11.5(@takazudo/zfb@10.2.0)
+      '@takazudo/zfb-md-wasm': 10.2.0(supports-color@11.0.0)
+      '@takazudo/zudo-doc-history-server': 19.3.0
       diff: 9.0.0
     transitivePeerDependencies:
       - '@types/node'
@@ -4341,7 +4374,7 @@ snapshots:
 
   commander@10.0.1: {}
 
-  commander@14.0.3: {}
+  commander@15.1.0: {}
 
   concurrently@10.1.0:
     dependencies:
@@ -4371,11 +4404,11 @@ snapshots:
     transitivePeerDependencies:
       - '@noble/hashes'
 
-  debug@4.4.3(supports-color@10.2.2):
+  debug@4.4.3(supports-color@11.0.0):
     dependencies:
       ms: 2.1.3
     optionalDependencies:
-      supports-color: 10.2.2
+      supports-color: 11.0.0
 
   decimal.js@10.6.0: {}
 
@@ -4510,6 +4543,11 @@ snapshots:
       minimatch: 11.0.22
       minipass: 7.1.3
       path-scurry: 3.0.3
+
+  glob@15.0.15:
+    dependencies:
+      minimatch: 11.0.27
+      path-scurry: 4.1.6
 
   graceful-fs@4.2.11: {}
 
@@ -4745,13 +4783,13 @@ snapshots:
 
   marked@9.1.6: {}
 
-  mdast-util-directive@3.2.1(supports-color@10.2.2):
+  mdast-util-directive@3.2.1(supports-color@11.0.0):
     dependencies:
       '@types/mdast': 4.0.4
       '@types/unist': 3.0.3
       ccount: 2.0.1
       devlop: 1.1.0
-      mdast-util-from-markdown: 2.0.3(supports-color@10.2.2)
+      mdast-util-from-markdown: 2.0.3(supports-color@11.0.0)
       mdast-util-to-markdown: 2.2.6
       micromark-util-character: 2.1.1
       parse-entities: 4.0.2
@@ -4759,14 +4797,14 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  mdast-util-from-markdown@2.0.3(supports-color@10.2.2):
+  mdast-util-from-markdown@2.0.3(supports-color@11.0.0):
     dependencies:
       '@types/mdast': 4.0.4
       '@types/unist': 3.0.3
       decode-named-character-reference: 1.3.0
       devlop: 1.1.0
       mdast-util-to-string: 4.0.0
-      micromark: 4.0.2(supports-color@10.2.2)
+      micromark: 4.0.2(supports-color@11.0.0)
       micromark-util-decode-numeric-character-reference: 2.0.2
       micromark-util-decode-string: 2.0.1
       micromark-util-normalize-identifier: 2.0.1
@@ -4776,18 +4814,30 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  mdast-util-mdx-expression@2.0.1(supports-color@10.2.2):
+  mdast-util-math@3.0.0(supports-color@11.0.0):
+    dependencies:
+      '@types/hast': 3.0.4
+      '@types/mdast': 4.0.4
+      devlop: 1.1.0
+      longest-streak: 3.1.0
+      mdast-util-from-markdown: 2.0.3(supports-color@11.0.0)
+      mdast-util-to-markdown: 2.2.6
+      unist-util-remove-position: 5.0.0
+    transitivePeerDependencies:
+      - supports-color
+
+  mdast-util-mdx-expression@2.0.1(supports-color@11.0.0):
     dependencies:
       '@types/estree-jsx': 1.0.5
       '@types/hast': 3.0.4
       '@types/mdast': 4.0.4
       devlop: 1.1.0
-      mdast-util-from-markdown: 2.0.3(supports-color@10.2.2)
+      mdast-util-from-markdown: 2.0.3(supports-color@11.0.0)
       mdast-util-to-markdown: 2.2.6
     transitivePeerDependencies:
       - supports-color
 
-  mdast-util-mdx-jsx@3.2.0(supports-color@10.2.2):
+  mdast-util-mdx-jsx@3.2.0(supports-color@11.0.0):
     dependencies:
       '@types/estree-jsx': 1.0.5
       '@types/hast': 3.0.4
@@ -4795,7 +4845,7 @@ snapshots:
       '@types/unist': 3.0.3
       ccount: 2.0.1
       devlop: 1.1.0
-      mdast-util-from-markdown: 2.0.3(supports-color@10.2.2)
+      mdast-util-from-markdown: 2.0.3(supports-color@11.0.0)
       mdast-util-to-markdown: 2.2.6
       parse-entities: 4.0.2
       stringify-entities: 4.0.4
@@ -4804,23 +4854,23 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  mdast-util-mdx@3.0.0(supports-color@10.2.2):
+  mdast-util-mdx@3.0.0(supports-color@11.0.0):
     dependencies:
-      mdast-util-from-markdown: 2.0.3(supports-color@10.2.2)
-      mdast-util-mdx-expression: 2.0.1(supports-color@10.2.2)
-      mdast-util-mdx-jsx: 3.2.0(supports-color@10.2.2)
-      mdast-util-mdxjs-esm: 2.0.1(supports-color@10.2.2)
+      mdast-util-from-markdown: 2.0.3(supports-color@11.0.0)
+      mdast-util-mdx-expression: 2.0.1(supports-color@11.0.0)
+      mdast-util-mdx-jsx: 3.2.0(supports-color@11.0.0)
+      mdast-util-mdxjs-esm: 2.0.1(supports-color@11.0.0)
       mdast-util-to-markdown: 2.2.6
     transitivePeerDependencies:
       - supports-color
 
-  mdast-util-mdxjs-esm@2.0.1(supports-color@10.2.2):
+  mdast-util-mdxjs-esm@2.0.1(supports-color@11.0.0):
     dependencies:
       '@types/estree-jsx': 1.0.5
       '@types/hast': 3.0.4
       '@types/mdast': 4.0.4
       devlop: 1.1.0
-      mdast-util-from-markdown: 2.0.3(supports-color@10.2.2)
+      mdast-util-from-markdown: 2.0.3(supports-color@11.0.0)
       mdast-util-to-markdown: 2.2.6
     transitivePeerDependencies:
       - supports-color
@@ -4961,10 +5011,10 @@ snapshots:
 
   micromark-util-types@2.0.2: {}
 
-  micromark@4.0.2(supports-color@10.2.2):
+  micromark@4.0.2(supports-color@11.0.0):
     dependencies:
       '@types/debug': 4.1.13
-      debug: 4.4.3(supports-color@10.2.2)
+      debug: 4.4.3(supports-color@11.0.0)
       decode-named-character-reference: 1.3.0
       devlop: 1.1.0
       micromark-core-commonmark: 2.0.3
@@ -5020,6 +5070,11 @@ snapshots:
   minimatch@11.0.22:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.10
+      brace-expansion: 5.1.6
+
+  minimatch@11.0.27:
+    dependencies:
+      '@isaacs/nonrecursive-glob-match': 1.1.13
       brace-expansion: 5.1.6
 
   minimist@1.2.8: {}
@@ -5158,6 +5213,8 @@ snapshots:
     dependencies:
       lru-cache: 11.6.6
       minipass: 7.1.3
+
+  path-scurry@4.1.6: {}
 
   pathe@2.0.3: {}
 
@@ -5426,6 +5483,11 @@ snapshots:
   unist-util-is@6.0.1:
     dependencies:
       '@types/unist': 3.0.3
+
+  unist-util-remove-position@5.0.0:
+    dependencies:
+      '@types/unist': 3.0.3
+      unist-util-visit: 5.1.0
 
   unist-util-stringify-position@4.0.0:
     dependencies:
