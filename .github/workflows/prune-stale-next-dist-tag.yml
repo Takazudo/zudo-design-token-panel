@@ -11,7 +11,7 @@
 # is kept out of the publish job so a prune hiccup never marks a successful
 # release as failed.
 #
-# Run from the Actions tab, or: `gh workflow run prune-stale-next-dist-tag.yml`.
+# Run from the Actions tab, or: `gh workflow run prune-stale-next-dist-tag.yml --ref main`.
 #
 # Auth: npm trusted publishing (OIDC) — no npm token. @takazudo/zdtp has a
 # trusted publisher for this exact workflow filename (owner Takazudo, repo
@@ -34,6 +34,7 @@ permissions: {}
 
 jobs:
   prune:
+    if: github.ref == 'refs/heads/main'
     name: Prune stale next dist-tag
     runs-on: ubuntu-latest
     timeout-minutes: 10

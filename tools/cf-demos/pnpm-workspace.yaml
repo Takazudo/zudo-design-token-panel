@@ -1,5 +1,8 @@
 packages: ['.']
 allowBuilds:
   workerd: true
+minimumReleaseAge: 1440
 minimumReleaseAgeExclude:
+  - '@takazudo/*'
+  # Preserve the existing exact cf CLI exception in this isolated tool.
   - cf@1.4.0
