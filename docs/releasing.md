@@ -1,6 +1,6 @@
 # Releasing @takazudo/zdtp
 
-This is the **single release procedure** for `@takazudo/zdtp`. Every caller
+Use `l-release` as the primary entry point. This is the **single release procedure** for `@takazudo/zdtp`. Every caller
 follows it: a local agent (Claude Code via `/l-make-release`), Codex (local or
 Cloud via the `make-release` skill), or a human. The agent entry points
 `.claude/skills/l-make-release/SKILL.md` and `.agents/skills/make-release/SKILL.md`
@@ -50,7 +50,6 @@ Exit codes: `0` ok, `1` refused or failed, `2` usage, `3` inconclusive or pendin
 ## Step 1: Preflight and resume detection
 
 ```bash
-node scripts/release/release.mjs preflight --route direct   # local primary checkout
 node scripts/release/release.mjs preflight --route pr       # branch + PR (Codex Cloud, linked worktree)
 node scripts/release/release.mjs status                     # state of the version currently in package.json
 ```
@@ -65,7 +64,7 @@ creation and workflow dispatch are proven only by the first write, so treat
 - **Dirty tree:** do not switch branches or reset over it. Decide whether it is
   a resumable release (below) or unrelated work, and handle that deliberately.
 - **Linked worktree:** pushing is blocked by the repository pre-push hook (see
-  `CLAUDE.md`). Never bypass it. Use the PR route, or run from the primary
+  `AGENTS.md`). Never bypass it. Use the PR route, or run from the primary
   checkout.
 
 Read `status.resume.state` for the current version:
@@ -89,6 +88,14 @@ If that bump commit is not the tip of `main`, newer commits landed after it.
 Ask the user whether to (a) release the bump commit as-is (the changelog
 matches it exactly), or (b) cut a new bump that includes the newer commits.
 Never tag a newer commit under the old version's changelog.
+
+### Freeze a development round (new work only)
+
+Use l-release (legacy aliases above) and record one ledger on the release PR. First inspect open and merged release PRs, remote release branches, runs, tags, npm provenance and production deployments. Resolve incomplete work before starting. Record repository, destination, last verified SHA and artifact per target, version/channel, authorizations, check runs and sync state. Unknown delivery or ownership blocks that target.
+
+For a requested round, fetch origin main and develop. Record both full tips as MAIN and DEV. Stop if develop is missing. Serialize by repository and destination with a create-only GitHub Git refs POST, e.g. `gh api --method POST repos/{owner}/{repo}/git/refs -f ref=refs/heads/release/zdtp-round -f sha="$MAIN"` from the primary checkout after confirming absence. On collision re-read the existing ledger and resume only on verified ownership. Never replace the ref. Retire it after completed delivery and sync with owner approval. Branch locally from MAIN and merge only `git merge --no-ff "$DEV"`. Later develop commits wait. Show the full included history and tree diff before proceeding. For narrow requests stop on unauthorized extras.
+
+Run l-release-audit against each last verified delivery before edits and after repairs. Repair relevant bilingual guides, examples and notes here. Choose compatibility across the whole round. For unchanged npm contents skip the bump, tag and publish steps and still review the site changes through Step 6. Record reasons to skip each unchanged target. A PR preview of doc uses the published panel. Wind and CSS Modules previews use workspace samples. Neither proves the candidate package. Validate the packed panel in Step 5 and run the exact main candidate gate in Step 7.
 
 ## Step 2: Determine the next version
 
@@ -123,8 +130,8 @@ The dist-tag is derived from the version by `release.yml`: `-next.N`, `-beta.N`,
 
 ```bash
 git fetch --tags origin
-LAST_TAG=$(git tag -l 'v*' --sort=-v:refname | head -1)
-git log "$LAST_TAG"..origin/main --oneline
+LAST_TAG=${VERIFIED_NPM_TAG:?use the verified delivery from Step 1}
+git log "$LAST_TAG"..HEAD --oneline
 ```
 
 Categorize commits by conventional prefix: **Breaking Changes** (`!` or
@@ -168,7 +175,7 @@ four sources:
    expected output:
 
    ```bash
-   git diff "$LAST_TAG"..origin/main -- packages/zdtp/src | grep -E '^[-+].*expect\('
+   git diff "$LAST_TAG"..HEAD -- packages/zdtp/src | grep -E '^[-+].*expect\('
    ```
 
 Label every candidate exactly one of `additive`, `compatible behavioral fix`,
@@ -332,25 +339,15 @@ git add packages/zdtp/package.json packages/zdtp/CHANGELOG.md pnpm-lock.yaml \
 git commit -m "chore(release): bump to v<version>"
 ```
 
-Then integrate via the route `preflight` allowed:
-
-- **Direct (primary local checkout on `main`):** `git push origin main`.
-  Never from a linked worktree, and never with the hook bypass. `main` has a
-  ruleset requiring a PR and CI; this push works only through its repository
-  admin bypass.
-- **PR (Codex Cloud, worktrees, or whenever direct push is unavailable):** push
-  a fresh branch `release/v<version>` (or let Codex create the PR from its
-  branch), open a PR to `main`, wait for its checks, and merge it with a regular
-  merge. A Codex Cloud task opens the PR through Codex's GitHub connection when
-  the agent has no `gh` write access. A human then merges it.
+Push the reviewed round branch from the primary checkout. Open a PR to main. Linked worktrees hand off to the primary checkout. Re-audit the full final tree including bot edits, regenerate derived files and rerun Step 5 for package changes. Require current approval and successful CI jobs **Build, test, typecheck, lint** and **Release helper tests** at this exact head and base. Revalidate on either change. Missing, skipped or cancelled evidence blocks integration regardless of labels or skip markers. Only with authorization use a regular merge preserving history. Hand off to the human when required.
 
 **Freeze the candidate:** the candidate is the commit on `origin/main` that
-the integration produced (the pushed bump commit, or the PR merge commit).
+the integration produced (the PR merge commit).
 Record it immediately, before anything else lands:
 
 ```bash
 git fetch origin main
-SHA=<the integrated commit>        # e.g. the PR's mergeCommit.oid, or the pushed HEAD
+SHA=<the integrated commit>        # e.g. the PR's mergeCommit.oid
 git show "$SHA:packages/zdtp/package.json" | grep '"version"'   # must be <version>
 ```
 
@@ -547,7 +544,15 @@ Release run URL, registry integrity, trusted-publisher evidence, and the GitHub
 Release URL. If a prerelease ended up on `latest`, report it and do not auto-fix
 it. Moving a dist-tag is a deliberate, separate maintenance action.
 
+Cross-check the remote ledger with `node scripts/agent-workflows/round.mjs < ledger.json` before integration and delivery. See the example in contract.test.mjs. Supply target main, kind release, full main, develop and head SHAs, and independently requested destinations (IDs including version/channel). Both approval (authorized true) and evidence (successful checks keyed by required job) must bind head, base, develop and destinations. Supply one targets row per ID. Use skip with reason for unchanged packages, absent only with registryConfirmed true and attempted false backed by positive evidence no publish step ever ran. After merge include accepted SHA and ci (sha, mergeHead, mergeBase, ref main, event push and checks). Verified and metadata-only rows require attempted true, reconciled true, registryConfirmed true and provenance matching accepted. This projection never replaces live gates.
+
+For every main integration separately verify the production doc, Wind and CSS Modules deployment steps, URLs, SHAs and changed-path smoke. A disabled or skipped upload is not a delivery. Record outcomes beside npm version, provenance, dist-tag and GitHub Release evidence. Open a back-sync PR merging accepted main into current develop, preserve concurrent commits, recheck and record convergence. No publication from sync.
+
 ## Failure recovery
+
+The following prerequisite governs every retry in this guide, including coordinator resume. Inspect all run attempts and publish step logs. For an absent version require positive evidence publication never started, even after OIDC failure. Missing logs, a started publish with uncertain outcome, or conflicting evidence blocks re-dispatch. For reconciled partial success resume missing metadata alone. Never rerun publication.
+
+Use l-release-recover. Reconstruct remote facts before retries. Budget one transient rerun at unchanged SHA, then stop. Re-query uncertain registry state once, then park. Never move tags or republish. Stop on provenance mismatch or missing access. Source repairs need a fresh reviewed and tested PR, corrective after merge. Retry sync alone if that is the only failure.
 
 Always start with the facts:
 
@@ -566,7 +571,7 @@ gh run view <run-id> --log-failed
 | `tagged-unpublished`, a run is still active | wait for it. Real publishes are serialized across tags; never cancel an active publish |
 | `tagged-unpublished`, the publish job shows `cancelled` without anyone cancelling it | GitHub keeps one *pending* job per concurrency group, so a third concurrent release displaced it. `release.mjs dispatch --ref v<version>` once the others finish |
 | `tagged-unpublished`, run failed in **gate** (e.g. CI not green at tag time) | fix the cause (e.g. let CI finish), then `release.mjs dispatch --ref v<version>` or re-run the failed jobs |
-| `tagged-unpublished`, run failed at **publish** with `OIDC_FAILED` | fix the trusted-publisher config ([Troubleshooting OIDC](#troubleshooting-oidc)), then re-run the failed jobs. Never add a token |
+| `tagged-unpublished`, run failed at **publish** with `OIDC_FAILED` | fix the trusted-publisher config ([Troubleshooting OIDC](#troubleshooting-oidc)), then stop for reconciliation. Never add a token |
 | `tagged-unpublished` but the tagged commit itself is broken | do **not** move the tag. Cut a new patch version from a fixed commit; the broken tag stays as an unpublished marker |
 | `published-unfinalized` (npm has it, Release missing) | re-run the failed `finalize` job (`gh run rerun <id> --failed`), or `release.mjs dispatch --ref v<version>`. The gate skips publication. No bump, no republish, no tag move. The original publish run keeps the provenance; the retry doesn't need to have created it |
 | `verify-registry` exits inconclusive (3) | registry propagation lag, not "unpublished" (it already waits ~10 min). Re-run the finalize job later |

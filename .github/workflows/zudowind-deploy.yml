@@ -20,6 +20,7 @@ concurrency:
 
 jobs:
   build-deploy:
+    if: github.ref == 'refs/heads/main'
     name: Build & deploy Wind demo (Cloudflare Workers)
     runs-on: ubuntu-24.04
     timeout-minutes: 30

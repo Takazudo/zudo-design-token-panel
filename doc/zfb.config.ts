@@ -54,8 +54,23 @@ export default defineConfig(
     docSources: [
       {
         id: 'claude',
-        preset: 'claude-code',
-        root: '.claude',
+        title: 'Claude Code',
+        mappings: [
+          {
+            id: 'instructions',
+            root: '.',
+            include: ['AGENTS.md'],
+            to: 'instructions',
+            format: 'markdown',
+          },
+          {
+            id: 'skills',
+            root: '.claude/skills',
+            include: ['zudo-doc-writing/SKILL.md'],
+            to: 'skills',
+            format: 'skill',
+          },
+        ],
       },
     ],
     defaultLocaleOnlyPrefixes: ['/docs/claude/'],

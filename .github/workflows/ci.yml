@@ -4,6 +4,7 @@ on:
   pull_request:
     branches:
       - main
+      - develop
       - 'base/**'
   push:
     branches:
@@ -140,6 +141,11 @@ jobs:
 
       - name: Setup mise (Node.js from mise.toml)
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+
+      - name: Agent workflow contracts
+        run: |
+          node scripts/agent-workflows/check.mjs
+          node --test scripts/agent-workflows/contract.test.mjs
 
       - name: Release helper and dist-tag prune tests
         run: node --test 'scripts/release/*.test.mjs' scripts/prune-stale-next-dist-tag.test.mjs scripts/consumer-manifest-toolchain.test.mjs

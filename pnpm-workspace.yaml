@@ -17,10 +17,9 @@ engineStrict: true
 # to `true` can't silently re-link it.
 linkWorkspacePackages: false
 
-# pnpm 12 defaults minimumReleaseAge to 1440 (24h), which would block CI
-# `pnpm install --frozen-lockfile` on any dep published in the last day. CI must
-# be deterministic, so disable the delay here.
-minimumReleaseAge: 0
+minimumReleaseAge: 1440
+minimumReleaseAgeExclude:
+  - '@takazudo/*'
 
 # pnpm 12 keeps the `allowBuilds` map (pnpm 11 replaced `onlyBuiltDependencies`),
 # a per-package true/false map. Each entry is a deliberate decision to allow the

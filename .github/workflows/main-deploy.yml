@@ -19,6 +19,7 @@ concurrency:
 
 jobs:
   build-deploy:
+    if: github.ref == 'refs/heads/main'
     name: Build & deploy doc site (Cloudflare Workers)
     runs-on: ubuntu-latest
     timeout-minutes: 30
