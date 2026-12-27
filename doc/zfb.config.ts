@@ -60,6 +60,7 @@ export default defineConfig(
             id: 'instructions',
             root: '.',
             include: ['AGENTS.md'],
+            exclude: ['**/node_modules/**', '**/dist/**', '**/.*/**', '**/public/**'],
             to: 'instructions',
             format: 'markdown',
           },
