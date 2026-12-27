@@ -84,43 +84,66 @@ function scalar(value) {
       escape.length === 1 ? escape : String.fromCodePoint(parseInt(escape.slice(1), 16)),
     );
 }
-function* declaredNames(front) {
-  front = front.replace(/^[ \t]*#.*$/gm, '').trimEnd();
-  const flow = front.trimStart().startsWith('{');
+// Split at the outer mapping level only. Block indentation is relative to
+// the first field, and a flow comment may contain quotes or delimiters.
+function rootFields(front) {
+  const lines = front.split(/\r?\n/).filter((line) => !/^\s*(#.*)?$/.test(line));
+  if (!lines.length) return [];
+  const indent = lines[0].match(/^ */)[0];
+  if (!lines[0].trimStart().startsWith('{')) {
+    if (lines.some((line) => !line.startsWith(indent)))
+      throw Error('Inconsistent frontmatter indentation');
+    return lines
+      .map((line) => line.slice(indent.length))
+      .join('\n')
+      .split(/\n(?=\S)/);
+  }
   const fields = [];
+  const flow = lines.join('\n').trimStart();
   let depth = 0,
-    start = 0,
-    quote = '';
-  for (let i = 0; i < front.length; i++) {
-    const c = front[i];
+    quote = '',
+    field = '';
+  for (let i = 0; i < flow.length; i++) {
+    const c = flow[i];
     if (quote) {
-      if (quote === '"' && c === '\\') i++;
+      field += c;
+      if (quote === '"' && c === '\\') field += flow[++i];
       else if (c === quote) quote = '';
       continue;
     }
-    if (flow && (c === '"' || c === "'") && (i === 0 || /[\s:{,]/.test(front[i - 1]))) quote = c;
-    if (flow && '{['.includes(c)) {
-      if (depth++ === 0) start = i + 1;
+    if (c === '#' && /\s/.test(flow[i - 1])) {
+      while (i < flow.length && flow[i] !== '\n') i++;
+      field += ' ';
+      continue;
     }
-    if (flow && '}]'.includes(c)) depth--;
-    if (
-      flow
-        ? (depth === 1 && c === ',') || (depth === 0 && c === '}')
-        : c === '\n' && !/[ \t]/.test(front[i + 1])
-    ) {
-      fields.push(front.slice(start, i));
-      start = i + 1;
+    if ((c === '"' || c === "'") && /[\s:{,\[]/.test(flow[i - 1])) quote = c;
+    if ('{['.includes(c)) {
+      depth++;
+      if (depth === 1) continue;
     }
+    if ('}]'.includes(c)) depth--;
+    if ((depth === 1 && c === ',') || (depth === 0 && c === '}')) {
+      if (field.trim()) fields.push(field);
+      field = '';
+    } else field += c;
   }
-  if (!flow) fields.push(front.slice(start));
-  for (const field of fields) {
-    const match = field.trim().match(/^("[^"]*"|'[^']*'|name)\s*:\s*([\s\S]*)$/);
-    if (!match || scalar(match[1]) !== 'name') continue;
+  if (depth || quote || field.trim()) throw Error('Unsupported flow mapping');
+  return fields;
+}
+function* declaredNames(front) {
+  for (const field of rootFields(front)) {
+    const match = field
+      .trim()
+      .match(/^("(?:\\.|[^"\\])*"|'(?:''|[^'])*'|[\w.-]+)\s*:\s*([\s\S]*)$/);
+    if (!match) throw Error('Unsupported skill frontmatter field');
+    if (scalar(match[1]) !== 'name') continue;
     const value = match[2]
       .replace(/^[>|][\d+-]*[^\n]*\n/, '')
       .trim()
       .replace(/\s+#.*$/, '');
-    yield scalar(value).trim();
+    const name = scalar(value).trim();
+    if (!/^[\w.-]+$/.test(name)) throw Error('Unsupported skill name');
+    yield name;
   }
 }
 for (const client of ['agents', 'codex', 'claude', 'grok']) {
@@ -129,7 +152,10 @@ for (const client of ['agents', 'codex', 'claude', 'grok']) {
   for (const entry of readdirSync(dir, { recursive: true })) {
     if (!/(^|\/)SKILL\.md$/.test(entry)) continue;
     const path = join(dir, entry);
-    const front = read(path).split(/^---\s*$/m)[1] ?? '';
+    const front =
+      read(path)
+        .replace(/^\uFEFF/, '')
+        .split(/^---[ \t]*\r?$/m)[1] ?? '';
     for (const name of declaredNames(front)) {
       if (
         [...names, 'make-release', 'l-make-release'].includes(name) &&

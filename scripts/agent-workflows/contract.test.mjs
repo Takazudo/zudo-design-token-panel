@@ -20,7 +20,7 @@ function sandbox(t) {
   }
   return { root, put };
 }
-test('standalone checkout, scopes, imports, adapters and declared registrations', (t) => {
+test('standalone checkout, scopes, imports, adapters and declared registrations', async (t) => {
   const { root, put } = sandbox(t);
   const files = [
     'AGENTS.md',
@@ -63,6 +63,27 @@ test('standalone checkout, scopes, imports, adapters and declared registrations'
     put(f, read(f));
   }
   put('.codex/skills/alternate/SKILL.md', '---\nname: "l-release"\n---\n');
+  assert.notEqual(check(), 0);
+  for (const [label, front] of [
+    ['commented flow', '{description: alias, # first field\n name: l-release}'],
+    ['indented block', '  description: alias\n  name: l-release'],
+    ['quoted hash and flow delimiters', '{description: "alias # },", # },\n name: l-release}'],
+    ['indented block with nested fields', '  metadata:\n    name: unrelated\n  name: l-release'],
+  ]) {
+    await t.test(label, () => {
+      const alternate = '.codex/skills/alternate/SKILL.md';
+      put(alternate, '---\n' + front.replace('l-release', 'unrelated') + '\n---\n');
+      assert.equal(check(), 0);
+      put(alternate, '---\n' + front + '\n---\n');
+      assert.notEqual(check(), 0);
+    });
+  }
+  put(
+    '.codex/skills/alternate/SKILL.md',
+    '---\n  name: unrelated\n  metadata:\n    name: l-release\n---\n',
+  );
+  assert.equal(check(), 0);
+  put('.codex/skills/alternate/SKILL.md', '---\nname: &anchor l-release\n---\n');
   assert.notEqual(check(), 0);
   for (const front of [
     '"name": l-release',
