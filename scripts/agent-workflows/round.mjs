@@ -54,7 +54,19 @@ export function decide({
     )
   )
     throw Error('Incomplete ledger');
+  if (accepted === undefined && ci !== undefined) throw Error('CI without accepted merge');
   for (const t of targets) {
+    const allowed = {
+      skip: ['reason'],
+      absent: ['attempted', 'registryConfirmed'],
+      verified: ['attempted', 'registryConfirmed', 'provenance', 'reconciled'],
+      'metadata-only': ['attempted', 'registryConfirmed', 'provenance', 'reconciled'],
+    };
+    if (
+      !Object.hasOwn(allowed, t.state) ||
+      Object.keys(t).some((k) => !['id', 'state', ...allowed[t.state]].includes(k))
+    )
+      throw Error('Unexpected delivery evidence');
     if (t.state === 'skip' && typeof t.reason === 'string' && t.reason.trim()) continue;
     if (
       t.state === 'absent' &&

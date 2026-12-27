@@ -64,6 +64,30 @@ test('standalone checkout, scopes, imports, adapters and declared registrations'
   }
   put('.codex/skills/alternate/SKILL.md', '---\nname: "l-release"\n---\n');
   assert.notEqual(check(), 0);
+  for (const front of [
+    '"name": l-release',
+    "'name': 'l-release'",
+    '"na\\u006de": "l-\\x72elease"',
+    '{description: ok, "name":"l-release"}',
+    'name: >-\n  l-release',
+    'name: |\n  l-release',
+  ]) {
+    for (const duplicate of [false, true]) {
+      const body = duplicate ? front : front.replace('elease', 'elease-extra');
+      put('.codex/skills/alternate/SKILL.md', '---\n' + body + '\n---\n');
+      assert.equal(check() !== 0, duplicate, body);
+    }
+  }
+});
+test('both drift reports identify the checked out main revision', () => {
+  const workflow = read('.github/workflows/consumer-drift.yml');
+  assert.doesNotMatch(workflow, /(github|context)\.sha/);
+  assert.equal(
+    workflow.match(/id: panel-source\n +uses: actions\/checkout@.*\n +with:\n +ref: main/g)?.length,
+    2,
+  );
+  assert.equal(workflow.match(/PROBE_COMMIT: .*steps\.panel-source\.outputs\.commit/g)?.length, 2);
+  assert.ok(workflow.includes('${process.env.PROBE_COMMIT}'));
 });
 test('doc ingestion and pack allowlist', () => {
   assert.match(read('doc/zfb.config.ts'), /include: \['AGENTS.md'\]/);
@@ -283,6 +307,19 @@ test('exact round evidence and interrupted second delivery', () => {
     accepted,
     ci: { sha: accepted, ref: 'main', event: 'push', checks, mergeHead: head, mergeBase: main },
   };
+  const skipped = { id: 'a@1', state: 'skip', reason: 'unchanged' };
+  assert.equal(decide({ ...merged, targets: [skipped, pending('b@2')] }).length, 1);
+  for (const extra of [
+    { attempted: true },
+    { reconciled: false },
+    { provenance: later },
+    { registryConfirmed: false },
+    { unknown: null },
+  ]) {
+    for (const phase of [round, merged])
+      assert.throws(() => send({ ...phase, targets: [{ ...skipped, ...extra }, pending('b@2')] }));
+  }
+  for (const ci of [merged.ci, {}, null]) assert.throws(() => send({ ...round, ci }));
   const verified = {
     id: 'a@1',
     provenance: accepted,
