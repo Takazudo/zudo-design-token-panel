@@ -14,4 +14,11 @@ function DesignTokenPanelBoundary() {
 
 export const chromeBindings = defineChromeBindings({
   DesignTokenPanelBootstrap: DesignTokenPanelBoundary,
+  sidebarsConfig: {
+    'getting-started': { items: [], scopeRoot: 'configured' },
+    reference: { items: [], scopeRoot: 'configured' },
+    recipes: { items: [], scopeRoot: 'configured' },
+    changelog: { items: [], scopeRoot: 'configured' },
+    claude: { items: [], scopeRoot: 'configured' },
+  },
 });
