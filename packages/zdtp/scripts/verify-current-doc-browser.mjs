@@ -316,6 +316,61 @@ async function panelInvariant(page) {
   });
 }
 
+async function claudeSidebar() {
+  const links = [
+    '/docs/claude',
+    '/docs/claude/instructions',
+    '/docs/claude/instructions/agents',
+    '/docs/claude/skills',
+    '/docs/claude/skills/zudo-doc-writing',
+  ];
+  for (const width of [1366, 390]) {
+    for (const colorScheme of ['light', 'dark']) {
+      const page = await browser.newPage({ viewport: { width, height: 850 }, colorScheme });
+      try {
+        const mobile = width === 390;
+        const sidebar = page.locator(mobile ? '[data-zd-mobile-sidebar]' : '#desktop-sidebar');
+        const focus = sidebar.getByRole('button', { name: 'Focus sidebar on skills', exact: true });
+        const broaden = sidebar.locator('[data-sidebar-broaden]');
+        const restore = sidebar.locator('[data-sidebar-restore]');
+        const checkTree = async (expected) => {
+          const atRoot = expected[0] === '/docs/claude';
+          if (atRoot)
+            await sidebar.getByRole('link', { name: 'Claude Code', exact: true }).waitFor();
+          const paths = await sidebar
+            .locator('[data-sidebar-tree-root] a')
+            .evaluateAll((anchors) => anchors.map((a) => a.pathname.replace(/\/$/, '')));
+          assert.deepEqual(paths, expected, `${page.url()} at ${width}px in ${colorScheme}`);
+          assert.equal(await broaden.count(), atRoot ? 0 : 1);
+        };
+        for (const path of [links[0], links.at(-1)]) {
+          await page.goto(origin + path + '/');
+          await settled(page);
+          await page.waitForFunction(
+            (theme) => document.documentElement.dataset.theme === theme,
+            colorScheme,
+          );
+          if (mobile) await page.getByRole('button', { name: 'Open sidebar' }).click();
+          await focus.waitFor();
+          await checkTree(links);
+          await focus.click();
+          await checkTree(links.slice(3));
+          await restore.click();
+          await checkTree(links);
+          await focus.click();
+          await broaden.click();
+          await checkTree(links);
+        }
+      } finally {
+        await page.close();
+      }
+    }
+  }
+  console.log(
+    'PASS Claude sidebar root and nested page, initial/focus/restore/broaden, desktop/mobile, light/dark',
+  );
+}
+
 async function lateImportCancellation() {
   // Production assets expose the actual lazy panel chunk, so interception does
   // not alter application code or substitute a mocked panel implementation.
@@ -778,7 +833,10 @@ try {
     `PASS current ${dev ? 'dev + real history sidecar' : dist ? 'production' : 'served origin'}: EN/JA/fallback/history/anchor/search/theme/sidebar resize/computed token effect/reopen/SPA/back-forward/persistence/root ownership/History rejection recovery/pending-navigation clicks (commit + abort)`,
   );
   await context.close();
-  if (dist) await lateImportCancellation();
+  if (dist) {
+    await lateImportCancellation();
+    await claudeSidebar();
+  }
 } catch (error) {
   console.error('Current-doc browser timeline:', JSON.stringify(browserLog));
   if (activePage && !activePage.isClosed()) {
